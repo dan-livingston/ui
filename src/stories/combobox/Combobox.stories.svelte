@@ -1,0 +1,165 @@
+<script module lang="ts">
+	import type { StoryContext } from '@storybook/sveltekit';
+	import { expect, fn } from 'storybook/test';
+	import { Combobox, type ComboboxFilter, type ComboboxOption } from '#lib';
+	import preview from '../../../.storybook/preview';
+
+	const fruits: ComboboxOption[] = [
+		{ value: 'apple', label: 'Apple' },
+		{ value: 'apricot', label: 'Apricot' },
+		{ value: 'banana', label: 'Banana' },
+		{ value: 'blueberry', label: 'Blueberry' },
+		{ value: 'cherry', label: 'Cherry' },
+		{ value: 'grape', label: 'Grape' },
+		{ value: 'mango', label: 'Mango' }
+	];
+
+	const timeZones: ComboboxOption[] = Intl.supportedValuesOf('timeZone').map((zone) => ({
+		value: zone,
+		label: zone.replaceAll('_', ' ')
+	}));
+
+	const origins: Record<string, string> = {
+		apple: 'Central Asia',
+		apricot: 'Armenia',
+		banana: 'Southeast Asia',
+		blueberry: 'North America',
+		cherry: 'Anatolia',
+		grape: 'Near East',
+		mango: 'South Asia'
+	};
+
+	const startsWith: ComboboxFilter = (option, query) => option.label.startsWith(query);
+
+	async function search({ canvas, userEvent }: StoryContext, query?: string) {
+		const input = canvas.getByRole('combobox');
+		await userEvent.click(input);
+		if (query) await userEvent.type(input, query);
+	}
+
+	async function openList(context: StoryContext, query?: string) {
+		await search(context, query);
+		await expect(context.canvas.getByRole('listbox')).toBeVisible();
+	}
+
+	async function showEmpty(context: StoryContext) {
+		await search(context, 'kiwi');
+		await expect(context.canvas.getByRole('status')).toHaveTextContent('kiwi');
+	}
+
+	const { Story } = preview.meta({
+		title: 'Components/Combobox',
+		component: Combobox,
+		tags: ['autodocs'],
+		args: {
+			label: 'Fruit',
+			options: fruits,
+			placeholder: 'Search fruit…',
+			onchange: fn()
+		},
+		argTypes: {
+			options: { control: false },
+			filter: { control: false }
+		}
+	});
+</script>
+
+<Story name="Default" />
+
+<Story name="With value" args={{ value: 'cherry' }} />
+
+<Story
+	name="Open"
+	args={{ value: 'cherry' }}
+	play={async (context) => {
+		await openList(context);
+		await expect(context.canvas.getByRole('option', { name: 'Cherry' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+	}}
+/>
+
+<Story
+	name="Disabled options"
+	args={{
+		options: fruits.map((fruit) => ({ ...fruit, disabled: fruit.value.startsWith('b') }))
+	}}
+	play={(context) => openList(context)}
+/>
+
+<Story name="Disabled" args={{ value: 'mango', disabled: true }} />
+
+<Story
+	name="Many options"
+	args={{ label: 'Time zone', options: timeZones, placeholder: '' }}
+	play={(context) => openList(context)}
+/>
+
+<Story
+	name="Starts-with filter"
+	args={{ filter: startsWith }}
+	play={(context) => openList(context, 'B')}
+/>
+
+<Story name="Custom option" play={(context) => openList(context)}>
+	{#snippet template(args)}
+		<Combobox {...args}>
+			{#snippet option(fruit: ComboboxOption)}
+				<span class="label">{fruit.label}</span>
+				<small>{origins[fruit.value]}</small>
+			{/snippet}
+		</Combobox>
+	{/snippet}
+</Story>
+
+{#snippet noMatches(query: string)}
+	No fruit matches “{query}”.
+{/snippet}
+
+<Story name="Empty state" play={showEmpty}>
+	{#snippet template(args)}
+		<Combobox {...args} empty={noMatches} />
+	{/snippet}
+</Story>
+
+<Story name="Themed" play={(context) => openList(context)}>
+	{#snippet template(args)}
+		<div class="dark">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story name="Themed empty state" play={showEmpty}>
+	{#snippet template(args)}
+		<div class="dark">
+			<Combobox {...args} empty={noMatches} />
+		</div>
+	{/snippet}
+</Story>
+
+<style>
+	.label {
+		display: block;
+	}
+
+	small {
+		opacity: 0.7;
+	}
+
+	/* A subtree theme: tokens overridden on a wrapper apply to every component inside it. */
+	.dark {
+		--ui-color-bg: oklch(24% 0.01 277);
+		--ui-color-fg: oklch(93.2% 0.005 286);
+		--ui-color-border: oklch(42.1% 0.017 272);
+		--ui-color-accent: oklch(70.9% 0.159 294);
+		--ui-color-shadow: oklch(0% 0 0 / 0.5);
+		--ui-radius-md: 12px;
+		--ui-radius-sm: 8px;
+
+		padding: 1.5rem 1.5rem 18rem;
+		background: oklch(18.7% 0.006 271);
+		color-scheme: dark;
+	}
+</style>
