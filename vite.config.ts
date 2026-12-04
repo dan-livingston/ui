@@ -7,6 +7,8 @@ import { figures } from '@mdsvex/plugin-figures';
 import { code_blocks } from '@mdsvex/plugin-code-blocks';
 import { callouts } from '@mdsvex/plugin-callouts';
 import { mdsvex } from 'mdsvex';
+import path from 'node:path';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-static';
@@ -52,6 +54,19 @@ export default defineConfig({
 					},
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
 					exclude: ['src/lib/server/**']
+				}
+			},
+
+			{
+				extends: './vite.config.ts',
+				plugins: [storybookTest({ configDir: path.join(import.meta.dirname, '.storybook') })],
+				test: {
+					name: 'storybook',
+					browser: {
+						enabled: true,
+						provider: playwright(),
+						instances: [{ browser: 'chromium', headless: true }]
+					}
 				}
 			},
 
