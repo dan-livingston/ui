@@ -1,0 +1,33 @@
+/*
+	Design tokens shared by every component. Override any of them on :root for a global theme,
+	or on an element to theme its subtree.
+
+	Tokens hold literal values and never reference other tokens: a var() in a custom property is
+	resolved where it's declared, so a token derived from another here wouldn't follow an override
+	of its source further down the tree. Derive values inside components instead.
+*/
+
+/* :where() keeps specificity at zero, so any consumer :root rule wins regardless of load order. */
+:where(:root) {
+	--ui-color-fg: oklch(25.4% 0.011 254);
+	--ui-color-bg: oklch(100% 0 0);
+	--ui-color-border: oklch(64.9% 0.015 262);
+	--ui-color-accent: oklch(54.6% 0.215 263);
+	--ui-color-shadow: oklch(0% 0 0 / 0.12);
+
+	--ui-space-1: 0.25rem;
+	--ui-space-2: 0.5rem;
+	--ui-space-3: 0.75rem;
+	--ui-space-4: 1rem;
+	--ui-space-8: 2rem;
+
+	--ui-radius-sm: 4px;
+	--ui-radius-md: 6px;
+
+	--ui-border-width: 1px;
+	--ui-focus-ring-width: 2px;
+	--ui-icon-size: 1rem;
+	--ui-opacity-disabled: 0.5;
+	--ui-shadow-popover: 0 4px 12px;
+	--ui-z-popover: 1;
+}

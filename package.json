@@ -23,7 +23,8 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"svelte": "./dist/index.js"
-		}
+		},
+		"./tokens.css": "./dist/styles/tokens.css"
 	},
 	"scripts": {
 		"dev": "vite dev",
