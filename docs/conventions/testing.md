@@ -1,0 +1,10 @@
+# Tests
+
+`*.svelte.spec.ts` files run in Chromium through `vitest-browser-svelte`; plain `*.spec.ts` files run in Node. Stories run as tests too: see [stories.md](stories.md).
+
+- Query by role, adding the accessible name when the role alone matches more than one element (`getByRole('combobox', { name: 'Fruit' })`).
+- Assert what users and assistive technology perceive: text, `value`, focus, ARIA state (`aria-expanded`, `aria-selected`, `aria-activedescendant`), and, for theming, the computed style that shows a token override took effect.
+- Interact through `userEvent` and locators, as a user would.
+- Name each test after a behavior ("reverts unfinished text on blur").
+- Fix every bug with a test that reproduces it.
+- Mock callbacks with `vi.fn()` (in stories, Storybook's `fn()`), and assert them with `toHaveBeenCalledExactlyOnceWith` or `not.toHaveBeenCalled`.

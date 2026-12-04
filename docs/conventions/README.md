@@ -1,0 +1,55 @@
+# Conventions
+
+The rules on this page apply to every change. Before working in one of these areas, read its file:
+
+- [Components](components.md): writing or changing a component's logic, props, markup, or accessibility.
+- [Styling](styling.md): writing CSS, or adding or changing design tokens.
+- [Tests](testing.md): writing or changing tests.
+- [Stories](stories.md): writing or changing stories.
+
+[`src/lib/combobox`](../../src/lib/combobox) is the reference component; its tests and stories follow every convention here.
+
+## Layout
+
+Each component is a folder, mirrored in three places:
+
+```
+src/lib/combobox/Combobox.svelte              component
+src/lib/combobox/combobox.ts                  DOM-free logic and public types
+src/tests/combobox/combobox.spec.ts           unit tests (Node)
+src/tests/combobox/Combobox.svelte.spec.ts    component tests (browser)
+src/stories/combobox/Combobox.stories.svelte  stories
+```
+
+- Name components `PascalCase.svelte` and modules `camelCase.ts`, in a folder named after the component in lowercase.
+- `src/lib/index.ts` is the public API. Anything it doesn't export is internal.
+- Tests and stories go in the mirrored folders under `src/tests` and `src/stories`: `svelte-package` publishes everything in `src/lib`. Shared test fixtures go in `src/tests/fixtures/`.
+
+## Imports
+
+- Inside `src/lib`, use relative paths with a `.js` extension (`./combobox.js`). The `#lib` alias exists only in this repo, not in the published package.
+- Outside `src/lib`, import through `#lib`. Prefer the public entry; reach for a deep path (`#lib/combobox/combobox.js`) only to test internals. Keep the `.js` extension: TypeScript can't resolve `#lib/*` without it.
+
+## Types passed to components
+
+ESLint's type-aware rules see anything exported from a `.svelte` file as `any`, so a callback or snippet parameter passed to a component from a test or story can fail the `no-unsafe-*` rules. Where one does, annotate it with a type from the component's `.ts` module:
+
+```ts
+const startsWith: ComboboxFilter = (option, query) => option.label.startsWith(query);
+```
+
+```svelte
+{#snippet option(fruit: ComboboxOption)}
+```
+
+## Comments
+
+Use comments sparingly. Prefer clear names and small, well-structured code over explaining code with comments.
+
+Write a comment only when the code cannot say it itself, for example:
+
+- why a non-obvious decision was made
+- a workaround, with a link to the issue it works around
+- a constraint or invariant that isn't visible from the code
+
+Don't write comments that restate what the code does, narrate changes, or leave commented-out code behind.
