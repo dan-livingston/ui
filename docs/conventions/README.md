@@ -21,7 +21,7 @@ src/tests/combobox/Combobox.svelte.spec.ts    component tests (browser)
 src/stories/combobox/Combobox.stories.svelte  stories
 ```
 
-- Name components `PascalCase.svelte` and modules `camelCase.ts`, in a folder named after the component in lowercase.
+- Name components `PascalCase.svelte` and modules `kebab-case.ts`, in a folder named after the component in kebab-case.
 - `src/lib/index.ts` is the public API. Anything it doesn't export is internal.
 - Tests and stories go in the mirrored folders under `src/tests` and `src/stories`: `svelte-package` publishes everything in `src/lib`. Shared test fixtures go in `src/tests/fixtures/`.
 
