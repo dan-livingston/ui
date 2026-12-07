@@ -59,7 +59,9 @@
 		},
 		argTypes: {
 			options: { control: false },
-			filter: { control: false }
+			filter: { control: false },
+			ref: { control: false },
+			class: { control: false }
 		}
 	});
 </script>
@@ -96,6 +98,8 @@
 	name="With error"
 	args={{ description: 'Pick the fruit for your smoothie.', error: 'Choose a fruit.' }}
 />
+
+<Story name="Full width" args={{ style: 'display: grid; width: 100%' }} />
 
 <Story name="Required" args={{ label: 'Fruit (required)', required: true }} />
 

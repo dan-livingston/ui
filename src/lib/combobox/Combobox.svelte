@@ -3,40 +3,22 @@
 	"combobox with list autocomplete" pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
 -->
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
 	import {
 		labelContains,
 		nextEnabledIndex,
-		type ComboboxFilter,
-		type ComboboxOption
+		type ComboboxOption,
+		type ComboboxProps
 	} from './combobox.js';
-
-	interface Props {
-		label: string;
-		/** Option values must be unique. */
-		options: ComboboxOption[];
-		value?: string;
-		name?: string;
-		required?: boolean;
-		description?: string;
-		/** Marks the field invalid and shows this message. It doesn't block submission. */
-		error?: string;
-		placeholder?: string;
-		disabled?: boolean;
-		filter?: ComboboxFilter;
-		option?: Snippet<[ComboboxOption]>;
-		/** Shown when the query matches no options; receives the query. */
-		empty?: Snippet<[string]>;
-		onchange?: (value: string | undefined) => void;
-	}
 
 	let {
 		label,
 		options,
 		value = $bindable(),
 		name,
+		form,
 		required = false,
 		description,
 		error,
@@ -45,19 +27,31 @@
 		filter = labelContains,
 		option: optionSnippet,
 		empty,
-		onchange
-	}: Props = $props();
+		onchange,
+		class: className,
+		style,
+		ref = $bindable(),
+		id: idProp,
+		'aria-describedby': consumerDescribedBy,
+		oninput: consumerOninput,
+		onkeydown: consumerOnkeydown,
+		onblur: consumerOnblur,
+		onclick: consumerOnclick,
+		...rest
+	}: ComboboxProps = $props();
 
 	const id = $props.id();
-	const inputId = `${id}-input`;
 	const listboxId = `${id}-listbox`;
 	const descriptionId = `${id}-description`;
 	const errorId = `${id}-error`;
 	const optionId = (index: number) => `${id}-option-${index}`;
 	const initialValue = untrack(() => value);
 
+	let inputId = $derived(idProp ?? `${id}-input`);
 	let describedBy = $derived(
-		[description && descriptionId, error && errorId].filter(Boolean).join(' ') || undefined
+		[description && descriptionId, error && errorId, consumerDescribedBy]
+			.filter(Boolean)
+			.join(' ') || undefined
 	);
 
 	const labelOf = (optionValue: string | undefined) =>
@@ -160,11 +154,12 @@
 		}
 	}
 
+	// Listening on the document (or shadow root) rather than the form follows a `form` attribute
+	// that changes or names a form rendered later. `reset` doesn't cross shadow boundaries.
 	const restoreOnReset: Attachment<HTMLInputElement> = (input) => {
-		const form = input.form;
-		if (!form) return;
-
+		const root = input.getRootNode();
 		const onreset = (event: Event) => {
+			if (event.target !== input.form) return;
 			// `reset` fires before the form clears its fields, so restore once it has.
 			setTimeout(() => {
 				if (event.defaultPrevented) return;
@@ -173,9 +168,21 @@
 			});
 		};
 
-		form.addEventListener('reset', onreset);
-		return () => form.removeEventListener('reset', onreset);
+		root.addEventListener('reset', onreset, true);
+		return () => root.removeEventListener('reset', onreset, true);
 	};
+
+	type InputEvent<E extends Event> = E & { currentTarget: EventTarget & HTMLInputElement };
+
+	function composed<E extends Event>(
+		consumer: ((event: InputEvent<E>) => unknown) | null | undefined,
+		own: (event: InputEvent<E>) => void
+	) {
+		return (event: InputEvent<E>) => {
+			consumer?.(event);
+			if (!event.defaultPrevented) own(event);
+		};
+	}
 
 	function scrollIntoViewWhen(active: boolean): Attachment<HTMLElement> {
 		return (node) => {
@@ -184,7 +191,7 @@
 	}
 </script>
 
-<div class="combobox">
+<div class={['combobox', className]} {style}>
 	<label for={inputId}>{label}</label>
 
 	{#if description}
@@ -193,6 +200,8 @@
 
 	<div class="control">
 		<input
+			{...rest}
+			bind:this={ref}
 			id={inputId}
 			type="text"
 			role="combobox"
@@ -204,16 +213,17 @@
 			aria-describedby={describedBy}
 			aria-invalid={error ? 'true' : undefined}
 			{placeholder}
+			{form}
 			{required}
 			{disabled}
 			value={query}
-			{oninput}
-			{onkeydown}
-			{onblur}
-			onclick={show}
+			oninput={composed(consumerOninput, oninput)}
+			onkeydown={composed(consumerOnkeydown, onkeydown)}
+			onblur={composed(consumerOnblur, onblur)}
+			onclick={composed(consumerOnclick, show)}
 			{@attach restoreOnReset}
 		/>
-		<input type="hidden" {name} value={value ?? ''} {disabled} />
+		<input type="hidden" {name} {form} value={value ?? ''} {disabled} />
 		<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
 			<path d="M4 6l4 4 4-4" />
 		</svg>
@@ -263,7 +273,7 @@
 </div>
 
 <style>
-	.combobox {
+	:where(.combobox) {
 		position: relative;
 		display: inline-grid;
 		gap: var(--ui-space-1);
@@ -272,11 +282,11 @@
 		font: inherit;
 	}
 
-	.control {
+	:where(.control) {
 		position: relative;
 	}
 
-	input {
+	:where(input) {
 		box-sizing: border-box;
 		width: 100%;
 		padding: var(--ui-space-2) var(--ui-space-8) var(--ui-space-2) var(--ui-space-3);
@@ -286,35 +296,34 @@
 		color: inherit;
 		font: inherit;
 
-		&:focus-visible {
+		&:where(:focus-visible) {
 			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
 			outline-offset: var(--ui-border-width);
 		}
 
-		&:disabled {
+		&:where(:disabled) {
 			opacity: var(--ui-opacity-disabled);
 			cursor: not-allowed;
 		}
 
-		&[aria-invalid='true'] {
+		&:where([aria-invalid='true']) {
 			border-color: var(--ui-color-danger);
 		}
 	}
 
-	.description,
-	.error {
+	:where(.description, .error) {
 		margin: 0;
 	}
 
-	.description {
+	:where(.description) {
 		color: var(--ui-color-fg-muted);
 	}
 
-	.error {
+	:where(.error) {
 		color: var(--ui-color-danger);
 	}
 
-	.chevron {
+	:where(.chevron) {
 		position: absolute;
 		top: 50%;
 		right: var(--ui-space-3);
@@ -327,8 +336,7 @@
 		pointer-events: none;
 	}
 
-	ul,
-	.empty {
+	:where(ul, .empty) {
 		position: absolute;
 		top: 100%;
 		right: 0;
@@ -342,33 +350,33 @@
 		box-shadow: var(--ui-shadow-popover) var(--ui-color-shadow);
 	}
 
-	ul {
+	:where(ul) {
 		max-height: var(--combobox-max-height, 15rem);
 		overflow-y: auto;
 		padding: var(--ui-space-1);
 		list-style: none;
 
-		&[hidden] {
+		&:where([hidden]) {
 			display: none;
 		}
 	}
 
-	li {
+	:where(li) {
 		padding: var(--ui-space-2);
 		border-radius: var(--ui-radius-sm);
 		cursor: pointer;
 
-		&.active {
+		&:where(.active) {
 			background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
 		}
 
-		&[aria-disabled='true'] {
+		&:where([aria-disabled='true']) {
 			opacity: var(--ui-opacity-disabled);
 			cursor: not-allowed;
 		}
 	}
 
-	.empty {
+	:where(.empty) {
 		padding: var(--ui-space-2) var(--ui-space-3);
 	}
 </style>

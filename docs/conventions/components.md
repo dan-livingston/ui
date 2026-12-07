@@ -6,23 +6,36 @@ Put logic that doesn't touch the DOM (filtering, index math, parsing, formatting
 
 ## API
 
-- Type props with a `Props` interface. Add a `/** */` comment to a prop only when its name and type don't tell the whole story ("values must be unique").
+- Type props with a `<Name>Props` interface in the component's `.ts` module (see [Attributes and refs](#attributes-and-refs)). Add a `/** */` comment to a prop only when its name and type don't tell the whole story ("values must be unique").
 - Make the primary value `$bindable`, and pair it with an `on<event>` callback that fires only when the value actually changes.
 - Customize rendering with snippet props (`option`, `empty`).
 - Take every piece of user-facing text from props or snippets, so the consumer controls language. A part with no text supplied isn't rendered.
 - Generate element IDs with `$props.id()`.
 
+### Attributes and refs
+
+A component accepts any attribute beyond its props, and lands it where the consumer means it.
+
+- Put `class` and `style` on the root element, merging `class` with the component's own (`class={['combobox', className]}`). They size and place the component as a whole.
+- Spread every other attribute (`...rest`) on the **primary element**: the one that receives focus or carries the semantics, or the root when that's the only element.
+- Offer a `ref` prop, `$bindable()` without a fallback, bound to the primary element with `bind:this`. A fallback would make `bind:ref={undefined}` throw.
+- Spread `...rest` before the component's own attributes, so the ones it owns (`role`, `type`, ARIA state, `value`) win. Omit those from the type too.
+- Merge where the consumer has a real reason to add: append a consumer `aria-describedby` after the component's IDs, and use a consumer `id` in place of the generated one, with every reference (`for`, `aria-*`) following it.
+- Compose event handlers the component uses on the primary element: call the consumer's first, and skip the component's own when `event.defaultPrevented` is set. Only cancelable events can be prevented, so for `input`, `blur` and the like both always run. Handlers the component doesn't use pass through in `...rest`.
+- Define the props type as `<Name>Props` in the component's `.ts` module and export it from `src/lib/index.ts`, extending the primary element's attributes from `svelte/elements` minus the owned ones and the props it declares itself.
+
 ## Form controls
 
 A component that holds a value the user edits takes part in native forms. Components aren't custom elements, so `ElementInternals` isn't available; a hidden input submits the value instead.
 
-- Accept `name`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing.
-- Submit through `<input type="hidden" {name} value={value ?? ''} {disabled}>`, so an empty value submits `""` and a disabled control submits nothing. The visible input has no `name`.
+- Accept `name`, `form`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing.
+- The visible input is the [primary element](#attributes-and-refs): it gets `...rest` and `ref`. The hidden input gets nothing from `...rest`.
+- Submit through `<input type="hidden" {name} {form} value={value ?? ''} {disabled}>`, so an empty value submits `""` and a disabled control submits nothing. The visible input has no `name`, but also gets `form`, so its `form` property, which the reset listener checks, names the same form.
 - Put native constraints such as `required` on the visible input, so `checkValidity()`, `:invalid` and the browser's message work there.
 - `error` is presentation only: it sets `aria-invalid="true"` and shows the message. It never calls `setCustomValidity` or blocks submission; only native constraints do. Style the invalid state on `[aria-invalid='true']`, not `:invalid` or `:user-invalid`.
 - Render label, description, control and error in that order, with IDs `${id}-description` and `${id}-error`. Link the description and error through `aria-describedby`, in that order, listing only the parts that render. Don't make them live regions.
 - Render no required marker; the consumer puts one in `label`.
-- Listen for `reset` on the input's form. The event fires before the browser resets the fields, so restore the value the control had at mount afterwards (in a `setTimeout`, skipping a cancelled reset), and call `on<event>` if the value changed.
+- Listen for `reset` on the input's root node (the document, or its shadow root) in the capture phase, acting only when the event's target is the input's form at that moment, so a `form` attribute that changes or names a form rendered later still works. The event fires before the browser resets the fields, so restore the value the control had at mount afterwards (in a `setTimeout`, skipping a cancelled reset), and call `on<event>` if the value changed.
 - While a popup is open, or the visible text doesn't match the value, Enter never submits the form. Otherwise Enter submits the form as usual.
 
 ## Accessibility

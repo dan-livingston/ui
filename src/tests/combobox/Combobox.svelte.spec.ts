@@ -2,7 +2,7 @@ import { createRawSnippet, type ComponentProps } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { Combobox, type ComboboxFilter, type ComboboxOption } from '#lib';
+import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
 
 const fruits: ComboboxOption[] = [
 	{ value: 'apple', label: 'Apple' },
@@ -422,6 +422,171 @@ describe('Combobox', () => {
 	});
 });
 
+describe('Combobox attributes', () => {
+	const input = () => page.getByRole('combobox', { name: 'Fruit' }).element();
+	const root = () => input().closest('.combobox');
+	const hiddenInput = () => input().parentElement!.querySelector('input[type="hidden"]');
+
+	function addToBody(html: string) {
+		const template = document.createElement('template');
+		template.innerHTML = html;
+		const element = template.content.firstElementChild!;
+		document.body.append(element);
+		onTestFinished(() => {
+			element.remove();
+		});
+		return element;
+	}
+
+	it('puts class and style on the root, alongside its own class', async () => {
+		const { input } = await setup({ class: ['wide', { hidden: false }], style: 'width: 30rem' });
+
+		expect(root()).toContainElement(input.element());
+		expect(root()).toHaveClass('combobox', 'wide');
+		expect(root()).not.toHaveClass('hidden');
+		expect(getComputedStyle(root()!).width).toBe('480px');
+		await expect.element(input).not.toHaveClass('wide');
+		await expect.element(input).not.toHaveAttribute('style');
+	});
+
+	it('lets a consumer class override its styles', async () => {
+		addToBody('<style>.block { display: block; min-width: 0 }</style>');
+		await setup({ class: 'block' });
+
+		expect(getComputedStyle(root()!).display).toBe('block');
+		expect(getComputedStyle(root()!).minWidth).toBe('0px');
+	});
+
+	it('passes other attributes to the visible input only', async () => {
+		const { input } = await setup({
+			name: 'fruit',
+			'data-testid': 'fruit',
+			inputmode: 'search',
+			title: 'Pick a fruit'
+		});
+
+		await expect.element(input).toHaveAttribute('data-testid', 'fruit');
+		await expect.element(input).toHaveAttribute('inputmode', 'search');
+		await expect.element(input).toHaveAttribute('title', 'Pick a fruit');
+		expect(root()).not.toHaveAttribute('data-testid');
+		expect(hiddenInput()).not.toHaveAttribute('data-testid');
+		expect(hiddenInput()).not.toHaveAttribute('title');
+	});
+
+	it('binds ref to the visible input', async () => {
+		let ref: HTMLInputElement | null | undefined;
+		await render(Combobox, {
+			label: 'Fruit',
+			options: fruits,
+			get ref() {
+				return ref;
+			},
+			set ref(element) {
+				ref = element;
+			}
+		});
+
+		expect(ref).toBe(page.getByRole('combobox', { name: 'Fruit' }).element());
+	});
+
+	it('keeps the attributes it owns', async () => {
+		const owned: Partial<ComboboxProps>[] = [
+			// @ts-expect-error `type` is owned.
+			{ type: 'password' },
+			// @ts-expect-error `role` is owned.
+			{ role: 'textbox' },
+			// @ts-expect-error `autocomplete` is owned.
+			{ autocomplete: 'on' },
+			// @ts-expect-error `aria-autocomplete` is owned.
+			{ 'aria-autocomplete': 'none' },
+			// @ts-expect-error `aria-expanded` is owned.
+			{ 'aria-expanded': 'true' },
+			// @ts-expect-error `aria-controls` is owned.
+			{ 'aria-controls': 'elsewhere' },
+			// @ts-expect-error `aria-activedescendant` is owned.
+			{ 'aria-activedescendant': 'elsewhere' },
+			// @ts-expect-error `aria-invalid` is owned.
+			{ 'aria-invalid': 'true' }
+		];
+		const { input } = await setup(
+			Object.assign({ value: 'apple' }, ...owned) as Partial<ComboboxProps>
+		);
+
+		await expect.element(input).toHaveAttribute('role', 'combobox');
+		await expect.element(input).not.toHaveAttribute('aria-activedescendant');
+		await expect.element(input).toHaveAttribute('type', 'text');
+		await expect.element(input).toHaveAttribute('autocomplete', 'off');
+		await expect.element(input).toHaveAttribute('aria-autocomplete', 'list');
+		await expect.element(input).toHaveAttribute('aria-expanded', 'false');
+		await expect.element(input).not.toHaveAttribute('aria-invalid');
+		await expect.element(input).toHaveValue('Apple');
+		const listbox = page.getByRole('listbox', { includeHidden: true });
+		await expect.element(input).toHaveAttribute('aria-controls', listbox.element().id);
+	});
+
+	it('uses a consumer id for the input, keeping the label linked', async () => {
+		const { input } = await setup({ id: 'favourite-fruit' });
+
+		await expect.element(input).toHaveAttribute('id', 'favourite-fruit');
+		await expect.element(input).toHaveAccessibleName('Fruit');
+	});
+
+	it.each([
+		['onclick', MouseEvent, (input: Locator) => input.click()],
+		['onkeydown', KeyboardEvent, () => userEvent.keyboard('{Tab}{ArrowDown}')]
+	] as const)('runs a consumer %s alongside its own', async (handler, type, open) => {
+		const theirs = vi.fn();
+		const { input } = await setup({ [handler]: theirs });
+
+		await open(input);
+
+		expect(theirs).toHaveBeenCalledExactlyOnceWith(expect.any(type));
+		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	it.each([
+		['onclick', MouseEvent, (input: Locator) => input.click()],
+		['onkeydown', KeyboardEvent, () => userEvent.keyboard('{Tab}{ArrowDown}')]
+	] as const)(
+		'skips its own handling when a consumer %s prevents the default',
+		async (handler, type, open) => {
+			const theirs = vi.fn((event: Event) => {
+				event.preventDefault();
+			});
+			const { input } = await setup({ [handler]: theirs });
+
+			await open(input);
+
+			expect(theirs).toHaveBeenCalledExactlyOnceWith(expect.any(type));
+			await expect.element(input).toHaveAttribute('aria-expanded', 'false');
+		}
+	);
+
+	it('runs a consumer oninput alongside its own, and onblur before it', async () => {
+		const oninput = vi.fn();
+		const onblur = vi.fn();
+		const { input, onchange } = await setup({ value: 'apple', oninput, onblur });
+
+		await input.fill('');
+		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
+		await userEvent.tab();
+
+		expect(oninput).toHaveBeenCalledExactlyOnceWith(expect.any(Event));
+		expect(onblur).toHaveBeenCalledExactlyOnceWith(expect.any(FocusEvent));
+		expect(onblur.mock.invocationCallOrder[0]).toBeLessThan(onchange.mock.invocationCallOrder[0]);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(undefined);
+	});
+
+	it('passes through handlers it does not use', async () => {
+		const onfocus = vi.fn();
+		const { input } = await setup({ onfocus });
+
+		await input.click();
+
+		expect(onfocus).toHaveBeenCalledExactlyOnceWith(expect.any(FocusEvent));
+	});
+});
+
 describe('Combobox in a form', () => {
 	async function setupInForm(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 		const form = document.createElement('form');
@@ -467,6 +632,27 @@ describe('Combobox in a form', () => {
 		await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
 		if (invalid) await expect.element(input).toHaveAttribute('aria-invalid', 'true');
 		else await expect.element(input).not.toHaveAttribute('aria-invalid');
+	});
+
+	it.each<[string, { description?: string; error?: string }, string]>([
+		[
+			'after the description and error',
+			{ description: 'Pick one.', error: 'Choose a fruit.' },
+			'Pick one. Choose a fruit. In season only.'
+		],
+		['on its own', {}, 'In season only.']
+	])('adds a consumer aria-describedby %s', async (_, props, description) => {
+		const hint = document.createElement('p');
+		hint.id = 'season';
+		hint.textContent = 'In season only.';
+		document.body.append(hint);
+		onTestFinished(() => {
+			hint.remove();
+		});
+
+		const { input } = await setupInForm({ ...props, 'aria-describedby': 'season' });
+
+		await expect.element(input).toHaveAccessibleDescription(description);
 	});
 
 	it('renders no description or error, and is neither described nor invalid, without them', async () => {
@@ -562,11 +748,14 @@ describe('Combobox in a form', () => {
 	});
 
 	it('stops listening for resets once unmounted', async () => {
-		const { input, onchange, reset, unmount } = await setupInForm({ value: 'apple' });
+		const { form, input, onchange, reset, unmount } = await setupInForm({ value: 'apple' });
 		await input.fill('blue');
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 		onchange.mockClear();
+		const element = input.element();
 		await unmount();
+		// Back in the form, the detached input would pass a leaked listener's form check.
+		form.append(element);
 
 		await reset();
 		await afterReset();
@@ -641,5 +830,151 @@ describe('Combobox in a form', () => {
 		await userEvent.keyboard('{Enter}');
 
 		expect(onsubmit).toHaveBeenCalledExactlyOnceWith(expect.any(SubmitEvent));
+	});
+	it('submits to the form named by form, from outside it', async () => {
+		const { form, entries } = await setupInForm();
+		form.id = 'checkout';
+		const outside = document.createElement('div');
+		document.body.append(outside);
+		onTestFinished(() => {
+			outside.remove();
+		});
+		await render(Combobox, {
+			target: outside,
+			props: {
+				label: 'Dessert',
+				options: fruits,
+				name: 'dessert',
+				form: 'checkout',
+				value: 'apricot'
+			}
+		});
+
+		expect(entries()).toEqual([
+			['fruit', ''],
+			['dessert', 'apricot']
+		]);
+	});
+
+	it('restores its value when the form named by form resets', async () => {
+		const { form, reset } = await setupInForm();
+		form.id = 'checkout';
+		const outside = document.createElement('div');
+		document.body.append(outside);
+		onTestFinished(() => {
+			outside.remove();
+		});
+		const onchange = vi.fn();
+		await render(Combobox, {
+			target: outside,
+			props: { label: 'Dessert', options: fruits, form: 'checkout', value: 'apricot', onchange }
+		});
+		const dessert = page.getByRole('combobox', { name: 'Dessert' });
+		await dessert.fill('blue');
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		onchange.mockClear();
+
+		await reset();
+
+		await expect.element(dessert).toHaveValue('Apricot');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
+	});
+	async function renderOutside(props: Partial<ComponentProps<typeof Combobox>>) {
+		const outside = document.createElement('div');
+		document.body.append(outside);
+		onTestFinished(() => {
+			outside.remove();
+		});
+		const onchange = vi.fn();
+		const result = await render(Combobox, {
+			target: outside,
+			props: { label: 'Dessert', options: fruits, value: 'apricot', onchange, ...props }
+		});
+		const dessert = page.getByRole('combobox', { name: 'Dessert' });
+		const pickBlueberry = async () => {
+			await dessert.fill('blue');
+			await userEvent.keyboard('{ArrowDown}{Enter}');
+			onchange.mockClear();
+		};
+		return { ...result, dessert, onchange, pickBlueberry };
+	}
+
+	it('follows a form prop that changes after mount', async () => {
+		const { form, reset } = await setupInForm();
+		form.id = 'checkout';
+		const { dessert, onchange, rerender, pickBlueberry } = await renderOutside({
+			form: 'elsewhere'
+		});
+		await rerender({ form: 'checkout' });
+		await pickBlueberry();
+
+		await reset();
+		await afterReset();
+
+		await expect.element(dessert).toHaveValue('Apricot');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
+	});
+
+	it('restores its value when the form named by form is rendered after it', async () => {
+		const { dessert, onchange, pickBlueberry } = await renderOutside({ form: 'checkout' });
+		await pickBlueberry();
+		const { form, reset } = await setupInForm();
+		form.id = 'checkout';
+
+		await reset();
+		await afterReset();
+
+		await expect.element(dessert).toHaveValue('Apricot');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
+	});
+	it('ignores the reset of another form', async () => {
+		const { reset } = await setupInForm();
+		const { dessert, onchange, pickBlueberry } = await renderOutside({ form: 'elsewhere' });
+		await pickBlueberry();
+
+		await reset();
+		await afterReset();
+
+		await expect.element(dessert).toHaveValue('Blueberry');
+		expect(onchange).not.toHaveBeenCalled();
+	});
+	it('restores its value even when a reset handler on the form stops propagation', async () => {
+		const { form, input, onchange, reset } = await setupInForm({ value: 'apple' });
+		await input.fill('blue');
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		onchange.mockClear();
+		form.addEventListener('reset', (event) => {
+			event.stopPropagation();
+		});
+
+		await reset();
+		await afterReset();
+
+		await expect.element(input).toHaveValue('Apple');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('apple');
+	});
+	it('restores its value on reset inside a shadow root', async () => {
+		const host = document.createElement('div');
+		document.body.append(host);
+		onTestFinished(() => {
+			host.remove();
+		});
+		const form = document.createElement('form');
+		host.attachShadow({ mode: 'open' }).append(form);
+		const onchange = vi.fn();
+		await render(Combobox, {
+			target: form,
+			props: { label: 'Fruit', options: fruits, value: 'apple', onchange }
+		});
+		const input = page.getByRole('combobox', { name: 'Fruit' });
+		await input.fill('blue');
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		onchange.mockClear();
+
+		form.reset();
+		await afterReset();
+
+		await expect.element(input).toHaveValue('Apple');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('apple');
 	});
 });

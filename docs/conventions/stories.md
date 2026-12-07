@@ -7,7 +7,7 @@ Stories show states; [tests](testing.md) prove behavior. Keyboard paths, callbac
 ## Writing stories
 
 - Create stories with `preview.meta()`, titled `Components/<Name>` and tagged `autodocs`.
-- Put shared args on the meta, give callbacks `fn()`, and turn off controls for props the panel can't edit (arrays, functions).
+- Put shared args on the meta, give the component's own callback props `fn()` (not native event handlers it forwards), and turn off controls for props whose type includes arrays or functions.
 - Write one story per meaningful state or customization point: default, with value, disabled, each snippet, theming, and a stress case such as many options.
 - Set states through `args`. Use a `template` snippet when a story needs snippets or wrapper markup.
 

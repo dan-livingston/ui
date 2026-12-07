@@ -17,6 +17,14 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 - Declare tokens under `:where(:root)`, so any consumer rule overrides them regardless of specificity or load order.
 - Token names are public API: renaming one is a breaking change.
 
+## Specificity
+
+A consumer's styles beat a component's, whatever their specificity or load order, just as with tokens.
+
+- Wrap every selector in a component's `<style>` in `:where()` (`:where(input)`, `:where(.description, .error)`), and nested ones too (`&:where(:disabled)`, `&:where([aria-invalid='true'])`). Svelte scopes inside `:where()`, so every rule has specificity 0,0,0.
+- With every rule equal, source order decides: put state rules after the base rules they override.
+- [`src/tests/styles/specificity.spec.ts`](../../src/tests/styles/specificity.spec.ts) compiles each component and enforces this.
+
 ## Colors
 
 Write every color in `oklch()`, translucent ones included (`oklch(0% 0 0 / 0.12)`), and mix in OKLCH (`color-mix(in oklch, …)`). The keywords `transparent` and `currentColor` are fine as they are. OKLCH lightness is perceptually even, so themes can be built and checked for contrast by adjusting L alone. [`src/tests/styles/colors.spec.ts`](../../src/tests/styles/colors.spec.ts) enforces this.
