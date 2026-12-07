@@ -1,6 +1,6 @@
-export type PopupSide = 'top' | 'bottom' | 'left' | 'right';
+export type PopupSide = 'top' | 'bottom' | 'start' | 'end';
 export type PopupAlign = 'start' | 'center' | 'end';
-/** `exact` sizes the popup to the anchor's width; `min` lets it grow wider. */
+/** `exact` sizes the popup to the anchor's inline size; `min` lets it grow larger. */
 export type PopupWidth = 'exact' | 'min';
 
 export interface PopupPlacement {
@@ -12,8 +12,8 @@ export interface PopupPlacement {
 const sideAreas: Record<PopupSide, string> = {
 	top: 'block-start',
 	bottom: 'block-end',
-	left: 'inline-start',
-	right: 'inline-end'
+	start: 'inline-start',
+	end: 'inline-end'
 };
 
 const crossAxis = (side: PopupSide) => (side === 'top' || side === 'bottom' ? 'inline' : 'block');

@@ -458,7 +458,7 @@ describe('Combobox', () => {
 		}));
 		const { container, input } = await setup({
 			options: many,
-			style: '--combobox-max-height: 200rem'
+			style: '--combobox-max-block-size: 200rem'
 		});
 		container.style.paddingTop = '30vh';
 

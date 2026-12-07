@@ -281,7 +281,7 @@
 		position: relative;
 		display: inline-grid;
 		gap: var(--ui-space-1);
-		min-width: 16rem;
+		min-inline-size: 16rem;
 		color: var(--ui-color-fg);
 		font: inherit;
 	}
@@ -292,8 +292,9 @@
 
 	:where(input) {
 		box-sizing: border-box;
-		width: 100%;
-		padding: var(--ui-space-2) var(--ui-space-8) var(--ui-space-2) var(--ui-space-3);
+		inline-size: 100%;
+		padding-block: var(--ui-space-2);
+		padding-inline: var(--ui-space-3) var(--ui-space-8);
 		border: var(--ui-border-width) solid var(--ui-color-border);
 		border-radius: var(--ui-radius-md);
 		background: var(--ui-color-bg);
@@ -329,11 +330,11 @@
 
 	:where(.chevron) {
 		position: absolute;
-		top: 50%;
-		right: var(--ui-space-3);
-		width: var(--ui-icon-size);
-		height: var(--ui-icon-size);
-		translate: 0 -50%;
+		inset-block: 0;
+		inset-inline-end: var(--ui-space-3);
+		inline-size: var(--ui-icon-size);
+		block-size: var(--ui-icon-size);
+		margin-block: auto;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.5;
@@ -350,8 +351,8 @@
 
 	:where(ul) {
 		/* 100% is the space beside the input that the popup's position leaves it. */
-		max-height: min(var(--combobox-max-height, 15rem), 100%);
-		overflow-y: auto;
+		max-block-size: min(var(--combobox-max-block-size, 15rem), 100%);
+		overflow: auto;
 		padding: var(--ui-space-1);
 		list-style: none;
 	}
@@ -377,6 +378,7 @@
 	}
 
 	:where(.empty) {
-		padding: var(--ui-space-2) var(--ui-space-3);
+		padding-block: var(--ui-space-2);
+		padding-inline: var(--ui-space-3);
 	}
 </style>

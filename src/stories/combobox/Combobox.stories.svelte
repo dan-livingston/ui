@@ -102,7 +102,7 @@
 	args={{ description: 'Pick the fruit for your smoothie.', error: 'Choose a fruit.' }}
 />
 
-<Story name="Full width" args={{ style: 'display: grid; width: 100%' }} />
+<Story name="Full width" args={{ style: 'display: grid; inline-size: 100%' }} />
 
 <Story name="Required" args={{ label: 'Fruit (required)', required: true }} />
 
@@ -192,14 +192,14 @@
 	}
 
 	.clipped {
-		height: 5rem;
+		block-size: 5rem;
 		overflow: hidden;
 	}
 
 	.bottom {
 		display: grid;
 		align-content: end;
-		height: calc(100vh - 2rem);
+		block-size: calc(100vh - 2rem);
 	}
 
 	/* A subtree theme: tokens overridden on a wrapper apply to every component inside it. */
@@ -214,7 +214,8 @@
 		--ui-radius-md: 12px;
 		--ui-radius-sm: 8px;
 
-		padding: 1.5rem 1.5rem 18rem;
+		padding: 1.5rem;
+		padding-block-end: 18rem;
 		background: oklch(18.7% 0.006 271);
 		color-scheme: dark;
 	}

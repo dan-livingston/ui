@@ -9,12 +9,12 @@ describe('positionArea', () => {
 		['top', 'start', 'block-start span-inline-end'],
 		['top', 'center', 'block-start center'],
 		['top', 'end', 'block-start span-inline-start'],
-		['right', 'start', 'inline-end span-block-end'],
-		['right', 'center', 'inline-end center'],
-		['right', 'end', 'inline-end span-block-start'],
-		['left', 'start', 'inline-start span-block-end'],
-		['left', 'center', 'inline-start center'],
-		['left', 'end', 'inline-start span-block-start']
+		['end', 'start', 'inline-end span-block-end'],
+		['end', 'center', 'inline-end center'],
+		['end', 'end', 'inline-end span-block-start'],
+		['start', 'start', 'inline-start span-block-end'],
+		['start', 'center', 'inline-start center'],
+		['start', 'end', 'inline-start span-block-start']
 	] as const)('puts a %s popup aligned to the %s at %s', (side, align, area) => {
 		expect(positionArea(side, align)).toBe(area);
 	});

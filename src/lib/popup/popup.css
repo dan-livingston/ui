@@ -37,7 +37,7 @@
 	position-try-fallbacks: flip-block;
 }
 
-:where([data-ui-popup-side='left'], [data-ui-popup-side='right']) {
+:where([data-ui-popup-side='start'], [data-ui-popup-side='end']) {
 	position-try-fallbacks: flip-inline;
 }
 
@@ -49,18 +49,18 @@
 	margin-block-start: var(--ui-space-1);
 }
 
-:where([data-ui-popup-side='left']) {
+:where([data-ui-popup-side='start']) {
 	margin-inline-end: var(--ui-space-1);
 }
 
-:where([data-ui-popup-side='right']) {
+:where([data-ui-popup-side='end']) {
 	margin-inline-start: var(--ui-space-1);
 }
 
 :where([data-ui-popup-width='exact']) {
-	width: anchor-size(width);
+	inline-size: anchor-size(inline);
 }
 
 :where([data-ui-popup-width='min']) {
-	min-width: anchor-size(width);
+	min-inline-size: anchor-size(inline);
 }

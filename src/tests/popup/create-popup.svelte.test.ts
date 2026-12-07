@@ -44,8 +44,8 @@ describe('createPopup', () => {
 	it.each([
 		['bottom', ({ anchor, popup }: Rects) => popup.top - anchor.bottom],
 		['top', ({ anchor, popup }: Rects) => anchor.top - popup.bottom],
-		['right', ({ anchor, popup }: Rects) => popup.left - anchor.right],
-		['left', ({ anchor, popup }: Rects) => anchor.left - popup.right]
+		['end', ({ anchor, popup }: Rects) => popup.left - anchor.right],
+		['start', ({ anchor, popup }: Rects) => anchor.left - popup.right]
 	] as const)('places the popup on the %s side, a small gap away', async (side, distance) => {
 		const { rects } = await setup({ side });
 
@@ -75,7 +75,7 @@ describe('createPopup', () => {
 		['end', ({ anchor, popup }: Rects) => [popup.bottom, anchor.bottom]]
 	] as const)('aligns a popup beside the anchor to its %s', async (align, edges) => {
 		const { rects } = await setup({
-			side: 'right',
+			side: 'end',
 			align,
 			children: textSnippet('Popup<br>Popup<br>Popup<br>Popup')
 		});
@@ -98,14 +98,14 @@ describe('createPopup', () => {
 			({ anchor, popup }: Rects) => popup.top - anchor.bottom
 		],
 		[
-			'right',
-			'left',
+			'end',
+			'start',
 			'padding: 40vh 0 0 calc(100vw - 9rem)',
 			({ anchor, popup }: Rects) => anchor.left - popup.right
 		],
 		[
-			'left',
-			'right',
+			'start',
+			'end',
 			'padding: 40vh 0 0 0.5rem',
 			({ anchor, popup }: Rects) => popup.left - anchor.right
 		]
