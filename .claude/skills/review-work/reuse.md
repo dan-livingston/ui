@@ -10,7 +10,7 @@ You're done when every item from step 1 has been searched for, and every duplica
 
 Report in the format of [report.md](report.md), citing both the new code and what it duplicates or could reuse:
 
-- Reimplementing something `src/lib` or a dependency already provides is `should-fix`.
+- Reimplementing something `src/lib`, `src/tests/fixtures/` or a dependency already provides is `should-fix`.
 - Extraction is `should-fix` at three or more copies, or when the copies have drifted apart. Two copies that still agree stay unreported.
 - Where the extracted code's home isn't clear, for example because it would become public API in `src/lib/index.ts`, report a `question`. Shared test helpers go in `src/tests/fixtures/`.
 - Nothing you find is `must-fix`.
