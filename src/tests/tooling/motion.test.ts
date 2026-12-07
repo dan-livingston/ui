@@ -42,11 +42,11 @@ function scriptedMotion(file: string, source: string): string[] {
 	return found;
 }
 
-const files = globSync('src/lib/**/*.{css,svelte}');
-const scripts = globSync('src/lib/**/*.{svelte,ts}');
+const files = globSync('src/{lib,stories}/**/*.{css,svelte}');
+const scripts = globSync('src/{lib,stories}/**/*.{svelte,ts}');
 
 describe('motion', () => {
-	it('finds components and stylesheets to check', () => {
+	it('finds files to check', () => {
 		expect(files.length).toBeGreaterThan(0);
 	});
 
