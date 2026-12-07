@@ -9,6 +9,9 @@
 		"!dist/**/*.test.*"
 	],
 	"type": "module",
+	"browserslist": [
+		"baseline newly available"
+	],
 	"sideEffects": [
 		"**/*.css"
 	],

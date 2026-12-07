@@ -136,6 +136,22 @@
 	{/snippet}
 </Story>
 
+<Story name="Inside a clipped container" play={(context) => openList(context)}>
+	{#snippet template(args)}
+		<div class="clipped">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story name="Near the bottom of the viewport" play={(context) => openList(context)}>
+	{#snippet template(args)}
+		<div class="bottom">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
 <Story name="Themed" play={(context) => openList(context)}>
 	{#snippet template(args)}
 		<div class="dark">
@@ -170,6 +186,17 @@
 
 	small {
 		opacity: 0.7;
+	}
+
+	.clipped {
+		height: 5rem;
+		overflow: hidden;
+	}
+
+	.bottom {
+		display: grid;
+		align-content: end;
+		height: calc(100vh - 2rem);
 	}
 
 	/* A subtree theme: tokens overridden on a wrapper apply to every component inside it. */

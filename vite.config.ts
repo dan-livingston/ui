@@ -45,12 +45,19 @@ export default defineConfig({
 		projects: [
 			{
 				extends: './vite.config.ts',
+				// Over `localhost`, Firefox intermittently failed to reach the test server (NS_ERROR_CONNECTION_REFUSED).
+				server: { host: '127.0.0.1' },
 				test: {
 					name: 'client',
 					browser: {
 						enabled: true,
 						provider: playwright(),
-						instances: [{ browser: 'chromium', headless: true }]
+						// Every engine in the browser target, since anchor positioning differs most between them.
+						instances: [
+							{ browser: 'chromium', headless: true },
+							{ browser: 'firefox', headless: true },
+							{ browser: 'webkit', headless: true }
+						]
 					},
 					include: ['src/**/*.svelte.test.{js,ts}'],
 					exclude: ['src/lib/server/**']

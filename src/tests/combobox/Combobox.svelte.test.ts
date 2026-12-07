@@ -3,6 +3,8 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
+import { isOnTop } from '../fixtures/on-top.js';
+import { textSnippet } from '../fixtures/text-snippet.js';
 
 const fruits: ComboboxOption[] = [
 	{ value: 'apple', label: 'Apple' },
@@ -13,9 +15,9 @@ const fruits: ComboboxOption[] = [
 
 async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 	const onchange = vi.fn();
-	await render(Combobox, { label: 'Fruit', options: fruits, onchange, ...props });
+	const result = await render(Combobox, { label: 'Fruit', options: fruits, onchange, ...props });
 	const input = page.getByRole('combobox', { name: 'Fruit' });
-	return { input, onchange };
+	return { ...result, input, onchange };
 }
 
 const optionNames = () =>
@@ -406,6 +408,121 @@ describe('Combobox', () => {
 		const error = page.getByText('Choose a fruit.').element().getBoundingClientRect();
 		expect(listbox.top).toBeGreaterThanOrEqual(field.bottom);
 		expect(listbox.top).toBeLessThan(error.bottom);
+	});
+
+	it('shows the whole list inside a container that clips its overflow', async () => {
+		const { container, input } = await setup();
+		container.style.cssText = 'height: 5rem; overflow: hidden';
+
+		await input.click();
+
+		expect(isOnTop(page.getByRole('option', { name: 'Blueberry' }).element())).toBe(true);
+	});
+
+	it('opens the list above the input near the bottom of the viewport', async () => {
+		const { container, input } = await setup();
+		container.style.paddingTop = 'calc(100vh - 8rem)';
+
+		await input.click();
+
+		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
+		expect(listbox.bottom).toBeLessThanOrEqual(input.element().getBoundingClientRect().top);
+		expect(listbox.top).toBeGreaterThanOrEqual(0);
+	});
+
+	it('keeps a list that fits below the input there, despite more room above', async () => {
+		const { container, input } = await setup();
+		container.style.paddingTop = '60vh';
+
+		await input.click();
+
+		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
+		expect(listbox.top).toBeGreaterThanOrEqual(input.element().getBoundingClientRect().bottom);
+	});
+
+	it('shrinks a list too tall for either side to fit below the input', async () => {
+		const many = Array.from({ length: 200 }, (_, index) => ({
+			value: `${index}`,
+			label: `Option ${index}`
+		}));
+		const { container, input } = await setup({
+			options: many,
+			style: '--combobox-max-height: 200rem'
+		});
+		container.style.paddingTop = '30vh';
+
+		await input.click();
+
+		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
+		expect(listbox.top).toBeGreaterThanOrEqual(input.element().getBoundingClientRect().bottom);
+		expect(listbox.bottom).toBeLessThanOrEqual(window.innerHeight);
+	});
+
+	it('matches the width of the field, chevron included, even with a longer label', async () => {
+		const long = { value: 'long', label: 'Very long fruit name '.repeat(10) };
+		const { input } = await setup({ options: [...fruits, long], style: 'width: 16rem' });
+
+		await input.click();
+
+		const field = input.element().getBoundingClientRect();
+		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
+		expect([listbox.left, listbox.width]).toEqual([field.left, field.width]);
+	});
+
+	it('shows the empty state below the input, at its width, past a clipping container', async () => {
+		const { container, input } = await setup({ empty: textSnippet('No match') });
+		container.style.cssText = 'height: 5rem; overflow: hidden';
+
+		await input.fill('kiwi');
+
+		const text = page.getByText('No match').element();
+		const field = input.element().getBoundingClientRect();
+		const message = page.getByRole('status').element().firstElementChild!.getBoundingClientRect();
+		expect(message.top).toBeGreaterThanOrEqual(field.bottom);
+		expect([message.left, message.width]).toEqual([field.left, field.width]);
+		expect(isOnTop(text)).toBe(true);
+	});
+
+	it('opens each list under its own field when there are two', async () => {
+		const { input } = await setup();
+		const { container } = await render(Combobox, { label: 'Dessert', options: fruits });
+		container.style.paddingLeft = '20rem';
+
+		await input.click();
+
+		const field = input.element().getBoundingClientRect();
+		const listbox = page.getByRole('listbox', { name: 'Fruit' }).element().getBoundingClientRect();
+		expect(listbox.left).toBeCloseTo(field.left);
+		expect(listbox.top).toBeGreaterThanOrEqual(field.bottom);
+	});
+
+	it('shows the list only while expanded', async () => {
+		const { input } = await setup({ empty: textSnippet('No match') });
+		const listbox = page.getByRole('listbox', { includeHidden: true });
+		await expect.element(listbox).not.toBeVisible();
+
+		await input.click();
+		await expect.element(listbox).toBeVisible();
+
+		await userEvent.keyboard('{Escape}');
+		await expect.element(listbox).not.toBeVisible();
+
+		await input.fill('kiwi');
+		await expect.element(page.getByText('No match')).toBeVisible();
+		await expect.element(listbox).not.toBeVisible();
+	});
+
+	it('closes without errors when taken off the page while open', async () => {
+		const onerror = vi.fn();
+		window.addEventListener('error', onerror);
+		onTestFinished(() => window.removeEventListener('error', onerror));
+		const { container, input } = await setup();
+		await input.click();
+
+		container.remove();
+		await new Promise((resolve) => setTimeout(resolve));
+
+		expect(onerror).not.toHaveBeenCalled();
 	});
 
 	it('styles itself with the design tokens, which consumers can override', async () => {

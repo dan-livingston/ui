@@ -1,6 +1,6 @@
 # Tests
 
-`*.svelte.test.ts` files run in Chromium through `vitest-browser-svelte`; plain `*.test.ts` files run in Node. Stories run as tests too: see [stories.md](stories.md). Tests that enforce a convention or check tooling config across the repo go in `src/tests/tooling/`.
+`*.svelte.test.ts` files run in Chromium, Firefox and WebKit through `vitest-browser-svelte`; plain `*.test.ts` files run in Node. Stories run as tests too: see [stories.md](stories.md). Tests that enforce a convention or check tooling config across the repo go in `src/tests/tooling/`.
 
 - Query by role, adding the accessible name when the role alone matches more than one element (`getByRole('combobox', { name: 'Fruit' })`).
 - Assert what users and assistive technology perceive: text, `value`, focus, ARIA state (`aria-expanded`, `aria-selected`, `aria-activedescendant`), and, for theming, the computed style that shows a token override took effect.

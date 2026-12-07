@@ -23,7 +23,16 @@ src/stories/combobox/Combobox.stories.svelte  stories
 
 - Name components `PascalCase.svelte` and modules `kebab-case.ts`, in a folder named after the component in kebab-case.
 - `src/lib/index.ts` is the public API. Anything it doesn't export is internal.
+- A module that components share but the library doesn't export is a plain folder in `src/lib` too, mirrored in `src/tests` (`src/lib/popup`, used by the combobox).
 - Tests and stories go in the mirrored folders under `src/tests` and `src/stories`: `svelte-package` publishes everything in `src/lib`. Shared test fixtures go in `src/tests/fixtures/`, and tests that check the whole repo rather than one component go in `src/tests/tooling/` (see [testing.md](testing.md)).
+
+## Browser support
+
+The library targets [Baseline newly available](https://web.dev/baseline): the current Chrome, Edge, Firefox and Safari, recorded as `browserslist` in `package.json`. Use any web platform feature in that set without a fallback; component tests run in Chromium, Firefox and WebKit to prove it.
+
+## Popups
+
+Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and its open state.
 
 ## Reuse
 

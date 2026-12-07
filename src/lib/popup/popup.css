@@ -1,0 +1,66 @@
+/*
+	Positioning for popups made with createPopup(). The attributes and custom properties come from
+	create-popup.ts; every selector is wrapped in :where() so consumer rules win.
+*/
+
+/*
+	Undo the browser's [popover] look. Components style these same properties, and their rules
+	have the same zero specificity, so the reset sits in a layer to lose whatever the load order.
+*/
+@layer ui-popup-reset {
+	:where([data-ui-popup]) {
+		inset: auto;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+	}
+}
+
+:where([data-ui-popup-anchor]) {
+	anchor-name: var(--ui-popup-anchor-name);
+}
+
+:where([data-ui-popup]) {
+	position-anchor: var(--ui-popup-anchor);
+	position-area: var(--ui-popup-area);
+	/*
+		With position-area, current engines already behave as if these were set: inset and margin
+		are undone above and here so the browser's [popover] defaults can never centre the popup,
+		and anchors-visible is the initial value. They state the contract rather than change it.
+	*/
+	position-visibility: anchors-visible;
+	margin: 0;
+}
+
+:where([data-ui-popup-side='top'], [data-ui-popup-side='bottom']) {
+	position-try-fallbacks: flip-block;
+}
+
+:where([data-ui-popup-side='left'], [data-ui-popup-side='right']) {
+	position-try-fallbacks: flip-inline;
+}
+
+:where([data-ui-popup-side='top']) {
+	margin-block-end: var(--ui-space-1);
+}
+
+:where([data-ui-popup-side='bottom']) {
+	margin-block-start: var(--ui-space-1);
+}
+
+:where([data-ui-popup-side='left']) {
+	margin-inline-end: var(--ui-space-1);
+}
+
+:where([data-ui-popup-side='right']) {
+	margin-inline-start: var(--ui-space-1);
+}
+
+:where([data-ui-popup-width='exact']) {
+	width: anchor-size(width);
+}
+
+:where([data-ui-popup-width='min']) {
+	min-width: anchor-size(width);
+}

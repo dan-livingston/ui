@@ -6,6 +6,7 @@
 	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
+	import { createPopup } from '../popup/create-popup.js';
 	import {
 		labelContains,
 		nextEnabledIndex,
@@ -45,6 +46,7 @@
 	const descriptionId = `${id}-description`;
 	const errorId = `${id}-error`;
 	const optionId = (index: number) => `${id}-option-${index}`;
+	const popup = createPopup(id);
 	const initialValue = untrack(() => value);
 
 	let inputId = $derived(idProp ?? `${id}-input`);
@@ -198,7 +200,7 @@
 		<p id={descriptionId} class="description">{description}</p>
 	{/if}
 
-	<div class="control">
+	<div class="control" {...popup.anchor}>
 		<input
 			{...rest}
 			bind:this={ref}
@@ -233,7 +235,7 @@
 			id={listboxId}
 			role="listbox"
 			aria-label={label}
-			hidden={!expanded}
+			{...popup.target({ open: expanded, matchWidth: 'exact' })}
 			onmousedown={(event) => event.preventDefault()}
 		>
 			{#each visibleOptions as option, index (option.value)}
@@ -261,7 +263,9 @@
 			<!-- The live region stays mounted so screen readers announce the message when it appears inside. -->
 			<div role="status">
 				{#if open && visibleOptions.length === 0}
-					<div class="empty">{@render empty(query)}</div>
+					<div class="empty" {...popup.target({ open: true, matchWidth: 'exact' })}>
+						{@render empty(query)}
+					</div>
 				{/if}
 			</div>
 		{/if}
@@ -337,13 +341,7 @@
 	}
 
 	:where(ul, .empty) {
-		position: absolute;
-		top: 100%;
-		right: 0;
-		left: 0;
-		z-index: var(--ui-z-popover);
 		box-sizing: border-box;
-		margin: var(--ui-space-1) 0 0;
 		border: var(--ui-border-width) solid var(--ui-color-border);
 		border-radius: var(--ui-radius-md);
 		background: var(--ui-color-bg);
@@ -351,14 +349,11 @@
 	}
 
 	:where(ul) {
-		max-height: var(--combobox-max-height, 15rem);
+		/* 100% is the space beside the input that the popup's position leaves it. */
+		max-height: min(var(--combobox-max-height, 15rem), 100%);
 		overflow-y: auto;
 		padding: var(--ui-space-1);
 		list-style: none;
-
-		&:where([hidden]) {
-			display: none;
-		}
 	}
 
 	:where(li) {

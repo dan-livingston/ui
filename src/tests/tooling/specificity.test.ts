@@ -35,10 +35,17 @@ function selectorsOf(css: string): string[] {
 }
 
 const components = globSync('src/lib/**/*.svelte');
+const stylesheets = globSync('src/lib/**/*.css');
 
-describe('component styles', () => {
-	it('finds components to check', () => {
+const specificOnes = (css: string) =>
+	selectorsOf(css).filter((selector) =>
+		Specificity.calculate(selector).some((specificity) => specificity.toString() !== '(0,0,0)')
+	);
+
+describe('library styles', () => {
+	it('finds components and stylesheets to check', () => {
 		expect(components.length).toBeGreaterThan(0);
+		expect(stylesheets.length).toBeGreaterThan(0);
 	});
 
 	it('resolves nested selectors against their parent', () => {
@@ -57,11 +64,15 @@ describe('component styles', () => {
 
 	it.each(components)('%s styles with zero specificity, so consumer rules win', (file) => {
 		const { css } = compile(readFileSync(file, 'utf8'), { filename: file, css: 'external' });
-		const selectors = selectorsOf(css?.code ?? '');
 
-		const specific = selectors.filter((selector) =>
-			Specificity.calculate(selector).some((specificity) => specificity.toString() !== '(0,0,0)')
-		);
-		expect(specific).toEqual([]);
+		expect(specificOnes(css?.code ?? '')).toEqual([]);
+	});
+
+	it.each(stylesheets)('%s styles with zero specificity, so consumer rules win', (file) => {
+		expect(specificOnes(readFileSync(file, 'utf8'))).toEqual([]);
+	});
+
+	it('checks selectors inside at-rules such as @layer', () => {
+		expect(specificOnes('@layer x { :where(a) {} b {} }')).toEqual(['b']);
 	});
 });

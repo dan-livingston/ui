@@ -8,9 +8,14 @@ Requires [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install
+pnpm exec playwright install chromium firefox webkit   # browsers for the component tests
 pnpm storybook   # component workbench on http://localhost:6006
 pnpm dev         # SvelteKit preview app
 ```
+
+## Browser support
+
+The library targets [Baseline newly available](https://web.dev/baseline): the current versions of Chrome, Edge, Firefox and Safari. Popups use the Popover API and CSS anchor positioning, which older browsers lack.
 
 ## Project layout
 
@@ -37,7 +42,7 @@ Outside `src/lib`, import library code through the `#lib` subpath alias (`#lib`,
 | `pnpm build`           | Build the preview app and package the library into `dist/`. |
 | `pnpm build-storybook` | Build a static Storybook.                                   |
 
-Component tests (`*.svelte.test.ts`) run in a real browser through Playwright; plain `*.test.ts` files run in Node. Every story also runs as a test: it must render, pass its `play` function, and pass the accessibility checks.
+Component tests (`*.svelte.test.ts`) run in Chromium, Firefox and WebKit through Playwright; plain `*.test.ts` files run in Node. Every story also runs as a test: it must render, pass its `play` function, and pass the accessibility checks.
 
 ## Contributing
 

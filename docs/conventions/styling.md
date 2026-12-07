@@ -11,7 +11,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 
 ## Defining tokens
 
-- Name tokens `--ui-<category>-<name>`. Categories: `color`, `space` (a numbered scale where 1 = 0.25rem), `radius`, and single-purpose names (`--ui-focus-ring-width`, `--ui-z-popover`).
+- Name tokens `--ui-<category>-<name>`. Categories: `color`, `space` (a numbered scale where 1 = 0.25rem), `radius`, and single-purpose names (`--ui-focus-ring-width`, `--ui-shadow-popover`).
 - Add a token once a second component needs the value. Keep a token that one component uses while others plausibly will (a spacing step, a radius). Keep spacing on the scale; an off-scale value needs a reason.
 - Give tokens literal values. A `var()` inside a custom property is resolved where it's declared, so a token derived from another at `:root` wouldn't follow an override of its source further down the tree.
 - Declare tokens under `:where(:root)`, so any consumer rule overrides them regardless of specificity or load order.
@@ -23,7 +23,8 @@ A consumer's styles beat a component's, whatever their specificity or load order
 
 - Wrap every selector in a component's `<style>` in `:where()` (`:where(input)`, `:where(.description, .error)`), and nested ones too (`&:where(:disabled)`, `&:where([aria-invalid='true'])`). Svelte scopes inside `:where()`, so every rule has specificity 0,0,0.
 - With every rule equal, source order decides: put state rules after the base rules they override.
-- [`src/tests/tooling/specificity.test.ts`](../../src/tests/tooling/specificity.test.ts) compiles each component and enforces this.
+- The same goes for a stylesheet in `src/lib` (`popup.css`): wrap every selector in `:where()`.
+- [`src/tests/tooling/specificity.test.ts`](../../src/tests/tooling/specificity.test.ts) compiles each component, reads each stylesheet, and enforces this.
 
 ## Colors
 
