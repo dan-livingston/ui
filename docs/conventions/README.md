@@ -30,6 +30,8 @@ src/stories/combobox/Combobox.stories.svelte  stories
 
 The library targets [Baseline newly available](https://web.dev/baseline): the current Chrome, Edge, Firefox and Safari, recorded as `browserslist` in `package.json`. Use any web platform feature in that set without a fallback; component tests run in Chromium, Firefox and WebKit to prove it.
 
+A feature outside the set is allowed as a progressive enhancement, when the experience without it is acceptable. Limit its test to the engines that support it (`it.runIf(server.browser === 'chromium')`), with a comment saying why, as the popup's `position-visibility` test does.
+
 ## Popups
 
 Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and its open state.

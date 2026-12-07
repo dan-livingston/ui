@@ -20,7 +20,7 @@ export function createPopup(id: string) {
 	const name = anchorName(id);
 
 	return {
-		anchor: { 'data-ui-popup-anchor': '', style: `--ui-popup-anchor-name: ${name}` },
+		anchor: { 'data-ui-popup-anchor': '', style: `--popup-anchor-name: ${name}` },
 
 		target({ open, side = 'bottom', align = 'start', matchWidth }: PopupTargetOptions) {
 			const toggle: Attachment<HTMLElement> = (node) => {
@@ -33,7 +33,7 @@ export function createPopup(id: string) {
 				'data-ui-popup': '',
 				'data-ui-popup-side': side,
 				'data-ui-popup-width': matchWidth,
-				style: `--ui-popup-anchor: ${name}; --ui-popup-area: ${positionArea(side, align)}`,
+				style: `--popup-anchor: ${name}; --popup-area: ${positionArea(side, align)}`,
 				[createAttachmentKey()]: toggle
 			};
 		}

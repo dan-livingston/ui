@@ -18,12 +18,12 @@
 }
 
 :where([data-ui-popup-anchor]) {
-	anchor-name: var(--ui-popup-anchor-name);
+	anchor-name: var(--popup-anchor-name);
 }
 
 :where([data-ui-popup]) {
-	position-anchor: var(--ui-popup-anchor);
-	position-area: var(--ui-popup-area);
+	position-anchor: var(--popup-anchor);
+	position-area: var(--popup-area);
 	/*
 		With position-area, current engines already behave as if these were set: inset and margin
 		are undone above and here so the browser's [popover] defaults can never centre the popup,

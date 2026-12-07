@@ -8,6 +8,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 - Import `../styles/tokens.css` in each component's `<script>`, so tokens load with whichever components an app uses.
 - Derive values inside the component (`color-mix(in oklch, var(--ui-color-accent) 15%, transparent)`).
 - Expose a component-specific property (`--<component>-*`) only for a knob no token covers, such as `--combobox-max-height`, and give it a fallback.
+- A property that library code sets inline to pass a value to its own stylesheet (`--popup-area`, set by `createPopup`) is internal, not a knob: name it `--<module>-*`, never `--ui-*`, and give it no fallback. It isn't public API.
 
 ## Defining tokens
 
@@ -19,7 +20,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 
 ## Specificity
 
-A consumer's styles beat a component's, whatever their specificity or load order, just as with tokens.
+A consumer's styles beat a component's, whatever their specificity or load order, just as with tokens. The guarantee covers consumer CSS outside cascade layers: unlayered rules, the library's included, beat every layered rule, so a consumer who puts their styles in layers can lose to the library.
 
 - Wrap every selector in a component's `<style>` in `:where()` (`:where(input)`, `:where(.description, .error)`), and nested ones too (`&:where(:disabled)`, `&:where([aria-invalid='true'])`). Svelte scopes inside `:where()`, so every rule has specificity 0,0,0.
 - With every rule equal, source order decides: put state rules after the base rules they override.

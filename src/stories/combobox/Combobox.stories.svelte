@@ -61,7 +61,10 @@
 			options: { control: false },
 			filter: { control: false },
 			ref: { control: false },
-			class: { control: false }
+			class: { control: false },
+			option: { control: false },
+			empty: { control: false },
+			onchange: { control: false }
 		}
 	});
 </script>
