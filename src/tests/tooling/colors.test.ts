@@ -1,5 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { declarationsOf, onlyWhen } from '../fixtures/css.js';
 
 const nonOklchColor =
 	/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab)\(|color-mix\(in (?!oklch\b)/gi;
@@ -7,17 +8,35 @@ const nonOklchColor =
 // CSS named colors. `transparent` and `currentColor` are keywords the conventions allow.
 const namedColors =
 	'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen';
-const namedColor = new RegExp(
-	`(?<![\\w.#-])(?:${namedColors.replaceAll(' ', '|')})(?![\\w-])`,
-	'gi'
-);
+// CSS system colors, which the conventions allow only inside `@media (forced-colors: active)`.
+const systemColors =
+	'AccentColor AccentColorText ActiveText ButtonBorder ButtonFace ButtonText Canvas CanvasText Field FieldText GrayText Highlight HighlightText LinkText Mark MarkText SelectedItem SelectedItemText VisitedText';
+
+/** Matches any of the space-separated `keywords` as a whole CSS word, not part of a name like `--ui-color-red`. */
+const keyword = (keywords: string) =>
+	new RegExp(`(?<![\\w.#-])(?:${keywords.replaceAll(' ', '|')})(?![\\w-])`, 'gi');
+const namedColor = keyword(namedColors);
+const systemColor = keyword(systemColors);
 
 /** The CSS in a file: all of a `.css` file, or a `.svelte` file's `<style>` blocks and `--custom-property="…"` attributes, leaving script and text, where color names are just words. */
-function cssOf(file: string, source: string): string {
-	if (file.endsWith('.css')) return source;
-	return [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>|\s--[\w-]+="([^"]*)"/g)]
-		.map((match) => match[1] ?? match[2])
-		.join('\n');
+function cssOf(file: string, source: string): { stylesheets: string[]; attributes: string[] } {
+	if (file.endsWith('.css')) return { stylesheets: [source], attributes: [] };
+	return {
+		stylesheets: [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]),
+		attributes: [...source.matchAll(/\s--[\w-]+="([^"]*)"/g)].map((match) => match[1])
+	};
+}
+
+/** System colors in `css` outside a forced-colors query, and in `attributes`, which no query can hold. */
+function strayedSystemColors({ stylesheets, attributes }: ReturnType<typeof cssOf>): string[] {
+	const values = [
+		...stylesheets
+			.flatMap(declarationsOf)
+			.filter((declaration) => !onlyWhen(declaration, 'forced-colors', 'active'))
+			.map(({ value }) => value),
+		...attributes
+	];
+	return values.flatMap((value) => value.match(systemColor) ?? []);
 }
 
 const files = globSync('src/{lib,stories}/**/*.{css,svelte}');
@@ -30,6 +49,24 @@ describe('colors', () => {
 	it.each(files)('%s defines colors only in oklch', (file) => {
 		const source = readFileSync(file, 'utf8');
 		expect(source.match(nonOklchColor)).toBeNull();
-		expect(cssOf(file, source).match(namedColor)).toBeNull();
+		const css = cssOf(file, source);
+		expect([...css.stylesheets, ...css.attributes].join('\n').match(namedColor)).toBeNull();
+		expect(strayedSystemColors(css)).toEqual([]);
+	});
+
+	it('flags system colors outside a forced-colors query', () => {
+		expect(
+			strayedSystemColors({
+				stylesheets: [
+					`a { color: CanvasText; outline-color: highlight; border-color: var(--ui-highlight) }
+					@media (forced-colors: active) { a { background: Highlight; & b { color: GrayText } } }
+					a { @media (forced-colors: active) { color: HighlightText } }
+					@media (forced-colors: none) { a { color: Canvas } }
+					@media not (forced-colors: active) { a { color: GrayText } }
+					@media (forced-colors: active), print { a { color: Mark } }`
+				],
+				attributes: ['Field']
+			})
+		).toEqual(['CanvasText', 'highlight', 'Canvas', 'GrayText', 'Mark', 'Field']);
 	});
 });

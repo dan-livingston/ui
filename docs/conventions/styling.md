@@ -29,7 +29,22 @@ A consumer's styles beat a component's, whatever their specificity or load order
 
 ## Colors
 
-Write every color in `oklch()`, translucent ones included (`oklch(0% 0 0 / 0.12)`), and mix in OKLCH (`color-mix(in oklch, …)`). The keywords `transparent` and `currentColor` are fine as they are. OKLCH lightness is perceptually even, so themes can be built and checked for contrast by adjusting L alone. [`src/tests/tooling/colors.test.ts`](../../src/tests/tooling/colors.test.ts) enforces this.
+Write every color in `oklch()`, translucent ones included (`oklch(0% 0 0 / 0.12)`), and mix in OKLCH (`color-mix(in oklch, …)`). The keywords `transparent` and `currentColor` are fine as they are, and system colors (`Highlight`, `CanvasText`) are fine inside `@media (forced-colors: active)`, but nowhere else: outside forced colors they ignore the tokens, so a theme can't reach them. OKLCH lightness is perceptually even, so themes can be built and checked for contrast by adjusting L alone. [`src/tests/tooling/colors.test.ts`](../../src/tests/tooling/colors.test.ts) enforces this.
+
+## Forced colors
+
+In forced colors mode (Windows High Contrast), the browser replaces the page's colors with a small user-chosen palette: backgrounds become `Canvas` and text and borders `CanvasText`, so a state shown only by a color or a background vanishes. axe doesn't catch this.
+
+- Every state (active, selected, invalid, disabled) must stay visible under forced colors. Text, outlines, border widths, icons and opacity survive; colors and backgrounds don't. The combobox's invalid state needs nothing more, since its error message always shows with it.
+- A state shown only by a color or a background is restated inside `@media (forced-colors: active)`, nested in the state's rule, with the system colors a native control uses for it: `Highlight` and `HighlightText` for the active option, `SelectedItem` and `SelectedItemText` for a selected item such as a checked box, `GrayText` for disabled text. Where no native control has one, draw an outline or border instead.
+- The browser keeps system colors an author sets, so `forced-color-adjust: none` isn't needed for them. Avoid it: it's inherited, so it would also stop the content inside, such as a snippet's, from adapting.
+- Test each such state with forced colors emulated (see [testing.md](testing.md)), as [the combobox's active option is](../../src/tests/combobox/Combobox.svelte.test.ts).
+
+## Motion
+
+Put every `transition`, `animation` and `scroll-behavior: smooth` inside `@media (prefers-reduced-motion: no-preference)`, fades included, so nothing moves for a user who asked for reduced motion, and a forgotten query means no motion rather than unwanted motion. Setting them to `none` is fine anywhere.
+
+Move things only with CSS, where that query reaches. Svelte's `transition:`, `in:`, `out:` and `animate:` directives, `svelte/motion`, `element.animate()` and `behavior: 'smooth'` in script all run whatever the user asked for. [`src/tests/tooling/motion.test.ts`](../../src/tests/tooling/motion.test.ts) enforces this.
 
 ## Theming
 

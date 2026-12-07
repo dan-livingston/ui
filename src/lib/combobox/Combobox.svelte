@@ -363,6 +363,11 @@
 
 		&:where(.active) {
 			background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
+
+			@media (forced-colors: active) {
+				background: Highlight;
+				color: HighlightText;
+			}
 		}
 
 		&:where([aria-disabled='true']) {

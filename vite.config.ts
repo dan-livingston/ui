@@ -13,6 +13,7 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { emulateForcedColors } from './src/tests/fixtures/forced-colors.ts';
 
 export default defineConfig({
 	plugins: [
@@ -52,6 +53,7 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
+						commands: { emulateForcedColors },
 						// Every engine in the browser target, since anchor positioning differs most between them.
 						instances: [
 							{ browser: 'chromium', headless: true },

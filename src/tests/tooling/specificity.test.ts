@@ -1,36 +1,15 @@
 import Specificity from '@bramus/specificity';
-import { globSync, readFileSync } from 'node:fs';
-import { compile, parseCss, type AST } from 'svelte/compiler';
+import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { libraryCss, walkCss } from '../fixtures/css.js';
 
 /** Every selector in `css`, with nested ones resolved against their parent as the browser does. */
 function selectorsOf(css: string): string[] {
 	const selectors: string[] = [];
-
-	function visit(nodes: AST.CSS.Block['children'], parents: string[]) {
-		for (const node of nodes) {
-			if (node.type === 'Declaration') continue;
-			if (node.type === 'Atrule') {
-				if (node.block && !node.name.endsWith('keyframes')) visit(node.block.children, parents);
-				continue;
-			}
-			const own = node.prelude.children.map((selector) =>
-				css.slice(selector.start, selector.end).trim()
-			);
-			const resolved = parents.length
-				? own.map((selector) => {
-						const parent = `:is(${parents.join(', ')})`;
-						return selector.includes('&')
-							? selector.replaceAll('&', parent)
-							: `${parent} ${selector}`;
-					})
-				: own;
-			selectors.push(...resolved);
-			visit(node.block.children, resolved);
-		}
-	}
-
-	visit(parseCss(css).children, []);
+	walkCss(css, (node, context) => {
+		const inKeyframes = context.atRules.some((atRule) => /^@\S*keyframes\s/.test(atRule));
+		if (node.type === 'Rule' && !inKeyframes) selectors.push(...context.selectors);
+	});
 	return selectors;
 }
 
@@ -62,17 +41,18 @@ describe('library styles', () => {
 		expect(specificities).toEqual(['(0,0,0)', '(0,1,0)']);
 	});
 
-	it.each(components)('%s styles with zero specificity, so consumer rules win', (file) => {
-		const { css } = compile(readFileSync(file, 'utf8'), { filename: file, css: 'external' });
-
-		expect(specificOnes(css?.code ?? '')).toEqual([]);
-	});
-
-	it.each(stylesheets)('%s styles with zero specificity, so consumer rules win', (file) => {
-		expect(specificOnes(readFileSync(file, 'utf8'))).toEqual([]);
-	});
+	it.each([...components, ...stylesheets])(
+		'%s styles with zero specificity, so consumer rules win',
+		(file) => {
+			expect(specificOnes(libraryCss(file))).toEqual([]);
+		}
+	);
 
 	it('checks selectors inside at-rules such as @layer', () => {
 		expect(specificOnes('@layer x { :where(a) {} b {} }')).toEqual(['b']);
+	});
+
+	it('leaves out keyframe selectors, which are not element selectors', () => {
+		expect(selectorsOf('@keyframes spin { from {} to {} } :where(a) {}')).toEqual([':where(a)']);
 	});
 });

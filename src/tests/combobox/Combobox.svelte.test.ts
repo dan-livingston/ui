@@ -1,6 +1,6 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page, userEvent, type Locator } from 'vitest/browser';
+import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
 import { isOnTop } from '../fixtures/on-top.js';
@@ -18,6 +18,17 @@ async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 	const result = await render(Combobox, { label: 'Fruit', options: fruits, onchange, ...props });
 	const input = page.getByRole('combobox', { name: 'Fruit' });
 	return { ...result, input, onchange };
+}
+
+/** The colors the given system color keywords resolve to on this page. */
+function systemColors(...keywords: string[]): string[] {
+	const probe = document.body.appendChild(document.createElement('div'));
+	const colors = keywords.map((keyword) => {
+		probe.style.color = keyword;
+		return getComputedStyle(probe).color;
+	});
+	probe.remove();
+	return colors;
 }
 
 const optionNames = () =>
@@ -523,6 +534,24 @@ describe('Combobox', () => {
 		await new Promise((resolve) => setTimeout(resolve));
 
 		expect(onerror).not.toHaveBeenCalled();
+	});
+
+	it('marks the active option with the system highlight colors in forced colors mode', async () => {
+		await commands.emulateForcedColors('active');
+		onTestFinished(() => commands.emulateForcedColors('none'));
+		const { input } = await setup();
+		await userEvent.click(input);
+		await userEvent.keyboard('{ArrowDown}');
+
+		const [active, inactive] = page
+			.getByRole('option')
+			.all()
+			.map((option) => option.element());
+		await expect.element(active).toHaveAttribute('aria-selected', 'true');
+		const highlight = systemColors('Highlight', 'HighlightText');
+		const style = getComputedStyle(active);
+		expect([style.backgroundColor, style.color]).toEqual(highlight);
+		expect(getComputedStyle(inactive).backgroundColor).not.toBe(highlight[0]);
 	});
 
 	it('styles itself with the design tokens, which consumers can override', async () => {
