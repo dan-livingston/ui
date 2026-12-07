@@ -16,14 +16,18 @@ Each component is a folder, mirrored in three places:
 ```
 src/lib/combobox/Combobox.svelte              component
 src/lib/combobox/combobox.ts                  DOM-free logic and public types
-src/tests/combobox/combobox.spec.ts           unit tests (Node)
-src/tests/combobox/Combobox.svelte.spec.ts    component tests (browser)
+src/tests/combobox/combobox.test.ts           unit tests (Node)
+src/tests/combobox/Combobox.svelte.test.ts    component tests (browser)
 src/stories/combobox/Combobox.stories.svelte  stories
 ```
 
 - Name components `PascalCase.svelte` and modules `kebab-case.ts`, in a folder named after the component in kebab-case.
 - `src/lib/index.ts` is the public API. Anything it doesn't export is internal.
 - Tests and stories go in the mirrored folders under `src/tests` and `src/stories`: `svelte-package` publishes everything in `src/lib`. Shared test fixtures go in `src/tests/fixtures/`.
+
+## Reuse
+
+Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependency already provides. When the same logic appears a second time, extract it.
 
 ## Imports
 

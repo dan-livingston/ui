@@ -23,11 +23,11 @@ A consumer's styles beat a component's, whatever their specificity or load order
 
 - Wrap every selector in a component's `<style>` in `:where()` (`:where(input)`, `:where(.description, .error)`), and nested ones too (`&:where(:disabled)`, `&:where([aria-invalid='true'])`). Svelte scopes inside `:where()`, so every rule has specificity 0,0,0.
 - With every rule equal, source order decides: put state rules after the base rules they override.
-- [`src/tests/styles/specificity.spec.ts`](../../src/tests/styles/specificity.spec.ts) compiles each component and enforces this.
+- [`src/tests/styles/specificity.test.ts`](../../src/tests/styles/specificity.test.ts) compiles each component and enforces this.
 
 ## Colors
 
-Write every color in `oklch()`, translucent ones included (`oklch(0% 0 0 / 0.12)`), and mix in OKLCH (`color-mix(in oklch, …)`). The keywords `transparent` and `currentColor` are fine as they are. OKLCH lightness is perceptually even, so themes can be built and checked for contrast by adjusting L alone. [`src/tests/styles/colors.spec.ts`](../../src/tests/styles/colors.spec.ts) enforces this.
+Write every color in `oklch()`, translucent ones included (`oklch(0% 0 0 / 0.12)`), and mix in OKLCH (`color-mix(in oklch, …)`). The keywords `transparent` and `currentColor` are fine as they are. OKLCH lightness is perceptually even, so themes can be built and checked for contrast by adjusting L alone. [`src/tests/styles/colors.test.ts`](../../src/tests/styles/colors.test.ts) enforces this.
 
 ## Theming
 

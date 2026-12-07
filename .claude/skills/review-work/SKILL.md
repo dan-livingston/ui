@@ -46,6 +46,7 @@ In a single message, spawn one `general-purpose` subagent per row, so they run i
 | Conventions | [conventions.md](conventions.md) | one per file in `docs/conventions/*.md`         |
 | Spec        | [spec.md](spec.md)               | one, unless the user skipped it                 |
 | Tests       | [tests.md](tests.md)             | one                                             |
+| Reuse       | [reuse.md](reuse.md)             | one                                             |
 | Mutation    | [mutation.md](mutation.md)       | one, only when `$ARGUMENTS` contains `--mutate` |
 
 Give each prompt the absolute path of its instructions file, the absolute path of `review.diff`, the base commit, and its input: the conventions file for a conventions reviewer, the spec path or verbatim description for the spec reviewer, and the absolute path of `work.diff` for the mutation tester. The instructions file carries everything else.
@@ -68,5 +69,5 @@ This step is done when every `must-fix` and `should-fix` is fixed or waiting on 
 - One line per fix: severity, `path:line`, what changed and the test that proves it.
 - If the mutation tester ran, its score before the fixes.
 - The spec reviewer's requirement table, with verdicts updated for the fixes.
-- Each `question` in the format of [report.md](report.md), along with any fix waiting on it.
+- Each `question` in the format of [report.md](report.md), along with any fix waiting on it. Weigh each reviewer's `Recommended:` against everything you saw across reviewers and fixes, and keep it or replace it; mark a replacement `(overrides reviewer: <their pick>)`. Never act on a recommendation yourself.
 - One line counting dropped findings. Leave the changes uncommitted.

@@ -37,7 +37,7 @@ Outside `src/lib`, import library code through the `#lib` subpath alias (`#lib`,
 | `pnpm build`           | Build the preview app and package the library into `dist/`. |
 | `pnpm build-storybook` | Build a static Storybook.                                   |
 
-Component tests (`*.svelte.spec.ts`) run in a real browser through Playwright; plain `*.spec.ts` files run in Node. Every story also runs as a test: it must render, pass its `play` function, and pass the accessibility checks.
+Component tests (`*.svelte.test.ts`) run in a real browser through Playwright; plain `*.test.ts` files run in Node. Every story also runs as a test: it must render, pass its `play` function, and pass the accessibility checks.
 
 ## Contributing
 
