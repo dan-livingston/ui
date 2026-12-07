@@ -6,5 +6,6 @@
 - Assert what users and assistive technology perceive: text, `value`, focus, ARIA state (`aria-expanded`, `aria-selected`, `aria-activedescendant`), and, for theming, the computed style that shows a token override took effect.
 - Interact through `userEvent` and locators, as a user would.
 - Name each test after a behavior ("reverts unfinished text on blur").
+- Test [form controls](components.md#form-controls) inside a real `<form>`: the `FormData` entries, `checkValidity()` with `required`, nothing submitted when disabled, `reset` restoring the value and calling `on<event>`, and the `aria-invalid` / `aria-describedby` wiring.
 - Fix every bug with a test that reproduces it.
 - Mock callbacks with `vi.fn()` (in stories, Storybook's `fn()`), and assert them with `toHaveBeenCalledExactlyOnceWith` or `not.toHaveBeenCalled`.

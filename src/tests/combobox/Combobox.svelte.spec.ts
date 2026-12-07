@@ -344,6 +344,70 @@ describe('Combobox', () => {
 		await expect.element(page.getByRole('option', { name: 'Apple (apple)' })).toBeInTheDocument();
 	});
 
+	function overrideToken(token: string, value: string) {
+		document.documentElement.style.setProperty(token, value);
+		onTestFinished(() => {
+			document.documentElement.style.removeProperty(token);
+		});
+	}
+
+	it.each([
+		[
+			'description',
+			'--ui-color-fg-muted',
+			'oklch(0.5 0.015 258)',
+			{ description: 'Pick one.' },
+			'Pick one.'
+		],
+		[
+			'error',
+			'--ui-color-danger',
+			'oklch(0.52 0.2 27)',
+			{ error: 'Choose a fruit.' },
+			'Choose a fruit.'
+		]
+	])('colors the %s text with %s', async (_, token, initial, props, text) => {
+		await setup(props);
+		const color = () => getComputedStyle(page.getByText(text).element()).color;
+		expect(color()).toBe(initial);
+
+		overrideToken(token, 'oklch(50% 0.2 140)');
+
+		expect(color()).toBe('oklch(0.5 0.2 140)');
+	});
+
+	it('draws the border with --ui-color-danger given an error', async () => {
+		const { input } = await setup({ error: 'Choose a fruit.' });
+		const border = () => getComputedStyle(input.element()).borderTopColor;
+		expect(border()).toBe('oklch(0.52 0.2 27)');
+
+		overrideToken('--ui-color-danger', 'oklch(50% 0.2 140)');
+
+		expect(border()).toBe('oklch(0.5 0.2 140)');
+	});
+
+	it('keeps the usual border when only a native constraint fails after editing', async () => {
+		const { input } = await setup({ required: true });
+		await input.fill('x');
+		await input.clear();
+		await userEvent.tab();
+		await expect.element(input).toBeInvalid();
+
+		expect(getComputedStyle(input.element()).borderTopColor).toBe('oklch(0.649 0.015 262)');
+	});
+
+	it('opens the list directly below the input, over the error', async () => {
+		const { input } = await setup({ error: 'Choose a fruit.' });
+
+		await input.click();
+
+		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
+		const field = input.element().getBoundingClientRect();
+		const error = page.getByText('Choose a fruit.').element().getBoundingClientRect();
+		expect(listbox.top).toBeGreaterThanOrEqual(field.bottom);
+		expect(listbox.top).toBeLessThan(error.bottom);
+	});
+
 	it('styles itself with the design tokens, which consumers can override', async () => {
 		const { input } = await setup();
 		const radius = () => getComputedStyle(input.element()).borderTopLeftRadius;
@@ -355,5 +419,227 @@ describe('Combobox', () => {
 		});
 
 		expect(radius()).toBe('12px');
+	});
+});
+
+describe('Combobox in a form', () => {
+	async function setupInForm(props: Partial<ComponentProps<typeof Combobox>> = {}) {
+		const form = document.createElement('form');
+		document.body.append(form);
+		onTestFinished(() => {
+			form.remove();
+		});
+		const onsubmit = vi.fn((event: SubmitEvent) => {
+			event.preventDefault();
+		});
+		form.addEventListener('submit', onsubmit);
+		const onchange = vi.fn();
+		const { unmount } = await render(Combobox, {
+			target: form,
+			props: { label: 'Fruit', options: fruits, name: 'fruit', onchange, ...props }
+		});
+		form.insertAdjacentHTML('beforeend', '<button type="reset">Reset</button>');
+		const input = page.getByRole('combobox', { name: 'Fruit' });
+		const entries = () => [...new FormData(form)];
+		const reset = () => userEvent.click(page.getByRole('button', { name: 'Reset' }));
+		return { form, input, onchange, onsubmit, entries, reset, unmount };
+	}
+
+	const afterReset = () => new Promise((resolve) => setTimeout(resolve));
+
+	it.each<[string, { description?: string; error?: string }, string, boolean]>([
+		[
+			'description and error',
+			{ description: 'Pick one.', error: 'Choose a fruit.' },
+			'Pick one. Choose a fruit.',
+			true
+		],
+		['description only', { description: 'Pick one.' }, 'Pick one.', false],
+		['error only', { error: 'Choose a fruit.' }, 'Choose a fruit.', true]
+	])('links the %s to the input', async (_, props, description, invalid) => {
+		const { input } = await setupInForm(props);
+
+		await expect.element(input).toHaveAccessibleDescription(description);
+		for (const text of [props.description, props.error].filter((part) => part !== undefined)) {
+			expect(page.getByText(text).element().closest('[aria-live]')).toBeNull();
+		}
+		await expect.element(page.getByRole('status')).not.toBeInTheDocument();
+		await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
+		if (invalid) await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+		else await expect.element(input).not.toHaveAttribute('aria-invalid');
+	});
+
+	it('renders no description or error, and is neither described nor invalid, without them', async () => {
+		const { input } = await setupInForm();
+
+		await expect.element(input).not.toHaveAttribute('aria-describedby');
+		await expect.element(input).not.toHaveAttribute('aria-invalid');
+		await expect.element(page.getByRole('paragraph')).not.toBeInTheDocument();
+	});
+
+	it('renders the label, description, input and error in that order', async () => {
+		const { input } = await setupInForm({ description: 'Pick one.', error: 'Choose a fruit.' });
+		const parts = [
+			page.getByText('Fruit', { exact: true }),
+			page.getByText('Pick one.'),
+			input,
+			page.getByText('Choose a fruit.')
+		].map((part) => part.element());
+
+		for (const [index, part] of parts.slice(1).entries()) {
+			expect(parts[index].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+				Node.DOCUMENT_POSITION_FOLLOWING
+			);
+		}
+	});
+
+	it('submits the value, not the visible label, under its name', async () => {
+		const { entries } = await setupInForm({ value: 'apricot' });
+
+		expect(entries()).toEqual([['fruit', 'apricot']]);
+	});
+
+	it('submits the newly selected value', async () => {
+		const { input, entries } = await setupInForm({ value: 'apple' });
+		await input.fill('blue');
+
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+
+		await expect.poll(entries).toEqual([['fruit', 'blueberry']]);
+	});
+
+	it('submits an empty string when there is no value', async () => {
+		const { entries } = await setupInForm();
+
+		expect(entries()).toEqual([['fruit', '']]);
+	});
+
+	it('submits nothing when disabled', async () => {
+		const { entries } = await setupInForm({ value: 'apple', disabled: true });
+
+		expect(entries()).toEqual([]);
+	});
+
+	it('blocks submission while required and empty', async () => {
+		const { form, input } = await setupInForm({ required: true });
+		expect(form.checkValidity()).toBe(false);
+		await expect.element(input).toBeInvalid();
+		await expect.element(input).toHaveAccessibleName('Fruit');
+
+		await input.fill('apr');
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+
+		await expect.poll(() => form.checkValidity()).toBe(true);
+	});
+
+	it('does not block submission because of an error', async () => {
+		const { form } = await setupInForm({ value: 'apple', error: 'Choose another fruit.' });
+
+		expect(form.checkValidity()).toBe(true);
+	});
+
+	it('restores the initial value on reset and reports the change', async () => {
+		const { input, onchange, entries, reset } = await setupInForm({ value: 'apple' });
+		await input.fill('blue');
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		onchange.mockClear();
+
+		await reset();
+
+		await expect.element(input).toHaveValue('Apple');
+		await expect.poll(entries).toEqual([['fruit', 'apple']]);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('apple');
+	});
+
+	it('keeps showing the label after a reset with nothing changed', async () => {
+		const { input, onchange, reset } = await setupInForm({ value: 'apple' });
+
+		await reset();
+		await afterReset();
+
+		await expect.element(input).toHaveValue('Apple');
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('stops listening for resets once unmounted', async () => {
+		const { input, onchange, reset, unmount } = await setupInForm({ value: 'apple' });
+		await input.fill('blue');
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		onchange.mockClear();
+		await unmount();
+
+		await reset();
+		await afterReset();
+
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('ignores a reset that was cancelled', async () => {
+		const { form, input, onchange, reset } = await setupInForm({ value: 'apple' });
+		await input.fill('blue');
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		onchange.mockClear();
+		form.addEventListener('reset', (event) => {
+			event.preventDefault();
+		});
+
+		await reset();
+		await afterReset();
+
+		await expect.element(input).toHaveValue('Blueberry');
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['no option is active', 'ap'],
+		['nothing matches', 'kiwi']
+	])('does not submit on Enter while the popup is open and %s', async (_, text) => {
+		const { input, onsubmit } = await setupInForm();
+		await input.fill(text);
+
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(input).toHaveValue(text);
+		expect(onsubmit).not.toHaveBeenCalled();
+	});
+
+	it('does not submit on Enter while the popup is open over untouched text', async () => {
+		const { input, onsubmit } = await setupInForm();
+		await input.click();
+		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(onsubmit).not.toHaveBeenCalled();
+	});
+
+	it('does not submit on Enter while the closed popup leaves unfinished text', async () => {
+		const { input, onsubmit } = await setupInForm({ required: true });
+		await input.fill('xyz');
+		await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(input).toHaveValue('xyz');
+		expect(onsubmit).not.toHaveBeenCalled();
+	});
+
+	it('does not submit on the Enter that selects an option', async () => {
+		const { input, onsubmit } = await setupInForm();
+		await input.fill('blue');
+
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+
+		await expect.element(input).toHaveValue('Blueberry');
+		expect(onsubmit).not.toHaveBeenCalled();
+	});
+
+	it('submits on Enter once the popup is closed', async () => {
+		const { onsubmit } = await setupInForm({ value: 'apple' });
+		await userEvent.tab();
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(onsubmit).toHaveBeenCalledExactlyOnceWith(expect.any(SubmitEvent));
 	});
 });

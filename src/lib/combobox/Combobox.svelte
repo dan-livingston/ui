@@ -3,7 +3,7 @@
 	"combobox with list autocomplete" pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
 -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
 	import {
@@ -18,6 +18,11 @@
 		/** Option values must be unique. */
 		options: ComboboxOption[];
 		value?: string;
+		name?: string;
+		required?: boolean;
+		description?: string;
+		/** Marks the field invalid and shows this message. It doesn't block submission. */
+		error?: string;
 		placeholder?: string;
 		disabled?: boolean;
 		filter?: ComboboxFilter;
@@ -31,6 +36,10 @@
 		label,
 		options,
 		value = $bindable(),
+		name,
+		required = false,
+		description,
+		error,
 		placeholder,
 		disabled = false,
 		filter = labelContains,
@@ -42,9 +51,19 @@
 	const id = $props.id();
 	const inputId = `${id}-input`;
 	const listboxId = `${id}-listbox`;
+	const descriptionId = `${id}-description`;
+	const errorId = `${id}-error`;
 	const optionId = (index: number) => `${id}-option-${index}`;
+	const initialValue = untrack(() => value);
 
-	let selectedLabel = $derived(options.find((option) => option.value === value)?.label ?? '');
+	let describedBy = $derived(
+		[description && descriptionId, error && errorId].filter(Boolean).join(' ') || undefined
+	);
+
+	const labelOf = (optionValue: string | undefined) =>
+		options.find((option) => option.value === optionValue)?.label ?? '';
+
+	let selectedLabel = $derived(labelOf(value));
 	let query = $derived(selectedLabel);
 	let open = $state(false);
 	let filtering = $state(false);
@@ -62,16 +81,16 @@
 		activeIndex = -1;
 	}
 
-	function commit(next: ComboboxOption | undefined) {
-		query = next?.label ?? '';
+	function commit(next: string | undefined) {
+		query = labelOf(next);
 		close();
-		if (next?.value === value) return;
-		value = next?.value;
+		if (next === value) return;
+		value = next;
 		onchange?.(value);
 	}
 
 	function select(option: ComboboxOption) {
-		if (!option.disabled) commit(option);
+		if (!option.disabled) commit(option.value);
 	}
 
 	function revert() {
@@ -124,9 +143,10 @@
 				activeIndex = -1;
 				break;
 			case 'Enter':
-				if (activeOption) {
+				// Unfinished text would submit a value the input doesn't show, and pass `required`.
+				if (open || query !== selectedLabel) {
 					event.preventDefault();
-					select(activeOption);
+					if (activeOption) select(activeOption);
 				}
 				break;
 			case 'Escape':
@@ -140,6 +160,23 @@
 		}
 	}
 
+	const restoreOnReset: Attachment<HTMLInputElement> = (input) => {
+		const form = input.form;
+		if (!form) return;
+
+		const onreset = (event: Event) => {
+			// `reset` fires before the form clears its fields, so restore once it has.
+			setTimeout(() => {
+				if (event.defaultPrevented) return;
+				commit(initialValue);
+				input.value = query;
+			});
+		};
+
+		form.addEventListener('reset', onreset);
+		return () => form.removeEventListener('reset', onreset);
+	};
+
 	function scrollIntoViewWhen(active: boolean): Attachment<HTMLElement> {
 		return (node) => {
 			if (active) node.scrollIntoView({ block: 'nearest' });
@@ -149,6 +186,10 @@
 
 <div class="combobox">
 	<label for={inputId}>{label}</label>
+
+	{#if description}
+		<p id={descriptionId} class="description">{description}</p>
+	{/if}
 
 	<div class="control">
 		<input
@@ -160,55 +201,64 @@
 			aria-expanded={expanded}
 			aria-controls={listboxId}
 			aria-activedescendant={activeOption ? optionId(activeIndex) : undefined}
+			aria-describedby={describedBy}
+			aria-invalid={error ? 'true' : undefined}
 			{placeholder}
+			{required}
 			{disabled}
 			value={query}
 			{oninput}
 			{onkeydown}
 			{onblur}
 			onclick={show}
+			{@attach restoreOnReset}
 		/>
+		<input type="hidden" {name} value={value ?? ''} {disabled} />
 		<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
 			<path d="M4 6l4 4 4-4" />
 		</svg>
+
+		<!-- Preventing mousedown keeps focus in the input, so clicking an option doesn't blur it first. -->
+		<ul
+			id={listboxId}
+			role="listbox"
+			aria-label={label}
+			hidden={!expanded}
+			onmousedown={(event) => event.preventDefault()}
+		>
+			{#each visibleOptions as option, index (option.value)}
+				<!-- Options never take focus; the input handles their keyboard interaction via aria-activedescendant. -->
+				<!-- svelte-ignore a11y_click_events_have_key_events -->
+				<li
+					id={optionId(index)}
+					role="option"
+					aria-selected={index === activeIndex}
+					aria-disabled={option.disabled}
+					class={{ active: index === activeIndex }}
+					onclick={() => select(option)}
+					{@attach scrollIntoViewWhen(index === activeIndex)}
+				>
+					{#if optionSnippet}
+						{@render optionSnippet(option)}
+					{:else}
+						{option.label}
+					{/if}
+				</li>
+			{/each}
+		</ul>
+
+		{#if empty}
+			<!-- The live region stays mounted so screen readers announce the message when it appears inside. -->
+			<div role="status">
+				{#if open && visibleOptions.length === 0}
+					<div class="empty">{@render empty(query)}</div>
+				{/if}
+			</div>
+		{/if}
 	</div>
 
-	<!-- Preventing mousedown keeps focus in the input, so clicking an option doesn't blur it first. -->
-	<ul
-		id={listboxId}
-		role="listbox"
-		aria-label={label}
-		hidden={!expanded}
-		onmousedown={(event) => event.preventDefault()}
-	>
-		{#each visibleOptions as option, index (option.value)}
-			<!-- Options never take focus; the input handles their keyboard interaction via aria-activedescendant. -->
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<li
-				id={optionId(index)}
-				role="option"
-				aria-selected={index === activeIndex}
-				aria-disabled={option.disabled}
-				class={{ active: index === activeIndex }}
-				onclick={() => select(option)}
-				{@attach scrollIntoViewWhen(index === activeIndex)}
-			>
-				{#if optionSnippet}
-					{@render optionSnippet(option)}
-				{:else}
-					{option.label}
-				{/if}
-			</li>
-		{/each}
-	</ul>
-
-	{#if empty}
-		<!-- The live region stays mounted so screen readers announce the message when it appears inside. -->
-		<div role="status">
-			{#if open && visibleOptions.length === 0}
-				<div class="empty">{@render empty(query)}</div>
-			{/if}
-		</div>
+	{#if error}
+		<p id={errorId} class="error">{error}</p>
 	{/if}
 </div>
 
@@ -245,6 +295,23 @@
 			opacity: var(--ui-opacity-disabled);
 			cursor: not-allowed;
 		}
+
+		&[aria-invalid='true'] {
+			border-color: var(--ui-color-danger);
+		}
+	}
+
+	.description,
+	.error {
+		margin: 0;
+	}
+
+	.description {
+		color: var(--ui-color-fg-muted);
+	}
+
+	.error {
+		color: var(--ui-color-danger);
 	}
 
 	.chevron {

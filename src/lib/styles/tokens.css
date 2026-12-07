@@ -10,9 +10,11 @@
 /* :where() keeps specificity at zero, so any consumer :root rule wins regardless of load order. */
 :where(:root) {
 	--ui-color-fg: oklch(25.4% 0.011 254);
+	--ui-color-fg-muted: oklch(50% 0.015 258);
 	--ui-color-bg: oklch(100% 0 0);
 	--ui-color-border: oklch(64.9% 0.015 262);
 	--ui-color-accent: oklch(54.6% 0.215 263);
+	--ui-color-danger: oklch(52% 0.2 27);
 	--ui-color-shadow: oklch(0% 0 0 / 0.12);
 
 	--ui-space-1: 0.25rem;

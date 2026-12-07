@@ -90,6 +90,15 @@
 
 <Story name="Disabled" args={{ value: 'mango', disabled: true }} />
 
+<Story name="With description" args={{ description: 'Pick the fruit for your smoothie.' }} />
+
+<Story
+	name="With error"
+	args={{ description: 'Pick the fruit for your smoothie.', error: 'Choose a fruit.' }}
+/>
+
+<Story name="Required" args={{ label: 'Fruit (required)', required: true }} />
+
 <Story
 	name="Many options"
 	args={{ label: 'Time zone', options: timeZones, placeholder: '' }}
@@ -139,6 +148,17 @@
 	{/snippet}
 </Story>
 
+<Story
+	name="Themed error"
+	args={{ description: 'Pick the fruit for your smoothie.', error: 'Choose a fruit.' }}
+>
+	{#snippet template(args)}
+		<div class="dark">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
 <style>
 	.label {
 		display: block;
@@ -152,6 +172,8 @@
 	.dark {
 		--ui-color-bg: oklch(24% 0.01 277);
 		--ui-color-fg: oklch(93.2% 0.005 286);
+		--ui-color-fg-muted: oklch(75% 0.012 280);
+		--ui-color-danger: oklch(72% 0.16 22);
 		--ui-color-border: oklch(42.1% 0.017 272);
 		--ui-color-accent: oklch(70.9% 0.159 294);
 		--ui-color-shadow: oklch(0% 0 0 / 0.5);
