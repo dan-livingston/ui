@@ -10,7 +10,13 @@
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import type { TooltipProps, TooltipTrigger } from './tooltip.js';
+	import {
+		joinStyles,
+		mergeTrigger,
+		type TooltipProps,
+		type TooltipTrigger,
+		type TooltipTriggerAttributes
+	} from './tooltip.js';
 
 	let {
 		text,
@@ -87,9 +93,10 @@
 	};
 
 	// With no text there is no tooltip, so the trigger gets nothing that points at or opens one.
-	let trigger: TooltipTrigger = $derived(
+	let triggerAttributes: TooltipTriggerAttributes = $derived(
 		text ? { ...popup.anchor, 'aria-describedby': tooltipId, [listenersKey]: listen } : popup.anchor
 	);
+	const trigger: TooltipTrigger = (own) => mergeTrigger(triggerAttributes, own);
 
 	function onkeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape') return;
@@ -116,7 +123,7 @@
 		role="tooltip"
 		class={['tooltip', className]}
 		{...target}
-		style={[target.style, style].filter(Boolean).join('; ')}
+		style={joinStyles(target.style, style)}
 		onpointerenter={composed(consumerOnpointerenter, hover)}
 		onpointerleave={composed(consumerOnpointerleave, unhover)}
 	>

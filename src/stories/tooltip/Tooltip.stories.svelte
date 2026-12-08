@@ -30,7 +30,7 @@
 </script>
 
 {#snippet copy(trigger: TooltipTrigger)}
-	<Button {...trigger} aria-label="Copy">
+	<Button {...trigger()} aria-label="Copy">
 		<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
 			<rect x="5" y="5" width="8" height="8" rx="1" />
 			<path d="M3 11V4a1 1 0 0 1 1-1h7" />
@@ -39,7 +39,7 @@
 {/snippet}
 
 {#snippet arabicCopy(trigger: TooltipTrigger)}
-	<Button {...trigger}>نسخ</Button>
+	<Button {...trigger()}>نسخ</Button>
 {/snippet}
 
 <Story name="Default" play={showTooltip} />

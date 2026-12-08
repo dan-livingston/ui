@@ -35,6 +35,17 @@ describe('Tooltip on the server', () => {
 		expect(buttons()[0].attributes).not.toHaveProperty('aria-describedby');
 	});
 
+	it('merges the trigger’s own description and style after its own', () => {
+		const { buttons, tooltips } = renderOnServer({
+			triggerDescribedBy: 'copy-hint',
+			triggerStyle: 'margin: 0'
+		});
+		const { attributes } = buttons()[0];
+
+		expect(attributes['aria-describedby']).toBe(`${tooltips()[0].attributes.id} copy-hint`);
+		expect(attributes.style).toMatch(/^--popup-anchor-name: .+; margin: 0$/);
+	});
+
 	it('describes the trigger by a consumer id', () => {
 		const { buttons, tooltips } = renderOnServer({ id: 'copy-tip' });
 

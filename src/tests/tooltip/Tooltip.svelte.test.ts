@@ -7,6 +7,7 @@ import TooltipFixture from '../fixtures/TooltipFixture.svelte';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { rightToLeftPage } from '../fixtures/direction.js';
 import { centerOf } from '../fixtures/on-top.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { wait } from '../fixtures/wait.js';
@@ -253,6 +254,25 @@ describe('Tooltip', () => {
 		expect(tooltip.x + tooltip.width / 2).toBeCloseTo(trigger.x + trigger.width / 2, 1);
 	});
 
+	it.each([
+		[
+			'shows a tooltip on the end side to the left',
+			{ side: 'end' },
+			({ trigger, tooltip }: Rects) => expect(trigger.left - tooltip.right).toBeCloseTo(4)
+		],
+		[
+			'aligns a tooltip to the start with the right edge',
+			{ side: 'bottom', align: 'start' },
+			({ trigger, tooltip }: Rects) => expect(tooltip.right).toBeCloseTo(trigger.right)
+		]
+	] as const)('%s in right-to-left text', async (_, props, check) => {
+		rightToLeftPage();
+		const { rects } = await setup(props);
+		await userEvent.tab();
+
+		check(rects());
+	});
+
 	it('shows on the given side, aligned as given', async () => {
 		const { rects } = await setup({ side: 'bottom', align: 'start' });
 		await userEvent.tab();
@@ -330,6 +350,23 @@ describe('Tooltip styles', () => {
 });
 
 describe('Tooltip attributes', () => {
+	it('merges the trigger’s own description and style with its own', async () => {
+		addToBody('<p id="copy-hint">Copies the link only</p>');
+		const { trigger, rects } = await setup({
+			triggerDescribedBy: 'copy-hint',
+			triggerStyle: 'margin-inline-start: 3rem'
+		});
+		await userEvent.tab();
+
+		await expect
+			.element(trigger)
+			.toHaveAccessibleDescription('Copy to clipboard Copies the link only');
+		expect(getComputedStyle(trigger.element()).marginInlineStart).toBe('48px');
+		const { trigger: box, tooltip } = rects();
+		expect(box.top - tooltip.bottom).toBeCloseTo(4);
+		expect(tooltip.x + tooltip.width / 2).toBeCloseTo(box.x + box.width / 2, 1);
+	});
+
 	it('describes the trigger by a consumer id', async () => {
 		const { trigger, tooltip } = await setup({ id: 'copy-tip' });
 
@@ -411,3 +448,5 @@ describe('Tooltip attributes', () => {
 		await expect.element(tooltip).not.toBeVisible();
 	});
 });
+
+type Rects = { trigger: DOMRect; tooltip: DOMRect };

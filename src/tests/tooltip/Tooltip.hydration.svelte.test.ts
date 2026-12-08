@@ -18,6 +18,10 @@ const states: Record<string, Partial<FixtureProps>> = {
 	'by default': {},
 	'without text': { text: '' },
 	'on a library Button': { withButton: true },
+	'with the trigger’s own description and style': {
+		triggerDescribedBy: 'copy-hint',
+		triggerStyle: 'margin: 0'
+	},
 	'with a consumer id': { id: 'copy-tip' },
 	'with other attributes': { 'data-test': 'tip', lang: 'en' },
 	'as two instances': { copies: 2 }
