@@ -1,5 +1,5 @@
 {
-	"name": "ui",
+	"name": "@dan-livingston/ui",
 	"version": "0.0.1",
 	"keywords": [
 		"svelte"
@@ -40,7 +40,7 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
-		"verify": "pnpm run format && pnpm run lint && pnpm run check && pnpm run test",
+		"verify": "pnpm run format && pnpm run lint && pnpm run check && pnpm run test && pnpm run build",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build"
 	},
@@ -68,6 +68,7 @@
 		"@types/node": "^22",
 		"@vitest/browser-playwright": "^5.1.0",
 		"@vitest/coverage-v8": "^5.1.0",
+		"axe-core": "4.14.1",
 		"eslint": "^10.15.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-storybook": "^11.0.2",

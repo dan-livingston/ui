@@ -6,8 +6,11 @@ The rules on this page apply to every change. Before working in one of these are
 - [Styling](styling.md): writing CSS, or adding or changing design tokens.
 - [Tests](testing.md): writing or changing tests.
 - [Stories](stories.md): writing or changing stories.
+- [Docs site](docs-site.md): writing or changing the docs site's pages, examples or tooling.
 
-[`src/lib/combobox`](../../src/lib/combobox) is the reference component; its tests and stories follow every convention here.
+[`src/lib/combobox`](../../src/lib/combobox) is the reference component; its tests, stories and docs page follow every convention here.
+
+A component counts as done only once it has a docs page: [`src/tests/tooling/docs-pages.test.ts`](../../src/tests/tooling/docs-pages.test.ts) fails for a component exported from `src/lib/index.ts` with no page, and for an export that no page's API reference shows.
 
 ## Layout
 
@@ -45,7 +48,8 @@ Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependenc
 ## Imports
 
 - Inside `src/lib`, use relative paths with a `.js` extension (`./combobox.js`). The `#lib` alias exists only in this repo, not in the published package.
-- Outside `src/lib`, import through `#lib`. Prefer the public entry; reach for a deep path (`#lib/combobox/combobox.js`) only to test internals. Keep the `.js` extension: TypeScript can't resolve `#lib/*` without it.
+- In tests and stories, import through `#lib`. Prefer the public entry; reach for a deep path (`#lib/combobox/combobox.js`) only to test internals. Keep the `.js` extension: TypeScript can't resolve `#lib/*` without it.
+- In the docs site, import the library by its published name, `@dan-livingston/ui`, as an app would (see [docs-site.md](docs-site.md#examples)).
 
 ## Types passed to components
 

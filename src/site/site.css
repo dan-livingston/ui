@@ -1,0 +1,499 @@
+/*
+	The site's styles. Like the library, they use only --ui-* tokens for color, space, radius and
+	borders, so the site shows off the default theme.
+*/
+
+:root {
+	color-scheme: light dark;
+	background: var(--ui-color-bg);
+	color: var(--ui-color-fg);
+	font-family: system-ui, sans-serif;
+	line-height: 1.6;
+}
+
+body {
+	margin: 0;
+}
+
+a {
+	color: var(--ui-color-accent);
+}
+
+:focus-visible {
+	outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
+	outline-offset: var(--ui-border-width);
+}
+
+code,
+pre {
+	tab-size: 2;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.875em;
+}
+
+:not(pre) > code {
+	padding-inline: var(--ui-space-1);
+	border-radius: var(--ui-radius-sm);
+	background: color-mix(in oklch, var(--ui-color-fg) 6%, var(--ui-color-bg));
+}
+
+.icon {
+	inline-size: var(--ui-icon-size);
+	block-size: var(--ui-icon-size);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+}
+
+.skip-link {
+	position: absolute;
+	inset-block-start: var(--ui-space-2);
+	inset-inline-start: var(--ui-space-2);
+	z-index: 1;
+	padding-block: var(--ui-space-2);
+	padding-inline: var(--ui-space-3);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-color-bg);
+
+	&:not(:focus) {
+		clip-path: inset(50%);
+		block-size: 1px;
+		inline-size: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+}
+
+/* Header and sidebar */
+
+.site-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ui-space-4);
+	padding-block: var(--ui-space-3);
+	padding-inline: var(--ui-space-4);
+	border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+}
+
+.site-name {
+	color: var(--ui-color-fg);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.theme-toggle {
+	display: flex;
+	align-items: center;
+	gap: var(--ui-space-2);
+	color: var(--ui-color-fg-muted);
+	font-size: 0.875rem;
+
+	& select {
+		padding-block: var(--ui-space-1);
+		padding-inline: var(--ui-space-2);
+		border: var(--ui-border-width) solid var(--ui-color-border);
+		border-radius: var(--ui-radius-md);
+		background: var(--ui-color-bg);
+		color: var(--ui-color-fg);
+		font: inherit;
+	}
+}
+
+.site-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.site-nav {
+	padding-block: var(--ui-space-3);
+	padding-inline: var(--ui-space-4);
+	border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+
+	& .site-nav-toggle {
+		padding-block: var(--ui-space-1);
+		padding-inline: var(--ui-space-3);
+		border: var(--ui-border-width) solid var(--ui-color-border);
+		border-radius: var(--ui-radius-md);
+		background: var(--ui-color-bg);
+		color: var(--ui-color-fg);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	/* Collapsed on narrow screens until the toggle opens it; always open without scripting. */
+	@media (width < 48rem) and (scripting: enabled) {
+		&:not(.open) nav {
+			display: none;
+		}
+	}
+
+	@media (width >= 48rem), (scripting: none) {
+		& .site-nav-toggle {
+			display: none;
+		}
+	}
+
+	& ul {
+		margin: 0;
+		margin-block-end: var(--ui-space-4);
+		padding: 0;
+		list-style: none;
+	}
+
+	& li a {
+		display: block;
+		padding-block: var(--ui-space-1);
+		padding-inline: var(--ui-space-2);
+		border-radius: var(--ui-radius-md);
+		color: var(--ui-color-fg);
+		text-decoration: none;
+
+		&:hover {
+			background: color-mix(in oklch, var(--ui-color-accent) 10%, var(--ui-color-bg));
+		}
+
+		&[aria-current='page'] {
+			background: color-mix(in oklch, var(--ui-color-accent) 15%, var(--ui-color-bg));
+			/* The weight shows the current page in forced colors too, where the background goes. */
+			font-weight: 600;
+		}
+	}
+}
+
+.site-nav-section {
+	margin-block: var(--ui-space-4) var(--ui-space-1);
+	color: var(--ui-color-fg-muted);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+/* On wide screens the sidebar is always open, and its disclosure button goes. */
+@media (width >= 48rem) {
+	.site-body {
+		grid-template-columns: 15rem minmax(0, 1fr);
+	}
+
+	.site-nav {
+		position: sticky;
+		inset-block-start: 0;
+		align-self: start;
+		max-block-size: 100dvh;
+		overflow-block: auto;
+		border-block-end: none;
+		border-inline-end: var(--ui-border-width) solid var(--ui-color-border);
+	}
+}
+
+main {
+	padding-block: var(--ui-space-8);
+	padding-inline: var(--ui-space-4);
+
+	@media (width >= 48rem) {
+		padding-inline: var(--ui-space-8);
+	}
+}
+
+/* Pages */
+
+.doc-page {
+	display: grid;
+	grid-template-columns: minmax(0, 48rem);
+	gap: var(--ui-space-8);
+
+	@media (width >= 72rem) {
+		grid-template-columns: minmax(0, 48rem) 14rem;
+	}
+}
+
+.doc-content {
+	& h1 {
+		margin-block: 0 var(--ui-space-4);
+		font-size: 2.25rem;
+		line-height: 1.2;
+	}
+
+	& h2 {
+		margin-block: var(--ui-space-8) var(--ui-space-3);
+		padding-block-start: var(--ui-space-4);
+		border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+		font-size: 1.5rem;
+	}
+
+	& h3 {
+		margin-block: var(--ui-space-8) var(--ui-space-2);
+		font-size: 1.125rem;
+	}
+
+	/* Heading anchors from plugin-anchors link the heading to itself. */
+	& :is(h1, h2, h3, h4) > a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	& > h1 + p {
+		color: var(--ui-color-fg-muted);
+		font-size: 1.125rem;
+	}
+}
+
+.doc-footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ui-space-4);
+	margin-block-start: calc(2 * var(--ui-space-8));
+	padding-block-start: var(--ui-space-4);
+	border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+	font-size: 0.875rem;
+}
+
+.doc-toc {
+	display: none;
+
+	@media (width >= 72rem) {
+		display: block;
+		position: sticky;
+		inset-block-start: var(--ui-space-8);
+		align-self: start;
+		font-size: 0.875rem;
+	}
+
+	& .toc-label {
+		margin-block: 0 var(--ui-space-2);
+		font-weight: 600;
+	}
+
+	& ul {
+		margin: 0;
+		padding-inline-start: var(--ui-space-3);
+		list-style: none;
+	}
+
+	& > nav > ul {
+		padding-inline-start: 0;
+	}
+
+	& a {
+		color: var(--ui-color-fg-muted);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--ui-color-accent);
+		}
+	}
+}
+
+/* Tables */
+
+.scroll-region {
+	overflow-inline: auto;
+	margin-block: var(--ui-space-4);
+}
+
+table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+}
+
+th,
+td {
+	padding-block: var(--ui-space-2);
+	padding-inline: var(--ui-space-3);
+	border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+	text-align: start;
+	vertical-align: top;
+}
+
+thead th {
+	color: var(--ui-color-fg-muted);
+	font-weight: 600;
+}
+
+tbody th {
+	font-weight: normal;
+	white-space: nowrap;
+}
+
+.badge {
+	display: block;
+	color: var(--ui-color-fg-muted);
+	font-size: 0.75rem;
+}
+
+.swatch {
+	display: inline-block;
+	inline-size: var(--ui-icon-size);
+	block-size: var(--ui-icon-size);
+	margin-inline-end: var(--ui-space-2);
+	border: var(--ui-border-width) solid var(--ui-color-border);
+	border-radius: var(--ui-radius-sm);
+	vertical-align: middle;
+}
+
+.token-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ui-space-2);
+	padding: 0;
+	list-style: none;
+}
+
+/* Code */
+
+pre {
+	tab-size: 2;
+	margin-block: var(--ui-space-4);
+	padding-block: var(--ui-space-3);
+	padding-inline: var(--ui-space-4);
+	border: var(--ui-border-width) solid var(--ui-color-border);
+	border-radius: var(--ui-radius-md);
+	background: color-mix(in oklch, var(--ui-color-fg) 3%, var(--ui-color-bg));
+	line-height: 1.5;
+	/* Long lines wrap rather than scroll, since only a focusable region can be scrolled by keyboard. */
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.code-block {
+	margin-block: var(--ui-space-4);
+
+	& pre {
+		margin: 0;
+	}
+}
+
+.code-block-title {
+	padding-block: var(--ui-space-1);
+	padding-inline: var(--ui-space-3);
+	border: var(--ui-border-width) solid var(--ui-color-border);
+	border-block-end: none;
+	border-start-start-radius: var(--ui-radius-md);
+	border-start-end-radius: var(--ui-radius-md);
+	font-size: 0.875rem;
+	font-weight: 600;
+
+	& + .code-block-body pre {
+		border-start-start-radius: 0;
+		border-start-end-radius: 0;
+	}
+}
+
+.code-block-body {
+	position: relative;
+}
+
+.code-block-actions {
+	position: absolute;
+	inset-block-start: var(--ui-space-2);
+	inset-inline-end: var(--ui-space-2);
+	display: flex;
+	align-items: center;
+	gap: var(--ui-space-2);
+	font-size: 0.8125rem;
+
+	@media (scripting: none) {
+		display: none;
+	}
+}
+
+.code-block-status {
+	padding-inline: var(--ui-space-2);
+	border-radius: var(--ui-radius-sm);
+	background: var(--ui-color-bg);
+
+	&:empty {
+		display: none;
+	}
+}
+
+.code-block-copy {
+	padding: var(--ui-space-1);
+}
+
+.code-block-caption {
+	margin-block-start: var(--ui-space-2);
+	color: var(--ui-color-fg-muted);
+	font-size: 0.875rem;
+}
+
+/* Highlighted code: twinkleplop's token classes, colored with the theme's tokens. */
+.twinkleplop .tok {
+	&:is(.keyword, .tag_name, .tag) {
+		color: var(--ui-color-accent);
+	}
+
+	&:is(.string, .number, .attr_value) {
+		color: var(--ui-color-danger);
+	}
+
+	&.comment {
+		color: var(--ui-color-fg-muted);
+		font-style: italic;
+	}
+}
+
+/* Examples */
+
+.example {
+	margin-block: var(--ui-space-4);
+	border: var(--ui-border-width) solid var(--ui-color-border);
+	border-radius: var(--ui-radius-md);
+
+	& [role='tabpanel'] {
+		padding: 0;
+	}
+
+	& .code-block {
+		margin: 0;
+	}
+
+	& .code-block pre {
+		border: none;
+		border-radius: 0;
+		border-end-start-radius: var(--ui-radius-md);
+		border-end-end-radius: var(--ui-radius-md);
+	}
+}
+
+.example-preview {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
+	gap: var(--ui-space-4);
+	padding: var(--ui-space-8);
+}
+
+/* Landing page */
+
+.component-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+	gap: var(--ui-space-4);
+	margin-block: var(--ui-space-8);
+}
+
+.component-card {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	border: var(--ui-border-width) solid var(--ui-color-border);
+	border-radius: var(--ui-radius-md);
+
+	& h3 {
+		margin: 0;
+		padding-block: var(--ui-space-2);
+		padding-inline: var(--ui-space-4);
+		border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+		font-size: 1rem;
+	}
+
+	& .component-card-demo {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: var(--ui-space-4);
+	}
+}

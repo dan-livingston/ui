@@ -31,6 +31,24 @@ export default defineConfig(
 		}
 	},
 	{
+		// Examples are copied into apps, so they import the library as an app does.
+		files: ['src/routes/**/examples/**'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							// A regex: in the gitignore-style `group`, a leading # starts a comment.
+							regex: String.raw`^(#lib|\$lib|.*/lib(/|$)|@dan-livingston/ui/)`,
+							message: "Import the library from '@dan-livingston/ui' in docs examples."
+						}
+					]
+				}
+			]
+		}
+	},
+	{
 		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
 		languageOptions: {
 			parserOptions: {

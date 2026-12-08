@@ -11,3 +11,10 @@ export function addToBody(html: string): Element {
 	});
 	return element;
 }
+
+/**
+ * A container to render into, with room on every side. A tooltip that shows on focus, such as a
+ * copy button's, otherwise lands under the pointer between mousedown and mouseup where there's no
+ * room beside its trigger, and the click misses the trigger.
+ */
+export const roomyTarget = () => addToBody('<div style="padding: 20vh 30vw"></div>') as HTMLElement;

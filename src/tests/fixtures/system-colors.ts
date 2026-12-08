@@ -9,11 +9,15 @@ export async function forceColors(): Promise<void> {
 
 /** The colors the given system color keywords resolve to on this page. */
 export function systemColors(...keywords: string[]): string[] {
+	return keywords.map((keyword) => resolvedColor(keyword));
+}
+
+/** The color `value`, such as a `light-dark()` color, resolves to under `scheme`, or the page's own. */
+export function resolvedColor(value: string, scheme?: 'light' | 'dark'): string {
 	const probe = document.body.appendChild(document.createElement('div'));
-	const colors = keywords.map((keyword) => {
-		probe.style.color = keyword;
-		return getComputedStyle(probe).color;
-	});
+	if (scheme) probe.style.colorScheme = scheme;
+	probe.style.color = value;
+	const color = getComputedStyle(probe).color;
 	probe.remove();
-	return colors;
+	return color;
 }

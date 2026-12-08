@@ -1,11 +1,3 @@
-import { link_check } from '@mdsvex/plugin-link-check';
-import { page_data } from '@mdsvex/plugin-page-data';
-import { external_links } from '@mdsvex/plugin-external-links';
-import { toc } from '@mdsvex/plugin-toc';
-import { anchors } from '@mdsvex/plugin-anchors';
-import { figures } from '@mdsvex/plugin-figures';
-import { code_blocks } from '@mdsvex/plugin-code-blocks';
-import { callouts } from '@mdsvex/plugin-callouts';
 import { mdsvex } from 'mdsvex';
 import path from 'node:path';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
@@ -16,23 +8,37 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { emulateForcedColors } from './src/tests/fixtures/forced-colors.ts';
 import { movePointer } from './src/tests/fixtures/pointer.ts';
 import { renderOnServer } from './src/tests/fixtures/server-render.ts';
+import { emulateColorScheme } from './src/tests/fixtures/color-scheme.ts';
+import { docsApi } from './src/site/vite/api.ts';
+import { docsExamples } from './src/site/vite/examples.ts';
+import { markdownLinks, markdownPlugins } from './src/site/vite/markdown.ts';
+import { docsTokens } from './src/site/vite/tokens.ts';
+import { componentOfPage } from './src/site/pages.ts';
+import { basePath, packageAliases } from './src/site/vite/site.ts';
+import packageJson from './package.json' with { type: 'json' };
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+	resolve: {
+		// The docs site imports the library by its published name, as an app would. tsconfig.json
+		// maps the same names for TypeScript.
+		alias: packageAliases(packageJson.name, packageJson.exports, import.meta.dirname)
+	},
 	plugins: [
 		mdsvex({
+			extensions: ['.md'],
 			heading_ids: true,
 			unwrap_images: true,
-			plugins: [
-				callouts(),
-				code_blocks(),
-				figures(),
-				anchors(),
-				toc(),
-				external_links(),
-				page_data(),
-				link_check()
-			]
+			links: markdownLinks,
+			templates: {
+				default: new URL('./src/site/templates/Page.svelte', import.meta.url),
+				component: new URL('./src/site/templates/ComponentPage.svelte', import.meta.url)
+			},
+			select_template: (id) => (componentOfPage(id) ? 'component' : undefined),
+			plugins: markdownPlugins(command)
 		}),
+		docsExamples(),
+		docsApi(),
+		docsTokens(),
 
 		sveltekit({
 			compilerOptions: {
@@ -40,7 +46,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			// `/ui` in the GitHub Pages build, empty everywhere else so `pnpm dev` serves from `/`.
+			paths: { base: basePath(process.env.BASE_PATH) },
+			adapter: adapter({ fallback: '404.html' })
 		})
 	],
 	test: {
@@ -58,7 +66,7 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
-						commands: { emulateForcedColors, movePointer, renderOnServer },
+						commands: { emulateColorScheme, emulateForcedColors, movePointer, renderOnServer },
 						// Every engine in the browser target, since anchor positioning differs most between them.
 						instances: [
 							{ browser: 'chromium', headless: true },
@@ -97,4 +105,4 @@ export default defineConfig({
 			}
 		]
 	}
-});
+}));
