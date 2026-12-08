@@ -1,6 +1,7 @@
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/sveltekit';
+import '../src/stories/icons.css';
 import '../src/stories/themes.css';
 
 const colorSchemes = { system: 'light dark', light: 'light', dark: 'dark' } as const;

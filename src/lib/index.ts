@@ -14,3 +14,10 @@ export {
 	type TabsOrientation,
 	type TabsProps
 } from './tabs/tabs.js';
+export { default as Tooltip } from './tooltip/Tooltip.svelte';
+export {
+	type TooltipAlign,
+	type TooltipProps,
+	type TooltipSide,
+	type TooltipTrigger
+} from './tooltip/tooltip.js';

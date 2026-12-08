@@ -11,6 +11,7 @@ import { fruits } from '../fixtures/fruits.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
+import { wait } from '../fixtures/wait.js';
 
 async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 	const onchange = vi.fn();
@@ -586,7 +587,7 @@ describe('Combobox', () => {
 		await input.click();
 
 		container.remove();
-		await new Promise((resolve) => setTimeout(resolve));
+		await wait();
 
 		expect(onerror).not.toHaveBeenCalled();
 	});
@@ -788,7 +789,7 @@ describe('Combobox in a form', () => {
 		return { form, input, onchange, onsubmit, entries, reset, unmount };
 	}
 
-	const afterReset = () => new Promise((resolve) => setTimeout(resolve));
+	const afterReset = () => wait();
 
 	it.each<[string, { description?: string; error?: string }, string, boolean]>([
 		[

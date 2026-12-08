@@ -14,6 +14,7 @@ import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { emulateForcedColors } from './src/tests/fixtures/forced-colors.ts';
+import { movePointer } from './src/tests/fixtures/pointer.ts';
 import { renderOnServer } from './src/tests/fixtures/server-render.ts';
 
 export default defineConfig({
@@ -57,7 +58,7 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
-						commands: { emulateForcedColors, renderOnServer },
+						commands: { emulateForcedColors, movePointer, renderOnServer },
 						// Every engine in the browser target, since anchor positioning differs most between them.
 						instances: [
 							{ browser: 'chromium', headless: true },
