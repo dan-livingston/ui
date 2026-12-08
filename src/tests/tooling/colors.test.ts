@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, onlyWhen, styledFiles } from '../fixtures/css.js';
+import { colorTokens, declarationsOf, onlyWhen, styledFiles } from '../fixtures/css.js';
 
 const nonOklchColor =
 	/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab)\(|color-mix\(in (?!oklch\b)/gi;
@@ -52,6 +52,24 @@ describe('colors', () => {
 		const css = cssOf(file, source);
 		expect([...css.stylesheets, ...css.attributes].join('\n').match(namedColor)).toBeNull();
 		expect(strayedSystemColors(css)).toEqual([]);
+	});
+
+	// A color token without a dark value would look the same in both schemes, unchecked by the dark story pass.
+	it('gives every color token a light and a dark value', () => {
+		const tokens = colorTokens();
+		expect(tokens.length).toBeGreaterThan(0);
+		const withoutBoth = tokens.filter(({ light, dark }) => !light || !dark);
+		expect(withoutBoth.map(({ property }) => property)).toEqual([]);
+	});
+
+	// color-scheme also changes the page's canvas and native controls, which an import mustn't do: the app opts in.
+	it.each(globSync('src/lib/**/*.{css,svelte,ts}'))('%s never sets color-scheme', (file) => {
+		const source = readFileSync(file, 'utf8');
+		// A stylesheet's comments may name it; components and modules could also set it inline or from script.
+		const setters = file.endsWith('.css')
+			? declarationsOf(source).filter(({ property }) => property === 'color-scheme')
+			: (source.match(/color-scheme|colorScheme/g) ?? []);
+		expect(setters).toEqual([]);
 	});
 
 	it('flags system colors outside a forced-colors query', () => {

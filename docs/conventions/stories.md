@@ -1,6 +1,6 @@
 # Stories
 
-Every story is a test. The `storybook` Vitest project renders each one in Chromium and fails it if it throws, if its `play` function fails, or if [axe](https://github.com/dequelabs/axe-core) finds an accessibility violation.
+Every story is a test. The `storybook` and `storybook-dark` Vitest projects render each one in Chromium, with the OS color scheme emulated as light and as dark, and fail it if it throws, if its `play` function fails, or if [axe](https://github.com/dequelabs/axe-core) finds an accessibility violation. The preview follows the OS scheme; its toolbar switches it while viewing.
 
 Stories show states; [tests](testing.md) prove behavior. Keyboard paths, callbacks and edge cases are asserted in `src/tests`, where they're faster to write and debug.
 
@@ -15,7 +15,7 @@ Stories show states; [tests](testing.md) prove behavior. Keyboard paths, callbac
 ## Play functions
 
 - Use `play` to reach a state args can't express, such as an open popup or a typed query, and assert only that the state was reached. Axe checks only what's rendered, so a state no story reaches is a state no a11y check covers.
-- Give every popup or overlay a story that opens it, including in the themed story, so contrast is checked in every theme.
+- Give every popup or overlay a story that opens it, including in the themed story. Every story runs in both color schemes, so that checks its contrast in each.
 - Share `play` steps through a helper in `<script module>` (e.g. `openList(context, query?)`).
 
 ## Accepting an a11y violation

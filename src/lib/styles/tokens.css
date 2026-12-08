@@ -5,17 +5,21 @@
 	Tokens hold literal values and never reference other tokens: a var() in a custom property is
 	resolved where it's declared, so a token derived from another here wouldn't follow an override
 	of its source further down the tree. Derive values inside components instead.
+
+	Color tokens give a light and a dark value with light-dark(), which picks one by the color-scheme
+	in effect where the token is used. The library never sets color-scheme: an app opts in to dark,
+	on :root or on a subtree.
 */
 
 /* :where() keeps specificity at zero, so any consumer :root rule wins regardless of load order. */
 :where(:root) {
-	--ui-color-fg: oklch(25.4% 0.011 254);
-	--ui-color-fg-muted: oklch(50% 0.015 258);
-	--ui-color-bg: oklch(100% 0 0);
-	--ui-color-border: oklch(64.9% 0.015 262);
-	--ui-color-accent: oklch(54.6% 0.215 263);
-	--ui-color-danger: oklch(52% 0.2 27);
-	--ui-color-shadow: oklch(0% 0 0 / 0.12);
+	--ui-color-fg: light-dark(oklch(25.4% 0.011 254), oklch(93.2% 0.005 254));
+	--ui-color-fg-muted: light-dark(oklch(50% 0.015 258), oklch(75% 0.012 258));
+	--ui-color-bg: light-dark(oklch(100% 0 0), oklch(24% 0.01 258));
+	--ui-color-border: light-dark(oklch(64.9% 0.015 262), oklch(55% 0.017 262));
+	--ui-color-accent: light-dark(oklch(54.6% 0.215 263), oklch(70.9% 0.15 263));
+	--ui-color-danger: light-dark(oklch(52% 0.2 27), oklch(72% 0.16 27));
+	--ui-color-shadow: light-dark(oklch(0% 0 0 / 0.12), oklch(0% 0 0 / 0.5));
 
 	--ui-space-1: 0.25rem;
 	--ui-space-2: 0.5rem;

@@ -179,7 +179,7 @@
 
 <Story name="Themed" play={(context) => openList(context)}>
 	{#snippet template(args)}
-		<div class="dark">
+		<div class="brand">
 			<Combobox {...args} />
 		</div>
 	{/snippet}
@@ -187,7 +187,7 @@
 
 <Story name="Themed empty state" play={showEmpty}>
 	{#snippet template(args)}
-		<div class="dark">
+		<div class="brand">
 			<Combobox {...args} empty={noMatches} />
 		</div>
 	{/snippet}
@@ -198,7 +198,15 @@
 	args={{ description: 'Pick the fruit for your smoothie.', error: 'Choose a fruit.' }}
 >
 	{#snippet template(args)}
-		<div class="dark">
+		<div class="brand">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story name="Forced dark subtree" play={(context) => openList(context)}>
+	{#snippet template(args)}
+		<div class="forced-dark">
 			<Combobox {...args} />
 		</div>
 	{/snippet}
@@ -224,21 +232,23 @@
 		block-size: calc(100vh - 2rem);
 	}
 
-	/* A subtree theme: tokens overridden on a wrapper apply to every component inside it. */
-	.dark {
-		--ui-color-bg: oklch(24% 0.01 277);
-		--ui-color-fg: oklch(93.2% 0.005 286);
-		--ui-color-fg-muted: oklch(75% 0.012 280);
-		--ui-color-danger: oklch(72% 0.16 22);
-		--ui-color-border: oklch(42.1% 0.017 272);
-		--ui-color-accent: oklch(70.9% 0.159 294);
-		--ui-color-shadow: oklch(0% 0 0 / 0.5);
+	/*
+		A subtree theme: tokens overridden on a wrapper apply to every component inside it. Color
+		overrides use light-dark(), so the theme holds in both color schemes.
+	*/
+	.brand {
+		--ui-color-accent: light-dark(oklch(50% 0.1 165), oklch(75% 0.13 165));
 		--ui-radius-md: 12px;
 		--ui-radius-sm: 8px;
 
-		padding: 1.5rem;
 		padding-block-end: 18rem;
-		background: oklch(18.7% 0.006 271);
+	}
+
+	/* A dark subtree on a light page, with the background the docs tell consumers to give it. */
+	.forced-dark {
 		color-scheme: dark;
+		background: var(--ui-color-bg);
+		padding-inline: 1.5rem;
+		padding-block: 1.5rem 18rem;
 	}
 </style>

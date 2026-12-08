@@ -67,18 +67,20 @@ export default defineConfig({
 				}
 			},
 
-			{
+			// Stories run twice, in a light and a dark OS color scheme, so axe checks contrast in both.
+			...(['light', 'dark'] as const).map((colorScheme) => ({
 				extends: './vite.config.ts',
 				plugins: [storybookTest({ configDir: path.join(import.meta.dirname, '.storybook') })],
 				test: {
-					name: 'storybook',
+					name: colorScheme === 'light' ? 'storybook' : 'storybook-dark',
+					setupFiles: colorScheme === 'dark' ? ['src/tests/fixtures/dark-stories.setup.ts'] : [],
 					browser: {
 						enabled: true,
-						provider: playwright(),
-						instances: [{ browser: 'chromium', headless: true }]
+						provider: playwright({ contextOptions: { colorScheme } }),
+						instances: [{ browser: 'chromium' as const, headless: true }]
 					}
 				}
-			},
+			})),
 
 			{
 				extends: './vite.config.ts',

@@ -397,6 +397,24 @@ describe('Combobox', () => {
 		expect(border()).toBe('oklch(0.5 0.2 140)');
 	});
 
+	it('takes the dark token values in a dark color-scheme subtree', async () => {
+		const { container, input } = await setup({ error: 'Choose a fruit.' });
+		const error = () => getComputedStyle(page.getByText('Choose a fruit.').element()).color;
+		const border = () => getComputedStyle(input.element()).borderTopColor;
+
+		container.style.colorScheme = 'dark';
+
+		expect(error()).toBe('oklch(0.72 0.16 27)');
+		expect(border()).toBe('oklch(0.72 0.16 27)');
+
+		container.style.setProperty(
+			'--ui-color-danger',
+			'light-dark(oklch(50% 0.2 140), oklch(80% 0.1 140))'
+		);
+
+		expect(error()).toBe('oklch(0.8 0.1 140)');
+	});
+
 	it('keeps the usual border when only a native constraint fails after editing', async () => {
 		const { input } = await setup({ required: true });
 		await input.fill('x');

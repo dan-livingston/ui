@@ -77,3 +77,21 @@ export function onlyWhen(declaration: CssDeclaration, feature: string, value: st
 		(atRule) => query.test(atRule) && !/,|\b(?:not|or)\b/.test(atRule)
 	);
 }
+
+export interface ColorToken {
+	property: string;
+	/** The `oklch()` values of a `light-dark(oklch(…), oklch(…))` token; absent for any other form. */
+	light?: string;
+	dark?: string;
+}
+
+/** Every `--ui-color-*` token in the library's tokens stylesheet, split into its light and dark values. */
+export function colorTokens(): ColorToken[] {
+	const css = readFileSync('src/lib/styles/tokens.css', 'utf8');
+	return declarationsOf(css)
+		.filter(({ property }) => property.startsWith('--ui-color-'))
+		.map(({ property, value }) => {
+			const halves = /^light-dark\(\s*(oklch\([^()]*\))\s*,\s*(oklch\([^()]*\))\s*\)$/.exec(value);
+			return halves ? { property, light: halves[1], dark: halves[2] } : { property };
+		});
+}

@@ -14,6 +14,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 
 - Name tokens `--ui-<category>-<name>`. Categories: `color`, `space` (a numbered scale where 1 = 0.25rem), `radius`, and single-purpose names (`--ui-focus-ring-width`, `--ui-shadow-popover`).
 - Add a token once a second component needs the value. Keep a token that one component uses while others plausibly will (a spacing step, a radius). Keep spacing on the scale; an off-scale value needs a reason.
+- Give each color token a light and a dark value with `light-dark(oklch(…), oklch(…))`, both meeting the same contrast as their counterparts. [`src/tests/tooling/colors.test.ts`](../../src/tests/tooling/colors.test.ts) enforces the form. The story passes check text contrast in each scheme; [`src/tests/tooling/contrast.test.ts`](../../src/tests/tooling/contrast.test.ts) checks the 3:1 that the border, accent and danger colors need against `--ui-color-bg` (axe checks only text), so add a token that marks a boundary or state to its list.
 - Give tokens literal values. A `var()` inside a custom property is resolved where it's declared, so a token derived from another at `:root` wouldn't follow an override of its source further down the tree.
 - Declare tokens under `:where(:root)`, so any consumer rule overrides them regardless of specificity or load order.
 - Token names are public API: renaming one is a breaking change.
@@ -29,7 +30,7 @@ A consumer's styles beat a component's, whatever their specificity or load order
 
 ## Colors
 
-Write every color in `oklch()`, translucent ones included (`oklch(0% 0 0 / 0.12)`), and mix in OKLCH (`color-mix(in oklch, …)`). The keywords `transparent` and `currentColor` are fine as they are, and system colors (`Highlight`, `CanvasText`) are fine inside `@media (forced-colors: active)`, but nowhere else: outside forced colors they ignore the tokens, so a theme can't reach them. OKLCH lightness is perceptually even, so themes can be built and checked for contrast by adjusting L alone. [`src/tests/tooling/colors.test.ts`](../../src/tests/tooling/colors.test.ts) enforces this.
+Write every color in `oklch()`, translucent ones included (`oklch(0% 0 0 / 0.12)`), and mix in OKLCH (`color-mix(in oklch, …)`). The keywords `transparent` and `currentColor` are fine as they are, and system colors (`Highlight`, `CanvasText`) are fine inside `@media (forced-colors: active)`, but nowhere else in `src/lib` or `src/stories`: outside forced colors they ignore the tokens, so a theme can't reach them. Tooling that stands in for an app's page, such as the Storybook preview painting `Canvas`, may use them. OKLCH lightness is perceptually even, so themes can be built and checked for contrast by adjusting L alone. [`src/tests/tooling/colors.test.ts`](../../src/tests/tooling/colors.test.ts) enforces this.
 
 ## Forced colors
 
@@ -58,3 +59,8 @@ Move things only with CSS, where that query reaches. Svelte's `transition:`, `in
 ## Theming
 
 Themes are token overrides: on `:root` for a whole app, or on an element or component for a subtree (`<Combobox --ui-color-accent="…" />`). Styles stay scoped to their component.
+
+Dark mode follows the CSS `color-scheme` in effect where a component sits, through the `light-dark()` color tokens. The library never sets `color-scheme`: an app is light until it opts in, with `color-scheme: light dark` on `:root` to follow the OS, or `dark` on `:root` or a subtree to force it. A forced-dark subtree on a light page needs its own background (`background: var(--ui-color-bg)`), since text such as a label sits on whatever is behind it. The same property turns native parts such as scrollbars and the caret dark, so they always match the tokens.
+
+- Never set `color-scheme` in `src/lib`. It changes the page's canvas and native controls, which an import shouldn't do. `colors.test.ts` enforces this.
+- Override a color token with `light-dark()` too, as the combobox's themed stories do. A plain value shows in both schemes.

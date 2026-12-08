@@ -17,6 +17,28 @@ pnpm dev         # SvelteKit preview app
 
 The library targets [Baseline newly available](https://web.dev/baseline): the current versions of Chrome, Edge, Firefox and Safari. Popups use the Popover API and CSS anchor positioning, which older browsers lack.
 
+## Theming
+
+Components load their design tokens themselves; the stylesheet is also exported as `ui/tokens.css`. Override any `--ui-*` token on `:root`, or on an element to theme its subtree.
+
+Components are light until the app opts in to dark mode with the CSS `color-scheme` property, which also darkens native parts such as scrollbars:
+
+```css
+:root {
+	color-scheme: light dark; /* follow the OS; `dark` forces it */
+}
+```
+
+`color-scheme: dark` on an element forces dark on just that subtree; give it a dark background too, such as `var(--ui-color-bg)`, since labels sit on whatever is behind them.
+
+Color tokens hold both values in `light-dark()`, so give an override both too:
+
+```css
+:root {
+	--ui-color-accent: light-dark(oklch(50% 0.1 165), oklch(75% 0.13 165));
+}
+```
+
 ## Project layout
 
 | Path          | Purpose                                                                     |
@@ -42,7 +64,7 @@ Outside `src/lib`, import library code through the `#lib` subpath alias (`#lib`,
 | `pnpm build`           | Build the preview app and package the library into `dist/`. |
 | `pnpm build-storybook` | Build a static Storybook.                                   |
 
-Component tests (`*.svelte.test.ts`) run in Chromium, Firefox and WebKit through Playwright; plain `*.test.ts` files run in Node. Every story also runs as a test: it must render, pass its `play` function, and pass the accessibility checks.
+Component tests (`*.svelte.test.ts`) run in Chromium, Firefox and WebKit through Playwright; plain `*.test.ts` files run in Node. Every story also runs as a test, in a light and a dark color scheme: it must render, pass its `play` function, and pass the accessibility checks.
 
 ## Contributing
 
