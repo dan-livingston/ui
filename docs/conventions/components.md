@@ -38,6 +38,14 @@ A component that holds a value the user edits takes part in native forms. Compon
 - Listen for `reset` on the input's root node (the document, or its shadow root) in the capture phase, acting only when the event's target is the input's form at that moment, so a `form` attribute that changes or names a form rendered later still works. The event fires before the browser resets the fields, so restore the value the control had at mount afterwards (in a `setTimeout`, skipping a cancelled reset), and call `on<event>` if the value changed.
 - While a popup is open, or the visible text doesn't match the value, Enter never submits the form. Otherwise Enter submits the form as usual.
 
+## Direction
+
+- Inherit direction from the page; never set `dir`.
+- Map horizontal arrow keys through the primary element's computed `direction`, so the key pointing toward the end moves toward the end.
+- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is.
+
+The layout side is in [styling.md](styling.md#direction).
+
 ## Accessibility
 
 - Implement the matching [WAI-ARIA APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), and link it in a comment at the top of the component.

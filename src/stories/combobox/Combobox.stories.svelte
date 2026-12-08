@@ -14,6 +14,16 @@
 		{ value: 'mango', label: 'Mango' }
 	];
 
+	const arabicFruits: ComboboxOption[] = [
+		{ value: 'apple', label: 'تفاح' },
+		{ value: 'apricot', label: 'مشمش' },
+		{ value: 'banana', label: 'موز' },
+		{ value: 'blueberry', label: 'توت أزرق' },
+		{ value: 'cherry', label: 'كرز' },
+		{ value: 'grape', label: 'عنب' },
+		{ value: 'mango', label: 'مانجو' }
+	];
+
 	const timeZones: ComboboxOption[] = Intl.supportedValuesOf('timeZone').map((zone) => ({
 		value: zone,
 		label: zone.replaceAll('_', ' ')
@@ -150,6 +160,18 @@
 <Story name="Near the bottom of the viewport" play={(context) => openList(context)}>
 	{#snippet template(args)}
 		<div class="bottom">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story
+	name="Right to left"
+	args={{ label: 'فاكهة', options: arabicFruits, placeholder: 'ابحث عن فاكهة…', value: 'cherry' }}
+	play={(context) => openList(context)}
+>
+	{#snippet template(args)}
+		<div dir="rtl" lang="ar">
 			<Combobox {...args} />
 		</div>
 	{/snippet}

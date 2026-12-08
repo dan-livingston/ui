@@ -7,7 +7,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 - Style components with tokens directly (`var(--ui-color-accent)`), without fallbacks or local copies. Hard-code a value only when it's intrinsic to one component, such as an icon's stroke width.
 - Import `../styles/tokens.css` in each component's `<script>`, so tokens load with whichever components an app uses.
 - Derive values inside the component (`color-mix(in oklch, var(--ui-color-accent) 15%, transparent)`).
-- Expose a component-specific property (`--<component>-*`) only for a knob no token covers, such as `--combobox-max-block-size`, and give it a fallback.
+- Expose a component-specific property (`--<component>-*`) only for a knob no token covers, such as `--combobox-max-block-size`, and give it a fallback. Name a knob after the logical property it sets.
 - A property that library code sets inline to pass a value to its own stylesheet (`--popup-area`, set by `createPopup`) is internal, not a knob: name it `--<module>-*`, never `--ui-*`, and give it no fallback. It isn't public API.
 
 ## Defining tokens
@@ -39,6 +39,15 @@ In forced colors mode (Windows High Contrast), the browser replaces the page's c
 - A state shown only by a color or a background is restated inside `@media (forced-colors: active)`, nested in the state's rule, with the system colors a native control uses for it: `Highlight` and `HighlightText` for the active option, `SelectedItem` and `SelectedItemText` for a selected item such as a checked box, `GrayText` for disabled text. Where no native control has one, draw an outline or border instead.
 - The browser keeps system colors an author sets, so `forced-color-adjust: none` isn't needed for them. Avoid it: it's inherited, so it would also stop the content inside, such as a snippet's, from adapting.
 - Test each such state with forced colors emulated (see [testing.md](testing.md)), as [the combobox's active option is](../../src/tests/combobox/Combobox.svelte.test.ts).
+
+## Direction
+
+Components support right-to-left text, whether `dir="rtl"` is on the page or on a subtree. One exception is a browser bug: Firefox misplaces a popup inside a right-to-left subtree of a left-to-right page. Vertical writing modes aren't promised or tested, though logical properties take them most of the way.
+
+- Lay out with logical properties only: `inset-inline-end`, not `right`; `inline-size`, not `width`; `padding-block` and `padding-inline`, not a multi-value `padding`; `anchor-size(inline)`, not `anchor-size(width)`. A one-value shorthand (`margin: 0`, `inset: auto`) is the same on every side, so it's fine.
+- Don't move things sideways with `translate` or `transform`: there's no logical x axis. Centre with `inset-block: 0; margin-block: auto` or a grid instead.
+- A value with no logical form, such as a `background-position` or a `box-shadow` offset, is mirrored under `:dir(rtl)`.
+- [`src/tests/tooling/logical-properties.test.ts`](../../src/tests/tooling/logical-properties.test.ts) enforces this in `src/lib` and `src/stories`, inline styles included.
 
 ## Motion
 

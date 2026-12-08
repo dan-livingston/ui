@@ -1,6 +1,6 @@
-import { globSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, onlyWhen } from '../fixtures/css.js';
+import { declarationsOf, onlyWhen, styledFiles } from '../fixtures/css.js';
 
 const nonOklchColor =
 	/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab)\(|color-mix\(in (?!oklch\b)/gi;
@@ -39,7 +39,7 @@ function strayedSystemColors({ stylesheets, attributes }: ReturnType<typeof cssO
 	return values.flatMap((value) => value.match(systemColor) ?? []);
 }
 
-const files = globSync('src/{lib,stories}/**/*.{css,svelte}');
+const files = styledFiles;
 
 describe('colors', () => {
 	it('finds files to check', () => {

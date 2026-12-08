@@ -6,14 +6,20 @@
 	let {
 		id = 'fixture',
 		frame = '',
+		dir,
 		children,
 		...options
-	}: PopupTargetOptions & { id?: string; frame?: string; children?: Snippet } = $props();
+	}: PopupTargetOptions & {
+		id?: string;
+		frame?: string;
+		dir?: 'ltr' | 'rtl';
+		children?: Snippet;
+	} = $props();
 
 	const popup = createPopup(untrack(() => id));
 </script>
 
-<div class="frame" style={frame}>
+<div class="frame" style={frame} {dir}>
 	<button type="button" {...popup.anchor}>Anchor {id}</button>
 	<div role="dialog" aria-label="Popup {id}" {...popup.target(options)}>
 		{#if children}{@render children()}{:else}Popup{/if}

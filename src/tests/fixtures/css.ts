@@ -1,5 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { compile, parseCss, type AST } from 'svelte/compiler';
+
+/** Every file in the library and its stories that can hold CSS, for repo-wide style checks. */
+export const styledFiles = globSync('src/{lib,stories}/**/*.{css,svelte}');
 
 /** The CSS a library file ships: all of a `.css` file, or a component's compiled `<style>`. */
 export function libraryCss(file: string): string {

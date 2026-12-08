@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
+import { rightToLeftPage } from '../fixtures/direction.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 
@@ -30,6 +31,9 @@ function systemColors(...keywords: string[]): string[] {
 	probe.remove();
 	return colors;
 }
+
+const manyOptions = (length: number): ComboboxOption[] =>
+	Array.from({ length }, (_, index) => ({ value: `${index}`, label: `Option ${index}` }));
 
 const optionNames = () =>
 	page
@@ -452,10 +456,7 @@ describe('Combobox', () => {
 	});
 
 	it('shrinks a list too tall for either side to fit below the input', async () => {
-		const many = Array.from({ length: 200 }, (_, index) => ({
-			value: `${index}`,
-			label: `Option ${index}`
-		}));
+		const many = manyOptions(200);
 		const { container, input } = await setup({
 			options: many,
 			style: '--combobox-max-block-size: 200rem'
@@ -467,6 +468,62 @@ describe('Combobox', () => {
 		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
 		expect(listbox.top).toBeGreaterThanOrEqual(input.element().getBoundingClientRect().bottom);
 		expect(listbox.bottom).toBeLessThanOrEqual(window.innerHeight);
+	});
+
+	it.each([
+		['ltr', 'right', (field: DOMRect, chevron: DOMRect) => field.right - chevron.right],
+		['rtl', 'left', (field: DOMRect, chevron: DOMRect) => chevron.left - field.left]
+	] as const)(
+		"in %s, puts the chevron a fixed gap inside the input's %s padding, centred vertically",
+		async (dir, side, outerGap) => {
+			const { container, input } = await setup();
+			container.dir = dir;
+
+			const field = input.element().getBoundingClientRect();
+			const padding = parseFloat(
+				getComputedStyle(input.element()).getPropertyValue(`padding-${side}`)
+			);
+			const chevron = input
+				.element()
+				.closest('.control')!
+				.querySelector('.chevron')!
+				.getBoundingClientRect();
+
+			const outer = outerGap(field, chevron);
+			expect(outer).toBeCloseTo(12, 0);
+			expect(outer + chevron.width).toBeLessThanOrEqual(padding);
+			expect(chevron.y + chevron.height / 2).toBeCloseTo(field.y + field.height / 2, 0);
+		}
+	);
+
+	// With matchWidth: 'exact' the list's edges match the input's whatever the direction; the popup's
+	// own tests prove start and end mirror. This one proves the list still opens in place.
+	it('opens the list under the input, at its width, on a right-to-left page', async () => {
+		rightToLeftPage();
+		const { input } = await setup();
+
+		await input.click();
+
+		const field = input.element().getBoundingClientRect();
+		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
+		expect([listbox.left, listbox.right]).toEqual([field.left, field.right]);
+		expect(listbox.top).toBeGreaterThanOrEqual(field.bottom);
+	});
+
+	it('is at least 16rem wide by default', async () => {
+		const { input } = await setup();
+
+		const root = input.element().closest('.combobox')!;
+		expect(root.getBoundingClientRect().width).toBeGreaterThanOrEqual(256);
+	});
+
+	it('caps the list at --combobox-max-block-size', async () => {
+		const many = manyOptions(50);
+		const { input } = await setup({ options: many, style: '--combobox-max-block-size: 5rem' });
+
+		await input.click();
+
+		expect(page.getByRole('listbox').element().getBoundingClientRect().height).toBeCloseTo(80, 0);
 	});
 
 	it('matches the width of the field, chevron included, even with a longer label', async () => {

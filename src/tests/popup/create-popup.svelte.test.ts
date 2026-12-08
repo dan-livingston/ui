@@ -1,9 +1,10 @@
 import type { Snippet } from 'svelte';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { PopupTargetOptions } from '#lib/popup/create-popup.js';
 import PopupFixture from '../fixtures/PopupFixture.svelte';
+import { rightToLeftPage } from '../fixtures/direction.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 
@@ -12,6 +13,7 @@ const centered = 'padding: 40vh 0 0 40vw';
 type FixtureProps = Partial<PopupTargetOptions> & {
 	id?: string;
 	frame?: string;
+	dir?: 'ltr' | 'rtl';
 	children?: Snippet;
 };
 
@@ -117,6 +119,37 @@ describe('createPopup', () => {
 			expect(distance(rects())).toBeCloseTo(gap);
 		}
 	);
+
+	describe.each(['page', 'subtree'] as const)('in a right-to-left %s', (scope) => {
+		const frame = 'padding: 40vh 40vw 0 0';
+		const dir = scope === 'subtree' ? 'rtl' : undefined;
+		// Firefox misplaces a top-layer popup whose direction differs from the page's, whatever
+		// position-area keywords it is given: https://bugzilla.mozilla.org/show_bug.cgi?id=2019601
+		const unsupported = scope === 'subtree' && server.browser === 'firefox';
+
+		beforeEach(() => {
+			if (scope === 'page') rightToLeftPage();
+		});
+
+		it.skipIf(unsupported).each([
+			['end', ({ anchor, popup }: Rects) => anchor.left - popup.right],
+			['start', ({ anchor, popup }: Rects) => popup.left - anchor.right]
+		] as const)('places the popup on the %s side, a small gap away', async (side, distance) => {
+			const { rects } = await setup({ side, frame, dir });
+
+			expect(distance(rects())).toBeCloseTo(gap);
+		});
+
+		it.skipIf(unsupported).each([
+			['start', ({ anchor, popup }: Rects) => [popup.right, anchor.right]],
+			['end', ({ anchor, popup }: Rects) => [popup.left, anchor.left]]
+		] as const)('aligns a popup below the anchor to its %s', async (align, edges) => {
+			const { rects } = await setup({ side: 'bottom', align, frame, dir });
+
+			const [popup, anchor] = edges(rects());
+			expect(popup).toBeCloseTo(anchor);
+		});
+	});
 
 	it('matches the anchor width exactly, wrapping long content', async () => {
 		const { rects } = await setup({ matchWidth: 'exact', children: textSnippet('A '.repeat(40)) });

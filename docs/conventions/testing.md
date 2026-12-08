@@ -9,6 +9,7 @@
 - When a test checks where an attribute or ref lands, assert the attribute or reference itself. Reach elements with no role from a role-queried locator (`input.element().closest(…)`), not with `document.querySelector`.
 - Interact through `userEvent` and locators, as a user would.
 - Name each test after a behavior ("reverts unfinished text on blur").
+- A component whose layout differs between its start and end sides (an icon at one end, asymmetric padding) gets a test in right-to-left text that asserts the mirrored layout on screen, as [the combobox's chevron](../../src/tests/combobox/Combobox.svelte.test.ts) does.
 - Test [form controls](components.md#form-controls) inside a real `<form>`: the `FormData` entries, `checkValidity()` with `required`, nothing submitted when disabled, `reset` restoring the value and calling `on<event>`, and the `aria-invalid` / `aria-describedby` wiring.
 - Fix every bug with a test that reproduces it.
 - Mock callbacks with `vi.fn()` (in stories, Storybook's `fn()`), and assert them with `toHaveBeenCalledExactlyOnceWith` or `not.toHaveBeenCalled`. Assert call order between mocks with `mock.invocationCallOrder`.

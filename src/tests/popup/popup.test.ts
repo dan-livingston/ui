@@ -3,18 +3,18 @@ import { anchorName, positionArea } from '#lib/popup/popup.js';
 
 describe('positionArea', () => {
 	it.each([
-		['bottom', 'start', 'block-end span-inline-end'],
-		['bottom', 'center', 'block-end center'],
-		['bottom', 'end', 'block-end span-inline-start'],
-		['top', 'start', 'block-start span-inline-end'],
-		['top', 'center', 'block-start center'],
-		['top', 'end', 'block-start span-inline-start'],
-		['end', 'start', 'inline-end span-block-end'],
-		['end', 'center', 'inline-end center'],
-		['end', 'end', 'inline-end span-block-start'],
-		['start', 'start', 'inline-start span-block-end'],
-		['start', 'center', 'inline-start center'],
-		['start', 'end', 'inline-start span-block-start']
+		['bottom', 'start', 'self-block-end span-self-inline-end'],
+		['bottom', 'center', 'self-block-end center'],
+		['bottom', 'end', 'self-block-end span-self-inline-start'],
+		['top', 'start', 'self-block-start span-self-inline-end'],
+		['top', 'center', 'self-block-start center'],
+		['top', 'end', 'self-block-start span-self-inline-start'],
+		['end', 'start', 'self-inline-end span-self-block-end'],
+		['end', 'center', 'self-inline-end center'],
+		['end', 'end', 'self-inline-end span-self-block-start'],
+		['start', 'start', 'self-inline-start span-self-block-end'],
+		['start', 'center', 'self-inline-start center'],
+		['start', 'end', 'self-inline-start span-self-block-start']
 	] as const)('puts a %s popup aligned to the %s at %s', (side, align, area) => {
 		expect(positionArea(side, align)).toBe(area);
 	});

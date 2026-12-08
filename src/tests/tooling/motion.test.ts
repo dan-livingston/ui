@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
-import { parse } from 'svelte/compiler';
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, libraryCss, onlyWhen } from '../fixtures/css.js';
+import { declarationsOf, libraryCss, onlyWhen, styledFiles } from '../fixtures/css.js';
+import { walkSvelte } from '../fixtures/svelte-ast.js';
 
 /** Declarations in `css` that move things for users who asked for reduced motion. */
 function unguardedMotion(css: string): string[] {
@@ -28,21 +28,15 @@ function scriptedMotion(file: string, source: string): string[] {
 	].map(([match]) => match);
 	if (!file.endsWith('.svelte')) return found;
 
-	const visit = (node: unknown): void => {
-		if (typeof node !== 'object' || node === null) return;
-		if (
-			'type' in node &&
-			(node.type === 'TransitionDirective' || node.type === 'AnimateDirective')
-		) {
-			found.push(`${'name' in node ? String(node.name) : ''} (${node.type})`);
+	walkSvelte(source, (node) => {
+		if (node.type === 'TransitionDirective' || node.type === 'AnimateDirective') {
+			found.push(`${String(node.name)} (${node.type})`);
 		}
-		Object.values(node).forEach(visit);
-	};
-	visit(parse(source, { modern: true }).fragment);
+	});
 	return found;
 }
 
-const files = globSync('src/{lib,stories}/**/*.{css,svelte}');
+const files = styledFiles;
 const scripts = globSync('src/{lib,stories}/**/*.{svelte,ts}');
 
 describe('motion', () => {
