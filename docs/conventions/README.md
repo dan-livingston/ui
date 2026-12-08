@@ -1,0 +1,72 @@
+# Conventions
+
+The rules on this page apply to every change. Before working in one of these areas, read its file:
+
+- [Components](components.md): writing or changing a component's logic, props, markup, or accessibility.
+- [Styling](styling.md): writing CSS, or adding or changing design tokens.
+- [Tests](testing.md): writing or changing tests.
+- [Stories](stories.md): writing or changing stories.
+
+[`src/lib/combobox`](../../src/lib/combobox) is the reference component; its tests and stories follow every convention here.
+
+## Layout
+
+Each component is a folder, mirrored in three places:
+
+```
+src/lib/combobox/Combobox.svelte              component
+src/lib/combobox/combobox.ts                  DOM-free logic and public types
+src/tests/combobox/combobox.test.ts           unit tests (Node)
+src/tests/combobox/Combobox.svelte.test.ts    component tests (browser)
+src/stories/combobox/Combobox.stories.svelte  stories
+```
+
+- Name components `PascalCase.svelte` and modules `kebab-case.ts`, in a folder named after the component in kebab-case.
+- `src/lib/index.ts` is the public API. Anything it doesn't export is internal.
+- A module that components share but the library doesn't export is a plain folder in `src/lib` too, mirrored in `src/tests` (`src/lib/popup`, used by the combobox).
+- Tests and stories go in the mirrored folders under `src/tests` and `src/stories`: `svelte-package` publishes everything in `src/lib`. Shared test fixtures go in `src/tests/fixtures/`, and tests that check the whole repo rather than one component go in `src/tests/tooling/` (see [testing.md](testing.md)).
+
+## Browser support
+
+The library targets [Baseline newly available](https://web.dev/baseline): the current Chrome, Edge, Firefox and Safari, recorded as `browserslist` in `package.json`. Use any web platform feature in that set without a fallback; component tests run in Chromium, Firefox and WebKit to prove it.
+
+A feature outside the set is allowed as a progressive enhancement, when the experience without it is acceptable. Limit its test to the engines that support it (`it.runIf(server.browser === 'chromium')`), with a comment saying why, as the popup's `position-visibility` test does.
+
+A Baseline feature that one engine gets wrong is still used, not worked around. Skip only the affected tests in that engine (`it.skipIf(server.browser === 'firefox')`), with a comment linking the browser's bug, and state the exception in the area file, as the popup's right-to-left subtree tests and [styling.md](styling.md#direction) do.
+
+## Popups
+
+Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and its open state.
+
+## Reuse
+
+Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependency already provides. When the same logic appears a second time, extract it.
+
+## Imports
+
+- Inside `src/lib`, use relative paths with a `.js` extension (`./combobox.js`). The `#lib` alias exists only in this repo, not in the published package.
+- Outside `src/lib`, import through `#lib`. Prefer the public entry; reach for a deep path (`#lib/combobox/combobox.js`) only to test internals. Keep the `.js` extension: TypeScript can't resolve `#lib/*` without it.
+
+## Types passed to components
+
+ESLint's type-aware rules see anything exported from a `.svelte` file as `any`, so a callback or snippet parameter passed to a component from a test or story can fail the `no-unsafe-*` rules. Where one does, annotate it with a type from the component's `.ts` module:
+
+```ts
+const startsWith: ComboboxFilter = (option, query) => option.label.startsWith(query);
+```
+
+```svelte
+{#snippet option(fruit: ComboboxOption)}
+```
+
+## Comments
+
+Use comments sparingly. Prefer clear names and small, well-structured code over explaining code with comments.
+
+Write a comment only when the code cannot say it itself, for example:
+
+- why a non-obvious decision was made
+- a workaround, with a link to the issue it works around
+- a constraint or invariant that isn't visible from the code
+
+Don't write comments that restate what the code does, narrate changes, or leave commented-out code behind.

@@ -2,4 +2,4 @@
 
 Before submitting work, `pnpm run verify` must pass.
 
-Follow the conventions in [docs/conventions.md](docs/conventions.md).
+Before writing or changing code, read [docs/conventions/README.md](docs/conventions/README.md) and the area files it points to.

@@ -1,0 +1,61 @@
+# Components
+
+## Logic
+
+Put logic that doesn't touch the DOM (filtering, index math, parsing, formatting) in the component's sibling `.ts` module, and unit-test it in Node. Public types live there too, so `.ts` files import them with full type information.
+
+## API
+
+- Type props with a `<Name>Props` interface in the component's `.ts` module (see [Attributes and refs](#attributes-and-refs)). Add a `/** */` comment to a prop only when its name and type don't tell the whole story ("values must be unique").
+- Make the primary value `$bindable`, and pair it with an `on<event>` callback that fires only when the value actually changes.
+- Customize rendering with snippet props (`option`, `empty`).
+- Take every piece of user-facing text from props or snippets, so the consumer controls language. A part with no text supplied isn't rendered.
+- Generate element IDs with `$props.id()`.
+
+### Attributes and refs
+
+A component accepts any attribute beyond its props, and lands it where the consumer means it.
+
+- Put `class` and `style` on the root element, merging `class` with the component's own (`class={['combobox', className]}`). They size and place the component as a whole.
+- Spread every other attribute (`...rest`) on the **primary element**: the one that receives focus or carries the semantics, or the root when that's the only element.
+- Offer a `ref` prop, `$bindable()` without a fallback, bound to the primary element with `bind:this`. A fallback would make `bind:ref={undefined}` throw.
+- Spread `...rest` before the component's own attributes, so the ones it owns (`role`, `type`, ARIA state, `value`) win. Omit those from the type too.
+- Merge where the consumer has a real reason to add: append a consumer `aria-describedby` after the component's IDs, and use a consumer `id` in place of the generated one, with every reference (`for`, `aria-*`) following it.
+- Compose event handlers the component uses on the primary element: call the consumer's first, and skip the component's own when `event.defaultPrevented` is set. Only cancelable events can be prevented, so for `input`, `blur` and the like both always run. Handlers the component doesn't use pass through in `...rest`.
+- Define the props type as `<Name>Props` in the component's `.ts` module and export it from `src/lib/index.ts`, extending the primary element's attributes from `svelte/elements` minus the owned ones and the props it declares itself.
+
+## Form controls
+
+A component that holds a value the user edits takes part in native forms. Components aren't custom elements, so `ElementInternals` isn't available; a hidden input submits the value instead.
+
+- Accept `name`, `form`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing.
+- The visible input is the [primary element](#attributes-and-refs): it gets `...rest` and `ref`. The hidden input gets nothing from `...rest`.
+- Submit through `<input type="hidden" {name} {form} value={value ?? ''} {disabled}>`, so an empty value submits `""` and a disabled control submits nothing. The visible input has no `name`, but also gets `form`, so its `form` property, which the reset listener checks, names the same form.
+- Put native constraints such as `required` on the visible input, so `checkValidity()`, `:invalid` and the browser's message work there.
+- `error` is presentation only: it sets `aria-invalid="true"` and shows the message. It never calls `setCustomValidity` or blocks submission; only native constraints do. Style the invalid state on `[aria-invalid='true']`, not `:invalid` or `:user-invalid`.
+- Render label, description, control and error in that order, with IDs `${id}-description` and `${id}-error`. Link the description and error through `aria-describedby`, in that order, listing only the parts that render. Don't make them live regions.
+- Render no required marker; the consumer puts one in `label`.
+- Listen for `reset` on the input's root node (the document, or its shadow root) in the capture phase, acting only when the event's target is the input's form at that moment, so a `form` attribute that changes or names a form rendered later still works. The event fires before the browser resets the fields, so restore the value the control had at mount afterwards (in a `setTimeout`, skipping a cancelled reset), and call `on<event>` if the value changed.
+- While a popup is open, or the visible text doesn't match the value, Enter never submits the form. Otherwise Enter submits the form as usual.
+
+## Direction
+
+- Inherit direction from the page; never set `dir`.
+- Map horizontal arrow keys through the primary element's computed `direction`, so the key pointing toward the end moves toward the end.
+- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is.
+
+The layout side is in [styling.md](styling.md#direction).
+
+## Server rendering
+
+Consumers render components with SvelteKit on the server, so every component renders there and hydrates in the browser without a warning.
+
+- Touch the DOM, `window` and `document` only in attachments, effects and event handlers, never in the script's top level or the markup. Attachments and effects don't run on the server.
+- Generate IDs only with `$props.id()`, never with a counter or `Math.random()`, so the server's HTML and the client agree. Svelte rewrites an ID that differs while hydrating, but until then the page carries the server's.
+- Make the first render depend only on props, never on browser state such as `matchMedia`, the computed `direction` or the viewport. Read that state when the user acts, as the arrow keys read `direction`.
+- Render what a form needs before JavaScript loads: the visible input shows the selected label and the hidden input carries the value.
+
+## Accessibility
+
+- Implement the matching [WAI-ARIA APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), and link it in a comment at the top of the component.
+- Reserve `svelte-ignore` for a11y false positives, with a comment above it explaining why the warning doesn't apply.

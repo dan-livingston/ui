@@ -1,7 +1,7 @@
 import { defineMain } from '@storybook/sveltekit/node';
 
 export default defineMain({
-	stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|ts|svelte)'],
+	stories: ['../src/**/*.stories.@(js|ts|svelte)'],
 	addons: [
 		'@chromatic-com/storybook',
 		'@storybook/addon-vitest',
