@@ -1,29 +1,22 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { commands, page, userEvent, type Locator } from 'vitest/browser';
+import { page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
+import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { formOnPage } from '../fixtures/form.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { fruits } from '../fixtures/fruits.js';
+import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
+import { overrideToken } from '../fixtures/tokens.js';
 
 async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 	const onchange = vi.fn();
 	const result = await render(Combobox, { label: 'Fruit', options: fruits, onchange, ...props });
 	const input = page.getByRole('combobox', { name: 'Fruit' });
 	return { ...result, input, onchange };
-}
-
-/** The colors the given system color keywords resolve to on this page. */
-function systemColors(...keywords: string[]): string[] {
-	const probe = document.body.appendChild(document.createElement('div'));
-	const colors = keywords.map((keyword) => {
-		probe.style.color = keyword;
-		return getComputedStyle(probe).color;
-	});
-	probe.remove();
-	return colors;
 }
 
 const manyOptions = (length: number): ComboboxOption[] =>
@@ -355,13 +348,6 @@ describe('Combobox', () => {
 		await expect.element(page.getByRole('option', { name: 'Apple (apple)' })).toBeInTheDocument();
 	});
 
-	function overrideToken(token: string, value: string) {
-		document.documentElement.style.setProperty(token, value);
-		onTestFinished(() => {
-			document.documentElement.style.removeProperty(token);
-		});
-	}
-
 	it.each([
 		[
 			'description',
@@ -606,8 +592,7 @@ describe('Combobox', () => {
 	});
 
 	it('marks the active option with the system highlight colors in forced colors mode', async () => {
-		await commands.emulateForcedColors('active');
-		onTestFinished(() => commands.emulateForcedColors('none'));
+		await forceColors();
 		const { input } = await setup();
 		await userEvent.click(input);
 		await userEvent.keyboard('{ArrowDown}');
@@ -628,10 +613,7 @@ describe('Combobox', () => {
 		const radius = () => getComputedStyle(input.element()).borderTopLeftRadius;
 		expect(radius()).toBe('6px');
 
-		document.documentElement.style.setProperty('--ui-radius-md', '12px');
-		onTestFinished(() => {
-			document.documentElement.style.removeProperty('--ui-radius-md');
-		});
+		overrideToken('--ui-radius-md', '12px');
 
 		expect(radius()).toBe('12px');
 	});
@@ -641,17 +623,6 @@ describe('Combobox attributes', () => {
 	const input = () => page.getByRole('combobox', { name: 'Fruit' }).element();
 	const root = () => input().closest('.combobox');
 	const hiddenInput = () => input().parentElement!.querySelector('input[type="hidden"]');
-
-	function addToBody(html: string) {
-		const template = document.createElement('template');
-		template.innerHTML = html;
-		const element = template.content.firstElementChild!;
-		document.body.append(element);
-		onTestFinished(() => {
-			element.remove();
-		});
-		return element;
-	}
 
 	it('puts class and style on the root, alongside its own class', async () => {
 		const { input } = await setup({ class: ['wide', { hidden: false }], style: 'width: 30rem' });
@@ -804,15 +775,7 @@ describe('Combobox attributes', () => {
 
 describe('Combobox in a form', () => {
 	async function setupInForm(props: Partial<ComponentProps<typeof Combobox>> = {}) {
-		const form = document.createElement('form');
-		document.body.append(form);
-		onTestFinished(() => {
-			form.remove();
-		});
-		const onsubmit = vi.fn((event: SubmitEvent) => {
-			event.preventDefault();
-		});
-		form.addEventListener('submit', onsubmit);
+		const { form, onsubmit } = formOnPage();
 		const onchange = vi.fn();
 		const { unmount } = await render(Combobox, {
 			target: form,
