@@ -46,16 +46,6 @@ describe('buildNav', () => {
 		]);
 	});
 
-	it('prefers a frontmatter title to the first heading', () => {
-		const [section] = buildNav({
-			'/src/routes/a/+page.md': {
-				metadata: { section: 'Guides', title: 'Own' },
-				plugin_data: { page: { title: 'Heading' } }
-			}
-		});
-		expect(section.pages[0].title).toBe('Own');
-	});
-
 	it('fails for a page with no section, an unknown one, a bad order or no title', () => {
 		expect(() => buildNav({ '/src/routes/a/+page.md': page('A') })).toThrow(/needs a section/);
 		expect(() => buildNav({ '/src/routes/a/+page.md': page('A', 'Misc') })).toThrow(

@@ -25,6 +25,13 @@
 
 <div class={['doc-page', className]}>
 	<article class="doc-content">
+		{#if headings.length > 0}
+			<!-- Narrow screens have no room for the contents beside the page, so it sits above it. -->
+			<details class="doc-toc-narrow">
+				<summary>On this page</summary>
+				<Toc {headings} aria-label="On this page" />
+			</details>
+		{/if}
 		{@render children()}
 		<footer class="doc-footer">
 			{@render links?.()}

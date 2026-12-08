@@ -29,8 +29,6 @@ import { Tooltip } from '{name}'; // [!eval ="{name}"]
 
 ## Usage
 
-### The trigger
-
 The `children` snippet renders the trigger, which must be focusable, such as a [Button](../button/+page.md). Spread the `trigger()` it receives on it: the attributes that position the tooltip and link it to the trigger.
 
 ### Sides

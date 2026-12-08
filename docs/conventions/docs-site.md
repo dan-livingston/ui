@@ -12,7 +12,7 @@ src/tests/site/                                    their tests
 
 ## Pages
 
-- Each page is a `+page.md` file. It appears in the sidebar just by existing: there is no nav manifest. Its title is its `#` heading, and its frontmatter gives its `section` (`Getting started`, `Guides` or `Components`) and, optionally, an `order`. Pages with an `order` come first in their section; the rest are listed alphabetically. A page with no section fails the build.
+- Each page is a `+page.md` file. It appears in the sidebar just by existing: there is no nav manifest. Its title is its `#` heading, and its frontmatter gives its `section` (`Getting started`, `Guides` or `Components`) and, optionally, an `order`. Pages with an `order` come first in their section; the rest are listed alphabetically. A page with no section fails the build. The one exception is the landing page, `src/routes/+page.md`, which has no section and isn't in the sidebar: the site name links to it.
 - Link to another page by its file, relative to yours: `[the API](../tabs/+page.md#api)`. mdsvex turns it into the route and adds the base path, so never write `/ui`. A link to a page or heading that doesn't exist fails the build.
 - Write the package name, in install commands and imports, from `package.json`, never by hand: import `name` from it in the page's script, and mark the fence's `{name}` live with `[!eval ="{name}"]`.
 
@@ -27,9 +27,9 @@ import { Tabs } from '{name}'; // [!eval ="{name}"]
 A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses the component template. Its sections, in this order:
 
 1. **Title and summary**: the `#` heading is the component's name, and the paragraph under it says what it is in one line.
-2. **Hero example**: the most common use, live.
+2. **Hero example**: the most common use, live, in `examples/Basic.svelte`. The landing page shows it on the component's card.
 3. **Import**: the `import` line for the component.
-4. **Usage**: one example for each customization point: each snippet, the states, theming a subtree, and right to left where the component's layout has start and end sides.
+4. **Usage**: one example for each customization point: each optional snippet, the states, theming a subtree, and right to left where the component's layout has start and end sides. A required snippet, such as Tabs' `panel`, is in every example, so the hero shows it.
 5. **Accessibility**: the WAI-ARIA APG pattern it implements, linked, and a table of its keyboard interactions.
 6. **Forms**: only for [form controls](components.md#form-controls). Covers `name`, `form`, `required`, `disabled`, `description`, `error` and reset.
 7. **Theming**: the tokens it uses, with `<UsedTokens module="<folder>" />`, and how to override them.
@@ -38,7 +38,7 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses th
 ## Examples
 
 - Each example is its own `.svelte` file in the page's `examples/` folder. SvelteKit ignores files that don't start with `+`.
-- Import the library only by its published name, `@dan-livingston/ui`, never by `#lib` or a deep path, so the code a reader copies works in their app. `vite.config.ts` and `tsconfig.json` alias the name to `src/lib`.
+- Import the library only by its published name, `@dan-livingston/ui`: the package entry, never `#lib`, `$lib`, a relative path or a subpath, so the code a reader copies works in their app. `vite.config.ts` and `tsconfig.json` alias the name to `src/lib`.
 - Show an example with `<Example>`, which puts it in Preview and Code tabs. Import it with the `?example` query, which gives the component, its source, and the source highlighted at build time, so a page ships no highlighter:
 
 ```svelte

@@ -26,10 +26,9 @@ export function routeOf(file: string): string {
 	return route || '/';
 }
 
-/** The title of a page: its frontmatter's, or its first `#` heading's. */
+/** The title of a page: its first `#` heading. */
 export function titleOf(page: PageData): string | undefined {
-	const title = page.metadata?.title ?? page.plugin_data?.page?.title;
-	return typeof title === 'string' ? title : undefined;
+	return page.plugin_data?.page?.title;
 }
 
 /**

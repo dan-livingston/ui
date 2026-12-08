@@ -45,11 +45,16 @@ Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/
 
 Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependency already provides. When the same logic appears a second time, extract it.
 
+Two exceptions, each written out on purpose:
+
+- Docs examples repeat their data and styles, so each one works when a reader copies it.
+- The inline script in `src/app.html` repeats `src/site/color-scheme.ts`, because it must run before the page loads anything. `src/tests/site/ThemeToggle.svelte.test.ts` runs it, which keeps the two in step.
+
 ## Imports
 
 - Inside `src/lib`, use relative paths with a `.js` extension (`./combobox.js`). The `#lib` alias exists only in this repo, not in the published package.
 - In tests and stories, import through `#lib`. Prefer the public entry; reach for a deep path (`#lib/combobox/combobox.js`) only to test internals. Keep the `.js` extension: TypeScript can't resolve `#lib/*` without it.
-- In the docs site, import the library by its published name, `@dan-livingston/ui`, as an app would (see [docs-site.md](docs-site.md#examples)).
+- In the docs site, import the library by its published name, `@dan-livingston/ui`, as an app would. Examples import the package entry only, no subpaths: components load their own stylesheet (see [docs-site.md](docs-site.md#examples)).
 
 ## Types passed to components
 

@@ -63,6 +63,15 @@ describe('the site layout', () => {
 			.not.toBeInTheDocument();
 	});
 
+	it('puts the page’s contents above it on narrow screens, behind a disclosure', async () => {
+		await setup(Theming, 400);
+		const contents = page.getByRole('navigation', { name: 'On this page' });
+		await expect.element(contents).not.toBeInTheDocument();
+		// The disclosure's summary, which comes before the wide screens' hidden contents label.
+		await userEvent.click(page.getByText('On this page').first());
+		await expect.element(contents.getByRole('link', { name: 'Dark mode' })).toBeVisible();
+	});
+
 	it('links a component’s page to its source', async () => {
 		await setup(Tabs, 1200);
 		await expect
