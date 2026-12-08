@@ -117,8 +117,4 @@
 		display: flex;
 		gap: var(--ui-space-2);
 	}
-
-	.forced-dark {
-		padding: 1.5rem;
-	}
 </style>

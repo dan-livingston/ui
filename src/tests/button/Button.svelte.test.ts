@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Button, type ButtonProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
+import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
@@ -228,20 +229,12 @@ describe('Button', () => {
 	});
 
 	it('takes the surrounding font and shows a pointer cursor', async () => {
-		const wrapper = addToBody('<div style="font: italic 23px serif"></div>');
-		await render(Button, {
-			target: wrapper as HTMLElement,
-			props: { children: textSnippet('Bold') }
-		});
+		const wrapper = fontWrapper();
+		await render(Button, { target: wrapper, props: { children: textSnippet('Bold') } });
 
-		const button = getComputedStyle(page.getByRole('button', { name: 'Bold' }).element());
-		const surrounding = getComputedStyle(wrapper);
-		expect([button.fontFamily, button.fontSize, button.fontStyle]).toEqual([
-			surrounding.fontFamily,
-			surrounding.fontSize,
-			surrounding.fontStyle
-		]);
-		expect(button.cursor).toBe('pointer');
+		const button = page.getByRole('button', { name: 'Bold' }).element();
+		expect(fontOf(button)).toEqual(fontOf(wrapper));
+		expect(getComputedStyle(button).cursor).toBe('pointer');
 	});
 
 	it('styles itself with the design tokens, which consumers can override', async () => {

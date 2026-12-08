@@ -237,8 +237,8 @@
 		padding-block-end: 18rem;
 	}
 
+	/* Room below for the open list. */
 	.forced-dark {
-		padding-inline: 1.5rem;
-		padding-block: 1.5rem 18rem;
+		padding-block-end: 18rem;
 	}
 </style>

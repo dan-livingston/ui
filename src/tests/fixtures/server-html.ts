@@ -1,3 +1,4 @@
+import { expect } from 'vitest';
 import { attributeText, walkNodes, walkSvelte } from './svelte-ast.js';
 
 export interface ServerElement {
@@ -37,4 +38,18 @@ export function serverElements(html: string): ServerElement[] {
 		elements.push({ name: node.name as string, attributes, text: textOf(node.fragment) });
 	});
 	return elements;
+}
+
+/** Whether an element has the attribute `name` set to `value`. */
+export const has = (name: string, value: string) => (element: ServerElement) =>
+	element.attributes[name] === value;
+
+/** The one element in `elements` that matches `predicate`, failing the test unless exactly one does. */
+export function one(
+	elements: ServerElement[],
+	predicate: (element: ServerElement) => boolean
+): ServerElement {
+	const found = elements.filter(predicate);
+	expect(found).toHaveLength(1);
+	return found[0];
 }

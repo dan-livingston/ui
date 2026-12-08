@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import '../styles/tokens.css';
+	import { composed } from '../events/composed.js';
 	import type { ButtonProps } from './button.js';
 
 	let {
@@ -18,11 +19,8 @@
 		...rest
 	}: ButtonProps = $props();
 
-	type ClickEvent = MouseEvent & { currentTarget: EventTarget & HTMLButtonElement };
-
-	function onclick(event: ClickEvent) {
-		consumerOnclick?.(event);
-		if (event.defaultPrevented || pressed === undefined) return;
+	function toggle() {
+		if (pressed === undefined) return;
 		pressed = !pressed;
 		onpressedchange?.(pressed);
 	}
@@ -36,7 +34,7 @@
 	{disabled}
 	aria-disabled={undefined}
 	aria-pressed={pressed}
-	{onclick}
+	onclick={composed(consumerOnclick, toggle)}
 >
 	{@render children()}
 </button>
