@@ -11,7 +11,7 @@ Stories show states; [tests](testing.md) prove behavior. Keyboard paths, callbac
 - Write one story per meaningful state or customization point: default, with value, disabled, each snippet, theming, and a stress case such as many options.
 - A component whose layout differs between its start and end sides gets a "Right to left" story: labels in a right-to-left language inside `<div dir="rtl" lang="…">`, with any popup opened.
 - Theme stories with the shared wrappers in [`src/stories/themes.css`](../../src/stories/themes.css): `brand` for a subtree theme and `forced-dark` for a dark subtree on a light page. A story adds only its own layout to them, so every component is checked against the same theme.
-- Set states through `args`. Use a `template` snippet when a story needs snippets or wrapper markup.
+- Set states through `args`, snippets included: a snippet declared at the top level of the stories file can be passed as an arg (`children: save`, `panel: fact`). Use a `template` snippet when a story needs wrapper markup, or a snippet that depends on the story's own args.
 
 ## Play functions
 

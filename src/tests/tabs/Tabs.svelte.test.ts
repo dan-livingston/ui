@@ -42,7 +42,21 @@ async function expectSelected({ tab, tabpanel }: Setup, name: string) {
 	expect(page.getByRole('tabpanel').all()).toHaveLength(1);
 }
 
-/** Whether the last key pressed reached the page with its default action still allowed. */
+/**
+ * Makes the page scrollable both ways and scrolls it partway, so a key the browser scrolls with
+ * moves it either way. Returns the scroll position.
+ */
+function scrolledPage() {
+	addToBody('<div style="block-size: 300vh; inline-size: 300vw"></div>');
+	const scroller = document.scrollingElement!;
+	scroller.scrollTo(200, 200);
+	return () => [scroller.scrollLeft, scroller.scrollTop];
+}
+
+/**
+ * Whether the last key pressed reached the page with its default action still allowed. For keys
+ * whose default action a test can't observe, such as Alt+Left going back.
+ */
 function keyDefaultAllowed() {
 	let allowed: boolean | undefined;
 	const onkeydown = (event: KeyboardEvent) => {
@@ -175,13 +189,14 @@ describe('Tabs', () => {
 		it.each(['ArrowDown', 'ArrowUp'])('ignores %s in a horizontal tablist', async (key) => {
 			const context = await setup();
 			await focusTablist(context);
-			const allowed = keyDefaultAllowed();
+			const position = scrolledPage();
+			const before = position();
 
 			await userEvent.keyboard(`{${key}}`);
 
 			await expect.element(context.tab('Mercury')).toHaveFocus();
 			expect(context.onchange).not.toHaveBeenCalled();
-			expect(allowed()).toBe(true);
+			await expect.poll(position).not.toEqual(before);
 		});
 
 		it.each(['Alt', 'Control', 'Meta'])(
@@ -279,12 +294,13 @@ describe('Tabs', () => {
 		it.each(['ArrowRight', 'ArrowLeft'])('ignores %s', async (key) => {
 			const context = await setup({ orientation: 'vertical' });
 			await focusTablist(context);
-			const allowed = keyDefaultAllowed();
+			const position = scrolledPage();
+			const before = position();
 
 			await userEvent.keyboard(`{${key}}`);
 
 			await expect.element(context.tab('Mercury')).toHaveFocus();
-			expect(allowed()).toBe(true);
+			await expect.poll(position).not.toEqual(before);
 		});
 	});
 
