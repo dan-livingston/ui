@@ -32,6 +32,8 @@ The library targets [Baseline newly available](https://web.dev/baseline): the cu
 
 A feature outside the set is allowed as a progressive enhancement, when the experience without it is acceptable. Limit its test to the engines that support it (`it.runIf(server.browser === 'chromium')`), with a comment saying why, as the popup's `position-visibility` test does.
 
+A Baseline feature that one engine gets wrong is still used, not worked around. Skip only the affected tests in that engine (`it.skipIf(server.browser === 'firefox')`), with a comment linking the browser's bug, and state the exception in the area file, as the popup's right-to-left subtree tests and [styling.md](styling.md#direction) do.
+
 ## Popups
 
 Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and its open state.

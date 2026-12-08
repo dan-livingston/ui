@@ -42,12 +42,12 @@ In forced colors mode (Windows High Contrast), the browser replaces the page's c
 
 ## Direction
 
-Components support right-to-left text, whether `dir="rtl"` is on the page or on a subtree. One exception is a browser bug: Firefox misplaces a popup inside a right-to-left subtree of a left-to-right page. Vertical writing modes aren't promised or tested, though logical properties take them most of the way.
+Components support right-to-left text, whether `dir="rtl"` is on the page or on a subtree. One exception is a browser bug: Firefox misplaces a popup whose direction differs from the page's, such as one inside a right-to-left subtree of a left-to-right page ([bug 2019601](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601)). Vertical writing modes aren't promised or tested, though logical properties take them most of the way.
 
 - Lay out with logical properties only: `inset-inline-end`, not `right`; `inline-size`, not `width`; `padding-block` and `padding-inline`, not a multi-value `padding`; `anchor-size(inline)`, not `anchor-size(width)`. A one-value shorthand (`margin: 0`, `inset: auto`) is the same on every side, so it's fine.
 - Don't move things sideways with `translate` or `transform`: there's no logical x axis. Centre with `inset-block: 0; margin-block: auto` or a grid instead.
 - A value with no logical form, such as a `background-position` or a `box-shadow` offset, is mirrored under `:dir(rtl)`.
-- [`src/tests/tooling/logical-properties.test.ts`](../../src/tests/tooling/logical-properties.test.ts) enforces this in `src/lib` and `src/stories`, inline styles included.
+- [`src/tests/tooling/logical-properties.test.ts`](../../src/tests/tooling/logical-properties.test.ts) enforces logical properties and sideways moves in `src/lib` and `src/stories`, inline styles included; it can't check `:dir(rtl)` mirroring, so review does.
 
 ## Motion
 
