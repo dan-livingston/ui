@@ -3,6 +3,9 @@ import '../styles/tokens.css';
 import './popup.css';
 import { anchorName, positionArea, type PopupPlacement } from './popup.js';
 
+/** The attributes `createPopup(...).anchor` puts on the anchor element. */
+export type PopupAnchor = ReturnType<typeof createPopup>['anchor'];
+
 export interface PopupTargetOptions extends PopupPlacement {
 	open: boolean;
 }

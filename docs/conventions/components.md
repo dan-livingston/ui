@@ -23,6 +23,7 @@ A component accepts any attribute beyond its props, and lands it where the consu
 - Offer a `ref` prop, `$bindable()` without a fallback, bound to the primary element with `bind:this`. A fallback would make `bind:ref={undefined}` throw.
 - Spread `...rest` before the component's own attributes, so the ones it owns (`role`, `type`, ARIA state, `value`) win. Omit those from the type too.
 - Merge where the consumer has a real reason to add: append a consumer `aria-describedby` after the component's IDs, and use a consumer `id` in place of the generated one, with every reference (`for`, `aria-*`) following it.
+- Where the consumer renders the primary element through a snippet, as the tooltip's trigger is, pass the snippet a function that takes the consumer's own attributes and returns them merged with the component's (`{...trigger({ style })}`), so a consumer value never silently replaces one the component needs.
 - Compose event handlers the component uses on the primary element: call the consumer's first, and skip the component's own when `event.defaultPrevented` is set. Only cancelable events can be prevented, so for `input`, `blur` and the like both always run. Handlers the component doesn't use pass through in `...rest`.
 - Define the props type as `<Name>Props` in the component's `.ts` module and export it from `src/lib/index.ts`, extending the primary element's attributes from `svelte/elements` minus the owned ones and the props it declares itself.
 

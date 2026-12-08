@@ -103,14 +103,6 @@
 </Story>
 
 <style>
-	.icon {
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-	}
-
 	/* The themes themselves are in src/stories/themes.css. */
 	.brand,
 	.forced-dark {
