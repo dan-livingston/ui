@@ -232,22 +232,12 @@
 		block-size: calc(100vh - 2rem);
 	}
 
-	/*
-		A subtree theme: tokens overridden on a wrapper apply to every component inside it. Color
-		overrides use light-dark(), so the theme holds in both color schemes.
-	*/
+	/* Room below for the open list; the themes themselves are in src/stories/themes.css. */
 	.brand {
-		--ui-color-accent: light-dark(oklch(50% 0.1 165), oklch(75% 0.13 165));
-		--ui-radius-md: 12px;
-		--ui-radius-sm: 8px;
-
 		padding-block-end: 18rem;
 	}
 
-	/* A dark subtree on a light page, with the background the docs tell consumers to give it. */
 	.forced-dark {
-		color-scheme: dark;
-		background: var(--ui-color-bg);
 		padding-inline: 1.5rem;
 		padding-block: 1.5rem 18rem;
 	}

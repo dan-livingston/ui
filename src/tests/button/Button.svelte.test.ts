@@ -296,11 +296,15 @@ describe('Button attributes', () => {
 	it('keeps the attributes it owns', async () => {
 		const owned: Partial<ButtonProps>[] = [
 			// @ts-expect-error `aria-pressed` is owned.
-			{ 'aria-pressed': 'true' }
+			{ 'aria-pressed': 'true' },
+			// @ts-expect-error `aria-disabled` is owned.
+			{ 'aria-disabled': 'true' }
 		];
 		const { button } = await setup(Object.assign({}, ...owned) as Partial<ButtonProps>);
 
 		await expect.element(button).not.toHaveAttribute('aria-pressed');
+		await expect.element(button).not.toHaveAttribute('aria-disabled');
+		await expect.element(button).toBeEnabled();
 	});
 
 	it('runs a consumer onclick alongside its own', async () => {

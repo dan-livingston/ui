@@ -34,6 +34,7 @@
 	class={['button', className]}
 	{type}
 	{disabled}
+	aria-disabled={undefined}
 	aria-pressed={pressed}
 	{onclick}
 >

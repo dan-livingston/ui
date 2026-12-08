@@ -1,8 +1,11 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLButtonAttributes } from 'svelte/elements';
 
-/** Attributes Button sets on its element itself; consumers can't override them. */
-type OwnedButtonAttribute = 'aria-pressed' | `bind:${string}`;
+/**
+ * Attributes Button sets on its element itself; consumers can't override them. `disabled` carries
+ * the disabled state, so a consumer `aria-disabled` can't announce one the button doesn't honour.
+ */
+type OwnedButtonAttribute = 'aria-pressed' | 'aria-disabled' | `bind:${string}`;
 
 interface ButtonOwnProps {
 	/** The button's content, which also gives it its accessible name. */

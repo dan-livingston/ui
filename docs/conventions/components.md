@@ -28,6 +28,8 @@ A component accepts any attribute beyond its props, and lands it where the consu
 
 A component that holds a value the user edits takes part in native forms. Components aren't custom elements, so `ElementInternals` isn't available; a hidden input submits the value instead.
 
+A button isn't a form control, even a toggle one: like a native toggle button, its pressed state submits nothing. A pressed state that must reach a form belongs in a checkbox or switch.
+
 - Accept `name`, `form`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing.
 - The visible input is the [primary element](#attributes-and-refs): it gets `...rest` and `ref`. The hidden input gets nothing from `...rest`.
 - Submit through `<input type="hidden" {name} {form} value={value ?? ''} {disabled}>`, so an empty value submits `""` and a disabled control submits nothing. The visible input has no `name`, but also gets `form`, so its `form` property, which the reset listener checks, names the same form.

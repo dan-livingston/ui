@@ -1,0 +1,20 @@
+/*
+	Themes shared by every component's stories, loaded by the Storybook preview. A story's wrapper
+	adds its own layout under the same class.
+*/
+
+/*
+	A subtree theme: tokens overridden on a wrapper apply to every component inside it. Color
+	overrides use light-dark(), so the theme holds in both color schemes.
+*/
+.brand {
+	--ui-color-accent: light-dark(oklch(50% 0.1 165), oklch(75% 0.13 165));
+	--ui-radius-md: 12px;
+	--ui-radius-sm: 8px;
+}
+
+/* A dark subtree on a light page, with the background the docs tell consumers to give it. */
+.forced-dark {
+	color-scheme: dark;
+	background: var(--ui-color-bg);
+}
