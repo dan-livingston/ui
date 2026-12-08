@@ -6,13 +6,10 @@
 	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
+	import { composed } from '../events/composed.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import {
-		labelContains,
-		nextEnabledIndex,
-		type ComboboxOption,
-		type ComboboxProps
-	} from './combobox.js';
+	import { nextEnabledIndex } from '../list-navigation/list-navigation.js';
+	import { labelContains, type ComboboxOption, type ComboboxProps } from './combobox.js';
 
 	let {
 		label,
@@ -173,18 +170,6 @@
 		root.addEventListener('reset', onreset, true);
 		return () => root.removeEventListener('reset', onreset, true);
 	};
-
-	type InputEvent<E extends Event> = E & { currentTarget: EventTarget & HTMLInputElement };
-
-	function composed<E extends Event>(
-		consumer: ((event: InputEvent<E>) => unknown) | null | undefined,
-		own: (event: InputEvent<E>) => void
-	) {
-		return (event: InputEvent<E>) => {
-			consumer?.(event);
-			if (!event.defaultPrevented) own(event);
-		};
-	}
 
 	function scrollIntoViewWhen(active: boolean): Attachment<HTMLElement> {
 		return (node) => {

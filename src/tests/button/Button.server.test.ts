@@ -2,7 +2,7 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import ButtonFixture from '../fixtures/ButtonFixture.svelte';
-import { serverElements } from '../fixtures/server-html.js';
+import { one, serverElements } from '../fixtures/server-html.js';
 
 type FixtureProps = Partial<ComponentProps<typeof ButtonFixture>>;
 
@@ -11,11 +11,7 @@ function renderButtons(props: FixtureProps = {}) {
 	return serverElements(body).filter((element) => element.name === 'button');
 }
 
-function renderButton(props: FixtureProps = {}) {
-	const buttons = renderButtons(props);
-	expect(buttons).toHaveLength(1);
-	return buttons[0];
-}
+const renderButton = (props: FixtureProps = {}) => one(renderButtons(props), () => true);
 
 describe('Button on the server', () => {
 	it('renders a native button that does not submit, named by its content', () => {

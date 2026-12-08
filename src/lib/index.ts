@@ -7,3 +7,10 @@ export {
 	type ComboboxOption,
 	type ComboboxProps
 } from './combobox/combobox.js';
+export { default as Tabs } from './tabs/Tabs.svelte';
+export {
+	type TabsActivation,
+	type TabsItem,
+	type TabsOrientation,
+	type TabsProps
+} from './tabs/tabs.js';

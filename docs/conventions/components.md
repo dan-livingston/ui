@@ -4,6 +4,8 @@
 
 Put logic that doesn't touch the DOM (filtering, index math, parsing, formatting) in the component's sibling `.ts` module, and unit-test it in Node. Public types live there too, so `.ts` files import them with full type information.
 
+Logic that more than one component uses goes in its own plain folder in `src/lib` instead (`src/lib/list-navigation`, `src/lib/events`), unit-tested in Node the same way.
+
 ## API
 
 - Type props with a `<Name>Props` interface in the component's `.ts` module (see [Attributes and refs](#attributes-and-refs)). Add a `/** */` comment to a prop only when its name and type don't tell the whole story ("values must be unique").
@@ -29,6 +31,8 @@ A component accepts any attribute beyond its props, and lands it where the consu
 A component that holds a value the user edits takes part in native forms. Components aren't custom elements, so `ElementInternals` isn't available; a hidden input submits the value instead.
 
 A button isn't a form control, even a toggle one: like a native toggle button, its pressed state submits nothing. A pressed state that must reach a form belongs in a checkbox or switch.
+
+Nor is a value that picks what's shown rather than holding data the user enters, such as the selected tab in tabs: it's view state, and native forms have nothing like it to submit.
 
 - Accept `name`, `form`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing.
 - The visible input is the [primary element](#attributes-and-refs): it gets `...rest` and `ref`. The hidden input gets nothing from `...rest`.

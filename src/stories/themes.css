@@ -13,8 +13,12 @@
 	--ui-radius-sm: 8px;
 }
 
-/* A dark subtree on a light page, with the background the docs tell consumers to give it. */
+/*
+	A dark subtree on a light page, with the background the docs tell consumers to give it, padded
+	so the background shows around the component.
+*/
 .forced-dark {
 	color-scheme: dark;
 	background: var(--ui-color-bg);
+	padding: 1.5rem;
 }

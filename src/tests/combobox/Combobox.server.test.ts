@@ -3,10 +3,7 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import ComboboxFixture from '../fixtures/ComboboxFixture.svelte';
 import { fruits } from '../fixtures/fruits.js';
-import { serverElements, type ServerElement } from '../fixtures/server-html.js';
-
-const has = (name: string, value: string) => (element: ServerElement) =>
-	element.attributes[name] === value;
+import { has, one as oneOf, serverElements, type ServerElement } from '../fixtures/server-html.js';
 
 function renderOnServer(props: Partial<ComponentProps<typeof ComboboxFixture>> = {}) {
 	const { body } = render(ComboboxFixture, {
@@ -14,12 +11,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof ComboboxFixture>> =
 	});
 	const elements = serverElements(body);
 
-	/** The one element matching `predicate`. */
-	const one = (predicate: (element: ServerElement) => boolean) => {
-		const found = elements.filter(predicate);
-		expect(found).toHaveLength(1);
-		return found[0];
-	};
+	const one = (predicate: (element: ServerElement) => boolean) => oneOf(elements, predicate);
 
 	return {
 		elements,
