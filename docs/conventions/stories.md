@@ -10,6 +10,7 @@ Stories show states; [tests](testing.md) prove behavior. Keyboard paths, callbac
 - Put shared args on the meta, give the component's own callback props `fn()` (not native event handlers it forwards), and turn off controls for props whose type includes arrays or functions.
 - Write one story per meaningful state or customization point: default, with value, disabled, each snippet, theming, and a stress case such as many options.
 - A component whose layout differs between its start and end sides gets a "Right to left" story: labels in a right-to-left language inside `<div dir="rtl" lang="…">`, with any popup opened.
+- Theme stories with the shared wrappers in [`src/stories/themes.css`](../../src/stories/themes.css): `brand` for a subtree theme and `forced-dark` for a dark subtree on a light page. A story adds only its own layout to them, so every component is checked against the same theme.
 - Set states through `args`. Use a `template` snippet when a story needs snippets or wrapper markup.
 
 ## Play functions

@@ -44,6 +44,9 @@ export default defineConfig({
 	],
 	test: {
 		expect: { requireAssertions: true },
+		// Also the budget of headless pages shared by every browser instance. The default, one per
+		// core but one, pinned the CPU, and tests timed out waiting on clicks and server renders.
+		maxWorkers: '50%',
 		projects: [
 			{
 				extends: './vite.config.ts',
