@@ -6,13 +6,23 @@ export interface SvelteNode {
 	[field: string]: unknown;
 }
 
+/** Calls `visit` for every node in `tree`, an AST or any part of one. */
+export function walkNodes(tree: unknown, visit: (node: SvelteNode) => void): void {
+	if (typeof tree !== 'object' || tree === null) return;
+	if ('type' in tree && typeof tree.type === 'string') visit(tree as SvelteNode);
+	Object.values(tree).forEach((value) => walkNodes(value, visit));
+}
+
 /** Calls `visit` for every node in `source`'s module script, instance script and markup. */
 export function walkSvelte(source: string, visit: (node: SvelteNode) => void): void {
 	const ast = parse(source, { modern: true });
-	const walk = (value: unknown): void => {
-		if (typeof value !== 'object' || value === null) return;
-		if ('type' in value && typeof value.type === 'string') visit(value as SvelteNode);
-		Object.values(value).forEach(walk);
-	};
-	walk([ast.module, ast.instance, ast.fragment]);
+	walkNodes([ast.module, ast.instance, ast.fragment], visit);
+}
+
+/** The static text of an attribute's value: its `Text` parts joined, `''` for a bare attribute. */
+export function attributeText(value: unknown): string {
+	if (!Array.isArray(value)) return '';
+	return value
+		.map((part: { type: string; data?: string }) => (part.type === 'Text' ? part.data : ''))
+		.join('');
 }

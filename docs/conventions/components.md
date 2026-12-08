@@ -46,6 +46,15 @@ A component that holds a value the user edits takes part in native forms. Compon
 
 The layout side is in [styling.md](styling.md#direction).
 
+## Server rendering
+
+Consumers render components with SvelteKit on the server, so every component renders there and hydrates in the browser without a warning.
+
+- Touch the DOM, `window` and `document` only in attachments, effects and event handlers, never in the script's top level or the markup. Attachments and effects don't run on the server.
+- Generate IDs only with `$props.id()`, never with a counter or `Math.random()`, so the server's HTML and the client agree. Svelte rewrites an ID that differs while hydrating, but until then the page carries the server's.
+- Make the first render depend only on props, never on browser state such as `matchMedia`, the computed `direction` or the viewport. Read that state when the user acts, as the arrow keys read `direction`.
+- Render what a form needs before JavaScript loads: the visible input shows the selected label and the hidden input carries the value.
+
 ## Accessibility
 
 - Implement the matching [WAI-ARIA APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), and link it in a comment at the top of the component.

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { declarationsOf, libraryCss, styledFiles } from '../fixtures/css.js';
-import { walkSvelte } from '../fixtures/svelte-ast.js';
+import { attributeText, walkSvelte } from '../fixtures/svelte-ast.js';
 
 /** Physical properties with a logical equivalent (`inline-size`, `inset-inline-end`, `overflow-block`, …). */
 const physicalProperty =
@@ -64,16 +64,11 @@ function physicalStyles(css: string): string[] {
  */
 function inlineCss(source: string): string {
 	const declarations: string[] = [];
-	const text = (value: unknown) =>
-		Array.isArray(value)
-			? value
-					.map((part: { type: string; data?: string }) => (part.type === 'Text' ? part.data : ''))
-					.join('')
-			: '';
 	walkSvelte(source, (node) => {
-		if (node.type === 'Attribute' && node.name === 'style') declarations.push(text(node.value));
+		if (node.type === 'Attribute' && node.name === 'style')
+			declarations.push(attributeText(node.value));
 		if (node.type === 'StyleDirective') {
-			declarations.push(`${String(node.name)}: ${text(node.value) || 'initial'}`);
+			declarations.push(`${String(node.name)}: ${attributeText(node.value) || 'initial'}`);
 		}
 		const key = node.key as { name?: unknown; value?: unknown } | undefined;
 		const value = node.value as { type?: unknown; value?: unknown } | undefined;

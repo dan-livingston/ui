@@ -5,14 +5,8 @@ import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { isOnTop } from '../fixtures/on-top.js';
+import { fruits } from '../fixtures/fruits.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
-
-const fruits: ComboboxOption[] = [
-	{ value: 'apple', label: 'Apple' },
-	{ value: 'apricot', label: 'Apricot' },
-	{ value: 'banana', label: 'Banana', disabled: true },
-	{ value: 'blueberry', label: 'Blueberry' }
-];
 
 async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 	const onchange = vi.fn();
