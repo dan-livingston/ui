@@ -7,6 +7,8 @@
 		title: 'Components/Dialog',
 		component: Dialog,
 		tags: ['autodocs'],
+		// Each story's modal makes everything outside it inert, so on the docs page each gets its own frame.
+		parameters: { docs: { story: { inline: false, height: '28rem' } } },
 		args: {
 			heading: deleteHeading,
 			children: deleteContent,

@@ -81,6 +81,7 @@ describe('Dialog', () => {
 	it('makes the rest of the page inert while open', async () => {
 		const { opener, keep } = await openFromOpener();
 
+		// No user action can reach an inert element, so script stands in for assistive technology trying to.
 		opener.focus();
 
 		await expect.element(keep).toHaveFocus();
@@ -110,6 +111,7 @@ describe('Dialog', () => {
 
 	it('moves Shift+Tab from the dialog itself to its last element', async () => {
 		const { dialog, remove } = await openFromOpener();
+		// With tabbable content no user action puts focus on the dialog itself, but script can.
 		dialog.element().focus();
 
 		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
@@ -253,10 +255,9 @@ describe('Dialog', () => {
 
 			await userEvent.keyboard(`{${modifier}>}{Tab}{/${modifier}}`);
 
-			const tab = onkeydown.mock.calls
-				.map(([event]) => event as KeyboardEvent)
-				.find((event) => event.key === 'Tab');
-			expect(tab?.defaultPrevented).toBe(false);
+			expect(onkeydown).toHaveBeenCalledWith(
+				expect.objectContaining({ key: 'Tab', defaultPrevented: false })
+			);
 		}
 	);
 
@@ -272,6 +273,25 @@ describe('Dialog', () => {
 		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
 
 		await expect.element(page.getByRole('button', { name: 'Keep' })).toHaveFocus();
+	});
+
+	it.each([
+		['Escape', () => userEvent.keyboard('{Escape}')],
+		['its close button', () => userEvent.click(page.getByRole('button', { name: 'Close' }))]
+	])('keeps focus a consumer moves in onopenchange on closing from %s', async (_, closeIt) => {
+		const elsewhere = addToBody('<button type="button">Elsewhere</button>') as HTMLElement;
+		const { opener } = await openFromOpener({
+			closeLabel: 'Close',
+			onopenchange: (open: boolean) => {
+				if (!open) elsewhere.focus();
+			}
+		});
+
+		await closeIt();
+
+		await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+		await expect.poll(() => document.activeElement).toBe(elsewhere);
+		expect(document.activeElement).not.toBe(opener);
 	});
 
 	it('returns focus to where it was when the parent closes it', async () => {
@@ -449,6 +469,21 @@ describe('Dialog', () => {
 		expect(element.scrollHeight).toBeGreaterThan(element.clientHeight);
 	});
 
+	it('dims the page behind it with the backdrop token, which a subtree theme and a consumer class override', async () => {
+		addToBody('<style>.confirm::backdrop { background: oklch(50% 0.1 140 / 0.5) }</style>');
+		const backdrop = (element: Element) => getComputedStyle(element, '::backdrop').backgroundColor;
+		const { dialog, rerender } = await setup({ open: true });
+		expect(backdrop(dialog.element())).toBe(resolvedColor('var(--ui-color-backdrop)'));
+
+		dialog
+			.element()
+			.parentElement!.style.setProperty('--ui-color-backdrop', 'oklch(30% 0.1 140 / 0.7)');
+		expect(backdrop(dialog.element())).toBe('oklch(0.3 0.1 140 / 0.7)');
+
+		await rerender({ class: 'confirm' });
+		expect(backdrop(dialog.element())).toBe('oklch(0.5 0.1 140 / 0.5)');
+	});
+
 	it('styles itself with the design tokens, which consumers can override', async () => {
 		const { dialog } = await setup({ open: true });
 		const style = () => getComputedStyle(dialog.element());
@@ -572,7 +607,9 @@ describe('Dialog attributes', () => {
 			// @ts-expect-error `aria-modal` is owned.
 			{ 'aria-modal': 'false' },
 			// @ts-expect-error `aria-labelledby` is owned.
-			{ 'aria-labelledby': 'elsewhere' }
+			{ 'aria-labelledby': 'elsewhere' },
+			// @ts-expect-error `role` is owned.
+			{ role: 'alertdialog' }
 		];
 		const { dialog } = await setup({
 			...(Object.assign({}, ...owned) as Partial<DialogProps>),
@@ -581,6 +618,7 @@ describe('Dialog attributes', () => {
 
 		await expect.element(dialog).toHaveAttribute('aria-modal', 'true');
 		await expect.element(dialog).toHaveAccessibleName('Delete file');
+		await expect.element(dialog).not.toHaveAttribute('role');
 	});
 
 	it('runs a consumer onclose before its own', async () => {

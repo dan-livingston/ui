@@ -17,6 +17,7 @@ Stories show states; [tests](testing.md) prove behavior. Keyboard paths, callbac
 
 - Use `play` to reach a state args can't express, such as an open popup or a typed query, and assert only that the state was reached. Axe checks only what's rendered, so a state no story reaches is a state no a11y check covers.
 - Give every popup or overlay a story that opens it, including in the themed story. Every story runs in both color schemes, so that checks its contrast in each.
+- A modal opened through `args` makes the rest of the page inert, the autodocs page included, so render a modal component's stories each in its own frame there: `parameters: { docs: { story: { inline: false, height: '…' } } }` on the meta, as Dialog's do.
 - Share `play` steps through a helper in `<script module>` (e.g. `openList(context, query?)`).
 
 ## Accepting an a11y violation

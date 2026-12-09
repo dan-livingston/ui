@@ -49,9 +49,11 @@ export function wrapFocus(
 
 /**
  * Attributes Dialog sets on its element itself; consumers can't override them. `open` is its own
- * prop, which opens the dialog as a modal rather than in place.
+ * prop, which opens the dialog as a modal rather than in place, and `role` stays the native
+ * `dialog`: an alert dialog is a pattern of its own.
  */
-type OwnedDialogAttribute = 'aria-modal' | 'aria-labelledby' | 'children' | `bind:${string}`;
+type OwnedDialogAttribute =
+	'role' | 'aria-modal' | 'aria-labelledby' | 'children' | `bind:${string}`;
 
 interface DialogOwnProps {
 	/** The dialog's title, which also gives it its accessible name. */

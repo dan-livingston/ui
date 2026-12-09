@@ -67,7 +67,7 @@ In right-to-left text the heading starts at the right, and the close button sits
 
 Dialog follows the [WAI-ARIA dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). It's a native `<dialog>` opened as a modal, marked `aria-modal="true"`, named by its heading through `aria-labelledby` and, given a `description`, described by it through `aria-describedby`. Everything outside it is inert while it's open, so neither the pointer, the keyboard nor assistive technology reaches the page behind.
 
-When it opens, focus moves to the first focusable element inside it, or to the element in its content marked `autofocus`. Mark the least destructive action, such as Cancel, or the one a user most likely wants. For long content, mark a static element at the start with `tabindex="-1"` and `autofocus`, so the dialog opens scrolled to the top. Svelte warns about `autofocus` (`a11y_autofocus`), since on a page it moves focus unasked; inside a dialog moving focus is the point, so silence the warning with `<!-- svelte-ignore a11y_autofocus -->`. When the dialog closes, focus returns to the element that had it before.
+When it opens, focus moves to the first focusable element inside it, or to the element in its content marked `autofocus`. Mark the least destructive action, such as Cancel, or the one a user most likely wants. For long content, mark a static element at the start with `tabindex="-1"` and `autofocus`, so the dialog opens scrolled to the top. Svelte warns about `autofocus` (`a11y_autofocus`), since on a page it moves focus unasked; inside a dialog moving focus is the point, so silence the warning with `<!-- svelte-ignore a11y_autofocus -->`. When the dialog closes, focus returns to the element that had it before. Where that element is gone, or the next step lies elsewhere, move focus in `onopenchange`: the dialog has closed by then, so your choice stands.
 
 | Key         | Action                                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ When it opens, focus moves to the first focusable element inside it, or to the e
 
 ## Theming
 
-The close button is tinted with `--ui-color-accent` on hover, and draws its focus ring in it. Dialog reads these tokens:
+The close button is tinted with `--ui-color-accent` on hover, and draws its focus ring in it. `--ui-color-backdrop` dims the page behind the dialog. Dialog reads these tokens:
 
 <UsedTokens module="dialog" />
 

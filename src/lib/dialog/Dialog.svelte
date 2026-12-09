@@ -46,8 +46,11 @@
 		else if (!open && dialog.open) dialog.close();
 	});
 
+	// Closes the element before reporting, so focus the consumer moves in onopenchange stays put
+	// rather than giving way to the browser returning it to the opener.
 	function close() {
 		open = false;
+		dialog?.close();
 		onopenchange?.(false);
 	}
 
@@ -109,6 +112,7 @@
 	bind:this={ref}
 	{@attach own}
 	class={['dialog', className]}
+	role={undefined}
 	aria-modal="true"
 	aria-labelledby={headingId}
 	aria-describedby={describedBy(description && descriptionId, consumerDescribedBy)}
@@ -140,6 +144,11 @@
 		color: var(--ui-color-fg);
 		box-shadow: var(--ui-shadow-popover) var(--ui-color-shadow);
 		font: inherit;
+
+		/* Nested, so Svelte scopes it inside :where(). It inherits from the dialog, token overrides included. */
+		&::backdrop {
+			background: var(--ui-color-backdrop);
+		}
 	}
 
 	:where(.heading) {

@@ -20,6 +20,7 @@
 	--ui-color-accent: light-dark(oklch(54.6% 0.215 263), oklch(70.9% 0.15 263));
 	--ui-color-danger: light-dark(oklch(52% 0.2 27), oklch(72% 0.16 27));
 	--ui-color-shadow: light-dark(oklch(0% 0 0 / 0.12), oklch(0% 0 0 / 0.5));
+	--ui-color-backdrop: light-dark(oklch(0% 0 0 / 0.4), oklch(0% 0 0 / 0.6));
 
 	--ui-space-1: 0.25rem;
 	--ui-space-2: 0.5rem;
