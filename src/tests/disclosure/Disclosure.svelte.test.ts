@@ -8,6 +8,7 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { resolvedColor } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
+import { controlledBy } from '../fixtures/aria.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
 const content = 'Ships within two days.';
@@ -21,7 +22,7 @@ async function setup(props: Partial<ComponentProps<typeof Disclosure>> = {}) {
 		...props
 	});
 	const button = page.getByRole('button', { name: 'Shipping' });
-	const region = () => document.getElementById(button.element().getAttribute('aria-controls')!);
+	const region = () => controlledBy(button);
 	return { ...result, button, region, onopenchange };
 }
 

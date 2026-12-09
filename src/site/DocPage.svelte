@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import type { PluginData } from 'mdsvex';
 	import Toc from '@mdsvex/plugin-toc/Toc.svelte';
+	import { Disclosure } from '@dan-livingston/ui';
 	import { name } from '../../package.json';
 
 	interface Props {
@@ -27,10 +28,10 @@
 	<article class="doc-content">
 		{#if headings.length > 0}
 			<!-- Narrow screens have no room for the contents beside the page, so it sits above it. -->
-			<details class="doc-toc-narrow">
-				<summary>On this page</summary>
+			<Disclosure class="doc-toc-narrow">
+				{#snippet summary()}On this page{/snippet}
 				<Toc {headings} aria-label="On this page" />
-			</details>
+			</Disclosure>
 		{/if}
 		{@render children()}
 		<footer class="doc-footer">

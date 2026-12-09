@@ -7,8 +7,14 @@ import { name } from '../../../package.json';
 import Landing from '../../routes/+page.md';
 import Tabs from '../../routes/components/tabs/+page.md';
 import { roomyTarget } from '../fixtures/add-to-body.js';
+import { controlledBy } from '../fixtures/aria.js';
 import Theming from '../../routes/theming/+page.md';
 import SitePage from '../fixtures/SitePage.svelte';
+
+const { afterNavigate } = vi.hoisted(() => ({
+	afterNavigate: vi.fn<(callback: () => void) => void>()
+}));
+vi.mock('$app/navigation', () => ({ afterNavigate }));
 
 async function setup(component: Component, width: number) {
 	await page.viewport(width, 800);
@@ -30,14 +36,43 @@ describe('the site layout', () => {
 		await expect.element(nav.getByRole('link', { name: 'Tabs' })).toBeVisible();
 	});
 
+	it('insets the sidebar’s links from its edges by the page’s gutter', async () => {
+		const nav = await setup(Theming, 1200);
+		const sidebar = nav.element().closest('.site-nav')!.getBoundingClientRect();
+		const list = nav
+			.getByRole('list', { name: 'Getting started' })
+			.element()
+			.getBoundingClientRect();
+		const gutter = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		expect(list.left - sidebar.left).toBe(gutter);
+	});
+
 	it('collapses the sidebar into a disclosure on narrow screens', async () => {
 		const nav = await setup(Theming, 400);
 		const toggle = page.getByRole('button', { name: 'Menu' });
 		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
 		await expect.element(nav).not.toBeInTheDocument();
+		// The library's Disclosure, whose chevron a hand-built toggle wouldn't have.
+		expect(toggle.element().querySelector('svg[aria-hidden="true"]')).not.toBeNull();
 		await userEvent.click(toggle);
 		await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
 		await expect.element(nav).toBeVisible();
+		expect(controlledBy(toggle)?.contains(nav.element())).toBe(true);
+		await userEvent.click(toggle);
+		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect.element(nav).not.toBeInTheDocument();
+	});
+
+	it('closes the sidebar’s disclosure after navigating', async () => {
+		afterNavigate.mockClear();
+		const nav = await setup(Theming, 400);
+		const toggle = page.getByRole('button', { name: 'Menu' });
+		await userEvent.click(toggle);
+		await expect.element(nav).toBeVisible();
+		expect(afterNavigate).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
+		afterNavigate.mock.calls[0][0]();
+		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect.element(nav).not.toBeInTheDocument();
 	});
 
 	it('keeps the sidebar open on wide screens, with no disclosure', async () => {
@@ -66,10 +101,20 @@ describe('the site layout', () => {
 	it('puts the page’s contents above it on narrow screens, behind a disclosure', async () => {
 		await setup(Theming, 400);
 		const contents = page.getByRole('navigation', { name: 'On this page' });
+		const toggle = page.getByRole('button', { name: 'On this page' });
+		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
 		await expect.element(contents).not.toBeInTheDocument();
-		// The disclosure's summary, which comes before the wide screens' hidden contents label.
-		await userEvent.click(page.getByText('On this page').first());
+		await userEvent.click(toggle);
+		await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
 		await expect.element(contents.getByRole('link', { name: 'Dark mode' })).toBeVisible();
+		expect(controlledBy(toggle)?.contains(contents.element())).toBe(true);
+	});
+
+	it('shows no contents disclosure on wide screens', async () => {
+		await setup(Theming, 1200);
+		await expect
+			.element(page.getByRole('button', { name: 'On this page' }))
+			.not.toBeInTheDocument();
 	});
 
 	it('links a component’s page to its source', async () => {
