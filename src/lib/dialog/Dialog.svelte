@@ -88,9 +88,9 @@
 
 	:where(.heading) {
 		margin: 0;
-		font-size: 1.125rem;
-		font-weight: 600;
-		line-height: 1.4;
+		font-size: var(--ui-font-size-heading);
+		font-weight: var(--ui-font-weight-heading);
+		line-height: var(--ui-line-height-heading);
 	}
 
 	:where(.beside-close) {

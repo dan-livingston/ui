@@ -510,6 +510,23 @@ describe('Dialog', () => {
 		);
 	});
 
+	it('sets its heading in the heading tokens, which consumers can override', async () => {
+		await setup({ open: true });
+		const heading = () =>
+			getComputedStyle(page.getByRole('heading', { name: 'Delete file' }).element());
+		expect(heading().fontSize).toBe('18px');
+		expect(heading().fontWeight).toBe('600');
+		expect(parseFloat(heading().lineHeight)).toBeCloseTo(18 * 1.4);
+
+		overrideToken('--ui-font-size-heading', '20px');
+		overrideToken('--ui-font-weight-heading', '700');
+		overrideToken('--ui-line-height-heading', '1.5');
+
+		expect(heading().fontSize).toBe('20px');
+		expect(heading().fontWeight).toBe('700');
+		expect(heading().lineHeight).toBe('30px');
+	});
+
 	it('takes the surrounding font', async () => {
 		const wrapper = fontWrapper();
 		await render(Dialog, {
