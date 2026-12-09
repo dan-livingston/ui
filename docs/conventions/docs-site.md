@@ -29,7 +29,7 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses th
 1. **Title and summary**: the `#` heading is the component's name, and the paragraph under it says what it is in one line.
 2. **Hero example**: the most common use, live, in `examples/Basic.svelte`. The landing page shows it on the component's card.
 3. **Import**: the `import` line for the component.
-4. **Usage**: one example for each customization point: each optional snippet, the states, theming a subtree, and right to left where the component's layout has start and end sides. A required snippet, such as Tabs' `panel`, is in every example, so the hero shows it.
+4. **Usage**: one example for each customization point: each optional snippet, the states, theming a subtree, and right to left where the component's layout has start and end sides. A required snippet, such as Tabs' `panel`, is in every example, so the hero shows it; it gets its own example only when its content can be more than text, such as an icon that must stay out of the accessible name, as Disclosure's `summary` does.
 5. **Accessibility**: the WAI-ARIA APG pattern it implements, linked, and a table of its keyboard interactions.
 6. **Forms**: only for [form controls](components.md#form-controls). Covers `name`, `form`, `required`, `disabled`, `description`, `error` and reset.
 7. **Theming**: the tokens it uses, with `<UsedTokens module="<folder>" />`, and how to override them.
@@ -54,7 +54,7 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses th
 
 ## Site chrome
 
-- Use the library's own components where they fit, such as Tabs for an example's Preview and Code, and a Tooltip on an icon-only button. Build anything else, such as the sidebar disclosure and the theme toggle, from native elements styled with tokens.
+- Use the library's own components where they fit, such as Tabs for an example's Preview and Code, a Tooltip on an icon-only button, and a Disclosure for the sidebar's menu and a page's narrow-screen contents. Build anything else, such as the theme toggle, from native elements styled with tokens.
 - Never add a library component for the site's own needs. A gap the site shows becomes its own component change.
 - Style the site with `--ui-*` tokens alone for color, space, radius and borders, in `src/site/site.css`, so the site doubles as a demo of the default theme. Review checks that; the style checks in `src/tests/tooling/` (`oklch()` colors, logical properties, motion) cover `src/site` and `src/routes` too, but not which values are tokens.
 

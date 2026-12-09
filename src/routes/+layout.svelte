@@ -3,6 +3,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { Disclosure } from '@dan-livingston/ui';
 	import '@dan-livingston/ui/tokens.css';
 	import '../site/site.css';
 	import { buildNav, type PageData } from '../site/nav.ts';
@@ -30,18 +31,10 @@
 </header>
 
 <div class="site-body">
-	<div class={['site-nav', { open: menuOpen }]}>
-		<!-- Only shown on narrow screens, where the sidebar collapses. -->
-		<button
-			type="button"
-			class="site-nav-toggle"
-			aria-expanded={menuOpen}
-			aria-controls="site-nav"
-			onclick={() => (menuOpen = !menuOpen)}
-		>
-			Menu
-		</button>
-		<nav id="site-nav" aria-label="Documentation">
+	<!-- Collapses into the disclosure only on narrow screens; site.css keeps it open elsewhere. -->
+	<Disclosure class="site-nav" bind:open={menuOpen}>
+		{#snippet summary()}Menu{/snippet}
+		<nav aria-label="Documentation">
 			{#each nav as section, index (section.title)}
 				<p class="site-nav-section" id="nav-section-{index}">{section.title}</p>
 				<ul aria-labelledby="nav-section-{index}">
@@ -58,7 +51,7 @@
 				</ul>
 			{/each}
 		</nav>
-	</div>
+	</Disclosure>
 
 	<main id="main">
 		{@render children()}

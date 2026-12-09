@@ -64,6 +64,22 @@ pre {
 	}
 }
 
+/*
+	Without scripting a Disclosure's button can't open it, so the site's disclosures drop the button
+	and show their content.
+*/
+@media (scripting: none) {
+	:is(.site-nav, .doc-toc-narrow) {
+		& > button {
+			display: none;
+		}
+
+		& > [hidden] {
+			display: block;
+		}
+	}
+}
+
 /* Header and sidebar */
 
 .site-header {
@@ -105,33 +121,20 @@ pre {
 	grid-template-columns: minmax(0, 1fr);
 }
 
+/* Disclosure pads its button and content too, which brings the inset to the page's own. */
 .site-nav {
-	padding-block: var(--ui-space-3);
-	padding-inline: var(--ui-space-4);
+	padding-block: var(--ui-space-1);
+	padding-inline: var(--ui-space-1);
 	border-block-end: var(--ui-border-width) solid var(--ui-color-border);
 
-	& .site-nav-toggle {
-		padding-block: var(--ui-space-1);
-		padding-inline: var(--ui-space-3);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: var(--ui-color-fg);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	/* Collapsed on narrow screens until the toggle opens it; always open without scripting. */
-	@media (width < 48rem) and (scripting: enabled) {
-		&:not(.open) nav {
+	/* Wide screens have room for the sidebar, so its Disclosure's content shows whatever the state. */
+	@media (width >= 48rem) {
+		& > button {
 			display: none;
 		}
-	}
 
-	@media (width >= 48rem), (scripting: none) {
-		& .site-nav-toggle {
-			display: none;
+		& > [hidden] {
+			display: block;
 		}
 	}
 
@@ -171,7 +174,6 @@ pre {
 	text-transform: uppercase;
 }
 
-/* On wide screens the sidebar is always open, and its disclosure button goes. */
 @media (width >= 48rem) {
 	.site-body {
 		grid-template-columns: 15rem minmax(0, 1fr);
@@ -252,14 +254,11 @@ main {
 
 .doc-toc-narrow {
 	margin-block-end: var(--ui-space-4);
-	padding-block: var(--ui-space-2);
-	padding-inline: var(--ui-space-3);
 	border: var(--ui-border-width) solid var(--ui-color-border);
 	border-radius: var(--ui-radius-md);
 	font-size: 0.875rem;
 
-	& summary {
-		cursor: pointer;
+	& > button {
 		font-weight: 600;
 	}
 
