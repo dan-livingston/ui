@@ -3,6 +3,7 @@ import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
 import type { PopupAnchor } from '../popup/create-popup.js';
 import type { PopupAlign, PopupSide } from '../popup/popup.js';
+import { describedBy as joinIds } from '../forms/described-by.js';
 
 export type TooltipSide = PopupSide;
 export type TooltipAlign = PopupAlign;
@@ -33,12 +34,9 @@ export function mergeTrigger(
 	attributes: TooltipTriggerAttributes,
 	own: TooltipTriggerOwn = {}
 ): TooltipTriggerAttributes {
-	const describedBy = [attributes['aria-describedby'], own['aria-describedby']]
-		.filter(Boolean)
-		.join(' ');
 	return {
 		...attributes,
-		'aria-describedby': describedBy || undefined,
+		'aria-describedby': joinIds(attributes['aria-describedby'], own['aria-describedby']),
 		style: joinStyles(attributes.style, own.style)
 	};
 }

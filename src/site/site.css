@@ -98,21 +98,16 @@ pre {
 	text-decoration: none;
 }
 
+/* The header has no room for a field's label above its control, so they sit side by side. */
 .theme-toggle {
-	display: flex;
+	grid-auto-flow: column;
 	align-items: center;
 	gap: var(--ui-space-2);
-	color: var(--ui-color-fg-muted);
+	min-inline-size: auto;
 	font-size: 0.875rem;
 
-	& select {
-		padding-block: var(--ui-space-1);
-		padding-inline: var(--ui-space-2);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: var(--ui-color-fg);
-		font: inherit;
+	& label {
+		color: var(--ui-color-fg-muted);
 	}
 }
 

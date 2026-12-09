@@ -54,8 +54,9 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses th
 
 ## Site chrome
 
-- Use the library's own components where they fit, such as Tabs for an example's Preview and Code, a Tooltip on an icon-only button, and a Disclosure for the sidebar's menu and a page's narrow-screen contents. Build anything else, such as the theme toggle, from native elements styled with tokens.
+- Use the library's own components where they fit, such as Tabs for an example's Preview and Code, a Tooltip on an icon-only button, a Disclosure for the sidebar's menu and a page's narrow-screen contents, and a Select for the theme toggle. Build anything else from native elements styled with tokens.
 - Never add a library component for the site's own needs. A gap the site shows becomes its own component change.
+- Site chrome may restyle a component's internal elements in `src/site/site.css` to fit its layout, as the header does to set the theme toggle's label beside its control. That's a layout choice for one place, not a gap; a test of the chrome's layout, such as the theme toggle's, catches a component change that breaks it.
 - Style the site with `--ui-*` tokens alone for color, space, radius and borders, in `src/site/site.css`, so the site doubles as a demo of the default theme. Review checks that; the style checks in `src/tests/tooling/` (`oklch()` colors, logical properties, motion) cover `src/site` and `src/routes` too, but not which values are tokens.
 
 ## Generated references

@@ -201,7 +201,40 @@ function readComponent(
 	};
 }
 
-function readExport(symbol: ts.Symbol, checker: ts.TypeChecker): ApiExport {
+/**
+ * The members an interface inherits from bases the library doesn't export, which a reader couldn't
+ * look up, followed by its own, along with the bases it keeps naming.
+ */
+function membersShown(
+	declaration: ts.InterfaceDeclaration,
+	checker: ts.TypeChecker,
+	exportedNames: ReadonlySet<string>
+): { members: ts.TypeElement[]; bases: ts.ExpressionWithTypeArguments[] } {
+	const members: ts.TypeElement[] = [];
+	const bases: ts.ExpressionWithTypeArguments[] = [];
+	for (const base of declaration.heritageClauses?.flatMap((clause) => clause.types) ?? []) {
+		const name = base.expression.getText();
+		const symbol = checker.getSymbolAtLocation(base.expression);
+		const resolved =
+			symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+		const hidden = resolved?.declarations?.find(ts.isInterfaceDeclaration);
+		if (exportedNames.has(name) || !hidden) {
+			bases.push(base);
+			continue;
+		}
+		const inherited = membersShown(hidden, checker, exportedNames);
+		members.push(...inherited.members);
+		bases.push(...inherited.bases);
+	}
+	members.push(...declaration.members);
+	return { members, bases };
+}
+
+function readExport(
+	symbol: ts.Symbol,
+	checker: ts.TypeChecker,
+	exportedNames: ReadonlySet<string>
+): ApiExport {
 	const doc = docOf(symbol, checker);
 	if (symbol.flags & ts.SymbolFlags.TypeAlias) {
 		const type = checker.getDeclaredTypeOfSymbol(symbol);
@@ -213,6 +246,18 @@ function readExport(symbol: ts.Symbol, checker: ts.TypeChecker): ApiExport {
 	}
 	if (symbol.flags & ts.SymbolFlags.Interface) {
 		const declaration = symbol.declarations!.find(ts.isInterfaceDeclaration)!;
+		const { members, bases } = membersShown(declaration, checker, exportedNames);
+		if (members.length !== declaration.members.length) {
+			const heritage = bases.length
+				? ` extends ${bases.map((base) => base.getText()).join(', ')}`
+				: '';
+			const body = members.map((member) => `    ${member.getText()}`).join('\n');
+			return {
+				name: symbol.name,
+				signature: `interface ${symbol.name}${heritage} {\n${body}\n}`,
+				doc
+			};
+		}
 		const printer = ts.createPrinter({ removeComments: true });
 		const printed = printer.printNode(
 			ts.EmitHint.Unspecified,
@@ -284,8 +329,9 @@ export function readApi(index: string): Record<string, ApiModule> {
 		api[folder].components.push(readComponent(name, props.symbol, file, checker, lib));
 		exported.delete(`${name}Props`);
 	}
+	const exportedNames = new Set(exported.keys());
 	for (const [, { folder, symbol }] of exported) {
-		api[folder].exports.push(readExport(symbol, checker));
+		api[folder].exports.push(readExport(symbol, checker, exportedNames));
 	}
 	return api;
 }

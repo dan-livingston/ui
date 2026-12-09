@@ -20,6 +20,7 @@ describe('readApi', () => {
 			'button',
 			'combobox',
 			'disclosure',
+			'select',
 			'tabs',
 			'tooltip'
 		]);
@@ -80,6 +81,9 @@ describe('readApi', () => {
 			"type TooltipSide = 'top' | 'bottom' | 'start' | 'end';"
 		);
 		expect(exported('tabs', 'TabsItem')?.signature).toMatch(/^interface TabsItem \{/);
+		expect(exported('select', 'SelectOption')?.signature).toBe(
+			'interface SelectOption {\n    disabled?: boolean;\n    value: string;\n    label: string;\n}'
+		);
 		expect(exported('tabs', 'TabsActivation')?.doc).toMatch(/^`automatic` selects/);
 	});
 

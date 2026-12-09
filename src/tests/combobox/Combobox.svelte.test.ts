@@ -5,7 +5,8 @@ import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { formOnPage } from '../fixtures/form.js';
+import { afterReset, clickReset, formEntries, formOnPage } from '../fixtures/form.js';
+import { manyOptions } from '../fixtures/many-options.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { fruits } from '../fixtures/fruits.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
@@ -19,9 +20,6 @@ async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 	const input = page.getByRole('combobox', { name: 'Fruit' });
 	return { ...result, input, onchange };
 }
-
-const manyOptions = (length: number): ComboboxOption[] =>
-	Array.from({ length }, (_, index) => ({ value: `${index}`, label: `Option ${index}` }));
 
 const optionNames = () =>
 	page
@@ -509,6 +507,23 @@ describe('Combobox', () => {
 		expect(listbox.top).toBeGreaterThanOrEqual(field.bottom);
 	});
 
+	it('takes its minimum width from --ui-field-min-inline-size', async () => {
+		const { input } = await setup();
+		overrideToken('--ui-field-min-inline-size', '24rem');
+
+		const root = input.element().closest('.combobox')!;
+		expect(root.getBoundingClientRect().width).toBeGreaterThanOrEqual(384);
+	});
+
+	it('caps the list at --ui-listbox-max-block-size', async () => {
+		const { input } = await setup({ options: manyOptions(50) });
+		overrideToken('--ui-listbox-max-block-size', '5rem');
+
+		await input.click();
+
+		expect(page.getByRole('listbox').element().getBoundingClientRect().height).toBeCloseTo(80, 0);
+	});
+
 	it('is at least 16rem wide by default', async () => {
 		const { input } = await setup();
 
@@ -784,12 +799,10 @@ describe('Combobox in a form', () => {
 		});
 		form.insertAdjacentHTML('beforeend', '<button type="reset">Reset</button>');
 		const input = page.getByRole('combobox', { name: 'Fruit' });
-		const entries = () => [...new FormData(form)];
-		const reset = () => userEvent.click(page.getByRole('button', { name: 'Reset' }));
+		const entries = () => formEntries(form);
+		const reset = clickReset;
 		return { form, input, onchange, onsubmit, entries, reset, unmount };
 	}
-
-	const afterReset = () => wait();
 
 	it.each<[string, { description?: string; error?: string }, string, boolean]>([
 		[

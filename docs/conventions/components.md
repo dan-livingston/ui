@@ -39,11 +39,13 @@ Nor is a value that picks what's shown rather than holding data the user enters,
 - The visible input is the [primary element](#attributes-and-refs): it gets `...rest` and `ref`. The hidden input gets nothing from `...rest`.
 - Submit through `<input type="hidden" {name} {form} value={value ?? ''} {disabled}>`, so an empty value submits `""` and a disabled control submits nothing. The visible input has no `name`, but also gets `form`, so its `form` property, which the reset listener checks, names the same form.
 - Put native constraints such as `required` on the visible input, so `checkValidity()`, `:invalid` and the browser's message work there.
+- Where the primary element is a button, which can't carry a constraint, as in Select, put the constraint on a visually hidden input instead: `tabindex="-1"`, `aria-hidden="true"`, no `name`, and passing any focus it gets on to the button. Mark the button `aria-required`. On the input's `invalid` event, cancel the browser's message, which would point at the hidden input, show the input's `validationMessage` as the error (a consumer's `error` wins), and focus the button if the input is the form's first invalid field. `checkValidity()` fires `invalid` too, so a script that checks validity also shows the message and moves focus, as in React Aria.
 - `error` is presentation only: it sets `aria-invalid="true"` and shows the message. It never calls `setCustomValidity` or blocks submission; only native constraints do. Style the invalid state on `[aria-invalid='true']`, not `:invalid` or `:user-invalid`.
 - Render label, description, control and error in that order, with IDs `${id}-description` and `${id}-error`. Link the description and error through `aria-describedby`, in that order, listing only the parts that render. Don't make them live regions.
 - Render no required marker; the consumer puts one in `label`.
 - Listen for `reset` on the input's root node (the document, or its shadow root) in the capture phase, acting only when the event's target is the input's form at that moment, so a `form` attribute that changes or names a form rendered later still works. The event fires before the browser resets the fields, so restore the value the control had at mount afterwards (in a `setTimeout`, skipping a cancelled reset), and call `on<event>` if the value changed.
-- While a popup is open, or the visible text doesn't match the value, Enter never submits the form. Otherwise Enter submits the form as usual.
+- In a control the user types into, such as Combobox, Enter never submits the form while a popup is open or the visible text doesn't match the value. Otherwise Enter submits the form as usual.
+- A select-only control, such as Select, follows its APG pattern instead: Enter opens the list. Enter on a native select never submits either.
 
 ## Direction
 

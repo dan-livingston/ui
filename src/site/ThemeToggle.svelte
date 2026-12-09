@@ -1,24 +1,22 @@
 <!-- Picks the site's color scheme: light, dark, or the system's. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { choose, savedChoice, type ColorSchemeChoice } from './color-scheme.ts';
+	import { Select } from '@dan-livingston/ui';
+	import { choose, isChoice, savedChoice } from './color-scheme.ts';
 
-	const choices: { value: ColorSchemeChoice; label: string }[] = [
+	const choices = [
 		{ value: 'system', label: 'System' },
 		{ value: 'light', label: 'Light' },
 		{ value: 'dark', label: 'Dark' }
 	];
 
 	// The server can't know the saved choice, so it renders System and the browser catches up.
-	let choice: ColorSchemeChoice = $state('system');
+	let choice: string | undefined = $state('system');
 	onMount(() => (choice = savedChoice()));
+
+	function onchange(next: string | undefined) {
+		if (isChoice(next)) choose(next);
+	}
 </script>
 
-<label class="theme-toggle">
-	Theme
-	<select bind:value={choice} onchange={() => choose(choice)}>
-		{#each choices as { value, label } (value)}
-			<option {value}>{label}</option>
-		{/each}
-	</select>
-</label>
+<Select class="theme-toggle" label="Theme" options={choices} bind:value={choice} {onchange} />

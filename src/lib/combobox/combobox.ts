@@ -1,11 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLInputAttributes } from 'svelte/elements';
+import type { LabelledItem } from '../list-navigation/list-navigation.js';
 
-export interface ComboboxOption {
-	value: string;
-	label: string;
-	disabled?: boolean;
-}
+export interface ComboboxOption extends LabelledItem {}
 
 export type ComboboxFilter = (option: ComboboxOption, query: string) => boolean;
 

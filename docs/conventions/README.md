@@ -43,7 +43,7 @@ Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/
 
 ## Reuse
 
-Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependency already provides. When the same logic appears a second time, extract it.
+Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependency already provides. When the same logic appears a second time, extract it. Logic means script code: a component's markup and styles may repeat another's, as Select's listbox repeats Combobox's, so each can change on its own. Extract them once a third component needs the same.
 
 Two exceptions, each written out on purpose:
 
