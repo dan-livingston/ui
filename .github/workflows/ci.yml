@@ -37,7 +37,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       # verify formats files in place, so a change here means unformatted code was committed.
-      - run: git diff --exit-code
+      # The container runs as root over a workspace the runner user owns, so git needs it marked safe.
+      - run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git diff --exit-code
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
