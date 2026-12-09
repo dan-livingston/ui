@@ -2,7 +2,7 @@
 	A modal dialog, following the WAI-ARIA dialog (modal) pattern:
 	https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 	A native <dialog> opened with showModal() makes the rest of the page inert, moves focus inside,
-	closes on Escape and returns focus to where it was. Tab is wrapped here, so it cycles within the
+	closes on Escape and returns focus to where it was. Tab is moved here, so it cycles within the
 	dialog rather than leaving for the browser's own controls.
 -->
 <script lang="ts">
@@ -10,7 +10,7 @@
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { describedBy } from '../forms/described-by.js';
-	import { tabOrder, wrapFocus, type DialogProps, type FocusPosition } from './dialog.js';
+	import { nextTabStop, tabOrder, type DialogProps, type FocusPosition } from './dialog.js';
 
 	let {
 		heading,
@@ -100,8 +100,7 @@
 		if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
 		const stops = tabStops(event.currentTarget);
 		const position = positionOf(event.target as Node, stops);
-		const target = wrapFocus(position, stops.length, event.shiftKey);
-		if (target === undefined) return;
+		const target = nextTabStop(position, stops.length, event.shiftKey);
 		event.preventDefault();
 		if (target !== null) stops[target].focus();
 	}
