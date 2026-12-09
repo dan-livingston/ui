@@ -16,7 +16,13 @@ const exported = (folder: string, name: string) =>
 
 describe('readApi', () => {
 	it('reads every component folder index.ts exports from', () => {
-		expect(Object.keys(api).sort()).toEqual(['button', 'combobox', 'tabs', 'tooltip']);
+		expect(Object.keys(api).sort()).toEqual([
+			'button',
+			'combobox',
+			'disclosure',
+			'tabs',
+			'tooltip'
+		]);
 		expect(component('tabs')).toMatchObject({ name: 'Tabs', propsType: 'TabsProps' });
 	});
 
