@@ -1,5 +1,5 @@
 import type { Component } from 'svelte';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import api from 'virtual:docs/api';
@@ -10,6 +10,7 @@ import { roomyTarget } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
 import Theming from '../../routes/theming/+page.md';
 import SitePage from '../fixtures/SitePage.svelte';
+import { resizeViewport } from '../fixtures/viewport.js';
 
 const { afterNavigate } = vi.hoisted(() => ({
 	afterNavigate: vi.fn<(callback: () => void) => void>()
@@ -17,8 +18,7 @@ const { afterNavigate } = vi.hoisted(() => ({
 vi.mock('$app/navigation', () => ({ afterNavigate }));
 
 async function setup(component: Component, width: number) {
-	await page.viewport(width, 800);
-	onTestFinished(() => page.viewport(414, 896));
+	await resizeViewport(width, 800);
 	await render(SitePage, { target: roomyTarget(), props: { page: component } });
 	return page.getByRole('navigation', { name: 'Documentation' });
 }

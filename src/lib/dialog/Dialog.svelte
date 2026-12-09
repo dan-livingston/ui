@@ -1,16 +1,14 @@
 <!--
 	A modal dialog, following the WAI-ARIA dialog (modal) pattern:
 	https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
-	A native <dialog> opened with showModal() makes the rest of the page inert, moves focus inside,
-	closes on Escape and returns focus to where it was. Tab is moved here, so it cycles within the
-	dialog rather than leaving for the browser's own controls.
+	A native <dialog> opened as a modal by createModal, which also keeps Tab cycling within it.
 -->
 <script lang="ts">
-	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
-	import { composed, type ElementEvent } from '../events/composed.js';
+	import { composed } from '../events/composed.js';
 	import { describedBy } from '../forms/described-by.js';
-	import { nextTabStop, tabOrder, type DialogProps, type FocusPosition } from './dialog.js';
+	import { createModal } from '../modal/modal.svelte.js';
+	import type { DialogProps } from './dialog.js';
 
 	let {
 		heading,
@@ -31,93 +29,30 @@
 	const headingId = `${id}-heading`;
 	const descriptionId = `${id}-description`;
 
-	const tabbableSelector =
-		'a[href], area[href], button, input, select, textarea, iframe, summary, audio[controls], video[controls], [tabindex], [contenteditable]';
-
-	// Its own handle on the element: `ref` follows whatever the parent passes, undefined included.
-	let dialog = $state<HTMLDialogElement>();
-	const own: Attachment<HTMLDialogElement> = (node) => {
-		dialog = node;
-	};
-
-	$effect(() => {
-		if (!dialog) return;
-		if (open && !dialog.open) dialog.showModal();
-		else if (!open && dialog.open) dialog.close();
+	const modal = createModal({
+		get open() {
+			return open;
+		},
+		set open(value) {
+			open = value;
+		},
+		get onopenchange() {
+			return onopenchange;
+		}
 	});
-
-	// Closes the element before reporting, so focus the consumer moves in onopenchange stays put
-	// rather than giving way to the browser returning it to the opener.
-	function close() {
-		open = false;
-		dialog?.close();
-		onopenchange?.(false);
-	}
-
-	// Escape and a form with method="dialog" close the dialog natively. The close event comes a task
-	// later, so a dialog closed by its own prop, or opened again since, is already in step.
-	function closed() {
-		if (open && !dialog?.open) close();
-	}
-
-	// Without a tabindex attribute, everything the selector matches is in the tab order, though the
-	// tabIndex property can say -1: for an editable region, as the HTML spec has it, and in WebKit for
-	// <video controls>.
-	const inTabOrder = (element: HTMLElement) =>
-		!element.hasAttribute('tabindex') || element.tabIndex >= 0;
-
-	function tabStops(root: HTMLDialogElement) {
-		const candidates = [...root.querySelectorAll<HTMLElement>(tabbableSelector)]
-			.filter(
-				(element) =>
-					inTabOrder(element) &&
-					!element.matches(':disabled') &&
-					!element.closest('[inert]') &&
-					element.checkVisibility({ visibilityProperty: true })
-			)
-			.map((element) => {
-				const radio = element instanceof HTMLInputElement && element.type === 'radio';
-				return {
-					element,
-					tabIndex: element.tabIndex,
-					radioGroup: radio && element.name ? element.name : undefined,
-					checked: radio && element.checked
-				};
-			});
-		return tabOrder(candidates).map(({ element }) => element);
-	}
-
-	/** Where focus sits among the tab stops; off them, as on the dialog itself, by document position. */
-	function positionOf(focused: Node, stops: HTMLElement[]): FocusPosition {
-		const index = stops.indexOf(focused as HTMLElement);
-		if (index >= 0) return { before: index, after: stops.length - 1 - index };
-		const after = stops.filter((stop) =>
-			Boolean(focused.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING)
-		).length;
-		return { before: stops.length - after, after };
-	}
-
-	function wrapTab(event: ElementEvent<KeyboardEvent, HTMLDialogElement>) {
-		if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
-		const stops = tabStops(event.currentTarget);
-		const position = positionOf(event.target as Node, stops);
-		const target = nextTabStop(position, stops.length, event.shiftKey);
-		event.preventDefault();
-		if (target !== null) stops[target].focus();
-	}
 </script>
 
 <dialog
 	{...rest}
 	bind:this={ref}
-	{@attach own}
+	{@attach modal.attach}
 	class={['dialog', className]}
 	role={undefined}
 	aria-modal="true"
 	aria-labelledby={headingId}
 	aria-describedby={describedBy(description && descriptionId, consumerDescribedBy)}
-	onclose={composed(consumerOnclose, closed)}
-	onkeydown={composed(consumerOnkeydown, wrapTab)}
+	onclose={composed(consumerOnclose, modal.onclose)}
+	onkeydown={composed(consumerOnkeydown, modal.onkeydown)}
 >
 	<h2 id={headingId} class={['heading', closeLabel && 'beside-close']}>{@render heading()}</h2>
 	{#if description}
@@ -125,7 +60,7 @@
 	{/if}
 	<div class="content">{@render children()}</div>
 	{#if closeLabel}
-		<button type="button" class="close" aria-label={closeLabel} onclick={close}>
+		<button type="button" class="close" aria-label={closeLabel} onclick={modal.close}>
 			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
 		</button>
 	{/if}
@@ -153,9 +88,9 @@
 
 	:where(.heading) {
 		margin: 0;
-		font-size: 1.125rem;
-		font-weight: 600;
-		line-height: 1.4;
+		font-size: var(--ui-font-size-heading);
+		font-weight: var(--ui-font-weight-heading);
+		line-height: var(--ui-line-height-heading);
 	}
 
 	:where(.beside-close) {

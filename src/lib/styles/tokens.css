@@ -38,4 +38,8 @@
 	--ui-listbox-max-block-size: 15rem;
 	--ui-opacity-disabled: 0.5;
 	--ui-shadow-popover: 0 4px 12px;
+
+	--ui-font-size-heading: 1.125rem;
+	--ui-font-weight-heading: 600;
+	--ui-line-height-heading: 1.4;
 }

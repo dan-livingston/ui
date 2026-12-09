@@ -17,6 +17,14 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # The Playwright image ships the browsers and their system packages, so no install step can stall.
+    # Its tag must match the playwright version in pnpm-lock.yaml: bump both together.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+    # Firefox refuses to start as root unless HOME is root's own.
+    env:
+      HOME: /root
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -27,10 +35,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm verify
       # verify formats files in place, so a change here means unformatted code was committed.
-      - run: git diff --exit-code
+      # The container runs as root over a workspace the runner user owns, so git needs it marked safe.
+      - run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git diff --exit-code
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

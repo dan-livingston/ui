@@ -17,6 +17,7 @@ const exported = (folder: string, name: string) =>
 describe('readApi', () => {
 	it('reads every component folder index.ts exports from', () => {
 		expect(Object.keys(api).sort()).toEqual([
+			'alert-dialog',
 			'button',
 			'combobox',
 			'dialog',

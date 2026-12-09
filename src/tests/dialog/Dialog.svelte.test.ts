@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'svelte';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Dialog, type DialogProps } from '#lib';
@@ -9,6 +9,7 @@ import { isOnTop } from '../fixtures/on-top.js';
 import { resolvedColor } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
+import { resizeViewport } from '../fixtures/viewport.js';
 
 const buttons = '<button type="button">Keep</button><button type="button">Delete</button>';
 
@@ -447,12 +448,11 @@ describe('Dialog', () => {
 	);
 
 	it('is 32rem wide where there is room, and keeps 1rem from the viewport edges where not', async () => {
-		onTestFinished(() => page.viewport(414, 896));
-		await page.viewport(1280, 800);
+		await resizeViewport(1280, 800);
 		const { dialog } = await setup({ open: true });
 		await expect.poll(() => dialog.element().getBoundingClientRect().width).toBe(512);
 
-		await page.viewport(400, 800);
+		await resizeViewport(400, 800);
 
 		await expect.poll(() => dialog.element().getBoundingClientRect().left).toBeCloseTo(16, 0);
 		expect(dialog.element().getBoundingClientRect().right).toBeCloseTo(400 - 16, 0);
@@ -508,6 +508,23 @@ describe('Dialog', () => {
 		expect(getComputedStyle(page.getByText('This cannot be undone.').element()).color).toBe(
 			'oklch(0.45 0.1 140)'
 		);
+	});
+
+	it('sets its heading in the heading tokens, which consumers can override', async () => {
+		await setup({ open: true });
+		const heading = () =>
+			getComputedStyle(page.getByRole('heading', { name: 'Delete file' }).element());
+		expect(heading().fontSize).toBe('18px');
+		expect(heading().fontWeight).toBe('600');
+		expect(parseFloat(heading().lineHeight)).toBeCloseTo(18 * 1.4);
+
+		overrideToken('--ui-font-size-heading', '20px');
+		overrideToken('--ui-font-weight-heading', '700');
+		overrideToken('--ui-line-height-heading', '1.5');
+
+		expect(heading().fontSize).toBe('20px');
+		expect(heading().fontWeight).toBe('700');
+		expect(heading().lineHeight).toBe('30px');
 	});
 
 	it('takes the surrounding font', async () => {
