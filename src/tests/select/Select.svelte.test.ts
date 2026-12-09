@@ -10,6 +10,7 @@ import { fruits } from '../fixtures/fruits.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { pickOption } from '../fixtures/pick-option.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { wait } from '../fixtures/wait.js';
 
@@ -932,10 +933,7 @@ describe('Select in a form', () => {
 		const button = page.getByRole('combobox', { name: 'Fruit' });
 		const entries = () => formEntries(form);
 		const reset = clickReset;
-		const pick = async (name: string) => {
-			await button.click();
-			await page.getByRole('option', { name }).click();
-		};
+		const pick = (name: string) => pickOption(button, name);
 		return { form, button, onchange, onsubmit, entries, reset, pick, unmount };
 	}
 
