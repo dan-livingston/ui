@@ -2,7 +2,12 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
-		"types": ["$app/types", "node"]
+		"types": ["$app/types", "node"],
+		// The docs site imports the library by its published name; vite.config.ts aliases it too.
+		"paths": {
+			"@dan-livingston/ui": ["./src/lib/index.ts"],
+			"@dan-livingston/ui/tokens.css": ["./src/lib/styles/tokens.css"]
+		}
 	},
 	"include": ["src", ".storybook/*.ts", "vite.config.ts", "prettier.config.js", "eslint.config.js"]
 }

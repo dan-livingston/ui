@@ -191,8 +191,8 @@ describe('Tooltip', () => {
 		await expect.element(tooltip).not.toBeVisible();
 		await expect.element(trigger).toHaveFocus();
 
-		await userEvent.tab({ shift: true });
 		await userEvent.tab();
+		await userEvent.tab({ shift: true });
 		await expect.element(tooltip).toBeVisible();
 	});
 

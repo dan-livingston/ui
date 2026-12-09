@@ -1,8 +1,9 @@
 import { globSync, readFileSync } from 'node:fs';
 import { compile, parseCss, type AST } from 'svelte/compiler';
+import { parseTokens } from '../../site/vite/tokens.ts';
 
-/** Every file in the library and its stories that can hold CSS, for repo-wide style checks. */
-export const styledFiles = globSync('src/{lib,stories}/**/*.{css,svelte}');
+/** Every file in the library, its stories and the docs site that can hold CSS, for repo-wide style checks. */
+export const styledFiles = globSync('src/{lib,stories,site,routes}/**/*.{css,svelte}');
 
 /** The CSS a library file ships: all of a `.css` file, or a component's compiled `<style>`. */
 export function libraryCss(file: string): string {
@@ -88,10 +89,9 @@ export interface ColorToken {
 /** Every `--ui-color-*` token in the library's tokens stylesheet, split into its light and dark values. */
 export function colorTokens(): ColorToken[] {
 	const css = readFileSync('src/lib/styles/tokens.css', 'utf8');
-	return declarationsOf(css)
-		.filter(({ property }) => property.startsWith('--ui-color-'))
-		.map(({ property, value }) => {
-			const halves = /^light-dark\(\s*(oklch\([^()]*\))\s*,\s*(oklch\([^()]*\))\s*\)$/.exec(value);
-			return halves ? { property, light: halves[1], dark: halves[2] } : { property };
-		});
+	const colors = parseTokens(css).find((group) => group.kind === 'color')?.tokens ?? [];
+	const oklch = (value: string | undefined) => value && /^oklch\([^()]*\)$/.test(value);
+	return colors.map(({ name, light, dark }) =>
+		oklch(light) && oklch(dark) ? { property: name, light, dark } : { property: name }
+	);
 }

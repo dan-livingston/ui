@@ -1,0 +1,113 @@
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+import { describe, expect, it } from 'vitest';
+import packageJson from '../../../package.json' with { type: 'json' };
+import { componentPage as pageOf } from '../../site/pages.ts';
+import { readApi } from '../../site/vite/api.ts';
+import { parseTokens } from '../../site/vite/tokens.ts';
+
+const index = 'src/lib/index.ts';
+const source = ts.createSourceFile(index, readFileSync(index, 'utf8'), ts.ScriptTarget.ESNext);
+
+/** Every name `src/lib/index.ts` exports, with the module it comes from. */
+const exported = source.statements.filter(ts.isExportDeclaration).flatMap((statement) => {
+	const from = (statement.moduleSpecifier as ts.StringLiteral).text;
+	const clause = statement.exportClause as ts.NamedExports;
+	return clause.elements.map((element) => ({ name: element.name.text, from }));
+});
+
+const components = exported.filter(({ from }) => from.endsWith('.svelte'));
+
+/** The component's folder in `src/lib`, from the module it's exported from, as `readApi` reads it. */
+const folderOf = (from: string) => from.split('/')[1];
+
+/** The folders whose API reference a component page renders, with `<Api module="…" />`. */
+const documentedFolders = new Set(
+	components.flatMap(({ from }) => {
+		const page = pageOf(folderOf(from));
+		if (!existsSync(page)) return [];
+		return [...readFileSync(page, 'utf8').matchAll(/<Api\s+module="([\w-]+)"/g)].map((m) => m[1]);
+	})
+);
+
+const api = readApi(path.resolve(index));
+
+/** Every name the API reference of a documented folder shows. */
+const documentedNames = new Set(
+	Object.entries(api)
+		.filter(([folder]) => documentedFolders.has(folder))
+		.flatMap(([, reference]) => [
+			...reference.components.flatMap((component) => [component.name, component.propsType]),
+			...reference.exports.map((entry) => entry.name)
+		])
+);
+
+describe('docs pages', () => {
+	it('finds components to check', () => {
+		expect(components.length).toBeGreaterThan(0);
+	});
+
+	// A component counts as done only once it has a docs page.
+	it.each(components)('$name has a page under src/routes/components', ({ from }) => {
+		expect(existsSync(pageOf(folderOf(from)))).toBe(true);
+	});
+
+	it.each(exported.map(({ name }) => name))('%s appears on a page’s API reference', (name) => {
+		expect(documentedNames.has(name)).toBe(true);
+	});
+
+	// Forms only for form controls, which take a `name`.
+	it.each(components)('$name’s page has its sections in order', ({ name, from }) => {
+		const folder = folderOf(from);
+		const page = readFileSync(pageOf(folder), 'utf8');
+		const headings = [...page.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+		const isFormControl = api[folder].components.some((component) =>
+			component.props.some((prop) => prop.name === 'name')
+		);
+		expect(headings).toEqual([
+			'Import',
+			'Usage',
+			'Accessibility',
+			...(isFormControl ? ['Forms'] : []),
+			'Theming',
+			'API'
+		]);
+		const title = page.search(new RegExp(`^# ${name}$`, 'm'));
+		expect(title).toBeGreaterThan(-1);
+		const hero = page.indexOf('<Example ', title);
+		expect(hero).toBeGreaterThan(title);
+		expect(hero).toBeLessThan(page.indexOf('## Import'));
+	});
+
+	it.each(components)(
+		'$name’s Accessibility section links its APG pattern and lists its keys',
+		({ from }) => {
+			const page = readFileSync(pageOf(folderOf(from)), 'utf8');
+			const section = page.split(/^## /m).find((part) => part.startsWith('Accessibility'));
+			expect(section).toMatch(/\(https:\/\/www\.w3\.org\/WAI\/ARIA\/apg\/patterns\/[\w-]+\/\)/);
+			expect(section).toMatch(/^\| Key\s+\| Action\s+\|$/m);
+		}
+	);
+
+	// Install commands and imports read the name from package.json, so a rename can't leave them behind.
+	it.each(globSync('src/routes/**/+page.md'))(
+		'%s never writes the package name by hand',
+		(file) => {
+			expect(readFileSync(file, 'utf8')).not.toContain(packageJson.name);
+		}
+	);
+
+	it('declares every token a component reads, so each one links to its row on the Tokens page', () => {
+		const declared = new Set(
+			parseTokens(readFileSync('src/lib/styles/tokens.css', 'utf8')).flatMap((group) =>
+				group.tokens.map((token) => token.name)
+			)
+		);
+		const read = Object.values(api).flatMap((reference) =>
+			reference.components.flatMap((component) => component.tokens)
+		);
+		expect(read.length).toBeGreaterThan(0);
+		expect(read.filter((token) => !declared.has(token))).toEqual([]);
+	});
+});

@@ -1,4 +1,4 @@
-# ui
+# @dan-livingston/ui
 
 A Svelte 5 component library, packaged with [`@sveltejs/package`](https://svelte.dev/docs/kit/packaging) and developed alongside Storybook.
 
@@ -10,59 +10,41 @@ Requires [pnpm](https://pnpm.io).
 pnpm install
 pnpm exec playwright install chromium firefox webkit   # browsers for the component tests
 pnpm storybook   # component workbench on http://localhost:6006
-pnpm dev         # SvelteKit preview app
+pnpm dev         # docs site on http://localhost:5173
 ```
 
-## Browser support
+## Using the library
 
-The library targets [Baseline newly available](https://web.dev/baseline): the current versions of Chrome, Edge, Firefox and Safari. Popups use the Popover API and CSS anchor positioning, which older browsers lack.
+The documentation site, at [dan-livingston.github.io/ui](https://dan-livingston.github.io/ui/), covers installing and using the components, their API, and theming.
 
-## Theming
-
-Components load their design tokens themselves; the stylesheet is also exported as `ui/tokens.css`. Override any `--ui-*` token on `:root`, or on an element to theme its subtree.
-
-Components are light until the app opts in to dark mode with the CSS `color-scheme` property, which also darkens native parts such as scrollbars:
-
-```css
-:root {
-	color-scheme: light dark; /* follow the OS; `dark` forces it */
-}
-```
-
-`color-scheme: dark` on an element forces dark on just that subtree; give it a dark background too, such as `var(--ui-color-bg)`, since labels sit on whatever is behind them.
-
-Color tokens hold both values in `light-dark()`, so give an override both too:
-
-```css
-:root {
-	--ui-color-accent: light-dark(oklch(50% 0.1 165), oklch(75% 0.13 165));
-}
-```
+- [Theming](https://dan-livingston.github.io/ui/theming): components read their colors, spacing and radii from `--ui-*` design tokens, which you override on `:root` or on a subtree. Dark mode follows the CSS `color-scheme` your app sets.
+- [Browser support](https://dan-livingston.github.io/ui/browser-support): the library targets Baseline newly available, the current Chrome, Edge, Firefox and Safari.
 
 ## Project layout
 
 | Path          | Purpose                                                                     |
 | ------------- | --------------------------------------------------------------------------- |
 | `src/lib`     | The library. Everything exported from `src/lib/index.ts` is published.      |
-| `src/routes`  | SvelteKit app for previewing the library. Not published.                    |
+| `src/routes`  | The docs site, deployed to GitHub Pages. Not published.                     |
+| `src/site`    | The docs site's layout, templates and generators, which `src/routes` uses.  |
 | `src/stories` | Storybook stories, mirroring the folders in `src/lib`.                      |
 | `src/tests`   | Tests, mirroring the folders in `src/lib`.                                  |
 | `docs`        | Project documentation, including [conventions](docs/conventions/README.md). |
 
-Outside `src/lib`, import library code through the `#lib` subpath alias (`#lib`, `#lib/*`) rather than relative paths. Inside `src/lib`, use relative paths: the alias doesn't exist in the published package.
+Tests and stories import library code through the `#lib` subpath alias (`#lib`, `#lib/*`) rather than relative paths, and the docs site imports it by its published name, `@dan-livingston/ui`. Inside `src/lib`, use relative paths: neither alias exists in the published package.
 
 ## Scripts
 
-| Command                | What it does                                                |
-| ---------------------- | ----------------------------------------------------------- |
-| `pnpm verify`          | Format, lint, type-check, and test. Must pass before merge. |
-| `pnpm test`            | Run unit, component, and story tests once.                  |
-| `pnpm test:unit`       | Run tests in watch mode.                                    |
-| `pnpm check`           | Type-check with `svelte-check`.                             |
-| `pnpm lint`            | Check formatting (Prettier) and lint (ESLint).              |
-| `pnpm format`          | Apply Prettier formatting.                                  |
-| `pnpm build`           | Build the preview app and package the library into `dist/`. |
-| `pnpm build-storybook` | Build a static Storybook.                                   |
+| Command                | What it does                                                            |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `pnpm verify`          | Format, lint, type-check, test and build. Must pass before merge.       |
+| `pnpm test`            | Run unit, component, and story tests once.                              |
+| `pnpm test:unit`       | Run tests in watch mode.                                                |
+| `pnpm check`           | Type-check with `svelte-check`.                                         |
+| `pnpm lint`            | Check formatting (Prettier) and lint (ESLint).                          |
+| `pnpm format`          | Apply Prettier formatting.                                              |
+| `pnpm build`           | Build the docs site into `build/` and package the library into `dist/`. |
+| `pnpm build-storybook` | Build a static Storybook.                                               |
 
 Component tests (`*.svelte.test.ts`) run in Chromium, Firefox and WebKit through Playwright; plain `*.test.ts` files run in Node. Every story also runs as a test, in a light and a dark color scheme: it must render, pass its `play` function, and pass the accessibility checks.
 

@@ -1,0 +1,35 @@
+import { ESLint } from 'eslint';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+const eslint = new ESLint();
+// A real file, which type-aware linting needs; the text linted in its place is the test's own.
+const example = 'src/routes/components/button/examples/Basic.svelte';
+
+/** The rules an import of `specifier` in a docs example breaks. */
+async function rulesBroken(specifier: string): Promise<(string | null)[]> {
+	const code = `<script lang="ts">\n\timport { Button } from '${specifier}';\n</script>\n\n<Button>Save</Button>\n`;
+	const [result] = await eslint.lintText(code, { filePath: example });
+	return result.messages.map((message) => message.ruleId);
+}
+
+describe('docs examples', () => {
+	// The first lint builds the type-aware program, which takes seconds while the other tests run.
+	beforeAll(() => rulesBroken('@dan-livingston/ui'), 60_000);
+
+	// Readers copy examples into apps, where only the published name resolves.
+	it.each([
+		'#lib',
+		'#lib/button/Button.svelte',
+		'../../../../lib/index.js',
+		'../../../../lib',
+		'$lib',
+		'$lib/button/Button.svelte',
+		'@dan-livingston/ui/tokens.css'
+	])('may not import the library as %s', async (specifier) => {
+		expect(await rulesBroken(specifier)).toContain('no-restricted-imports');
+	});
+
+	it('may import the library by its published name', async () => {
+		expect(await rulesBroken('@dan-livingston/ui')).not.toContain('no-restricted-imports');
+	});
+});

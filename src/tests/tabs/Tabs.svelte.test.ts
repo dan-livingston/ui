@@ -241,14 +241,22 @@ describe('Tabs', () => {
 		});
 
 		it('leaves the tablist with Shift+Tab from a focused tab after the selected one', async () => {
-			const context = await setup({ activation: 'manual' });
+			// Without a button before the tablist, Shift+Tab leaves the test's frame, and later tests
+			// can't Tab back in.
+			addToBody('<button type="button">Before</button>');
+			const before = page.getByRole('button', { name: 'Before' });
+			const context = await setup(
+				{ activation: 'manual' },
+				addToBody('<div></div>') as HTMLElement
+			);
+			await userEvent.click(before);
 			await focusTablist(context);
 			await userEvent.keyboard('{ArrowLeft}');
 			await expect.element(context.tab('Mars')).toHaveFocus();
 
 			await userEvent.tab({ shift: true });
 
-			expect(context.tablist.element().contains(document.activeElement)).toBe(false);
+			await expect.element(before).toHaveFocus();
 		});
 
 		it('returns to the selected tab when focus comes back to the tablist', async () => {

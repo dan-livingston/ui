@@ -31,6 +31,12 @@ async function setup(props: FixtureProps = {}) {
 
 const gap = 4;
 
+/**
+ * Decimal places alignment is checked to. Firefox and WebKit snap layout to a 60th and a 64th of a
+ * pixel, so a centered popup can land one of those units off the anchor's center.
+ */
+const alignPrecision = 1;
+
 describe('createPopup', () => {
 	it('opens and closes with `open`', async () => {
 		const { popup, rerender } = await setup({ open: false });
@@ -65,7 +71,7 @@ describe('createPopup', () => {
 		const { rects } = await setup({ side: 'bottom', align });
 
 		const [popup, anchor] = edges(rects());
-		expect(popup).toBeCloseTo(anchor);
+		expect(popup).toBeCloseTo(anchor, alignPrecision);
 	});
 
 	it.each([
@@ -83,7 +89,7 @@ describe('createPopup', () => {
 		});
 
 		const [popup, anchor] = edges(rects());
-		expect(popup).toBeCloseTo(anchor);
+		expect(popup).toBeCloseTo(anchor, alignPrecision);
 	});
 
 	it.each([
@@ -147,7 +153,7 @@ describe('createPopup', () => {
 			const { rects } = await setup({ side: 'bottom', align, frame, dir });
 
 			const [popup, anchor] = edges(rects());
-			expect(popup).toBeCloseTo(anchor);
+			expect(popup).toBeCloseTo(anchor, alignPrecision);
 		});
 	});
 

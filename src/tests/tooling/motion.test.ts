@@ -37,7 +37,7 @@ function scriptedMotion(file: string, source: string): string[] {
 }
 
 const files = styledFiles;
-const scripts = globSync('src/{lib,stories}/**/*.{svelte,ts}');
+const scripts = globSync('src/{lib,stories,site,routes}/**/*.{svelte,ts}');
 
 describe('motion', () => {
 	it('finds files to check', () => {
