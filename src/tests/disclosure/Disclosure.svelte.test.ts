@@ -32,6 +32,7 @@ const activations = [
 ] as const;
 
 const chevronOf = (button: Element) => button.querySelector('svg')!;
+const summaryOf = (button: Element) => button.querySelector('.summary')!;
 const rootOf = (button: Element) => button.closest('.disclosure')!;
 
 describe('Disclosure', () => {
@@ -139,7 +140,7 @@ describe('Disclosure', () => {
 
 			const bar = button.element().getBoundingClientRect();
 			const chevron = chevronOf(button.element()).getBoundingClientRect();
-			const summary = page.getByText('Shipping').element().getBoundingClientRect();
+			const summary = summaryOf(button.element()).getBoundingClientRect();
 
 			expect(endGap(bar, chevron)).toBeCloseTo(12, 0);
 			const summaryAtStart =
@@ -163,7 +164,7 @@ describe('Disclosure', () => {
 
 		const button = page.getByRole('button').element().getBoundingClientRect();
 		const range = document.createRange();
-		range.selectNodeContents(page.getByText(question).element());
+		range.selectNodeContents(summaryOf(page.getByRole('button').element()));
 		const lines = [...range.getClientRects()];
 		expect(lines.length).toBeGreaterThan(1);
 		lines.forEach((line) => expect(line.left - button.left).toBeCloseTo(12, 0));
