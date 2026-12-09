@@ -1,12 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLButtonAttributes } from 'svelte/elements';
-import { nextEnabledIndex } from '../list-navigation/list-navigation.js';
+import { nextEnabledIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
 
-export interface SelectOption {
-	value: string;
-	label: string;
-	disabled?: boolean;
-}
+export interface SelectOption extends LabelledItem {}
 
 /** How many options Page Up and Page Down move past. */
 const pageSize = 10;

@@ -1,12 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { nextEnabledIndex } from '../list-navigation/list-navigation.js';
+import { nextEnabledIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
 
-export interface TabsItem {
-	value: string;
-	label: string;
-	disabled?: boolean;
-}
+export interface TabsItem extends LabelledItem {}
 
 export type TabsOrientation = 'horizontal' | 'vertical';
 

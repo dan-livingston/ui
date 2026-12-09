@@ -27,7 +27,13 @@ export default defineConfig(
 		},
 		rules: {
 			// TypeScript already checks for undefined globals: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
-			'no-undef': 'off'
+			'no-undef': 'off',
+			// A component's option type extends a shared one under its own public name, which an
+			// alias would lose: the docs and editors would show the shared name instead.
+			'@typescript-eslint/no-empty-object-type': [
+				'error',
+				{ allowInterfaces: 'with-single-extends' }
+			]
 		}
 	},
 	{

@@ -3,41 +3,7 @@
 	import { expect, fn } from 'storybook/test';
 	import { Button, Select, type SelectOption } from '#lib';
 	import preview from '../../../.storybook/preview';
-
-	const fruits: SelectOption[] = [
-		{ value: 'apple', label: 'Apple' },
-		{ value: 'apricot', label: 'Apricot' },
-		{ value: 'banana', label: 'Banana' },
-		{ value: 'blueberry', label: 'Blueberry' },
-		{ value: 'cherry', label: 'Cherry' },
-		{ value: 'grape', label: 'Grape' },
-		{ value: 'mango', label: 'Mango' }
-	];
-
-	const arabicFruits: SelectOption[] = [
-		{ value: 'apple', label: 'تفاح' },
-		{ value: 'apricot', label: 'مشمش' },
-		{ value: 'banana', label: 'موز' },
-		{ value: 'blueberry', label: 'توت أزرق' },
-		{ value: 'cherry', label: 'كرز' },
-		{ value: 'grape', label: 'عنب' },
-		{ value: 'mango', label: 'مانجو' }
-	];
-
-	const timeZones: SelectOption[] = Intl.supportedValuesOf('timeZone').map((zone) => ({
-		value: zone,
-		label: zone.replaceAll('_', ' ')
-	}));
-
-	const origins: Record<string, string> = {
-		apple: 'Central Asia',
-		apricot: 'Armenia',
-		banana: 'Southeast Asia',
-		blueberry: 'North America',
-		cherry: 'Anatolia',
-		grape: 'Near East',
-		mango: 'South Asia'
-	};
+	import { arabicFruits, fruits, origins, timeZones } from '../fruits.js';
 
 	async function openList({ canvas, userEvent }: StoryContext) {
 		await userEvent.click(canvas.getByRole('combobox'));

@@ -1,6 +1,6 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page, userEvent, type Locator } from 'vitest/browser';
+import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Select, type SelectOption, type SelectProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
@@ -82,6 +82,27 @@ describe('Select', () => {
 		await expect.element(button).toHaveAttribute('aria-controls', listbox.element().id);
 		await expect.element(button).toHaveAttribute('aria-haspopup', 'listbox');
 		await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	it('takes focus without opening when its label is clicked', async () => {
+		const { button } = await setup();
+
+		await userEvent.click(page.getByText('Fruit', { exact: true }));
+
+		await expect.element(button).toHaveFocus();
+		await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('keeps an open list as it is when its label is clicked', async () => {
+		const { button, onchange } = await setup({ value: 'apple' });
+		await button.click();
+		await userEvent.keyboard('{ArrowDown}');
+
+		await userEvent.click(page.getByText('Fruit', { exact: true }));
+
+		await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+		await active('Apricot');
+		expect(onchange).not.toHaveBeenCalled();
 	});
 
 	it('toggles the list on click', async () => {
@@ -478,10 +499,7 @@ describe('Select', () => {
 		await button.click();
 
 		// "u" alone matches nothing, so only "blu" as one search reaches Blueberry.
-		for (const key of 'blu') {
-			await userEvent.keyboard(key);
-			await wait(300);
-		}
+		await commands.typeSlowly('blu', 300);
 
 		await active('Blueberry');
 	});
@@ -656,6 +674,23 @@ describe('Select', () => {
 		const text = button.element().firstElementChild!.getBoundingClientRect();
 		const gap = side === 'left' ? text.left - field.left : field.right - text.right;
 		expect(gap).toBeCloseTo(13, 0);
+	});
+
+	it('takes its minimum width from --ui-field-min-inline-size', async () => {
+		const { button } = await setup();
+		overrideToken('--ui-field-min-inline-size', '24rem');
+
+		const root = button.element().closest('.select')!;
+		expect(root.getBoundingClientRect().width).toBeGreaterThanOrEqual(384);
+	});
+
+	it('caps the list at --ui-listbox-max-block-size', async () => {
+		const { button } = await setup({ options: manyOptions(50) });
+		overrideToken('--ui-listbox-max-block-size', '5rem');
+
+		await button.click();
+
+		expect(page.getByRole('listbox').element().getBoundingClientRect().height).toBeCloseTo(80, 0);
 	});
 
 	it('is at least 16rem wide by default', async () => {

@@ -8,6 +8,11 @@ export interface ValuedItem extends NavigableItem {
 	value: string;
 }
 
+/** A valued item shown by its label, such as an option or a tab. */
+export interface LabelledItem extends ValuedItem {
+	label: string;
+}
+
 /**
  * Returns the index of the next enabled item after `from` in the direction of `step`,
  * wrapping around the ends, or -1 if every item is disabled.

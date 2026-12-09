@@ -68,7 +68,7 @@ Select follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/p
 | Escape                             | Closes the list without changing the value.                             |
 | Letters and numbers                | Open the list and move to the next option whose label starts with them. |
 
-Typed characters build a search until you pause; typing one character again cycles through the options it starts. Leaving an open list, by Tab or by clicking elsewhere, picks the highlighted option.
+Typed characters build a search until you pause; typing one character again cycles through the options it starts. Leaving an open list, by Tab or by clicking elsewhere, picks the highlighted option. Clicking the label focuses the select without opening it, as with a native select.
 
 ## Forms
 
@@ -78,7 +78,7 @@ Select takes part in native forms. A hidden input submits the selected option's 
 
 - **`name`** submits the value under that name, and `""` when nothing is selected.
 - **`form`** names the form the select belongs to, when it sits outside it.
-- **`required`** is a native constraint: the form won't submit until an option is picked, and `checkValidity()` reports it. When a submit is blocked, the select shows the browser's own message as its error, and takes focus if it's the first invalid field. It's marked `aria-required` for assistive technology.
+- **`required`** is a native constraint: the form won't submit until an option is picked, and `checkValidity()` reports it. When a submit is blocked, the select shows the browser's own message as its error, and takes focus if it's the first invalid field. It's marked `aria-required` for assistive technology. Calling `checkValidity()` from script shows the message and moves focus the same way.
 - **`disabled`** stops the select changing, and it submits nothing.
 - **`description`** is shown under the label and linked to the button through `aria-describedby`.
 - **`error`** marks the button `aria-invalid` and shows the message, in place of the browser's. It doesn't block submission: check the value yourself, as the example does.

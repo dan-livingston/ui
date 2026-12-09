@@ -247,7 +247,7 @@
 		position: relative;
 		display: inline-grid;
 		gap: var(--ui-space-1);
-		min-inline-size: 16rem;
+		min-inline-size: var(--ui-field-min-inline-size);
 		color: var(--ui-color-fg);
 		font: inherit;
 	}
@@ -317,7 +317,7 @@
 
 	:where(ul) {
 		/* 100% is the space beside the input that the popup's position leaves it. */
-		max-block-size: min(var(--combobox-max-block-size, 15rem), 100%);
+		max-block-size: min(var(--combobox-max-block-size, var(--ui-listbox-max-block-size)), 100%);
 		overflow: auto;
 		padding: var(--ui-space-1);
 		list-style: none;

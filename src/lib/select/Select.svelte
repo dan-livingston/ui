@@ -1,6 +1,10 @@
 <!--
 	A button that opens a listbox of options to pick one from, following the WAI-ARIA
 	"select-only combobox" pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/
+
+	Where the pattern's keyboard table and its example script differ, it follows the script, as a
+	native select does: Up Arrow opens on the selected option rather than the first, and Tab or
+	focus leaving an open list picks the highlighted option.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -170,7 +174,7 @@
 		if (event.key === ' ') event.preventDefault();
 	}
 
-	// As the pattern says, leaving an open list picks its highlighted option, like Tab does.
+	// Leaving an open list picks its highlighted option, like Tab does.
 	function onblur() {
 		if (open) selectActive();
 	}
@@ -186,8 +190,8 @@
 		show();
 	}
 
-	// The browser's own message would point at an input no one sees, and Firefox leaves it up once
-	// focus moves on to the button, so the select shows the message itself.
+	// The browser's own message would point at an input no one sees, so the select shows the
+	// message itself.
 	function oninvalid(event: Event & { currentTarget: HTMLInputElement }) {
 		event.preventDefault();
 		const input = event.currentTarget;
@@ -208,7 +212,23 @@
 </script>
 
 <div class={['select', className]} {style}>
-	<label for={buttonId}>{label}</label>
+	<!--
+		A label click would click the button, toggling the list; a native select only takes focus.
+		Preventing mousedown keeps focus on an open list, so it doesn't pick an option on the way.
+		The handlers only refine what a label click already does, and keyboard users reach the button
+		itself, so the label needs no key handler.
+	-->
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+	<label
+		for={buttonId}
+		onmousedown={(event) => event.preventDefault()}
+		onclick={(event) => {
+			event.preventDefault();
+			ref?.focus();
+		}}
+	>
+		{label}
+	</label>
 
 	{#if description}
 		<p id={descriptionId} class="description">{description}</p>
@@ -305,7 +325,7 @@
 		position: relative;
 		display: inline-grid;
 		gap: var(--ui-space-1);
-		min-inline-size: 16rem;
+		min-inline-size: var(--ui-field-min-inline-size);
 		color: var(--ui-color-fg);
 		font: inherit;
 	}
@@ -401,7 +421,7 @@
 	:where(ul) {
 		box-sizing: border-box;
 		/* 100% is the space beside the button that the popup's position leaves it. */
-		max-block-size: min(var(--select-max-block-size, 15rem), 100%);
+		max-block-size: min(var(--select-max-block-size, var(--ui-listbox-max-block-size)), 100%);
 		overflow: auto;
 		padding: var(--ui-space-1);
 		border: var(--ui-border-width) solid var(--ui-color-border);

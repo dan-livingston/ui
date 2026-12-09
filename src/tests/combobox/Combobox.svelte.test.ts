@@ -507,6 +507,23 @@ describe('Combobox', () => {
 		expect(listbox.top).toBeGreaterThanOrEqual(field.bottom);
 	});
 
+	it('takes its minimum width from --ui-field-min-inline-size', async () => {
+		const { input } = await setup();
+		overrideToken('--ui-field-min-inline-size', '24rem');
+
+		const root = input.element().closest('.combobox')!;
+		expect(root.getBoundingClientRect().width).toBeGreaterThanOrEqual(384);
+	});
+
+	it('caps the list at --ui-listbox-max-block-size', async () => {
+		const { input } = await setup({ options: manyOptions(50) });
+		overrideToken('--ui-listbox-max-block-size', '5rem');
+
+		await input.click();
+
+		expect(page.getByRole('listbox').element().getBoundingClientRect().height).toBeCloseTo(80, 0);
+	});
+
 	it('is at least 16rem wide by default', async () => {
 		const { input } = await setup();
 

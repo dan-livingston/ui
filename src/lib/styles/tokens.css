@@ -33,6 +33,8 @@
 	--ui-border-width: 1px;
 	--ui-focus-ring-width: 2px;
 	--ui-icon-size: 1rem;
+	--ui-field-min-inline-size: 16rem;
+	--ui-listbox-max-block-size: 15rem;
 	--ui-opacity-disabled: 0.5;
 	--ui-shadow-popover: 0 4px 12px;
 }
