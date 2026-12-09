@@ -60,10 +60,11 @@
 		if (open && !dialog?.open) close();
 	}
 
-	// The tabIndex property is -1 for an editable region without a tabindex attribute, as the HTML
-	// spec has it, yet Tab visits the region.
+	// Without a tabindex attribute, everything the selector matches is in the tab order, though the
+	// tabIndex property can say -1: for an editable region, as the HTML spec has it, and in WebKit for
+	// <video controls>.
 	const inTabOrder = (element: HTMLElement) =>
-		element.tabIndex >= 0 || (element.isContentEditable && !element.hasAttribute('tabindex'));
+		!element.hasAttribute('tabindex') || element.tabIndex >= 0;
 
 	function tabStops(root: HTMLDialogElement) {
 		const candidates = [...root.querySelectorAll<HTMLElement>(tabbableSelector)]
