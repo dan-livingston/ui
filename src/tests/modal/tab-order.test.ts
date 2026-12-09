@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tabOrder, nextTabStop, type TabCandidate } from '#lib/dialog/dialog.js';
+import { tabOrder, nextTabStop, type TabCandidate } from '#lib/modal/tab-order.js';
 
 describe('nextTabStop', () => {
 	it('moves Tab from the last tabbable element to the first', () => {

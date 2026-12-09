@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'svelte';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Dialog, type DialogProps } from '#lib';
@@ -9,6 +9,7 @@ import { isOnTop } from '../fixtures/on-top.js';
 import { resolvedColor } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
+import { resizeViewport } from '../fixtures/viewport.js';
 
 const buttons = '<button type="button">Keep</button><button type="button">Delete</button>';
 
@@ -447,12 +448,11 @@ describe('Dialog', () => {
 	);
 
 	it('is 32rem wide where there is room, and keeps 1rem from the viewport edges where not', async () => {
-		onTestFinished(() => page.viewport(414, 896));
-		await page.viewport(1280, 800);
+		await resizeViewport(1280, 800);
 		const { dialog } = await setup({ open: true });
 		await expect.poll(() => dialog.element().getBoundingClientRect().width).toBe(512);
 
-		await page.viewport(400, 800);
+		await resizeViewport(400, 800);
 
 		await expect.poll(() => dialog.element().getBoundingClientRect().left).toBeCloseTo(16, 0);
 		expect(dialog.element().getBoundingClientRect().right).toBeCloseTo(400 - 16, 0);
