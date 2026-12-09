@@ -24,6 +24,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 A consumer's styles beat a component's, whatever their specificity or load order, just as with tokens. The guarantee covers consumer CSS outside cascade layers: unlayered rules, the library's included, beat every layered rule, so a consumer who puts their styles in layers can lose to the library.
 
 - Wrap every selector in a component's `<style>` in `:where()` (`:where(input)`, `:where(.description, .error)`), and nested ones too (`&:where(:disabled)`, `&:where([aria-invalid='true'])`). Svelte scopes inside `:where()`, so every rule has specificity 0,0,0.
+- A pseudo-element can't go inside `:where()`, so the one exception is `::backdrop` after a wrapped selector (nested as `&::backdrop` in `:where(.dialog)`, since Svelte scopes a top-level `:where(.dialog)::backdrop` outside the `:where()`), at 0,0,1. A consumer's rule for it names their dialog too (`.confirm::backdrop`), so it still wins.
 - With every rule equal, source order decides: put state rules after the base rules they override.
 - The same goes for a stylesheet in `src/lib` (`popup.css`): wrap every selector in `:where()`.
 - [`src/tests/tooling/specificity.test.ts`](../../src/tests/tooling/specificity.test.ts) compiles each component, reads each stylesheet, and enforces this.

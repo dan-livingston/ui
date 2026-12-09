@@ -19,6 +19,7 @@ describe('readApi', () => {
 		expect(Object.keys(api).sort()).toEqual([
 			'button',
 			'combobox',
+			'dialog',
 			'disclosure',
 			'select',
 			'tabs',

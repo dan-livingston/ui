@@ -7,6 +7,8 @@ export {
 	type ComboboxOption,
 	type ComboboxProps
 } from './combobox/combobox.js';
+export { default as Dialog } from './dialog/Dialog.svelte';
+export { type DialogProps } from './dialog/dialog.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';
 export { type DisclosureProps } from './disclosure/disclosure.js';
 export { default as Select } from './select/Select.svelte';
