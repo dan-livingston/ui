@@ -4,11 +4,13 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
+	import { describedBy as joinIds } from '../forms/described-by.js';
+	import { restoreOnReset } from '../forms/form-reset.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import { nextEnabledIndex } from '../list-navigation/list-navigation.js';
+	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { labelContains, type ComboboxOption, type ComboboxProps } from './combobox.js';
 
 	let {
@@ -48,9 +50,7 @@
 
 	let inputId = $derived(idProp ?? `${id}-input`);
 	let describedBy = $derived(
-		[description && descriptionId, error && errorId, consumerDescribedBy]
-			.filter(Boolean)
-			.join(' ') || undefined
+		joinIds(description && descriptionId, error && errorId, consumerDescribedBy)
 	);
 
 	const labelOf = (optionValue: string | undefined) =>
@@ -153,29 +153,10 @@
 		}
 	}
 
-	// Listening on the document (or shadow root) rather than the form follows a `form` attribute
-	// that changes or names a form rendered later. `reset` doesn't cross shadow boundaries.
-	const restoreOnReset: Attachment<HTMLInputElement> = (input) => {
-		const root = input.getRootNode();
-		const onreset = (event: Event) => {
-			if (event.target !== input.form) return;
-			// `reset` fires before the form clears its fields, so restore once it has.
-			setTimeout(() => {
-				if (event.defaultPrevented) return;
-				commit(initialValue);
-				input.value = query;
-			});
-		};
-
-		root.addEventListener('reset', onreset, true);
-		return () => root.removeEventListener('reset', onreset, true);
-	};
-
-	function scrollIntoViewWhen(active: boolean): Attachment<HTMLElement> {
-		return (node) => {
-			if (active) node.scrollIntoView({ block: 'nearest' });
-		};
-	}
+	const restore = restoreOnReset<HTMLInputElement>((input) => {
+		commit(initialValue);
+		input.value = query;
+	});
 </script>
 
 <div class={['combobox', className]} {style}>
@@ -208,7 +189,7 @@
 			onkeydown={composed(consumerOnkeydown, onkeydown)}
 			onblur={composed(consumerOnblur, onblur)}
 			onclick={composed(consumerOnclick, show)}
-			{@attach restoreOnReset}
+			{@attach restore}
 		/>
 		<input type="hidden" {name} {form} value={value ?? ''} {disabled} />
 		<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">

@@ -20,6 +20,7 @@ describe('readApi', () => {
 			'button',
 			'combobox',
 			'disclosure',
+			'select',
 			'tabs',
 			'tooltip'
 		]);

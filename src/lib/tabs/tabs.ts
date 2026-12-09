@@ -16,15 +16,6 @@ export type TabsOrientation = 'horizontal' | 'vertical';
  */
 export type TabsActivation = 'automatic' | 'manual';
 
-/**
- * The index of the tab `value` names, or of the first enabled tab when it names none or a disabled
- * one; -1 when every tab is disabled.
- */
-export function selectedIndex(tabs: readonly TabsItem[], value: string | undefined): number {
-	const index = tabs.findIndex((tab) => tab.value === value && !tab.disabled);
-	return index === -1 ? nextEnabledIndex(tabs, -1, 1) : index;
-}
-
 const steps: Record<TabsOrientation, ReadonlyMap<string, 1 | -1>> = {
 	horizontal: new Map([
 		['ArrowRight', 1],

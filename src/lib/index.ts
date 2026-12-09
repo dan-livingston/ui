@@ -9,6 +9,8 @@ export {
 } from './combobox/combobox.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';
 export { type DisclosureProps } from './disclosure/disclosure.js';
+export { default as Select } from './select/Select.svelte';
+export { type SelectOption, type SelectProps } from './select/select.js';
 export { default as Tabs } from './tabs/Tabs.svelte';
 export {
 	type TabsActivation,

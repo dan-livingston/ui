@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { labelContains, type ComboboxOption } from '#lib/combobox/combobox.js';
-
-const option = (label: string, disabled = false): ComboboxOption => ({
-	value: label.toLowerCase(),
-	label,
-	disabled
-});
+import { labelContains } from '#lib/combobox/combobox.js';
+import { labelledItem as option } from '../fixtures/labelled-item.js';
 
 describe('labelContains', () => {
 	it('matches case-insensitively anywhere in the label', () => {

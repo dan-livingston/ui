@@ -5,7 +5,8 @@
 <script lang="ts">
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
-	import { indexForKey, selectedIndex, type TabsItem, type TabsProps } from './tabs.js';
+	import { selectedIndex } from '../list-navigation/list-navigation.js';
+	import { indexForKey, type TabsItem, type TabsProps } from './tabs.js';
 
 	let {
 		label,

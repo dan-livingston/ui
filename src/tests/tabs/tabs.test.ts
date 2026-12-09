@@ -1,33 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { indexForKey, selectedIndex, type TabsItem } from '#lib/tabs/tabs.js';
-
-const tab = (label: string, disabled = false): TabsItem => ({
-	value: label.toLowerCase(),
-	label,
-	disabled
-});
+import { indexForKey } from '#lib/tabs/tabs.js';
+import { labelledItem as tab } from '../fixtures/labelled-item.js';
 
 const tabs = [tab('A'), tab('B', true), tab('C'), tab('D')];
-
-describe('selectedIndex', () => {
-	it('finds the tab the value names', () => {
-		expect(selectedIndex(tabs, 'c')).toBe(2);
-	});
-
-	it('falls back to the first enabled tab without a matching value', () => {
-		expect(selectedIndex([tab('A', true), tab('B')], undefined)).toBe(1);
-		expect(selectedIndex(tabs, 'missing')).toBe(0);
-	});
-
-	it('does not select a disabled tab', () => {
-		expect(selectedIndex(tabs, 'b')).toBe(0);
-	});
-
-	it('returns -1 when every tab is disabled', () => {
-		expect(selectedIndex([tab('A', true)], 'a')).toBe(-1);
-		expect(selectedIndex([], undefined)).toBe(-1);
-	});
-});
 
 describe('indexForKey', () => {
 	it('moves along a horizontal tablist with the left and right arrows, wrapping', () => {

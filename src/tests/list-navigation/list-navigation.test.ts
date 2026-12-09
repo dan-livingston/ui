@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { nextEnabledIndex, type NavigableItem } from '#lib/list-navigation/list-navigation.js';
+import {
+	nextEnabledIndex,
+	selectedIndex,
+	type NavigableItem
+} from '#lib/list-navigation/list-navigation.js';
+import { labelledItem as valued } from '../fixtures/labelled-item.js';
 
 const item = (disabled = false): NavigableItem => ({ disabled });
 
@@ -24,5 +29,27 @@ describe('nextEnabledIndex', () => {
 	it('returns -1 when no item is enabled', () => {
 		expect(nextEnabledIndex([item(true)], -1, 1)).toBe(-1);
 		expect(nextEnabledIndex([], -1, 1)).toBe(-1);
+	});
+});
+
+describe('selectedIndex', () => {
+	const items = [valued('A'), valued('B', true), valued('C'), valued('D')];
+
+	it('finds the item the value names', () => {
+		expect(selectedIndex(items, 'c')).toBe(2);
+	});
+
+	it('falls back to the first enabled item without a matching value', () => {
+		expect(selectedIndex([valued('A', true), valued('B')], undefined)).toBe(1);
+		expect(selectedIndex(items, 'missing')).toBe(0);
+	});
+
+	it('does not select a disabled item', () => {
+		expect(selectedIndex(items, 'b')).toBe(0);
+	});
+
+	it('returns -1 when every item is disabled', () => {
+		expect(selectedIndex([valued('A', true)], 'a')).toBe(-1);
+		expect(selectedIndex([], undefined)).toBe(-1);
 	});
 });
