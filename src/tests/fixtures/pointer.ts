@@ -6,10 +6,11 @@ export interface Point {
 }
 
 /**
- * Moves the pointer through `points`, given in the test page's coordinates, about a pixel at a
- * time, or in `steps` moves between points. It runs as one command, so the moves land
- * milliseconds apart: no round trip to the test falls between them, as it would between two
- * `userEvent.hover` calls.
+ * Moves the pointer through `points`, given in the test page's coordinates, about ten pixels at a
+ * time, or in `steps` moves between points. It runs as one command, so no round trip to the test
+ * falls between the moves, as it would between two `userEvent.hover` calls. Each move is still a
+ * round trip to the browser, so under a full run's load a move per pixel made a long drag outlast
+ * the test's timeout: put a point wherever the pointer must land, such as inside a gap.
  */
 export const movePointer = defineBrowserCommand<[Point[], number?]>(
 	async ({ page, iframe }, points, steps) => {
@@ -51,7 +52,7 @@ async function moveThrough(
 	for (const point of points) {
 		const distance = from ? Math.hypot(point.x - from.x, point.y - from.y) : 0;
 		await page.mouse.move(box.x + point.x * scale, box.y + point.y * scale, {
-			steps: steps ?? Math.max(1, Math.ceil(distance))
+			steps: steps ?? Math.max(1, Math.ceil(distance / 10))
 		});
 		from = point;
 	}

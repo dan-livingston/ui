@@ -149,11 +149,16 @@ describe('Tooltip', () => {
 	// Under a full run's load, the steps across the gap can land further apart than the hide delay.
 	// A hide delay that's missing or too short fails every try.
 	it('stays open while the pointer crosses the gap onto it', { retry: 2 }, async () => {
-		const { trigger, tooltip } = await setup();
+		const { trigger, tooltip, rects } = await setup();
 		await userEvent.hover(trigger);
 		await expect.element(tooltip).toBeVisible();
+		const from = centerOf(trigger.element());
+		const { trigger: below, tooltip: above } = rects();
+		const inGap = { x: from.x, y: (above.bottom + below.top) / 2 };
 
-		await commands.movePointer([centerOf(trigger.element()), centerOf(tooltip.element())]);
+		// One move each into the gap and onto the tooltip: a move per pixel is a round trip per
+		// pixel, which under load outlasts the hide delay.
+		await commands.movePointer([from, inGap, centerOf(tooltip.element())], 1);
 		await pastHideDelay();
 
 		await expect.element(tooltip).toBeVisible();

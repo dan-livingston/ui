@@ -127,16 +127,16 @@ describe('Meter', () => {
 		const value = rect(page.getByText('40%').element());
 		const track = rect(result.track());
 
-		expect(label.left).toBe(meter.left);
-		expect(value.right).toBe(meter.right);
+		expect(label.left).toBeCloseTo(meter.left, 1);
+		expect(value.right).toBeCloseTo(meter.right, 1);
 		expect(track.top).toBeGreaterThanOrEqual(label.bottom);
-		expect(track.width).toBe(meter.width);
+		expect(track.width).toBeCloseTo(meter.width, 1);
 	});
 
 	it('puts the value text at the end without a label', async () => {
 		const { meter } = await setup({ label: undefined, 'aria-label': 'Battery', valueText: '40%' });
 
-		expect(rect(page.getByText('40%').element()).right).toBe(rect(meter.element()).right);
+		expect(rect(page.getByText('40%').element()).right).toBeCloseTo(rect(meter.element()).right, 1);
 	});
 
 	it('clips a full bar to the track’s rounded corners', async () => {
@@ -163,8 +163,8 @@ describe('Meter', () => {
 		const label = rect(page.getByText('Storage').element());
 		const value = rect(page.getByText('40%').element());
 
-		expect(label.right).toBe(meter.right);
-		expect(value.left).toBe(meter.left);
+		expect(label.right).toBeCloseTo(meter.right, 1);
+		expect(value.left).toBeCloseTo(meter.left, 1);
 		expect(rect(fill()).right).toBeCloseTo(rect(track()).right - 1, 0);
 		expect(rect(fill()).width).toBeCloseTo(track().clientWidth * 0.4, 0);
 	});

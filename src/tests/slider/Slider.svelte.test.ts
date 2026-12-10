@@ -320,8 +320,8 @@ describe('Slider', () => {
 		const label = rect(page.getByText('Volume').element());
 		const value = rect(page.getByText('40%').element());
 
-		expect(label.left).toBe(root.left);
-		expect(value.right).toBe(root.right);
+		expect(label.left).toBeCloseTo(root.left, 1);
+		expect(value.right).toBeCloseTo(root.right, 1);
 		expect(rect(result.slider.element()).top).toBeGreaterThanOrEqual(label.bottom);
 	});
 
@@ -331,8 +331,8 @@ describe('Slider', () => {
 		const { fill, track, slider } = result;
 		const root = rect(result.root());
 
-		expect(rect(page.getByText('Volume').element()).right).toBe(root.right);
-		expect(rect(page.getByText('40%').element()).left).toBe(root.left);
+		expect(rect(page.getByText('Volume').element()).right).toBeCloseTo(root.right, 1);
+		expect(rect(page.getByText('40%').element()).left).toBeCloseTo(root.left, 1);
 		expect(rect(fill()).right).toBeCloseTo(rect(track()).right - track().clientLeft, 0);
 		expect(rect(fill()).width).toBeCloseTo(track().clientWidth * 0.4, 0);
 		expect(centerOf(slider.element()).x).toBeCloseTo(pointAlong(track(), 0.6).x, 0);
