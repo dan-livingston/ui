@@ -53,3 +53,7 @@ export function one(
 	expect(found).toHaveLength(1);
 	return found[0];
 }
+
+/** The text of the panels among `panels` that render without `hidden`, in order. */
+export const shownPanels = (panels: ServerElement[]) =>
+	panels.filter(({ attributes }) => !('hidden' in attributes)).map(({ text }) => text.trim());

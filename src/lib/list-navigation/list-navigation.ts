@@ -42,3 +42,21 @@ export function selectedIndex(items: readonly ValuedItem[], value: string | unde
 	const index = items.findIndex((item) => item.value === value && !item.disabled);
 	return index === -1 ? nextEnabledIndex(items, -1, 1) : index;
 }
+
+/**
+ * The index of the item `key` moves focus to from the item at `from`: Home and End go to the first
+ * and last enabled item, and a key `steps` maps to a step moves that way, skipping disabled items
+ * and wrapping around the ends. Undefined when the key doesn't move focus; -1 when every item is
+ * disabled.
+ */
+export function navigatedIndex(
+	items: readonly NavigableItem[],
+	from: number,
+	key: string,
+	steps: ReadonlyMap<string, 1 | -1>
+): number | undefined {
+	if (key === 'Home') return nextEnabledIndex(items, -1, 1);
+	if (key === 'End') return nextEnabledIndex(items, -1, -1);
+	const step = steps.get(key);
+	return step === undefined ? undefined : nextEnabledIndex(items, from, step);
+}

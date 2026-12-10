@@ -1,3 +1,9 @@
+export { default as Accordion } from './accordion/Accordion.svelte';
+export {
+	type AccordionHeadingLevel,
+	type AccordionItem,
+	type AccordionProps
+} from './accordion/accordion.js';
 export { default as AlertDialog } from './alert-dialog/AlertDialog.svelte';
 export { type AlertDialogProps } from './alert-dialog/alert-dialog.js';
 export { default as Button } from './button/Button.svelte';

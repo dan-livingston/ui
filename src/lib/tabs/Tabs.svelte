@@ -5,6 +5,7 @@
 <script lang="ts">
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import { focusForKey } from '../list-navigation/focus-for-key.js';
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import { indexForKey, type TabsItem, type TabsProps } from './tabs.js';
 
@@ -41,21 +42,11 @@
 	}
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
-		// Modified arrows belong to the browser and assistive technology, such as Alt+Left for back.
-		if (event.altKey || event.ctrlKey || event.metaKey) return;
-
 		const tablist = event.currentTarget;
-		const tabElements = [...tablist.querySelectorAll<HTMLElement>(':scope > [role="tab"]')];
-		const from = tabElements.indexOf(event.target as HTMLElement);
-		if (from === -1) return;
-
-		const direction = getComputedStyle(tablist).direction;
-		const to = indexForKey(tabs, from, event.key, orientation, direction);
-		if (to === undefined || to === -1) return;
-
-		event.preventDefault();
-		tabElements[to].focus();
-		if (activation === 'automatic') select(tabs[to]);
+		const to = focusForKey(event, ':scope > [role="tab"]', (from, key) =>
+			indexForKey(tabs, from, key, orientation, getComputedStyle(tablist).direction)
+		);
+		if (to !== undefined && activation === 'automatic') select(tabs[to]);
 	}
 </script>
 

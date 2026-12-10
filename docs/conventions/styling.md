@@ -4,7 +4,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 
 ## Using tokens
 
-- Style components with tokens directly (`var(--ui-color-accent)`), without fallbacks or local copies. Hard-code a value only when it's intrinsic to one component, such as an icon's stroke width.
+- Style components with tokens directly (`var(--ui-color-accent)`), without fallbacks or local copies. Hard-code a value only when it's intrinsic to one component, such as an icon's stroke width. Motion durations count as intrinsic, as the chevron's 150ms turn in Disclosure and Accordion does, until a theme needs to change one.
 - Import `../styles/tokens.css` in each component's `<script>`, so tokens load with whichever components an app uses.
 - Derive values inside the component (`color-mix(in oklch, var(--ui-color-accent) 15%, transparent)`).
 - Expose a component-specific property (`--<component>-*`) only for a knob no token covers, such as `--combobox-max-block-size`, and give it a fallback. Name a knob after the logical property it sets.

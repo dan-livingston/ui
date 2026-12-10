@@ -1,19 +1,20 @@
-import { createRawSnippet, type ComponentProps } from 'svelte';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import type { ComponentProps } from 'svelte';
+import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { Tabs, type TabsItem, type TabsProps } from '#lib';
+import { Tabs, type TabsProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { formOnPage } from '../fixtures/form.js';
+import { labelPanel, strongLabel } from '../fixtures/labelled-snippets.js';
+import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { planets } from '../fixtures/planets.js';
+import { scrolledPage } from '../fixtures/scroll.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
-const panel = createRawSnippet((tab: () => TabsItem) => ({
-	render: () => `<p>${tab().label} panel</p>`
-}));
+const panel = labelPanel;
 
 async function setup(props: Partial<ComponentProps<typeof Tabs>> = {}, target?: HTMLElement) {
 	const onchange = vi.fn();
@@ -40,33 +41,6 @@ async function expectSelected({ tab, tabpanel }: Setup, name: string) {
 		await expect.element(tab(other.label)).toHaveAttribute('tabindex', '-1');
 	}
 	expect(page.getByRole('tabpanel').all()).toHaveLength(1);
-}
-
-/**
- * Makes the page scrollable both ways and scrolls it partway, so a key the browser scrolls with
- * moves it either way. Returns the scroll position.
- */
-function scrolledPage() {
-	addToBody('<div style="block-size: 300vh; inline-size: 300vw"></div>');
-	const scroller = document.scrollingElement!;
-	scroller.scrollTo(200, 200);
-	return () => [scroller.scrollLeft, scroller.scrollTop];
-}
-
-/**
- * Whether the last key pressed reached the page with its default action still allowed. For keys
- * whose default action a test can't observe, such as Alt+Left going back.
- */
-function keyDefaultAllowed() {
-	let allowed: boolean | undefined;
-	const onkeydown = (event: KeyboardEvent) => {
-		allowed = !event.defaultPrevented;
-	};
-	window.addEventListener('keydown', onkeydown);
-	onTestFinished(() => {
-		window.removeEventListener('keydown', onkeydown);
-	});
-	return () => allowed;
 }
 
 /** Focuses the selected tab from the page, as a keyboard user does. */
@@ -377,10 +351,7 @@ describe('Tabs', () => {
 	});
 
 	it('renders tabs through the tab snippet', async () => {
-		const tab = createRawSnippet((item: () => TabsItem) => ({
-			render: () => `<strong>${item().label}</strong>`
-		}));
-		const context = await setup({ tab });
+		const context = await setup({ tab: strongLabel });
 
 		await expect.element(context.tab('Venus')).toHaveTextContent('Venus');
 		const content = context.tab('Venus').element().firstElementChild!;
