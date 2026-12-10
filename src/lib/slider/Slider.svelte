@@ -77,6 +77,7 @@
 		const next = valueForKey(event.key, current, {
 			range,
 			pageStep: pageStep ?? defaultPageStep(range),
+			orientation,
 			direction: direction()
 		});
 		if (next === undefined) return;

@@ -100,7 +100,12 @@ describe('defaultPageStep', () => {
 });
 
 describe('valueForKey', () => {
-	const context = { range: sliderRange(0, 100, 5), pageStep: 20, direction: 'ltr' };
+	const context = {
+		range: sliderRange(0, 100, 5),
+		pageStep: 20,
+		orientation: 'horizontal' as const,
+		direction: 'ltr'
+	};
 
 	it.each([
 		['ArrowRight', 55],
@@ -122,6 +127,14 @@ describe('valueForKey', () => {
 		['ArrowDown', 45]
 	])('moves %s to %d from 50 in right-to-left text', (key, next) => {
 		expect(valueForKey(key, 50, { ...context, direction: 'rtl' })).toBe(next);
+	});
+
+	it.each([
+		['ArrowRight', 55],
+		['ArrowLeft', 45]
+	])('keeps %s moving a vertical slider to %d in right-to-left text', (key, next) => {
+		const vertical = { ...context, orientation: 'vertical' as const, direction: 'rtl' };
+		expect(valueForKey(key, 50, vertical)).toBe(next);
 	});
 
 	it.each([

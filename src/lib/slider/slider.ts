@@ -115,21 +115,27 @@ export function defaultPageStep({ min, max, step }: SliderRange): number {
 interface KeyContext {
 	range: SliderRange;
 	pageStep: number;
-	/** The slider's computed `direction`, which decides which way the left and right arrows move. */
+	orientation: SliderOrientation;
+	/**
+	 * The slider's computed `direction`, which decides which way the left and right arrows move a
+	 * horizontal slider.
+	 */
 	direction: string;
 }
 
 /**
  * The value `key` moves the slider to from `value`, or undefined when the key doesn't move it.
- * Up and the arrow pointing toward the end of the line increase it.
+ * Up and Right increase it, except that a horizontal slider in right-to-left text, whose end is
+ * at the left, swaps Left and Right. A vertical track has no left or right end, so it never swaps.
  */
 export function valueForKey(
 	key: string,
 	value: number,
-	{ range, pageStep, direction }: KeyContext
+	{ range, pageStep, orientation, direction }: KeyContext
 ): number | undefined {
-	const forward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-	const backward = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+	const swapped = orientation === 'horizontal' && direction === 'rtl';
+	const forward = swapped ? 'ArrowLeft' : 'ArrowRight';
+	const backward = swapped ? 'ArrowRight' : 'ArrowLeft';
 	switch (key) {
 		case 'ArrowUp':
 		case forward:

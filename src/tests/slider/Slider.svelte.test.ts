@@ -382,6 +382,16 @@ describe('Slider', () => {
 
 			await expect.element(slider).toHaveAttribute('aria-valuenow', '41');
 		});
+
+		it('keeps Right Arrow increasing in right-to-left text', async () => {
+			rightToLeftPage();
+			const { slider } = await setup({ orientation: 'vertical' });
+			await focusByTab(slider);
+
+			await userEvent.keyboard('{ArrowRight}');
+
+			await expect.element(slider).toHaveAttribute('aria-valuenow', '41');
+		});
 	});
 
 	describe('disabled', () => {

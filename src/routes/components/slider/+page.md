@@ -59,7 +59,7 @@ A disabled slider can't be moved, is left out of the tab order, and submits noth
 
 ### Right to left
 
-In right-to-left text the label starts at the right, the value text sits at the left, and the slider fills from the right. The left arrow moves it toward the end, the right arrow toward the start.
+In right-to-left text the label starts at the right, the value text sits at the left, and the slider fills from the right. The left arrow moves it toward the end, the right arrow toward the start. A vertical slider has no left or right end, so its arrows don't swap.
 
 <Example example={rightToLeft} label="Right to left example" />
 
@@ -80,7 +80,7 @@ Slider follows the [WAI-ARIA slider pattern](https://www.w3.org/WAI/ARIA/apg/pat
 | Home                   | Sets the value to the minimum.     |
 | End                    | Sets the value to the maximum.     |
 
-In right-to-left text, Left Arrow increases the value and Right Arrow decreases it.
+In right-to-left text, Left Arrow increases a horizontal slider's value and Right Arrow decreases it. A vertical slider keeps Right Arrow increasing.
 
 ## Forms
 
