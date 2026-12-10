@@ -16,7 +16,7 @@ import {
 import { scrolledPage } from '../fixtures/scroll.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { centerOf } from '../fixtures/on-top.js';
-import { rect } from '../fixtures/rect.js';
+import { innerRect, rect } from '../fixtures/rect.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -44,11 +44,10 @@ function parts(slider: Locator) {
 /** The point `fraction` of the way along the inside of `track`, from its left or its bottom. */
 function pointAlong(track: Element, fraction: number, orientation = 'horizontal') {
 	const box = rect(track);
-	const left = box.left + track.clientLeft;
-	const top = box.top + track.clientTop;
+	const inner = innerRect(track);
 	return orientation === 'vertical'
-		? { x: box.left + box.width / 2, y: top + track.clientHeight * (1 - fraction) }
-		: { x: left + track.clientWidth * fraction, y: box.top + box.height / 2 };
+		? { x: box.left + box.width / 2, y: inner.top + inner.height * (1 - fraction) }
+		: { x: inner.left + inner.width * fraction, y: box.top + box.height / 2 };
 }
 
 describe('Slider', () => {
