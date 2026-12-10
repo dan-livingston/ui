@@ -17,8 +17,8 @@ interface ToolbarOwnProps {
 	orientation?: ToolbarOrientation;
 	/**
 	 * The toolbar's controls. The arrow keys move between every one that can take focus, except
-	 * those inside a popover. A text field, select or radio button keeps the arrow keys for itself,
-	 * so put it last.
+	 * those inside a popover. A control that uses the arrow keys itself, such as a text field,
+	 * select, slider or radio button, keeps them, so they can't move on from it: put it last.
 	 */
 	children: Snippet;
 	class?: ClassValue;

@@ -45,7 +45,7 @@ Name the toolbar by a heading with `aria-labelledby` in place of `label`. The ar
 
 ### Mixed controls
 
-The arrow keys move between every control that can take focus: buttons, links, selects and fields. A control that uses an arrow key itself keeps it, such as Down opening a select or a slider's arrows changing its value. A text field keeps every arrow key, Home and End to move its caret, so put it last, where Tab leaves the toolbar from it and Shift+Tab goes back.
+The arrow keys move between every control that can take focus: buttons, links, selects and fields. A control that uses an arrow key itself keeps it, such as Down opening a select, a slider's arrows changing its value or a radio button's moving within its group, and a text field keeps every arrow key, Home and End to move its caret. The arrow keys can't move on from such a control, so put it last, where Tab leaves the toolbar from it and Shift+Tab goes back.
 
 <Example example={mixed} label="Mixed controls example" />
 

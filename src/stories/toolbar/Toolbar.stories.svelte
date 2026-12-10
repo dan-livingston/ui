@@ -15,6 +15,11 @@
 		await expect(canvas.getAllByRole('button', { name: /Bold|عريض/ })[0]).toHaveFocus();
 	}
 
+	async function openFont({ canvas, userEvent }: StoryContext) {
+		await userEvent.click(canvas.getByRole('combobox', { name: 'Font' }));
+		await expect(canvas.getByRole('listbox')).toBeVisible();
+	}
+
 	const { Story } = preview.meta({
 		title: 'Components/Toolbar',
 		component: Toolbar,
@@ -91,7 +96,7 @@
 
 <Story name="Disabled control" args={{ children: withDisabled }} />
 
-<Story name="Mixed controls" args={{ children: mixed }} />
+<Story name="Mixed controls" args={{ children: mixed }} play={openFont} />
 
 <Story name="Many controls" args={{ children: manyControls, style: 'max-inline-size: 20rem' }} />
 
