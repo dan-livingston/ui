@@ -5,7 +5,13 @@ import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { afterReset, clickReset, formEntries, formOnPage } from '../fixtures/form.js';
+import {
+	addFormButtons,
+	afterReset,
+	clickReset,
+	formEntries,
+	formOnPage
+} from '../fixtures/form.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { fruits } from '../fixtures/fruits.js';
@@ -797,7 +803,7 @@ describe('Combobox in a form', () => {
 			target: form,
 			props: { label: 'Fruit', options: fruits, name: 'fruit', onchange, ...props }
 		});
-		form.insertAdjacentHTML('beforeend', '<button type="reset">Reset</button>');
+		addFormButtons(form, 'reset');
 		const input = page.getByRole('combobox', { name: 'Fruit' });
 		const entries = () => formEntries(form);
 		const reset = clickReset;

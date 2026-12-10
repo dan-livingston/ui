@@ -35,7 +35,7 @@ A button isn't a form control, even a toggle one: like a native toggle button, i
 
 Nor is a value that picks what's shown rather than holding data the user enters, such as the selected tab in tabs: it's view state, and native forms have nothing like it to submit.
 
-- Accept `name`, `form`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing.
+- Accept `name`, `form`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing. A control that always holds a value, such as Slider, takes no `required`: nothing could fail it, a native range input ignores it, and ARIA doesn't allow `aria-required` on a slider.
 - The visible input is the [primary element](#attributes-and-refs): it gets `...rest` and `ref`. The hidden input gets nothing from `...rest`.
 - Submit through `<input type="hidden" {name} {form} value={value ?? ''} {disabled}>`, so an empty value submits `""` and a disabled control submits nothing. The visible input has no `name`, but also gets `form`, so its `form` property, which the reset listener checks, names the same form.
 - Put native constraints such as `required` on the visible input, so `checkValidity()`, `:invalid` and the browser's message work there.

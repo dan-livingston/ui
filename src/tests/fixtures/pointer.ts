@@ -13,25 +13,53 @@ export interface Point {
  */
 export const movePointer = defineBrowserCommand<[Point[], number?]>(
 	async ({ page, iframe }, points, steps) => {
-		const frame = iframe.owner();
-		const box = (await frame.boundingBox())!;
-		const width = await frame.evaluate((element) => {
-			return (element as HTMLIFrameElement).contentWindow!.innerWidth;
-		});
-		const scale = box.width / width;
-		let from: Point | undefined;
-		for (const point of points) {
-			const distance = from ? Math.hypot(point.x - from.x, point.y - from.y) : 0;
-			await page.mouse.move(box.x + point.x * scale, box.y + point.y * scale, {
-				steps: steps ?? Math.max(1, Math.ceil(distance))
-			});
-			from = point;
-		}
+		await moveThrough(page, iframe, points, steps);
 	}
 );
+
+type MouseButton = 'left' | 'middle' | 'right';
+
+/**
+ * Presses `button`, the primary one unless given, at the first of `points`, drags through the rest
+ * as `movePointer` moves, and releases it at the last.
+ */
+export const dragPointer = defineBrowserCommand<[Point[], MouseButton?]>(
+	async ({ page, iframe }, points, button = 'left') => {
+		const [start, ...rest] = points;
+		await moveThrough(page, iframe, [start], 1);
+		await page.mouse.down({ button });
+		await moveThrough(page, iframe, [start, ...rest]);
+		await page.mouse.up({ button });
+	}
+);
+
+type CommandContext = Parameters<Parameters<typeof defineBrowserCommand>[0]>[0];
+
+async function moveThrough(
+	page: CommandContext['page'],
+	iframe: CommandContext['iframe'],
+	points: Point[],
+	steps?: number
+) {
+	const frame = iframe.owner();
+	const box = (await frame.boundingBox())!;
+	const width = await frame.evaluate((element) => {
+		return (element as HTMLIFrameElement).contentWindow!.innerWidth;
+	});
+	const scale = box.width / width;
+	let from: Point | undefined;
+	for (const point of points) {
+		const distance = from ? Math.hypot(point.x - from.x, point.y - from.y) : 0;
+		await page.mouse.move(box.x + point.x * scale, box.y + point.y * scale, {
+			steps: steps ?? Math.max(1, Math.ceil(distance))
+		});
+		from = point;
+	}
+}
 
 declare module 'vitest/browser' {
 	interface BrowserCommands {
 		movePointer: (points: Point[], steps?: number) => Promise<void>;
+		dragPointer: (points: Point[], button?: MouseButton) => Promise<void>;
 	}
 }
