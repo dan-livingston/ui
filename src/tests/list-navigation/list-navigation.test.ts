@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	enabledItems,
 	navigatedIndex,
 	nextEnabledIndex,
 	orientedIndex,
@@ -9,6 +10,15 @@ import {
 import { labelledItem as valued } from '../fixtures/labelled-item.js';
 
 const item = (disabled = false): NavigableItem => ({ disabled });
+
+describe('enabledItems', () => {
+	it('lists as many items as asked, none disabled, which navigation steps through in turn', () => {
+		const items = enabledItems(3);
+
+		expect(items).toHaveLength(3);
+		expect([0, 1, 2].map((from) => nextEnabledIndex(items, from, 1))).toEqual([1, 2, 0]);
+	});
+});
 
 describe('nextEnabledIndex', () => {
 	const items = [item(), item(true), item(), item()];

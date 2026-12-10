@@ -12,6 +12,12 @@ export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
 export { type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb/breadcrumb.js';
 export { default as Button } from './button/Button.svelte';
 export { type ButtonProps } from './button/button.js';
+export { default as Carousel } from './carousel/Carousel.svelte';
+export {
+	type CarouselProps,
+	type CarouselRotation,
+	type CarouselSlide
+} from './carousel/carousel.js';
 export { default as Combobox } from './combobox/Combobox.svelte';
 export {
 	labelContains,

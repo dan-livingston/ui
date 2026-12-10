@@ -5,8 +5,8 @@
 <script lang="ts">
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
-	import { focusForKey } from '../list-navigation/focus-for-key.js';
-	import { orientedIndex, selectedIndex } from '../list-navigation/list-navigation.js';
+	import { focusForOrientedKey } from '../list-navigation/focus-for-key.js';
+	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import type { TabsItem, TabsProps } from './tabs.js';
 
 	let {
@@ -42,10 +42,7 @@
 	}
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
-		const tablist = event.currentTarget;
-		const to = focusForKey(event, ':scope > [role="tab"]', (from, key) =>
-			orientedIndex(tabs, from, key, orientation, getComputedStyle(tablist).direction)
-		);
+		const to = focusForOrientedKey(event, ':scope > [role="tab"]', tabs, orientation);
 		if (to !== undefined && activation === 'automatic') select(tabs[to]);
 	}
 </script>
