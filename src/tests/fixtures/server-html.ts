@@ -44,6 +44,9 @@ export function serverElements(html: string): ServerElement[] {
 export const has = (name: string, value: string) => (element: ServerElement) =>
 	element.attributes[name] === value;
 
+/** Whether an element is a `name` element. */
+export const isTag = (name: string) => (element: ServerElement) => element.name === name;
+
 /** Whether an element's `class` lists `name`. */
 export const hasClass = (name: string) => (element: ServerElement) =>
 	String(element.attributes.class).split(' ').includes(name);

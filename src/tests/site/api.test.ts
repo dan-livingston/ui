@@ -19,6 +19,7 @@ describe('readApi', () => {
 		expect(Object.keys(api).sort()).toEqual([
 			'accordion',
 			'alert-dialog',
+			'breadcrumb',
 			'button',
 			'combobox',
 			'dialog',
@@ -75,6 +76,7 @@ describe('readApi', () => {
 			]
 		});
 		expect(component('tabs').inherited?.element).toBe('div');
+		expect(component('breadcrumb').inherited).toEqual({ element: 'nav', except: ['aria-label'] });
 		expect(component('tooltip').inherited?.except).toContain('tabindex');
 	});
 

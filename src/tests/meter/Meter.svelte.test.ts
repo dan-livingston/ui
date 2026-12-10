@@ -7,6 +7,7 @@ import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { rect } from '../fixtures/rect.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
 async function setup(props: Partial<ComponentProps<typeof Meter>> = {}) {
@@ -16,8 +17,6 @@ async function setup(props: Partial<ComponentProps<typeof Meter>> = {}) {
 	const track = () => fill().parentElement!;
 	return { ...result, meter, fill, track };
 }
-
-const rect = (element: Element) => element.getBoundingClientRect();
 
 describe('Meter', () => {
 	it('is a meter named by its label, with its value in the default range', async () => {

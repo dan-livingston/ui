@@ -6,6 +6,8 @@ export {
 } from './accordion/accordion.js';
 export { default as AlertDialog } from './alert-dialog/AlertDialog.svelte';
 export { type AlertDialogProps } from './alert-dialog/alert-dialog.js';
+export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
+export { type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb/breadcrumb.js';
 export { default as Button } from './button/Button.svelte';
 export { type ButtonProps } from './button/button.js';
 export { default as Combobox } from './combobox/Combobox.svelte';
