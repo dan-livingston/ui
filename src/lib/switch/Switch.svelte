@@ -10,7 +10,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../styles/tokens.css';
-	import { describedBy as joinIds } from '../forms/described-by.js';
+	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import type { SwitchProps } from './switch.js';
 
@@ -36,14 +36,11 @@
 
 	const id = $props.id();
 	const labelId = `${id}-label`;
-	const descriptionId = `${id}-description`;
-	const errorId = `${id}-error`;
+	const { description: descriptionId, error: errorId } = fieldIds(id);
 
 	let inputId = $derived(idProp ?? `${id}-input`);
 	let labelledBy = $derived(joinIds(labelId, consumerLabelledby));
-	let describedBy = $derived(
-		joinIds(description && descriptionId, error && errorId, consumerDescribedBy)
-	);
+	let describedBy = $derived(fieldDescribedBy(id, { description, error }, consumerDescribedBy));
 
 	const initialChecked = untrack(() => checked);
 

@@ -6,7 +6,7 @@
 	import { untrack } from 'svelte';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
-	import { describedBy as joinIds } from '../forms/described-by.js';
+	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import { nextEnabledIndex } from '../list-navigation/list-navigation.js';
@@ -42,16 +42,13 @@
 
 	const id = $props.id();
 	const listboxId = `${id}-listbox`;
-	const descriptionId = `${id}-description`;
-	const errorId = `${id}-error`;
+	const { description: descriptionId, error: errorId } = fieldIds(id);
 	const optionId = (index: number) => `${id}-option-${index}`;
 	const popup = createPopup(id);
 	const initialValue = untrack(() => value);
 
 	let inputId = $derived(idProp ?? `${id}-input`);
-	let describedBy = $derived(
-		joinIds(description && descriptionId, error && errorId, consumerDescribedBy)
-	);
+	let describedBy = $derived(fieldDescribedBy(id, { description, error }, consumerDescribedBy));
 
 	const labelOf = (optionValue: string | undefined) =>
 		options.find((option) => option.value === optionValue)?.label ?? '';

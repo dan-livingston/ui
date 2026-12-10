@@ -76,6 +76,16 @@ describe('Switch', () => {
 		expect(onchange).toHaveBeenCalledExactlyOnceWith(false);
 	});
 
+	it('leaves Enter to the browser, as a native checkbox does', async () => {
+		const { wifi, onchange } = await setup();
+		await focusByTab(wifi);
+
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(wifi).not.toBeChecked();
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
 	it('toggles when clicked', async () => {
 		const { wifi, onchange } = await setup();
 

@@ -66,6 +66,8 @@ Switch follows the [WAI-ARIA switch pattern](https://www.w3.org/WAI/ARIA/apg/pat
 | Tab   | Moves focus to the switch.  |
 | Space | Turns the switch on or off. |
 
+Enter does nothing, as on a native checkbox: the pattern makes it optional.
+
 ## Forms
 
 Switch takes part in native forms. While it's on, a hidden input submits `value` under `name`, `"on"` unless you set it; while it's off, it submits nothing, as a checkbox does.
