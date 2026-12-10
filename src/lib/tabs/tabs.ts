@@ -1,6 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { nextEnabledIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
+import { navigatedIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
 
 export interface TabsItem extends LabelledItem {}
 
@@ -12,10 +12,14 @@ export type TabsOrientation = 'horizontal' | 'vertical';
  */
 export type TabsActivation = 'automatic' | 'manual';
 
-const steps: Record<TabsOrientation, ReadonlyMap<string, 1 | -1>> = {
+const steps: Record<TabsOrientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
 	horizontal: new Map([
 		['ArrowRight', 1],
 		['ArrowLeft', -1]
+	]),
+	'horizontal-rtl': new Map([
+		['ArrowLeft', 1],
+		['ArrowRight', -1]
 	]),
 	vertical: new Map([
 		['ArrowDown', 1],
@@ -36,12 +40,8 @@ export function indexForKey(
 	orientation: TabsOrientation,
 	direction: string
 ): number | undefined {
-	if (key === 'Home') return nextEnabledIndex(tabs, -1, 1);
-	if (key === 'End') return nextEnabledIndex(tabs, -1, -1);
-	const step = steps[orientation].get(key);
-	if (step === undefined) return undefined;
 	const mirrored = orientation === 'horizontal' && direction === 'rtl';
-	return nextEnabledIndex(tabs, from, mirrored ? (-step as 1 | -1) : step);
+	return navigatedIndex(tabs, from, key, steps[mirrored ? 'horizontal-rtl' : orientation]);
 }
 
 /** Attributes Tabs sets on its tablist itself; consumers can't override them. */

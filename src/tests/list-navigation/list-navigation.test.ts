@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	navigatedIndex,
 	nextEnabledIndex,
 	selectedIndex,
 	type NavigableItem
@@ -51,5 +52,30 @@ describe('selectedIndex', () => {
 	it('returns -1 when every item is disabled', () => {
 		expect(selectedIndex([valued('A', true)], 'a')).toBe(-1);
 		expect(selectedIndex([], undefined)).toBe(-1);
+	});
+});
+
+describe('navigatedIndex', () => {
+	const items = [item(true), item(), item(true), item(), item(), item(true)];
+	const steps = new Map<string, 1 | -1>([
+		['ArrowDown', 1],
+		['ArrowUp', -1]
+	]);
+
+	it('steps by the key’s step, skipping disabled items and wrapping', () => {
+		expect(navigatedIndex(items, 1, 'ArrowDown', steps)).toBe(3);
+		expect(navigatedIndex(items, 3, 'ArrowUp', steps)).toBe(1);
+		expect(navigatedIndex(items, 4, 'ArrowDown', steps)).toBe(1);
+		expect(navigatedIndex(items, 1, 'ArrowUp', steps)).toBe(4);
+	});
+
+	it('moves to the first and last enabled item with Home and End', () => {
+		expect(navigatedIndex(items, 3, 'Home', steps)).toBe(1);
+		expect(navigatedIndex(items, 1, 'End', steps)).toBe(4);
+	});
+
+	it('ignores keys with no step', () => {
+		expect(navigatedIndex(items, 1, 'ArrowRight', steps)).toBeUndefined();
+		expect(navigatedIndex(items, 1, 'Enter', steps)).toBeUndefined();
 	});
 });

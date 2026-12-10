@@ -3,7 +3,13 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import TabsFixture from '../fixtures/TabsFixture.svelte';
 import { planets } from '../fixtures/planets.js';
-import { has, one, serverElements, type ServerElement } from '../fixtures/server-html.js';
+import {
+	has,
+	one,
+	serverElements,
+	shownPanels,
+	type ServerElement
+} from '../fixtures/server-html.js';
 
 function renderOnServer(props: Partial<ComponentProps<typeof TabsFixture>> = {}) {
 	const { body } = render(TabsFixture, { props: { label: 'Planets', tabs: planets, ...props } });
@@ -19,9 +25,6 @@ function renderOnServer(props: Partial<ComponentProps<typeof TabsFixture>> = {})
 
 const selectedLabels = (tabs: ServerElement[]) =>
 	tabs.filter(has('aria-selected', 'true')).map(({ text }) => text.trim());
-
-const shownPanels = (panels: ServerElement[]) =>
-	panels.filter(({ attributes }) => !('hidden' in attributes)).map(({ text }) => text.trim());
 
 describe('Tabs on the server', () => {
 	it('renders a named tablist of tabs, the first selected and its panel shown', () => {
