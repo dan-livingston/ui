@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Meter, type MeterProps } from '#lib';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { rect } from '../fixtures/rect.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
-async function setup(props: Partial<ComponentProps<typeof Meter>> = {}) {
-	const result = await render(Meter, { value: 40, label: 'Storage', ...props });
+async function setup(props: Partial<ComponentProps<typeof Meter>> = {}, target?: HTMLElement) {
+	const result = await render(Meter, { target, props: { value: 40, label: 'Storage', ...props } });
 	const meter = page.getByRole('meter');
 	const fill = () => meter.element().querySelector('.fill')!;
 	const track = () => fill().parentElement!;
@@ -85,9 +85,7 @@ describe('Meter', () => {
 	});
 
 	it('is passed over by Tab', async () => {
-		addToBody('<button type="button">Before</button>');
-		await setup();
-		addToBody('<button type="button">After</button>');
+		await setup({}, betweenButtons());
 
 		await userEvent.click(page.getByRole('button', { name: 'Before' }));
 		await userEvent.tab();

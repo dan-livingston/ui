@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	arrowSteps,
 	navigatedIndex,
 	nextEnabledIndex,
 	selectedIndex,
@@ -77,5 +78,30 @@ describe('navigatedIndex', () => {
 	it('ignores keys with no step', () => {
 		expect(navigatedIndex(items, 1, 'ArrowRight', steps)).toBeUndefined();
 		expect(navigatedIndex(items, 1, 'Enter', steps)).toBeUndefined();
+	});
+});
+
+describe('arrowSteps', () => {
+	it('steps forward with the right arrow and back with the left along a horizontal line', () => {
+		expect([...arrowSteps('horizontal', 'ltr')]).toEqual([
+			['ArrowRight', 1],
+			['ArrowLeft', -1]
+		]);
+	});
+
+	it('swaps the left and right arrows in right-to-left text', () => {
+		expect([...arrowSteps('horizontal', 'rtl')]).toEqual([
+			['ArrowLeft', 1],
+			['ArrowRight', -1]
+		]);
+	});
+
+	it('steps with the down and up arrows down a vertical list, whatever the direction', () => {
+		const down = [
+			['ArrowDown', 1],
+			['ArrowUp', -1]
+		];
+		expect([...arrowSteps('vertical', 'ltr')]).toEqual(down);
+		expect([...arrowSteps('vertical', 'rtl')]).toEqual(down);
 	});
 });

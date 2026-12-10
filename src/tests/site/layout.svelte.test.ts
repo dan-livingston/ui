@@ -164,6 +164,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('meter'))
 						.or(card.getByRole('slider'))
 						.or(card.getByRole('navigation'))
+						.or(card.getByRole('menubar'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}

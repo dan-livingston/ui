@@ -24,6 +24,7 @@ describe('readApi', () => {
 			'combobox',
 			'dialog',
 			'disclosure',
+			'menubar',
 			'meter',
 			'select',
 			'slider',
@@ -76,6 +77,10 @@ describe('readApi', () => {
 			]
 		});
 		expect(component('tabs').inherited?.element).toBe('div');
+		expect(component('menubar').inherited).toEqual({
+			element: 'div',
+			except: ['aria-label', 'role']
+		});
 		expect(component('breadcrumb').inherited).toEqual({ element: 'nav', except: ['aria-label'] });
 		expect(component('tooltip').inherited?.except).toContain('tabindex');
 	});

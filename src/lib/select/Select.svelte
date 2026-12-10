@@ -15,13 +15,8 @@
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import {
-		indexForKey,
-		isPrintableKey,
-		typeaheadIndex,
-		type SelectOption,
-		type SelectProps
-	} from './select.js';
+	import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
+	import { indexForKey, type SelectOption, type SelectProps } from './select.js';
 
 	let {
 		label,

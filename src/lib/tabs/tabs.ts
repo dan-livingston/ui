@@ -1,6 +1,10 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { navigatedIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
+import {
+	arrowSteps,
+	navigatedIndex,
+	type LabelledItem
+} from '../list-navigation/list-navigation.js';
 
 export interface TabsItem extends LabelledItem {}
 
@@ -11,21 +15,6 @@ export type TabsOrientation = 'horizontal' | 'vertical';
  * for panels that are slow to show.
  */
 export type TabsActivation = 'automatic' | 'manual';
-
-const steps: Record<TabsOrientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
-	horizontal: new Map([
-		['ArrowRight', 1],
-		['ArrowLeft', -1]
-	]),
-	'horizontal-rtl': new Map([
-		['ArrowLeft', 1],
-		['ArrowRight', -1]
-	]),
-	vertical: new Map([
-		['ArrowDown', 1],
-		['ArrowUp', -1]
-	])
-};
 
 /**
  * The index of the tab `key` moves focus to from the tab at `from`, skipping disabled tabs and
@@ -40,8 +29,7 @@ export function indexForKey(
 	orientation: TabsOrientation,
 	direction: string
 ): number | undefined {
-	const mirrored = orientation === 'horizontal' && direction === 'rtl';
-	return navigatedIndex(tabs, from, key, steps[mirrored ? 'horizontal-rtl' : orientation]);
+	return navigatedIndex(tabs, from, key, arrowSteps(orientation, direction));
 }
 
 /** Attributes Tabs sets on its tablist itself; consumers can't override them. */

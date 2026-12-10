@@ -21,6 +21,17 @@ export { default as Dialog } from './dialog/Dialog.svelte';
 export { type DialogProps } from './dialog/dialog.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';
 export { type DisclosureProps } from './disclosure/disclosure.js';
+export { default as Menubar } from './menubar/Menubar.svelte';
+export {
+	type MenubarCheckbox,
+	type MenubarItem,
+	type MenubarLabelledItem,
+	type MenubarMenuEntry,
+	type MenubarProps,
+	type MenubarRadio,
+	type MenubarRadioGroup,
+	type MenubarSeparator
+} from './menubar/menubar.js';
 export { default as Meter } from './meter/Meter.svelte';
 export { type MeterProps } from './meter/meter.js';
 export { default as Select } from './select/Select.svelte';

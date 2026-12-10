@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import SelectFixture from '../fixtures/SelectFixture.svelte';
 import { fruits } from '../fixtures/fruits.js';
 import {
+	elementIds,
 	has,
 	hasClass,
 	one as oneOf,
@@ -82,9 +83,7 @@ describe('Select on the server', () => {
 		const { elements } = renderOnServer({ copies: 2, description: 'Pick one', error: 'Required' });
 
 		expect(elements.filter(has('role', 'combobox'))).toHaveLength(2);
-		const ids = elements.flatMap(({ attributes }) =>
-			typeof attributes.id === 'string' ? [attributes.id] : []
-		);
+		const ids = elementIds(elements);
 		expect(ids.length).toBeGreaterThan(0);
 		expect(new Set(ids).size).toBe(ids.length);
 	});

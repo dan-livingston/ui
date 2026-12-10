@@ -3,7 +3,13 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import AccordionFixture from '../fixtures/AccordionFixture.svelte';
 import { planets } from '../fixtures/planets.js';
-import { has, serverElements, shownPanels, type ServerElement } from '../fixtures/server-html.js';
+import {
+	elementIds,
+	has,
+	serverElements,
+	shownPanels,
+	type ServerElement
+} from '../fixtures/server-html.js';
 
 function renderOnServer(props: Partial<ComponentProps<typeof AccordionFixture>> = {}) {
 	const { body } = render(AccordionFixture, { props: { items: planets, ...props } });
@@ -107,9 +113,7 @@ describe('Accordion on the server', () => {
 		const { elements, headers } = renderOnServer({ copies: 2 });
 
 		expect(headers()).toHaveLength(planets.length * 2);
-		const ids = elements.flatMap(({ attributes }) =>
-			typeof attributes.id === 'string' ? [attributes.id] : []
-		);
+		const ids = elementIds(elements);
 		expect(ids).toHaveLength(planets.length * 4);
 		expect(new Set(ids).size).toBe(ids.length);
 	});

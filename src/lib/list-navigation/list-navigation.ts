@@ -60,3 +60,34 @@ export function navigatedIndex(
 	const step = steps.get(key);
 	return step === undefined ? undefined : nextEnabledIndex(items, from, step);
 }
+
+export type ArrowOrientation = 'horizontal' | 'vertical';
+
+const arrows: Record<ArrowOrientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
+	horizontal: new Map([
+		['ArrowRight', 1],
+		['ArrowLeft', -1]
+	]),
+	'horizontal-rtl': new Map([
+		['ArrowLeft', 1],
+		['ArrowRight', -1]
+	]),
+	vertical: new Map([
+		['ArrowDown', 1],
+		['ArrowUp', -1]
+	])
+};
+
+/**
+ * The arrow keys that step forward and back along a list laid out in `orientation`, for
+ * `navigatedIndex`. Along a horizontal line the arrow pointing toward its end steps forward, so
+ * `direction`, a computed `direction`, swaps them in right-to-left text.
+ */
+export function arrowSteps(
+	orientation: ArrowOrientation,
+	direction: string
+): ReadonlyMap<string, 1 | -1> {
+	return arrows[
+		orientation === 'horizontal' && direction === 'rtl' ? 'horizontal-rtl' : orientation
+	];
+}
