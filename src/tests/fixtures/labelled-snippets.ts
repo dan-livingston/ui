@@ -7,6 +7,6 @@ export const labelPanel = createRawSnippet((item: () => LabelledItem) => ({
 }));
 
 /** A snippet that renders an item's label in bold, in place of the plain label. */
-export const strongLabel = createRawSnippet((item: () => LabelledItem) => ({
+export const strongLabel = createRawSnippet((item: () => Pick<LabelledItem, 'label'>) => ({
 	render: () => `<strong>${item().label}</strong>`
 }));

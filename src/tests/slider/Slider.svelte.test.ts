@@ -16,6 +16,7 @@ import {
 import { scrolledPage } from '../fixtures/scroll.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { centerOf } from '../fixtures/on-top.js';
+import { rect } from '../fixtures/rect.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -39,8 +40,6 @@ function parts(slider: Locator) {
 	const root = () => slider.element().closest('.slider')!;
 	return { track, fill, root };
 }
-
-const rect = (element: Element) => element.getBoundingClientRect();
 
 /** The point `fraction` of the way along the inside of `track`, from its left or its bottom. */
 function pointAlong(track: Element, fraction: number, orientation = 'horizontal') {
