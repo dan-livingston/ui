@@ -1,5 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
 import type { ElementEvent } from '../events/composed.js';
+import { focusableElements, inTabOrder } from '../focus/focusable.js';
 import { nextTabStop, tabOrder, type FocusPosition } from './tab-order.js';
 
 /** The open state a modal follows, and writes back when it closes itself. */
@@ -8,23 +9,10 @@ export interface ModalState {
 	onopenchange?: (open: boolean) => void;
 }
 
-const tabbableSelector =
-	'a[href], area[href], button, input, select, textarea, iframe, summary, audio[controls], video[controls], [tabindex], [contenteditable]';
-
-// Without a tabindex attribute, everything the selector matches is in the tab order, though the
-// tabIndex property can say -1: for an editable region, as the HTML spec has it, and in WebKit for
-// <video controls>.
-const inTabOrder = (element: HTMLElement) =>
-	!element.hasAttribute('tabindex') || element.tabIndex >= 0;
-
 function tabStops(root: HTMLDialogElement) {
-	const candidates = [...root.querySelectorAll<HTMLElement>(tabbableSelector)]
+	const candidates = focusableElements(root)
 		.filter(
-			(element) =>
-				inTabOrder(element) &&
-				!element.matches(':disabled') &&
-				!element.closest('[inert]') &&
-				element.checkVisibility({ visibilityProperty: true })
+			(element) => inTabOrder(element) && element.checkVisibility({ visibilityProperty: true })
 		)
 		.map((element) => {
 			const radio = element instanceof HTMLInputElement && element.type === 'radio';

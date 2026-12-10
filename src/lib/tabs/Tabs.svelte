@@ -6,8 +6,8 @@
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
-	import { selectedIndex } from '../list-navigation/list-navigation.js';
-	import { indexForKey, type TabsItem, type TabsProps } from './tabs.js';
+	import { orientedIndex, selectedIndex } from '../list-navigation/list-navigation.js';
+	import type { TabsItem, TabsProps } from './tabs.js';
 
 	let {
 		label,
@@ -44,7 +44,7 @@
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
 		const tablist = event.currentTarget;
 		const to = focusForKey(event, ':scope > [role="tab"]', (from, key) =>
-			indexForKey(tabs, from, key, orientation, getComputedStyle(tablist).direction)
+			orientedIndex(tabs, from, key, orientation, getComputedStyle(tablist).direction)
 		);
 		if (to !== undefined && activation === 'automatic') select(tabs[to]);
 	}

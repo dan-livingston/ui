@@ -65,22 +65,33 @@ export async function hydrateFromServer<P extends Props>(
 	return { form, elements, served, warn, error };
 }
 
+type Snapshot = ReturnType<typeof snapshot>;
+
+/** `snapshot` without the attributes `names`. */
+const without = (names: readonly string[], { elements, values }: Snapshot): Snapshot => ({
+	elements: elements.map((element) => ({
+		...element,
+		attributes: element.attributes.filter(
+			(attribute) => !names.some((name) => attribute.startsWith(`${name}=`))
+		)
+	})),
+	values
+});
+
 /**
  * Asserts that hydrating adopted the server's DOM: the same nodes, nothing logged, and every
- * attribute, text and value unchanged.
+ * attribute, text and value unchanged. `except` names attributes the component changes once it
+ * mounts, by design, which a test of its own covers.
  */
-export function expectAdopted({
-	form,
-	elements,
-	served,
-	warn,
-	error
-}: Awaited<ReturnType<typeof hydrateFromServer>>): void {
+export function expectAdopted(
+	{ form, elements, served, warn, error }: Awaited<ReturnType<typeof hydrateFromServer>>,
+	{ except = [] }: { except?: readonly string[] } = {}
+): void {
 	const after = elementsIn(form);
 	expect(after).toHaveLength(elements.length);
 	after.forEach((element, index) => expect(element).toBe(elements[index]));
 	expect(warn).not.toHaveBeenCalled();
 	expect(error).not.toHaveBeenCalled();
 	// Svelte rewrites attributes, text and values the client computes differently without a warning.
-	expect(snapshot(form)).toEqual(served);
+	expect(without(except, snapshot(form))).toEqual(without(except, served));
 }

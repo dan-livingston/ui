@@ -1,48 +1,16 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { navigatedIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
+import type { LabelledItem, Orientation } from '../list-navigation/list-navigation.js';
 
 export interface TabsItem extends LabelledItem {}
 
-export type TabsOrientation = 'horizontal' | 'vertical';
+export type TabsOrientation = Orientation;
 
 /**
  * `automatic` selects a tab as soon as the arrow keys focus it; `manual` waits for Enter or Space,
  * for panels that are slow to show.
  */
 export type TabsActivation = 'automatic' | 'manual';
-
-const steps: Record<TabsOrientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
-	horizontal: new Map([
-		['ArrowRight', 1],
-		['ArrowLeft', -1]
-	]),
-	'horizontal-rtl': new Map([
-		['ArrowLeft', 1],
-		['ArrowRight', -1]
-	]),
-	vertical: new Map([
-		['ArrowDown', 1],
-		['ArrowUp', -1]
-	])
-};
-
-/**
- * The index of the tab `key` moves focus to from the tab at `from`, skipping disabled tabs and
- * wrapping around the ends, or undefined when the key doesn't move focus. In a horizontal tablist
- * the arrow pointing toward the end of the line moves forward, so `direction` swaps them in
- * right-to-left text.
- */
-export function indexForKey(
-	tabs: readonly TabsItem[],
-	from: number,
-	key: string,
-	orientation: TabsOrientation,
-	direction: string
-): number | undefined {
-	const mirrored = orientation === 'horizontal' && direction === 'rtl';
-	return navigatedIndex(tabs, from, key, steps[mirrored ? 'horizontal-rtl' : orientation]);
-}
 
 /** Attributes Tabs sets on its tablist itself; consumers can't override them. */
 type OwnedTablistAttribute =
