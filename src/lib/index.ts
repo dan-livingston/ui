@@ -4,6 +4,8 @@ export {
 	type AccordionItem,
 	type AccordionProps
 } from './accordion/accordion.js';
+export { default as Alert } from './alert/Alert.svelte';
+export { type AlertProps } from './alert/alert.js';
 export { default as AlertDialog } from './alert-dialog/AlertDialog.svelte';
 export { type AlertDialogProps } from './alert-dialog/alert-dialog.js';
 export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';

@@ -3,7 +3,13 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import AccordionFixture from '../fixtures/AccordionFixture.svelte';
 import { planets } from '../fixtures/planets.js';
-import { has, serverElements, shownPanels, type ServerElement } from '../fixtures/server-html.js';
+import {
+	has,
+	hasAttribute,
+	serverElements,
+	shownPanels,
+	type ServerElement
+} from '../fixtures/server-html.js';
 
 function renderOnServer(props: Partial<ComponentProps<typeof AccordionFixture>> = {}) {
 	const { body } = render(AccordionFixture, { props: { items: planets, ...props } });
@@ -78,7 +84,7 @@ describe('Accordion on the server', () => {
 	it('disables a disabled item’s header', () => {
 		const { headers } = renderOnServer();
 
-		expect(headers().filter((header) => 'disabled' in header.attributes)).toEqual([
+		expect(headers().filter(hasAttribute('disabled'))).toEqual([
 			expect.objectContaining({ text: expect.stringContaining('Earth') as string })
 		]);
 	});

@@ -18,6 +18,7 @@ describe('readApi', () => {
 	it('reads every component folder index.ts exports from', () => {
 		expect(Object.keys(api).sort()).toEqual([
 			'accordion',
+			'alert',
 			'alert-dialog',
 			'breadcrumb',
 			'button',
