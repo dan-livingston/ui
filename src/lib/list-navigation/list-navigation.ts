@@ -60,3 +60,39 @@ export function navigatedIndex(
 	const step = steps.get(key);
 	return step === undefined ? undefined : nextEnabledIndex(items, from, step);
 }
+
+/** The axis a list of items runs along. */
+export type Orientation = 'horizontal' | 'vertical';
+
+const orientedSteps: Record<Orientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
+	horizontal: new Map([
+		['ArrowRight', 1],
+		['ArrowLeft', -1]
+	]),
+	'horizontal-rtl': new Map([
+		['ArrowLeft', 1],
+		['ArrowRight', -1]
+	]),
+	vertical: new Map([
+		['ArrowDown', 1],
+		['ArrowUp', -1]
+	])
+};
+
+/**
+ * The index `key` moves focus to from the item at `from`, in a list that runs along `orientation`:
+ * the arrows along it step, skipping disabled items and wrapping around the ends, and Home and End
+ * go to either end. Undefined when the key doesn't move focus. In a horizontal list the arrow
+ * pointing toward the end of the line moves forward, so `direction` swaps them in right-to-left
+ * text.
+ */
+export function orientedIndex(
+	items: readonly NavigableItem[],
+	from: number,
+	key: string,
+	orientation: Orientation,
+	direction: string
+): number | undefined {
+	const mirrored = orientation === 'horizontal' && direction === 'rtl';
+	return navigatedIndex(items, from, key, orientedSteps[mirrored ? 'horizontal-rtl' : orientation]);
+}

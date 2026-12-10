@@ -177,6 +177,19 @@ describe('Dialog', () => {
 		await expect.element(keep).toHaveFocus();
 	});
 
+	it('wraps Shift+Tab past a region that is not editable', async () => {
+		const { keep, remove } = await openFromOpener({
+			children: textSnippet(
+				'<button type="button">Keep</button><button type="button">Delete</button><div contenteditable="false">Note</div>'
+			)
+		});
+		await expect.element(keep).toHaveFocus();
+
+		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+
+		await expect.element(remove).toHaveFocus();
+	});
+
 	it('wraps Tab between links and fields as well as buttons', async () => {
 		await openFromOpener({
 			children: textSnippet(

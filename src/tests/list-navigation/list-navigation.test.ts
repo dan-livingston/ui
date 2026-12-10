@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	navigatedIndex,
 	nextEnabledIndex,
+	orientedIndex,
 	selectedIndex,
 	type NavigableItem
 } from '#lib/list-navigation/list-navigation.js';
@@ -77,5 +78,42 @@ describe('navigatedIndex', () => {
 	it('ignores keys with no step', () => {
 		expect(navigatedIndex(items, 1, 'ArrowRight', steps)).toBeUndefined();
 		expect(navigatedIndex(items, 1, 'Enter', steps)).toBeUndefined();
+	});
+});
+
+describe('orientedIndex', () => {
+	const items = [item(), item(true), item(), item()];
+
+	it('moves along a horizontal list with the left and right arrows, wrapping', () => {
+		expect(orientedIndex(items, 0, 'ArrowRight', 'horizontal', 'ltr')).toBe(2);
+		expect(orientedIndex(items, 2, 'ArrowLeft', 'horizontal', 'ltr')).toBe(0);
+		expect(orientedIndex(items, 3, 'ArrowRight', 'horizontal', 'ltr')).toBe(0);
+		expect(orientedIndex(items, 0, 'ArrowLeft', 'horizontal', 'ltr')).toBe(3);
+	});
+
+	it('swaps the left and right arrows in right-to-left text', () => {
+		expect(orientedIndex(items, 0, 'ArrowLeft', 'horizontal', 'rtl')).toBe(2);
+		expect(orientedIndex(items, 0, 'ArrowRight', 'horizontal', 'rtl')).toBe(3);
+	});
+
+	it('moves along a vertical list with the up and down arrows, whatever the direction', () => {
+		expect(orientedIndex(items, 0, 'ArrowDown', 'vertical', 'rtl')).toBe(2);
+		expect(orientedIndex(items, 2, 'ArrowUp', 'vertical', 'rtl')).toBe(0);
+	});
+
+	it('ignores the arrows across the orientation', () => {
+		expect(orientedIndex(items, 0, 'ArrowDown', 'horizontal', 'ltr')).toBeUndefined();
+		expect(orientedIndex(items, 0, 'ArrowRight', 'vertical', 'ltr')).toBeUndefined();
+	});
+
+	it('moves to the first and last enabled item with Home and End', () => {
+		const ends = [item(true), item(), item(), item(true)];
+		expect(orientedIndex(ends, 2, 'Home', 'horizontal', 'ltr')).toBe(1);
+		expect(orientedIndex(ends, 1, 'End', 'vertical', 'ltr')).toBe(2);
+	});
+
+	it('ignores other keys', () => {
+		expect(orientedIndex(items, 0, 'Enter', 'horizontal', 'ltr')).toBeUndefined();
+		expect(orientedIndex(items, 0, 'toString', 'horizontal', 'ltr')).toBeUndefined();
 	});
 });

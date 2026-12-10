@@ -30,6 +30,7 @@ describe('readApi', () => {
 			'slider',
 			'switch',
 			'tabs',
+			'toolbar',
 			'tooltip'
 		]);
 		expect(component('tabs')).toMatchObject({ name: 'Tabs', propsType: 'TabsProps' });
