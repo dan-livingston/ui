@@ -44,6 +44,10 @@ export function serverElements(html: string): ServerElement[] {
 export const has = (name: string, value: string) => (element: ServerElement) =>
 	element.attributes[name] === value;
 
+/** Whether an element has the attribute `name`, whatever its value. */
+export const hasAttribute = (name: string) => (element: ServerElement) =>
+	name in element.attributes;
+
 /** Whether an element is a `name` element. */
 export const isTag = (name: string) => (element: ServerElement) => element.name === name;
 
@@ -63,4 +67,4 @@ export function one(
 
 /** The text of the panels among `panels` that render without `hidden`, in order. */
 export const shownPanels = (panels: ServerElement[]) =>
-	panels.filter(({ attributes }) => !('hidden' in attributes)).map(({ text }) => text.trim());
+	panels.filter((panel) => !hasAttribute('hidden')(panel)).map(({ text }) => text.trim());

@@ -2,7 +2,7 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import BreadcrumbFixture from '../fixtures/BreadcrumbFixture.svelte';
-import { hasClass, isTag, one, serverElements } from '../fixtures/server-html.js';
+import { hasAttribute, hasClass, isTag, one, serverElements } from '../fixtures/server-html.js';
 import { trail } from '../fixtures/trail.js';
 
 type FixtureProps = ComponentProps<typeof BreadcrumbFixture>;
@@ -70,7 +70,7 @@ describe('Breadcrumb on the server', () => {
 		const elements = renderElements({ copies: 2 });
 
 		expect(elements.filter(isTag('nav'))).toHaveLength(2);
-		expect(elements.filter((element) => 'id' in element.attributes)).toEqual([]);
+		expect(elements.filter(hasAttribute('id'))).toEqual([]);
 	});
 
 	it('puts other attributes on the nav', () => {

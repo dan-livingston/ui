@@ -2,7 +2,7 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import ButtonFixture from '../fixtures/ButtonFixture.svelte';
-import { one, serverElements } from '../fixtures/server-html.js';
+import { hasAttribute, one, serverElements } from '../fixtures/server-html.js';
 
 type FixtureProps = Partial<ComponentProps<typeof ButtonFixture>>;
 
@@ -42,7 +42,7 @@ describe('Button on the server', () => {
 		const buttons = renderButtons({ copies: 2 });
 
 		expect(buttons).toHaveLength(2);
-		expect(buttons.filter((button) => 'id' in button.attributes)).toEqual([]);
+		expect(buttons.filter(hasAttribute('id'))).toEqual([]);
 	});
 
 	it('puts other attributes on the button', () => {

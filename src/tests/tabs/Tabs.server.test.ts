@@ -5,6 +5,7 @@ import TabsFixture from '../fixtures/TabsFixture.svelte';
 import { planets } from '../fixtures/planets.js';
 import {
 	has,
+	hasAttribute,
 	one,
 	serverElements,
 	shownPanels,
@@ -70,7 +71,7 @@ describe('Tabs on the server', () => {
 		expect(tabs().map(({ name, attributes }) => [name, attributes.type])).toEqual(
 			planets.map(() => ['button', 'button'])
 		);
-		expect(tabs().filter((tab) => 'disabled' in tab.attributes)).toEqual([
+		expect(tabs().filter(hasAttribute('disabled'))).toEqual([
 			expect.objectContaining({ text: expect.stringContaining('Earth') as string })
 		]);
 	});
