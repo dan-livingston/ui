@@ -8,6 +8,7 @@ section: Components
 	import Example from '../../../site/Example.svelte';
 	import UsedTokens from '../../../site/UsedTokens.svelte';
 	import * as basic from './examples/Basic.svelte?example';
+	import * as message from './examples/Message.svelte?example';
 	import * as content from './examples/Content.svelte?example';
 	import * as themed from './examples/Themed.svelte?example';
 </script>
@@ -30,7 +31,9 @@ import { Alert } from '{name}'; // [!eval ="{name}"]
 
 Screen readers announce an alert's message when it appears or changes, but not one already on the page when it loads. So show an alert in response to something, such as a failed save, rather than as part of the page. Use it only for what the user needs to know at once: an announcement interrupts whatever the screen reader was saying.
 
-Keep the alert on the page and change its message, as the example above does. Screen readers announce a change to an alert that's already on the page more reliably than a new one. While its message is empty, the alert takes no room. Rendering the alert only when there's a message works too, as the next example does.
+Keep the alert on the page and change its message, as this example does. Screen readers announce a change to an alert that's already on the page more reliably than a new one. While its message is empty, the alert takes no room. Rendering the alert only when there's a message works too, as the next example does.
+
+<Example example={message} label="Message example" />
 
 An alert stays until you take it away. Don't remove it on a timer: someone who reads slowly, or who looked away, would miss it.
 
