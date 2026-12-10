@@ -75,11 +75,17 @@ interface AccordionOwnProps {
 	multiple?: boolean;
 	/**
 	 * Lets the expanded panel be collapsed, leaving none expanded. When false, its header is marked
-	 * `aria-disabled`. Applies only when `multiple` is false.
+	 * `aria-disabled`. Applies only when `multiple` is false. Every panel starts collapsed unless
+	 * `value` names one.
 	 */
 	collapsible?: boolean;
 	/** The level of the heading each header button sits in, to fit the page's outline. */
 	headingLevel?: AccordionHeadingLevel;
+	/**
+	 * Makes each panel a region landmark named by its header. Turn it off where many panels can be
+	 * expanded at once, which would crowd the page's landmarks.
+	 */
+	regions?: boolean;
 	/** Renders a header's content in place of its label. */
 	header?: Snippet<[AccordionItem]>;
 	panel: Snippet<[AccordionItem]>;

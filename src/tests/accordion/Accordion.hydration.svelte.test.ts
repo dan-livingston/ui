@@ -21,6 +21,7 @@ const states: Record<string, Partial<FixtureProps>> = {
 	'with a value naming several items when not multiple': { value: ['mars', 'mercury'] },
 	'when not collapsible': { collapsible: false, value: ['venus'] },
 	'with another heading level': { headingLevel: 2 },
+	'without regions': { regions: false, value: ['venus'] },
 	'with a header snippet': { withHeader: true },
 	'with other attributes': { id: 'planets', 'data-test': 'planets' },
 	'as two instances': { copies: 2 }

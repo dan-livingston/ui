@@ -43,7 +43,7 @@ Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/
 
 ## Reuse
 
-Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependency already provides. When the same logic appears a second time, extract it. Logic means script code: a component's markup and styles may repeat another's, as Select's listbox repeats Combobox's, so each can change on its own. Extract them once a third component needs the same. The glue at a shared helper's call site may repeat too, such as the getters that pass a component's props into `createModal` in Dialog and AlertDialog: it's already the extraction, and no signature removes it, only moves it.
+Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependency already provides. When the same logic appears a second time, extract it. Logic means script code: a component's markup and styles may repeat another's, as Select's listbox repeats Combobox's, so each can change on its own. Extract them once a third component needs the same. A small decorative icon, such as the one-path chevron in Combobox, Select, Disclosure and Accordion, doesn't count: each component places and animates it with its own scoped styles, which an extracted icon couldn't reach. The glue at a shared helper's call site may repeat too, such as the getters that pass a component's props into `createModal` in Dialog and AlertDialog: it's already the extraction, and no signature removes it, only moves it.
 
 Two exceptions, each written out on purpose:
 

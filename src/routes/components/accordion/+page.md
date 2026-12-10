@@ -23,6 +23,8 @@ A stack of headers that each show and hide a section of content.
 
 <Example example={basic} label="Basic example" />
 
+This example sets `headingLevel={2}` because it sits right under the page title; see [Accessibility](#accessibility).
+
 ## Import
 
 ```js
@@ -73,7 +75,7 @@ In right-to-left text each header's label starts at the right, and the chevron s
 
 ## Accessibility
 
-Accordion follows the [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/). Each header is a native `<button>` inside a heading, which announces whether its panel is shown with `aria-expanded` and points to it with `aria-controls`. Headings are `<h3>` by default; set `headingLevel` so they fit the page's outline, one level below the heading the accordion sits under. Each panel is a region named by its header. Collapsed panels are left out of the page, so neither the tab order nor assistive technology reaches them. The chevron is decoration, hidden from assistive technology.
+Accordion follows the [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/). Each header is a native `<button>` inside a heading, which announces whether its panel is shown with `aria-expanded` and points to it with `aria-controls`. Headings are `<h3>` by default; set `headingLevel` so they fit the page's outline, one level below the heading the accordion sits under. Each panel is a region named by its header. Where many panels can be expanded at once, as in a long FAQ with `multiple`, set `regions={false}` so the panels don't crowd the page's landmarks; headers still point to them with `aria-controls`. Collapsed panels are left out of the page, so neither the tab order nor assistive technology reaches them. The chevron is decoration, hidden from assistive technology.
 
 | Key        | Action                                                               |
 | ---------- | -------------------------------------------------------------------- |

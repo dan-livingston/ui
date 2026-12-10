@@ -64,6 +64,17 @@ describe('Accordion on the server', () => {
 		});
 	});
 
+	it('renders plain panels, still linked from their headers, without regions', () => {
+		const { elements, headers } = renderOnServer({ regions: false, value: ['venus'] });
+
+		expect(elements.filter(has('role', 'region'))).toEqual([]);
+		headers().forEach((header) => {
+			const panel = elements.find(has('id', String(header.attributes['aria-controls'])))!;
+			expect(panel.attributes).not.toHaveProperty('role');
+			expect(panel.attributes).not.toHaveProperty('aria-labelledby');
+		});
+	});
+
 	it('disables a disabled item’s header', () => {
 		const { headers } = renderOnServer();
 

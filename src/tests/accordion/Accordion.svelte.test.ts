@@ -101,6 +101,17 @@ describe('Accordion', () => {
 		);
 	});
 
+	it('makes panels plain, still controlled by their headers, without regions', async () => {
+		const { header } = await setup({ regions: false, multiple: true, value: ['mercury', 'venus'] });
+
+		expect(page.getByRole('region').all()).toHaveLength(0);
+		const panel = controlledBy(header('Venus'))!;
+		expect(panel).toBe(page.getByText('Venus panel').element().parentElement);
+		expect(panel.hasAttribute('role')).toBe(false);
+		expect(panel.hasAttribute('aria-labelledby')).toBe(false);
+		await expect.element(page.getByText('Venus panel')).toBeVisible();
+	});
+
 	it.each(activations)(
 		'expands a panel on %s and reports it, keeping focus',
 		async (name, activate) => {

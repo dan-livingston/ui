@@ -8,7 +8,7 @@ Stories show states; [tests](testing.md) prove behavior. Keyboard paths, callbac
 
 - Create stories with `preview.meta()`, titled `Components/<Name>` and tagged `autodocs`.
 - Put shared args on the meta, give the component's own callback props `fn()` (not native event handlers it forwards), and turn off controls for props whose type includes arrays or functions.
-- Write one story per meaningful state or customization point: default, with value, disabled, each snippet, theming, and a stress case such as many options.
+- Write one story per meaningful state or customization point: default, with value, disabled, each snippet, theming, and a stress case such as many options. A prop that changes only semantics and not what's shown, such as Accordion's `headingLevel`, needs no story: axe sees nothing new, so its control and the tests cover it.
 - A component whose layout differs between its start and end sides gets a "Right to left" story: labels in a right-to-left language inside `<div dir="rtl" lang="…">`, with any popup opened.
 - Theme stories with the shared wrappers in [`src/stories/themes.css`](../../src/stories/themes.css): `brand` for a subtree theme and `forced-dark` for a dark subtree on a light page. A story adds only its own layout to them, so every component is checked against the same theme.
 - Set states through `args`, snippets included: a snippet declared at the top level of the stories file can be passed as an arg (`children: save`, `panel: fact`). Use a `template` snippet when a story needs wrapper markup, or a snippet that depends on the story's own args. A template that shows a second instance beside the args-driven one, such as an open one in a theme story, may set that instance's state inline.

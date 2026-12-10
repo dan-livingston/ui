@@ -21,6 +21,7 @@
 		multiple = false,
 		collapsible = true,
 		headingLevel = 3,
+		regions = true,
 		header,
 		panel,
 		onchange,
@@ -87,8 +88,8 @@
 			<div
 				id={panelId(index)}
 				class="panel"
-				role="region"
-				aria-labelledby={headerId(index)}
+				role={regions ? 'region' : undefined}
+				aria-labelledby={regions ? headerId(index) : undefined}
 				hidden={!isExpanded}
 			>
 				{@render panel(item)}
