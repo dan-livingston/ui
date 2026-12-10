@@ -239,7 +239,9 @@ describe('Slider', () => {
 	});
 
 	it('keeps following a drag that leaves the track, stopping at its ends', async () => {
-		const { slider, track } = await setup();
+		// Narrow enough that the drag ends off the track but inside the test frame: Firefox drops a
+		// pointer captured in the frame once it crosses the frame's edge.
+		const { slider, track } = await setup({ style: 'width: 200px' });
 		const end = pointAlong(track(), 1);
 
 		await commands.dragPointer([centerOf(slider.element()), { x: end.x + 100, y: end.y + 80 }]);
