@@ -18,6 +18,18 @@ export function formOnPage() {
 	return { form, onsubmit };
 }
 
+const buttonNames = { reset: 'Reset', submit: 'Submit' };
+
+/** Appends a button of each type to `form`, named Reset or Submit, for `clickReset` and the like. */
+export function addFormButtons(
+	form: HTMLFormElement,
+	...types: (keyof typeof buttonNames)[]
+): void {
+	for (const type of types) {
+		form.insertAdjacentHTML('beforeend', `<button type="${type}">${buttonNames[type]}</button>`);
+	}
+}
+
 /** The entries `form` would submit, as name and value pairs. */
 export const formEntries = (form: HTMLFormElement) => [...new FormData(form)];
 

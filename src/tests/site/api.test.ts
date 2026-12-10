@@ -25,6 +25,7 @@ describe('readApi', () => {
 			'disclosure',
 			'meter',
 			'select',
+			'slider',
 			'tabs',
 			'tooltip'
 		]);

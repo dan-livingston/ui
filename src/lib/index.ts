@@ -23,6 +23,8 @@ export { default as Meter } from './meter/Meter.svelte';
 export { type MeterProps } from './meter/meter.js';
 export { default as Select } from './select/Select.svelte';
 export { type SelectOption, type SelectProps } from './select/select.js';
+export { default as Slider } from './slider/Slider.svelte';
+export { type SliderOrientation, type SliderProps } from './slider/slider.js';
 export { default as Tabs } from './tabs/Tabs.svelte';
 export {
 	type TabsActivation,

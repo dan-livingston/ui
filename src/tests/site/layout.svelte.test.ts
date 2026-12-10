@@ -162,6 +162,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('combobox'))
 						.or(card.getByRole('tab'))
 						.or(card.getByRole('meter'))
+						.or(card.getByRole('slider'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}

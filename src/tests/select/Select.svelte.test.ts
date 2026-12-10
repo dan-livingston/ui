@@ -5,10 +5,17 @@ import { render } from 'vitest-browser-svelte';
 import { Select, type SelectOption, type SelectProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { afterReset, clickReset, formEntries, formOnPage } from '../fixtures/form.js';
+import {
+	addFormButtons,
+	afterReset,
+	clickReset,
+	formEntries,
+	formOnPage
+} from '../fixtures/form.js';
 import { fruits } from '../fixtures/fruits.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { isOnTop } from '../fixtures/on-top.js';
+import { focusByTab } from '../fixtures/focus.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { pickOption } from '../fixtures/pick-option.js';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -27,14 +34,6 @@ async function setupInDialog(props: Partial<ComponentProps<typeof Select>> = {})
 	dialog.showModal();
 	await render(Select, { target: dialog, props: { label: 'Fruit', options: fruits, ...props } });
 	return { dialog, button: page.getByRole('combobox', { name: 'Fruit' }) };
-}
-
-/** Tabs to `target`, failing unless it then has focus, so a later key can't land elsewhere. */
-async function focusByTab(target: Locator) {
-	// The test frame only takes keyboard focus once the page has been focused.
-	window.focus();
-	await userEvent.tab();
-	await expect.element(target).toHaveFocus();
 }
 
 const active = (name: string) =>
@@ -926,10 +925,7 @@ describe('Select in a form', () => {
 			target: form,
 			props: { label: 'Fruit', options: fruits, name: 'fruit', onchange, ...props }
 		});
-		form.insertAdjacentHTML(
-			'beforeend',
-			'<button type="reset">Reset</button><button type="submit">Submit</button>'
-		);
+		addFormButtons(form, 'reset', 'submit');
 		const button = page.getByRole('combobox', { name: 'Fruit' });
 		const entries = () => formEntries(form);
 		const reset = clickReset;
