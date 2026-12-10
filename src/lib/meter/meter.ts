@@ -12,8 +12,9 @@ type OwnedMeterAttribute =
 interface MeterOwnProps {
 	/** Clamped to `min` and `max`. */
 	value: number;
+	/** One that isn't a finite number falls back to 0. */
 	min?: number;
-	/** A `max` below `min` is raised to `min`. */
+	/** A `max` below `min` is raised to `min`; one that isn't a finite number falls back to 100. */
 	max?: number;
 	/** Shown above the bar, and names the meter. Without it, name the meter with `aria-label`. */
 	label?: string;
@@ -41,11 +42,13 @@ interface MeterRange {
 }
 
 /**
- * The range a meter shows, made valid as the native `<meter>` makes it: `max` raised to `min`,
- * and `value` clamped between them, falling back to `min` when it isn't a finite number.
+ * The range a meter shows, made valid as the native `<meter>` makes it: a bound that isn't a
+ * finite number falls back to its default, `max` is raised to `min`, and `value` is clamped
+ * between them, falling back to `min` when it isn't a finite number.
  */
-export function meterRange(value: number, min: number, max: number): MeterRange {
-	const top = Math.max(min, max);
+export function meterRange(value: number, low: number, high: number): MeterRange {
+	const min = Number.isFinite(low) ? low : 0;
+	const top = Math.max(min, Number.isFinite(high) ? high : 100);
 	const clamped = Number.isFinite(value) ? Math.min(Math.max(value, min), top) : min;
 	const fraction = top === min ? 0 : (clamped - min) / (top - min);
 	return { value: clamped, min, max: top, fraction };

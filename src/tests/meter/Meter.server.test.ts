@@ -52,6 +52,17 @@ describe('Meter on the server', () => {
 		expect(fillIn(elements).attributes.style).toBe('inline-size: 0%;');
 	});
 
+	it('renders the default range in place of bounds that are not numbers', () => {
+		const elements = renderElements({ min: NaN, max: NaN });
+
+		expect(meterIn(elements).attributes).toMatchObject({
+			'aria-valuenow': '40',
+			'aria-valuemin': '0',
+			'aria-valuemax': '100'
+		});
+		expect(fillIn(elements).attributes.style).toBe('inline-size: 40%;');
+	});
+
 	it('renders the label and names the meter with it', () => {
 		const elements = renderElements({ label: 'Storage' });
 		const meter = meterIn(elements);

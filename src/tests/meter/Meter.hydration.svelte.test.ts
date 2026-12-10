@@ -13,6 +13,7 @@ const hydrateFixture = (props: FixtureProps) => hydrateFromServer(MeterFixture, 
 const states: Record<string, FixtureProps> = {
 	'with a value only': { 'aria-label': 'Battery' },
 	'with a custom range and a clamped value': { value: 50, min: 10, max: 30, 'aria-label': 'Load' },
+	'with bounds that are not numbers': { min: NaN, max: NaN, 'aria-label': 'Load' },
 	'with a max below min': { value: 5, min: 10, max: 0, 'aria-label': 'Load' },
 	'with a label': { label: 'Storage' },
 	'with value text only': { valueText: '40 GB of 100 GB', 'aria-label': 'Storage' },

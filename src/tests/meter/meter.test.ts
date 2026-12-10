@@ -21,6 +21,14 @@ describe('meterRange', () => {
 		expect(meterRange(value, 10, 20)).toEqual({ value: 10, min: 10, max: 20, fraction: 0 });
 	});
 
+	it.each([NaN, Infinity, -Infinity])('falls back to a min of 0 for %d', (min) => {
+		expect(meterRange(40, min, 100)).toEqual({ value: 40, min: 0, max: 100, fraction: 0.4 });
+	});
+
+	it.each([NaN, Infinity, -Infinity])('falls back to a max of 100 for %d', (max) => {
+		expect(meterRange(40, 0, max)).toEqual({ value: 40, min: 0, max: 100, fraction: 0.4 });
+	});
+
 	it('raises a max below min to min, leaving the bar empty', () => {
 		expect(meterRange(5, 10, 0)).toEqual({ value: 10, min: 10, max: 10, fraction: 0 });
 	});

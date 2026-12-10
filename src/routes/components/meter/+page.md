@@ -37,7 +37,7 @@ Screen readers announce the bare number, often as a percentage. Set `valueText` 
 
 ### Range
 
-The range runs from `min` to `max`, 0 to 100 unless you set them. A value outside the range is shown at its nearest end. A meter shows a measurement; for progress toward finishing a task, use a native `<progress>` instead.
+The range runs from `min` to `max`, 0 to 100 unless you set them. A value outside the range is shown at its nearest end. Keep `max` above `min`: a `max` below it is raised to meet it, and a bound that isn't a number falls back to its default. A meter shows a measurement; for progress toward finishing a task, use a native `<progress>` instead.
 
 <Example example={range} label="Range example" />
 
