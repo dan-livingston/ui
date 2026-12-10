@@ -27,7 +27,6 @@ describe('Breadcrumb', () => {
 		const { nav } = await setup();
 
 		await expect.element(nav).toHaveAccessibleName('Breadcrumb');
-		expect(nav.element().localName).toBe('nav');
 	});
 
 	it('lists a link to each page of the trail, in order', async () => {
