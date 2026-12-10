@@ -40,7 +40,7 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
-		"test:webkit": "scripts/test-webkit.sh",
+		"test:webkit": "sh scripts/test-webkit.sh",
 		"verify": "pnpm run format && pnpm run lint && pnpm run check && pnpm run test && pnpm run build",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build"

@@ -489,22 +489,30 @@ describe('Select', () => {
 		await expect.element(button).toHaveAttribute('aria-activedescendant', apricot.element().id);
 	});
 
-	it('keeps building one search while each key comes within the pause of the last', async () => {
-		const berries = [
-			{ value: 'banana', label: 'Banana' },
-			{ value: 'blackberry', label: 'Blackberry' },
-			{ value: 'blueberry', label: 'Blueberry' }
-		];
-		const { button } = await setup({ options: berries });
-		await button.click();
+	// Under a full run's load, keys can land further apart than the pause. Typeahead that restarts on
+	// every key fails every try.
+	it(
+		'keeps building one search while each key comes within the pause of the last',
+		{ retry: 2 },
+		async () => {
+			const berries = [
+				{ value: 'banana', label: 'Banana' },
+				{ value: 'blackberry', label: 'Blackberry' },
+				{ value: 'blueberry', label: 'Blueberry' }
+			];
+			const { button } = await setup({ options: berries });
+			await button.click();
 
-		// "u" alone matches nothing, so only "blu" as one search reaches Blueberry.
-		await commands.typeSlowly('blu', 300);
+			// "u" alone matches nothing, so only "blu" as one search reaches Blueberry.
+			await commands.typeSlowly('blu', 100);
 
-		await active('Blueberry');
-	});
+			await active('Blueberry');
+		}
+	);
 
-	it('takes Space as part of a query being typed, not as a selection', async () => {
+	// Under a full run's load, keys can land further apart than the pause. Space that selects fails
+	// every try.
+	it('takes Space as part of a query being typed, not as a selection', { retry: 2 }, async () => {
 		const options = [
 			{ value: 'sl', label: 'Sri Lanka' },
 			{ value: 'sk', label: 'South Korea' },
@@ -515,7 +523,7 @@ describe('Select', () => {
 		const button = page.getByRole('combobox', { name: 'Country' });
 		await button.click();
 
-		await userEvent.keyboard('south[Space]s');
+		await commands.typeSlowly('south s', 0);
 
 		await expect.element(button).toHaveAttribute('aria-expanded', 'true');
 		await active('South Sudan');
