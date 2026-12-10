@@ -155,12 +155,13 @@ describe('the landing page', () => {
 				await expect
 					.element(card.getByRole('link', { name: component, exact: true }))
 					.toHaveAttribute('href', `/components/${folder}`);
-				// Its live demo renders something a reader can use.
+				// Its live demo renders something a reader can use or read.
 				expect(
 					card
 						.getByRole('button')
 						.or(card.getByRole('combobox'))
 						.or(card.getByRole('tab'))
+						.or(card.getByRole('meter'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}

@@ -3,7 +3,13 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import SelectFixture from '../fixtures/SelectFixture.svelte';
 import { fruits } from '../fixtures/fruits.js';
-import { has, one as oneOf, serverElements, type ServerElement } from '../fixtures/server-html.js';
+import {
+	has,
+	hasClass,
+	one as oneOf,
+	serverElements,
+	type ServerElement
+} from '../fixtures/server-html.js';
 
 function renderOnServer(props: Partial<ComponentProps<typeof SelectFixture>> = {}) {
 	const { body } = render(SelectFixture, {
@@ -20,10 +26,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof SelectFixture>> = {
 		button: () => one(has('role', 'combobox')),
 		/** The text the button shows, from the span inside it. */
 		shown: () =>
-			one(
-				(element) =>
-					element.name === 'span' && String(element.attributes.class).split(' ').includes('value')
-			).text.trim(),
+			one((element) => element.name === 'span' && hasClass('value')(element)).text.trim(),
 		hidden: () => one(has('type', 'hidden')),
 		required: () => elements.filter((element) => element.attributes.required !== undefined),
 		listbox: () => one(has('role', 'listbox'))
