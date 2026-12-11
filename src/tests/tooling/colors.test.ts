@@ -62,6 +62,16 @@ describe('colors', () => {
 		expect(withoutBoth.map(({ property }) => property)).toEqual([]);
 	});
 
+	// color-mix(in oklch, …) turns toward a gray's hue, so a gray with hue 0 would tint a mix pink.
+	it('gives every gray color token the hue none', () => {
+		const values = colorTokens().flatMap(({ property, light, dark }) =>
+			[light, dark].map((value) => ({ property, value }))
+		);
+		const hued = values.filter(({ value }) => /^oklch\(\s*\S+\s+0\s+(?!none\b)/.test(value ?? ''));
+		expect(values.length).toBeGreaterThan(0);
+		expect(hued).toEqual([]);
+	});
+
 	// color-scheme also changes the page's canvas and native controls, which an import mustn't do: the app opts in.
 	it.each(globSync('src/lib/**/*.{css,svelte,ts}'))('%s never sets color-scheme', (file) => {
 		const source = readFileSync(file, 'utf8');
