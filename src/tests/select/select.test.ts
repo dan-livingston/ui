@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { indexForKey, isPrintableKey, typeaheadIndex } from '#lib/select/select.js';
+import { indexForKey } from '#lib/select/select.js';
 import { labelledItem as option } from '../fixtures/labelled-item.js';
 
 describe('indexForKey', () => {
@@ -37,56 +37,5 @@ describe('indexForKey', () => {
 
 	it('returns undefined for a key that does not move', () => {
 		expect(indexForKey(options, 1, 'ArrowLeft')).toBeUndefined();
-	});
-});
-
-describe('typeaheadIndex', () => {
-	const options = [
-		option('Apple'),
-		option('Apricot'),
-		option('Avocado', true),
-		option('Banana'),
-		option('Blueberry')
-	];
-
-	it('finds the first enabled option whose label starts with the query, ignoring case', () => {
-		expect(typeaheadIndex(options, 'bl', -1)).toBe(4);
-		expect(typeaheadIndex(options, 'APR', 0)).toBe(1);
-	});
-
-	it('stays on the current option while a longer query still matches it', () => {
-		expect(typeaheadIndex(options, 'ap', 0)).toBe(0);
-	});
-
-	it('cycles through the options starting with a repeated character, skipping disabled ones', () => {
-		expect(typeaheadIndex(options, 'a', -1)).toBe(0);
-		expect(typeaheadIndex(options, 'a', 0)).toBe(1);
-		expect(typeaheadIndex(options, 'aa', 1)).toBe(0);
-		expect(typeaheadIndex(options, 'bbb', 3)).toBe(4);
-	});
-
-	it('returns -1 when nothing matches', () => {
-		expect(typeaheadIndex(options, 'kiwi', 0)).toBe(-1);
-		expect(typeaheadIndex(options, 'av', 0)).toBe(-1);
-		expect(typeaheadIndex(options, '', 0)).toBe(-1);
-		expect(typeaheadIndex([], 'a', -1)).toBe(-1);
-	});
-});
-
-describe('isPrintableKey', () => {
-	const key = (init: KeyboardEventInit) =>
-		({ ctrlKey: false, metaKey: false, altKey: false, ...init }) as KeyboardEvent;
-
-	it('accepts a key that types one character', () => {
-		expect(isPrintableKey(key({ key: 'a' }))).toBe(true);
-		expect(isPrintableKey(key({ key: ' ' }))).toBe(true);
-		expect(isPrintableKey(key({ key: '😀' }))).toBe(true);
-	});
-
-	it('rejects named keys and shortcuts', () => {
-		expect(isPrintableKey(key({ key: 'Enter' }))).toBe(false);
-		expect(isPrintableKey(key({ key: 'a', ctrlKey: true }))).toBe(false);
-		expect(isPrintableKey(key({ key: 'a', metaKey: true }))).toBe(false);
-		expect(isPrintableKey(key({ key: 'a', altKey: true }))).toBe(false);
 	});
 });

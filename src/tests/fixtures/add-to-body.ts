@@ -18,3 +18,14 @@ export function addToBody(html: string): Element {
  * room beside its trigger, and the click misses the trigger.
  */
 export const roomyTarget = () => addToBody('<div style="padding: 20vh 30vw"></div>') as HTMLElement;
+
+/**
+ * Buttons named Before and After on the page, with a container between them to render into, so
+ * a test can Tab into and out of what it renders there.
+ */
+export function betweenButtons(): HTMLElement {
+	addToBody('<button type="button">Before</button>');
+	const target = addToBody('<div></div>') as HTMLElement;
+	addToBody('<button type="button">After</button>');
+	return target;
+}

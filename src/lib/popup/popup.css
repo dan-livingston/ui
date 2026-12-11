@@ -3,6 +3,9 @@
 	create-popup.ts; every selector is wrapped in :where() so consumer rules win.
 */
 
+/* surface.css layers its panel after this reset, whichever of the two loads first. */
+@layer ui-popup-reset, ui-popup-surface;
+
 /*
 	Undo the browser's [popover] look. Components style these same properties, and their rules
 	have the same zero specificity, so the reset sits in a layer to lose whatever the load order.

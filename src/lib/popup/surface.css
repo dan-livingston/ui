@@ -1,0 +1,32 @@
+/*
+	The look shared by popups that list items, such as Select's listbox and Menubar's menus. A
+	component opts in with data-ui-popup-surface on the popup, for its panel, and data-ui-highlighted
+	on the item the keyboard or pointer is on. Every selector is wrapped in :where().
+
+	Both sit in a layer, so a component's own rules and a consumer's win whatever the load order: a
+	component that resets a highlighted element's background or color, as a button reset does, must
+	leave a highlighted one out. The layer comes after popup.css's reset, so the panel's padding,
+	border and background beat it.
+*/
+@layer ui-popup-reset, ui-popup-surface;
+
+@layer ui-popup-surface {
+	:where([data-ui-popup-surface]) {
+		box-sizing: border-box;
+		overflow: auto;
+		padding: var(--ui-space-1);
+		border: var(--ui-border-width) solid var(--ui-color-border);
+		border-radius: var(--ui-radius-md);
+		background: var(--ui-color-bg);
+		box-shadow: var(--ui-shadow-popover) var(--ui-color-shadow);
+	}
+
+	:where([data-ui-highlighted]) {
+		background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
+
+		@media (forced-colors: active) {
+			background: Highlight;
+			color: HighlightText;
+		}
+	}
+}

@@ -4,7 +4,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Alert, type AlertProps } from '#lib';
 import AlertFixture from '../fixtures/AlertFixture.svelte';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { rect } from '../fixtures/rect.js';
@@ -54,10 +54,7 @@ describe('Alert', () => {
 	});
 
 	it('is passed over by Tab', async () => {
-		const wrapper = addToBody(
-			'<div><button type="button">Before</button><div></div><button type="button">After</button></div>'
-		);
-		await render(Alert, { target: wrapper.children[1], props: { children: textSnippet(message) } });
+		await render(Alert, { target: betweenButtons(), props: { children: textSnippet(message) } });
 
 		await focusByTab(page.getByRole('button', { name: 'Before' }));
 		await focusByTab(page.getByRole('button', { name: 'After' }));

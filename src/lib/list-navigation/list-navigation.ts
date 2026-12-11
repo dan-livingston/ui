@@ -80,6 +80,19 @@ const orientedSteps: Record<Orientation | 'horizontal-rtl', ReadonlyMap<string, 
 };
 
 /**
+ * The arrow keys that step forward and back along a list laid out in `orientation`, for
+ * `navigatedIndex`. Along a horizontal line the arrow pointing toward its end steps forward, so
+ * `direction`, a computed `direction`, swaps them in right-to-left text.
+ */
+export function arrowSteps(
+	orientation: Orientation,
+	direction: string
+): ReadonlyMap<string, 1 | -1> {
+	const mirrored = orientation === 'horizontal' && direction === 'rtl';
+	return orientedSteps[mirrored ? 'horizontal-rtl' : orientation];
+}
+
+/**
  * The index `key` moves focus to from the item at `from`, in a list that runs along `orientation`:
  * the arrows along it step, skipping disabled items and wrapping around the ends, and Home and End
  * go to either end. Undefined when the key doesn't move focus. In a horizontal list the arrow
@@ -93,6 +106,5 @@ export function orientedIndex(
 	orientation: Orientation,
 	direction: string
 ): number | undefined {
-	const mirrored = orientation === 'horizontal' && direction === 'rtl';
-	return navigatedIndex(items, from, key, orientedSteps[mirrored ? 'horizontal-rtl' : orientation]);
+	return navigatedIndex(items, from, key, arrowSteps(orientation, direction));
 }

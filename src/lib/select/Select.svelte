@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
@@ -15,13 +16,8 @@
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import {
-		indexForKey,
-		isPrintableKey,
-		typeaheadIndex,
-		type SelectOption,
-		type SelectProps
-	} from './select.js';
+	import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
+	import { indexForKey, type SelectOption, type SelectProps } from './select.js';
 
 	let {
 		label,
@@ -184,7 +180,7 @@
 			return;
 		}
 		// Safari on macOS doesn't focus a button it clicks, and the list needs focus for its keys
-		// and to close when focus leaves.
+		// and to close when focus leaves: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#clicking_and_focus
 		ref?.focus();
 		show();
 	}
@@ -290,6 +286,7 @@
 			role="listbox"
 			aria-label={label}
 			{...popup.target({ open, matchWidth: 'min' })}
+			data-ui-popup-surface
 			onmousedown={(event) => event.preventDefault()}
 		>
 			{#each options as option, index (option.value)}
@@ -300,7 +297,7 @@
 					role="option"
 					aria-selected={index === activeIndex}
 					aria-disabled={option.disabled}
-					class={{ active: index === activeIndex }}
+					data-ui-highlighted={index === activeIndex ? '' : undefined}
 					onclick={() => select(option)}
 					{@attach scrollIntoViewWhen(index === activeIndex)}
 				>
@@ -418,15 +415,8 @@
 	}
 
 	:where(ul) {
-		box-sizing: border-box;
 		/* 100% is the space beside the button that the popup's position leaves it. */
 		max-block-size: min(var(--select-max-block-size, var(--ui-listbox-max-block-size)), 100%);
-		overflow: auto;
-		padding: var(--ui-space-1);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		box-shadow: var(--ui-shadow-popover) var(--ui-color-shadow);
 		list-style: none;
 	}
 
@@ -434,15 +424,6 @@
 		padding: var(--ui-space-2);
 		border-radius: var(--ui-radius-sm);
 		cursor: pointer;
-
-		&:where(.active) {
-			background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
-
-			@media (forced-colors: active) {
-				background: Highlight;
-				color: HighlightText;
-			}
-		}
 
 		&:where([aria-disabled='true']) {
 			opacity: var(--ui-opacity-disabled);
