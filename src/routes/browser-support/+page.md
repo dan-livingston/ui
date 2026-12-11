@@ -20,4 +20,4 @@ Popups, such as the combobox's list and the tooltip, rely on two features that o
 
 Colors use `light-dark()` and `oklch()`, and styles use CSS nesting and logical properties, so the components follow right-to-left text.
 
-One exception is a Firefox bug: it misplaces a popup whose direction differs from the page's, such as the combobox's list or a tooltip inside a right-to-left part of a left-to-right page ([bug 2019601](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601)).
+One exception is a Firefox bug: it misplaces a popup whose direction differs from the page's, such as the combobox's list, a menubar's menus or a tooltip inside a right-to-left part of a left-to-right page ([bug 2019601](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601)).

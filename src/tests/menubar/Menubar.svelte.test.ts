@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { commands, page, userEvent, type Locator } from 'vitest/browser';
+import { commands, page, server, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Menubar, type MenubarProps } from '#lib';
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
-import { rightToLeftPage } from '../fixtures/direction.js';
+import { rightToLeftPage, rightToLeftSubtree } from '../fixtures/direction.js';
 import { editorMenus } from '../fixtures/editor-menus.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
@@ -1173,7 +1173,7 @@ describe('Menubar', () => {
 		});
 
 		it('follows the direction of a right-to-left subtree', async () => {
-			const context = await setup({}, addToBody('<div dir="rtl"></div>') as HTMLElement);
+			const context = await setup({}, rightToLeftSubtree());
 			await openFile(context);
 
 			await userEvent.keyboard('{ArrowLeft}');
@@ -1181,6 +1181,27 @@ describe('Menubar', () => {
 			await expect.element(context.item('Edit')).toHaveFocus();
 			await expectOpen(context, 'Edit');
 		});
+
+		// Firefox misplaces a top-layer popup whose direction differs from the page's:
+		// https://bugzilla.mozilla.org/show_bug.cgi?id=2019601
+		it.skipIf(server.browser === 'firefox')(
+			'opens menus beside their items in a right-to-left subtree',
+			async () => {
+				const context = await setup({}, rightToLeftSubtree());
+				await openFile(context);
+				await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowLeft}');
+				await expect.element(context.item('Notes.txt')).toHaveFocus();
+
+				const file = rect(context.item('File').element());
+				const fileMenu = rect(context.menu('File').element());
+				expect(fileMenu.top).toBeGreaterThanOrEqual(file.bottom);
+				expect(fileMenu.right).toBeCloseTo(file.right, 0);
+				const recent = rect(context.item('Open recent').element());
+				const recentMenu = rect(context.menu('Open recent').element());
+				expect(recentMenu.right).toBeLessThanOrEqual(recent.left);
+				expect(recentMenu.right).toBeGreaterThan(recent.left - 10);
+			}
+		);
 
 		it('follows a dir given to the menubar inside its menus too', async () => {
 			const context = await setup({ dir: 'rtl' });

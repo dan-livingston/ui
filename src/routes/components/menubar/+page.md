@@ -62,7 +62,7 @@ The `item` snippet renders each item's content in place of its label, such as to
 
 ### Right to left
 
-In right-to-left text the menubar runs from the right, submenus open to the left, and the Left and Right arrows swap.
+In right-to-left text the menubar runs from the right, submenus open to the left, and the Left and Right arrows swap. Firefox misplaces the menus in a right-to-left part of a left-to-right page, as this one is ([bug 2019601](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601)).
 
 <Example example={rightToLeft} label="Right to left example" />
 

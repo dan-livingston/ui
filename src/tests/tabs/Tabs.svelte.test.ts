@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import { Tabs, type TabsProps } from '#lib';
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
-import { rightToLeftPage } from '../fixtures/direction.js';
+import { rightToLeftPage, rightToLeftSubtree } from '../fixtures/direction.js';
 import { formOnPage } from '../fixtures/form.js';
 import { labelPanel, strongLabel } from '../fixtures/labelled-snippets.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
@@ -298,7 +298,7 @@ describe('Tabs', () => {
 		});
 
 		it('follows the direction of a right-to-left subtree', async () => {
-			const context = await setup({}, addToBody('<div dir="rtl"></div>') as HTMLElement);
+			const context = await setup({}, rightToLeftSubtree());
 			await focusTablist(context);
 
 			await userEvent.keyboard('{ArrowLeft}');
