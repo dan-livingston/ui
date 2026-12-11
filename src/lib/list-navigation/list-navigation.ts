@@ -35,12 +35,48 @@ export function nextEnabledIndex(
 }
 
 /**
+ * The values of the items `value` names, in item order. Unless `multiple`, only the first item it
+ * names counts. Disabled items count too.
+ */
+export function valuesIn(
+	items: readonly ValuedItem[],
+	value: readonly string[],
+	multiple: boolean
+): string[] {
+	const named = items.filter((item) => value.includes(item.value)).map((item) => item.value);
+	return multiple ? named : named.slice(0, 1);
+}
+
+/**
+ * `values` with `item`'s value removed when it's there, and otherwise added, in item order.
+ */
+export function toggledValue(
+	items: readonly ValuedItem[],
+	values: readonly string[],
+	item: ValuedItem
+): string[] {
+	if (values.includes(item.value)) return values.filter((value) => value !== item.value);
+	return valuesIn(items, [...values, item.value], true);
+}
+
+/**
+ * The index of the first enabled item one of `values` names, or of the first enabled item when
+ * they name none, or only disabled ones; -1 when every item is disabled.
+ */
+export function firstSelectedIndex(
+	items: readonly ValuedItem[],
+	values: readonly string[]
+): number {
+	const index = items.findIndex((item) => !item.disabled && values.includes(item.value));
+	return index === -1 ? nextEnabledIndex(items, -1, 1) : index;
+}
+
+/**
  * The index of the item `value` names, or of the first enabled item when it names none or a
  * disabled one; -1 when every item is disabled.
  */
 export function selectedIndex(items: readonly ValuedItem[], value: string | undefined): number {
-	const index = items.findIndex((item) => item.value === value && !item.disabled);
-	return index === -1 ? nextEnabledIndex(items, -1, 1) : index;
+	return firstSelectedIndex(items, value === undefined ? [] : [value]);
 }
 
 /**

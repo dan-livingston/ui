@@ -1,6 +1,10 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { navigatedIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
+import {
+	navigatedIndex,
+	toggledValue,
+	type LabelledItem
+} from '../list-navigation/list-navigation.js';
 
 export interface AccordionItem extends LabelledItem {}
 
@@ -21,19 +25,6 @@ export function indexForKey(
 	key: string
 ): number | undefined {
 	return navigatedIndex(items, from, key, steps);
-}
-
-/**
- * The values of the items `value` expands, in item order. Unless `multiple`, only the first item
- * it names expands.
- */
-export function expandedValues(
-	items: readonly AccordionItem[],
-	value: readonly string[],
-	multiple: boolean
-): string[] {
-	const expanded = items.filter((item) => value.includes(item.value)).map((item) => item.value);
-	return multiple ? expanded : expanded.slice(0, 1);
 }
 
 /** Whether the expanded `item`'s header can't collapse it, because one panel must stay open. */
@@ -58,9 +49,8 @@ export function toggled(
 	collapsible: boolean
 ): string[] | undefined {
 	if (item.disabled || isLocked(item, expanded, multiple, collapsible)) return undefined;
-	if (expanded.includes(item.value)) return expanded.filter((value) => value !== item.value);
-	if (!multiple) return [item.value];
-	return expandedValues(items, [...expanded, item.value], true);
+	if (!multiple && !expanded.includes(item.value)) return [item.value];
+	return toggledValue(items, expanded, item);
 }
 
 /** Attributes Accordion sets on its root itself; consumers can't override them. */

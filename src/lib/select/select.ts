@@ -1,49 +1,8 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLButtonAttributes } from 'svelte/elements';
-import { nextEnabledIndex, type LabelledItem } from '../list-navigation/list-navigation.js';
+import type { LabelledItem } from '../list-navigation/list-navigation.js';
 
 export interface SelectOption extends LabelledItem {}
-
-/** How many options Page Up and Page Down move past. */
-const pageSize = 10;
-
-/** The next enabled option from `from` in the direction of `step`, staying put at either end. */
-function stepIndex(options: readonly SelectOption[], from: number, step: 1 | -1): number {
-	for (let index = from + step; index >= 0 && index < options.length; index += step) {
-		if (!options[index].disabled) return index;
-	}
-	return from;
-}
-
-/**
- * The index of the option `key` moves the highlight to from the option at `from`, skipping
- * disabled options without wrapping, or undefined when the key doesn't move it.
- */
-export function indexForKey(
-	options: readonly SelectOption[],
-	from: number,
-	key: string
-): number | undefined {
-	switch (key) {
-		case 'ArrowDown':
-			return stepIndex(options, from, 1);
-		case 'ArrowUp':
-			return stepIndex(options, from, -1);
-		case 'Home':
-			return nextEnabledIndex(options, -1, 1);
-		case 'End':
-			return nextEnabledIndex(options, -1, -1);
-		case 'PageDown':
-		case 'PageUp': {
-			const step = key === 'PageDown' ? 1 : -1;
-			let index = from;
-			for (let moved = 0; moved < pageSize; moved++) index = stepIndex(options, index, step);
-			return index;
-		}
-		default:
-			return undefined;
-	}
-}
 
 /** Attributes Select sets on its button itself; consumers can't override them. */
 type OwnedButtonAttribute =

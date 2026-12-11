@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { isPrintableKey, typeaheadIndex } from '#lib/list-navigation/typeahead.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isPrintableKey, typeaheadIndex, typeaheadQuery } from '#lib/list-navigation/typeahead.js';
 import { labelledItem as item } from '../fixtures/labelled-item.js';
 
 describe('typeaheadIndex', () => {
@@ -50,5 +50,38 @@ describe('isPrintableKey', () => {
 		expect(isPrintableKey(key({ key: 'a', ctrlKey: true }))).toBe(false);
 		expect(isPrintableKey(key({ key: 'a', metaKey: true }))).toBe(false);
 		expect(isPrintableKey(key({ key: 'a', altKey: true }))).toBe(false);
+	});
+});
+
+describe('typeaheadQuery', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('builds a search from characters typed in quick succession', () => {
+		const query = typeaheadQuery();
+		expect(query.typing).toBe(false);
+
+		expect(query.type('s')).toBe('s');
+		vi.advanceTimersByTime(499);
+		expect(query.type('r')).toBe('sr');
+		expect(query.typing).toBe(true);
+	});
+
+	it('starts a new search half a second after the last character', () => {
+		const query = typeaheadQuery();
+		query.type('s');
+		vi.advanceTimersByTime(300);
+		query.type('r');
+
+		vi.advanceTimersByTime(499);
+		expect(query.typing).toBe(true);
+		vi.advanceTimersByTime(1);
+		expect(query.typing).toBe(false);
+		expect(query.type('b')).toBe('b');
 	});
 });

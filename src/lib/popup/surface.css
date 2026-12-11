@@ -1,7 +1,8 @@
 /*
 	The look shared by popups that list items, such as Select's listbox and Menubar's menus. A
 	component opts in with data-ui-popup-surface on the popup, for its panel, and data-ui-highlighted
-	on the item the keyboard or pointer is on. Every selector is wrapped in :where().
+	on the item the keyboard or pointer is on. A list that isn't a popup, such as Listbox, takes
+	only the highlight. Every selector is wrapped in :where().
 
 	Both sit in a layer, so a component's own rules and a consumer's win whatever the load order: a
 	component that resets a highlighted element's background or color, as a button reset does, must
