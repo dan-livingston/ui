@@ -2,7 +2,14 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import SliderFixture from '../fixtures/SliderFixture.svelte';
-import { has, hasClass, one, serverElements, type ServerElement } from '../fixtures/server-html.js';
+import {
+	has,
+	hasClass,
+	hiddenIn,
+	one,
+	serverElements,
+	type ServerElement
+} from '../fixtures/server-html.js';
 
 type FixtureProps = ComponentProps<typeof SliderFixture>;
 
@@ -11,7 +18,6 @@ const renderElements = (props: Partial<FixtureProps> = {}) =>
 
 const thumbIn = (elements: ServerElement[]) => one(elements, has('role', 'slider'));
 const fillIn = (elements: ServerElement[]) => one(elements, hasClass('fill'));
-const hiddenIn = (elements: ServerElement[]) => one(elements, has('type', 'hidden'));
 
 describe('Slider on the server', () => {
 	it('renders a focusable slider halfway along the default range, named by its label', () => {

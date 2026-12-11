@@ -10,7 +10,9 @@ import {
 	afterReset,
 	clickReset,
 	formEntries,
-	formOnPage
+	formOnPage,
+	expectFieldMessages,
+	expectInDocumentOrder
 } from '../fixtures/form.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { isOnTop } from '../fixtures/on-top.js';
@@ -822,14 +824,7 @@ describe('Combobox in a form', () => {
 	])('links the %s to the input', async (_, props, description, invalid) => {
 		const { input } = await setupInForm(props);
 
-		await expect.element(input).toHaveAccessibleDescription(description);
-		for (const text of [props.description, props.error].filter((part) => part !== undefined)) {
-			expect(page.getByText(text).element().closest('[aria-live]')).toBeNull();
-		}
-		await expect.element(page.getByRole('status')).not.toBeInTheDocument();
-		await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
-		if (invalid) await expect.element(input).toHaveAttribute('aria-invalid', 'true');
-		else await expect.element(input).not.toHaveAttribute('aria-invalid');
+		await expectFieldMessages(input, props, description, invalid);
 	});
 
 	it.each<[string, { description?: string; error?: string }, string]>([
@@ -863,18 +858,12 @@ describe('Combobox in a form', () => {
 
 	it('renders the label, description, input and error in that order', async () => {
 		const { input } = await setupInForm({ description: 'Pick one.', error: 'Choose a fruit.' });
-		const parts = [
+		expectInDocumentOrder(
 			page.getByText('Fruit', { exact: true }),
 			page.getByText('Pick one.'),
 			input,
 			page.getByText('Choose a fruit.')
-		].map((part) => part.element());
-
-		for (const [index, part] of parts.slice(1).entries()) {
-			expect(parts[index].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-				Node.DOCUMENT_POSITION_FOLLOWING
-			);
-		}
+		);
 	});
 
 	it('submits the value, not the visible label, under its name', async () => {
