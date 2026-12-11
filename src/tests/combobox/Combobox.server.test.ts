@@ -6,6 +6,7 @@ import { fruits } from '../fixtures/fruits.js';
 import {
 	elementIds,
 	has,
+	hiddenIn,
 	one as oneOf,
 	serverElements,
 	type ServerElement
@@ -24,7 +25,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof ComboboxFixture>> =
 		one,
 		label: () => one((element) => element.name === 'label'),
 		input: () => one(has('role', 'combobox')),
-		hidden: () => one(has('type', 'hidden')),
+		hidden: () => hiddenIn(elements),
 		listbox: () => one(has('role', 'listbox'))
 	};
 }

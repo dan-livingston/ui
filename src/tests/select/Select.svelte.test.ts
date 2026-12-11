@@ -10,7 +10,9 @@ import {
 	afterReset,
 	clickReset,
 	formEntries,
-	formOnPage
+	formOnPage,
+	expectFieldMessages,
+	expectInDocumentOrder
 } from '../fixtures/form.js';
 import { fruits } from '../fixtures/fruits.js';
 import { manyOptions } from '../fixtures/many-options.js';
@@ -953,13 +955,7 @@ describe('Select in a form', () => {
 	])('links the %s to the button', async (_, props, description, invalid) => {
 		const { button } = await setupInForm(props);
 
-		await expect.element(button).toHaveAccessibleDescription(description);
-		for (const text of [props.description, props.error].filter((part) => part !== undefined)) {
-			expect(page.getByText(text).element().closest('[aria-live]')).toBeNull();
-		}
-		await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
-		if (invalid) await expect.element(button).toHaveAttribute('aria-invalid', 'true');
-		else await expect.element(button).not.toHaveAttribute('aria-invalid');
+		await expectFieldMessages(button, props, description, invalid);
 	});
 
 	it('adds a consumer aria-describedby after the description and error', async () => {
@@ -986,18 +982,12 @@ describe('Select in a form', () => {
 
 	it('renders the label, description, button and error in that order', async () => {
 		const { button } = await setupInForm({ description: 'Pick one.', error: 'Choose a fruit.' });
-		const parts = [
+		expectInDocumentOrder(
 			page.getByText('Fruit', { exact: true }),
 			page.getByText('Pick one.'),
 			button,
 			page.getByText('Choose a fruit.')
-		].map((part) => part.element());
-
-		for (const [index, part] of parts.slice(1).entries()) {
-			expect(parts[index].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-				Node.DOCUMENT_POSITION_FOLLOWING
-			);
-		}
+		);
 	});
 
 	it('submits the value, not the visible label, under its name', async () => {

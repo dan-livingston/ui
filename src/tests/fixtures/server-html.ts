@@ -75,3 +75,6 @@ export function one(
 /** The text of the panels among `panels` that render without `hidden`, in order. */
 export const shownPanels = (panels: ServerElement[]) =>
 	panels.filter((panel) => !hasAttribute('hidden')(panel)).map(({ text }) => text.trim());
+
+/** The one hidden input among `elements`, through which a form control submits its value. */
+export const hiddenIn = (elements: ServerElement[]) => one(elements, has('type', 'hidden'));

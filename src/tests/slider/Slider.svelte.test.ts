@@ -11,7 +11,9 @@ import {
 	afterReset,
 	clickReset,
 	formEntries,
-	formOnPage
+	formOnPage,
+	expectFieldMessages,
+	expectInDocumentOrder
 } from '../fixtures/form.js';
 import { scrolledPage } from '../fixtures/scroll.js';
 import { focusByTab } from '../fixtures/focus.js';
@@ -645,12 +647,7 @@ describe('Slider in a form', () => {
 	])('links the %s to the thumb', async (_, props, description, invalid) => {
 		const { slider } = await setupInForm(props);
 
-		await expect.element(slider).toHaveAccessibleDescription(description);
-		for (const text of [props.description, props.error].filter((part) => part !== undefined)) {
-			expect(page.getByText(text).element().closest('[aria-live]')).toBeNull();
-		}
-		if (invalid) await expect.element(slider).toHaveAttribute('aria-invalid', 'true');
-		else await expect.element(slider).not.toHaveAttribute('aria-invalid');
+		await expectFieldMessages(slider, props, description, invalid);
 	});
 
 	it('adds a consumer aria-describedby after the description and error', async () => {
@@ -676,18 +673,12 @@ describe('Slider in a form', () => {
 
 	it('renders the label, description, thumb and error in that order', async () => {
 		const { slider } = await setupInForm({ description: 'Applies to alerts.', error: 'Too loud.' });
-		const order = [
+		expectInDocumentOrder(
 			page.getByText('Volume', { exact: true }),
 			page.getByText('Applies to alerts.'),
 			slider,
 			page.getByText('Too loud.')
-		].map((part) => part.element());
-
-		for (const [index, part] of order.slice(1).entries()) {
-			expect(order[index].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-				Node.DOCUMENT_POSITION_FOLLOWING
-			);
-		}
+		);
 	});
 
 	it('draws the track border with --ui-color-danger given an error', async () => {

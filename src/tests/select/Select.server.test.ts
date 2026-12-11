@@ -7,6 +7,7 @@ import {
 	elementIds,
 	has,
 	hasClass,
+	hiddenIn,
 	one as oneOf,
 	serverElements,
 	type ServerElement
@@ -28,7 +29,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof SelectFixture>> = {
 		/** The text the button shows, from the span inside it. */
 		shown: () =>
 			one((element) => element.name === 'span' && hasClass('value')(element)).text.trim(),
-		hidden: () => one(has('type', 'hidden')),
+		hidden: () => hiddenIn(elements),
 		required: () => elements.filter((element) => element.attributes.required !== undefined),
 		listbox: () => one(has('role', 'listbox'))
 	};

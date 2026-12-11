@@ -12,6 +12,8 @@ export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
 export { type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb/breadcrumb.js';
 export { default as Button } from './button/Button.svelte';
 export { type ButtonProps } from './button/button.js';
+export { default as Checkbox } from './checkbox/Checkbox.svelte';
+export { type CheckboxProps } from './checkbox/checkbox.js';
 export { default as Combobox } from './combobox/Combobox.svelte';
 export {
 	labelContains,
