@@ -11,7 +11,7 @@ import { labelPanel, strongLabel } from '../fixtures/labelled-snippets.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { planets } from '../fixtures/planets.js';
 import { scrolledPage } from '../fixtures/scroll.js';
-import { resolvedColor } from '../fixtures/system-colors.js';
+import { resolvedColor, resolvedHue } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
 const panel = labelPanel;
@@ -490,6 +490,7 @@ describe('Accordion', () => {
 		expect(background('Venus')).toBe(
 			resolvedColor('color-mix(in oklch, oklch(50% 0.2 140) 10%, var(--ui-color-bg))')
 		);
+		expect(resolvedHue(background('Venus'))).toBeCloseTo(140, -1);
 
 		await userEvent.hover(header('Earth'), { force: true });
 		expect(background('Earth')).toBe(disabledBefore);
