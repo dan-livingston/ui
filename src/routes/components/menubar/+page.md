@@ -50,7 +50,7 @@ A `{ type: 'separator' }` entry draws a line between groups of entries, as in th
 
 ### Disabled items
 
-A disabled item does nothing when picked, and a disabled item with a menu doesn't open it. Unlike a disabled button, it stays focusable, so keyboard and screen reader users can still find it, as the APG recommends for menus.
+A disabled item does nothing when picked, and a disabled item with a menu doesn't open it. Unlike a disabled button, it stays focusable, so keyboard and screen reader users can still find it with the arrow keys or by typing its first letter, as the APG recommends for menus.
 
 <Example example={disabled} label="Disabled items example" />
 

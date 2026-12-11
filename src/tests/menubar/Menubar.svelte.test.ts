@@ -304,7 +304,7 @@ describe('Menubar', () => {
 			}
 		);
 
-		it('moves to the next item starting with a typed character', async () => {
+		it('moves to the next item starting with a typed character, disabled ones too', async () => {
 			const context = await setup();
 			await focusByTab(context.item('File'));
 
@@ -314,6 +314,8 @@ describe('Menubar', () => {
 			await expect.element(context.item('Help')).toHaveFocus();
 			await userEvent.keyboard('x');
 			await expect.element(context.item('Help')).toHaveFocus();
+			await userEvent.keyboard('w');
+			await expect.element(context.item('Window')).toHaveFocus();
 			await expectAllClosed(context);
 		});
 
@@ -401,7 +403,7 @@ describe('Menubar', () => {
 			await expect.element(context.checkbox('Word wrap')).toHaveFocus();
 		});
 
-		it('moves to the next item starting with a typed character', async () => {
+		it('moves to the next item starting with a typed character, disabled ones too', async () => {
 			const context = await setup();
 			await openFile(context);
 
@@ -409,8 +411,10 @@ describe('Menubar', () => {
 			await expect.element(context.item('Open')).toHaveFocus();
 			await userEvent.keyboard('o');
 			await expect.element(context.item('Open recent')).toHaveFocus();
-			await userEvent.keyboard('p');
+			await userEvent.keyboard('x');
 			await expect.element(context.item('Open recent')).toHaveFocus();
+			await userEvent.keyboard('p');
+			await expect.element(context.item('Print')).toHaveFocus();
 			await userEvent.keyboard('n');
 			await expect.element(context.item('New')).toHaveFocus();
 		});

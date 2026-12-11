@@ -72,8 +72,10 @@
 	let focused: number | undefined = $state();
 	let tabStop = $derived(focused ?? Math.max(nextEnabledIndex(items, -1, 1), 0));
 
-	/** Every item counts for the arrow keys, disabled ones included. */
+	// Every item counts for the arrow keys and typeahead, disabled ones included, so a keyboard user
+	// can find each one.
 	const anyItems = (count: number) => Array.from({ length: count }, () => ({}));
+	const labelsOf = (list: readonly { label: string }[]) => list.map(({ label }) => ({ label }));
 	const opens = (item: MenubarItem) => hasSubmenu(item) && !item.disabled;
 
 	let root: HTMLDivElement | undefined = $state();
@@ -179,7 +181,7 @@
 		const direction = getComputedStyle(menubar).direction;
 		const to = focusForKey(event, topSelector, (from, key) =>
 			isPrintableKey(event)
-				? typeaheadIndex(items, key, from)
+				? typeaheadIndex(labelsOf(items), key, from)
 				: navigatedIndex(anyItems(items.length), from, key, arrowSteps('horizontal', direction))
 		);
 		if (to !== undefined) moveTo(to, wasOpen);
@@ -237,11 +239,7 @@
 
 		focusForKey(event, itemSelector, (from, key) =>
 			isPrintableKey(event)
-				? typeaheadIndex(
-						entries.map((each) => each.item),
-						key,
-						from
-					)
+				? typeaheadIndex(labelsOf(entries.map((each) => each.item)), key, from)
 				: navigatedIndex(anyItems(entries.length), from, key, arrowSteps('vertical', direction))
 		);
 	}

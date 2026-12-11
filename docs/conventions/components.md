@@ -19,7 +19,7 @@ Logic that more than one component uses goes in its own plain folder in `src/lib
 A component accepts any attribute beyond its props, and lands it where the consumer means it.
 
 - Put `class` and `style` on the root element, merging `class` with the component's own (`class={['combobox', className]}`). They size and place the component as a whole.
-- Spread every other attribute (`...rest`) on the **primary element**: the one that receives focus or carries the semantics, or the root when that's the only element. A component made of repeated items with no single focus target, as in Accordion, where each header takes focus, has the root as its primary element.
+- Spread every other attribute (`...rest`) on the **primary element**: the one that receives focus or carries the semantics, or the root when that's the only element. A component made of repeated items with no single focus target, as in Accordion, where each header takes focus, has the root as its primary element, unless an element carries the widget's role around them: Tabs' tablist and Menubar's menubar are primary, so a consumer's `aria-labelledby` names the widget.
 - Offer a `ref` prop, `$bindable()` without a fallback, bound to the primary element with `bind:this`. A fallback would make `bind:ref={undefined}` throw.
 - Spread `...rest` before the component's own attributes, so the ones it owns (`role`, `type`, ARIA state, `value`) win. Omit those from the type too.
 - Merge where the consumer has a real reason to add: append a consumer `aria-describedby` after the component's IDs, and use a consumer `id` in place of the generated one, with every reference (`for`, `aria-*`) following it.
@@ -34,6 +34,8 @@ A component that holds a value the user edits takes part in native forms. Compon
 A button isn't a form control, even a toggle one: like a native toggle button, its pressed state submits nothing. A pressed state that must reach a form belongs in a checkbox or switch.
 
 Nor is a value that picks what's shown rather than holding data the user enters, such as the selected tab in tabs: it's view state, and native forms have nothing like it to submit.
+
+Nor are a menu's checkbox and radio items, as in Menubar: like a toggle button's pressed state, they're commands and settings, and a native menu submits nothing. A choice that must reach a form belongs in a checkbox or radio group.
 
 - Accept `name`, `form`, `required`, `disabled`, `description` and `error`. `description` and `error` are strings, and an absent one renders nothing. A control that always holds a value, such as Slider, takes no `required`: nothing could fail it, a native range input ignores it, and ARIA doesn't allow `aria-required` on a slider.
 - The visible input is the [primary element](#attributes-and-refs): it gets `...rest` and `ref`. The hidden input gets nothing from `...rest`.
