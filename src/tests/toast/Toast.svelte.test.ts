@@ -1,0 +1,757 @@
+import { createRawSnippet } from 'svelte';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+import { Toast, type ToastItem, type ToastProps } from '#lib';
+import ToastFixture from '../fixtures/ToastFixture.svelte';
+import { addToBody } from '../fixtures/add-to-body.js';
+import { rightToLeftPage } from '../fixtures/direction.js';
+import { focusByTab } from '../fixtures/focus.js';
+import { keyDefaultAllowed } from '../fixtures/key-default.js';
+import { fontOf, fontWrapper } from '../fixtures/font.js';
+import { isOnTop } from '../fixtures/on-top.js';
+import { rect } from '../fixtures/rect.js';
+import { forceColors, resolvedColor, systemColors } from '../fixtures/system-colors.js';
+import { overrideToken } from '../fixtures/tokens.js';
+import { resizeViewport } from '../fixtures/viewport.js';
+import { wait } from '../fixtures/wait.js';
+import { archived, saved, sent } from '../fixtures/toasts.js';
+
+type Props = Partial<Omit<ToastProps, 'toast'>> & { withToast?: boolean; copies?: number };
+
+/**
+ * Renders toasts that stay until dismissed, unless `props` says otherwise, below a button named
+ * Elsewhere. It clicks that button first: that focuses the page and moves the pointer off the
+ * corner where the toasts render, where the last test may have left it.
+ */
+async function setup(props: Props = {}) {
+	const elsewhere = addToBody('<button type="button">Elsewhere</button>') as HTMLButtonElement;
+	await userEvent.click(elsewhere);
+	const ondismiss = vi.fn();
+	let toasts: ToastItem[] = $state(props.toasts ?? [saved]);
+	const result = await render(ToastFixture, {
+		label: 'Notifications',
+		dismissLabel: 'Dismiss',
+		duration: Infinity,
+		ondismiss,
+		...props,
+		get toasts() {
+			return toasts;
+		},
+		set toasts(value: ToastItem[] | undefined) {
+			toasts = value ?? [];
+		}
+	});
+	const region = page.getByRole('region', { name: 'Notifications' });
+	const list = region.getByRole('list');
+	return {
+		...result,
+		region,
+		list,
+		items: () => list.getByRole('listitem').all(),
+		dismissButtons: () => region.getByRole('button', { name: 'Dismiss' }).all(),
+		elsewhere,
+		ondismiss,
+		toasts: () => toasts,
+		/** Shows `items` in place of the toasts, as a consumer adding one would. */
+		show: async (...items: ToastItem[]) => {
+			toasts = items;
+			await expect.poll(() => list.getByRole('listitem').all()).toHaveLength(items.length);
+		}
+	};
+}
+
+/** Reports the page as hidden, as when its tab is in the background, until the test finishes. */
+function hidePage() {
+	// The tests can't put their own tab in the background, so this stands in for the browser's report.
+	Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+	document.dispatchEvent(new Event('visibilitychange'));
+	onTestFinished(showPage);
+}
+
+function showPage() {
+	delete (document as { hidden?: boolean }).hidden;
+	document.dispatchEvent(new Event('visibilitychange'));
+}
+
+describe('Toast', () => {
+	it('is a region named by its label, holding each toast in a list', async () => {
+		const { region, list, items } = await setup({ toasts: [saved, sent] });
+
+		await expect.element(region).toBeVisible();
+		await expect.element(list).toBeInTheDocument();
+		expect(items().map((item) => item.element().textContent?.trim())).toEqual([
+			'Draft saved.',
+			'Message sent.'
+		]);
+	});
+
+	it('announces toasts politely, through a live list already on the page', async () => {
+		const { list, show } = await setup({ toasts: [] });
+		const element = list.element();
+		await expect.element(list).toHaveAttribute('aria-live', 'polite');
+
+		await show(saved);
+
+		await expect.element(list.getByRole('listitem')).toHaveTextContent('Draft saved.');
+		expect(list.element()).toBe(element);
+	});
+
+	it('leaves focus where it was when a toast appears', async () => {
+		const { show, elsewhere, list } = await setup({ toasts: [] });
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+
+		await show(saved);
+
+		await expect.element(list.getByRole('listitem')).toBeVisible();
+		expect(document.activeElement).toBe(elsewhere);
+	});
+
+	it('takes no room while it holds no toasts', async () => {
+		const { region } = await setup({ toasts: [] });
+
+		expect(rect(region.element()).height).toBe(0);
+	});
+
+	it('dismisses a toast once its time runs out, reporting it and writing it out of toasts', async () => {
+		const { items, ondismiss, toasts } = await setup({ toasts: [saved], duration: 200 });
+		expect(items()).toHaveLength(1);
+
+		await expect.poll(items).toHaveLength(0);
+
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(saved);
+		expect(toasts()).toEqual([]);
+	});
+
+	it('waits 5 seconds by default', { timeout: 10_000 }, async () => {
+		const shown = Date.now();
+		const { items } = await setup({ toasts: [saved], duration: undefined });
+
+		await wait(4500);
+		expect(items()).toHaveLength(1);
+
+		await expect.poll(items, { timeout: 3000 }).toHaveLength(0);
+		expect(Date.now() - shown).toBeGreaterThanOrEqual(5000);
+	});
+
+	it('lets a toast set its own time, in place of the duration', async () => {
+		const quick: ToastItem = { ...sent, duration: 200 };
+		const { items, ondismiss } = await setup({ toasts: [saved, quick], duration: Infinity });
+
+		await expect.poll(items).toHaveLength(1);
+
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(quick);
+		await expect.element(items()[0]).toHaveTextContent('Draft saved.');
+	});
+
+	it('times a toast added later from when it appears', async () => {
+		const { items, show, ondismiss } = await setup({ toasts: [], duration: 400 });
+		await wait(300);
+
+		await show(saved);
+		await wait(250);
+
+		expect(items()).toHaveLength(1);
+		await expect.poll(items).toHaveLength(0);
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(saved);
+	});
+
+	it('keeps a toast with an infinite time until it is dismissed', async () => {
+		const { items, ondismiss } = await setup({
+			toasts: [{ ...saved, duration: Infinity }],
+			duration: 200
+		});
+
+		await wait(400);
+
+		expect(items()).toHaveLength(1);
+		expect(ondismiss).not.toHaveBeenCalled();
+	});
+
+	it('stops the time while the pointer is over the region, and carries on once it leaves', async () => {
+		const kept = { ...saved, duration: Infinity };
+		const { items, elsewhere, show, ondismiss } = await setup({ toasts: [kept], duration: 300 });
+		await userEvent.hover(items()[0]);
+
+		await show(kept, sent);
+		await wait(500);
+		expect(items()).toHaveLength(2);
+
+		await userEvent.hover(elsewhere);
+		await expect.poll(items).toHaveLength(1);
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(sent);
+	});
+
+	it('stops the time while focus is in the region, and carries on once it leaves', async () => {
+		const kept = { ...saved, duration: Infinity };
+		const { items, dismissButtons, elsewhere, show } = await setup({
+			toasts: [kept],
+			duration: 300
+		});
+		await focusByTab(dismissButtons()[0]);
+
+		await show(kept, sent);
+		await wait(500);
+		expect(items()).toHaveLength(2);
+
+		await userEvent.click(elsewhere);
+		await expect.poll(items).toHaveLength(1);
+	});
+
+	it('stops the time while the page is hidden, and carries on once it shows', async () => {
+		const { items } = await setup({ toasts: [saved], duration: 400 });
+
+		hidePage();
+		await wait(600);
+		expect(items()).toHaveLength(1);
+
+		showPage();
+		await expect.poll(items).toHaveLength(0);
+	});
+
+	it('starts a toast added while the time is stopped only once it carries on', async () => {
+		const kept = { ...saved, duration: Infinity };
+		const { items, show, elsewhere } = await setup({ toasts: [kept], duration: 300 });
+		await userEvent.hover(items()[0]);
+		hidePage();
+
+		await show(kept, sent);
+		await wait(500);
+		expect(items()).toHaveLength(2);
+
+		showPage();
+		await userEvent.hover(elsewhere);
+		await expect.poll(items).toHaveLength(1);
+		await expect.element(items()[0]).toHaveTextContent('Draft saved.');
+	});
+
+	it('renders a dismiss button in each toast only when given its label', async () => {
+		const { rerender, region, dismissButtons } = await setup({
+			toasts: [saved, sent],
+			dismissLabel: undefined
+		});
+		await expect.element(region.getByRole('button')).not.toBeInTheDocument();
+
+		await rerender({ dismissLabel: 'Dismiss' });
+
+		expect(dismissButtons()).toHaveLength(2);
+		const button = dismissButtons()[0];
+		await expect.element(button).toHaveAttribute('type', 'button');
+		expect(button.element().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('dismisses a toast from its button, reporting it once it is out of toasts', async () => {
+		let shownWhenReported: ToastItem[] | undefined;
+		let current = (): ToastItem[] => [];
+		const ondismiss = vi.fn(() => {
+			shownWhenReported = current();
+		});
+		const { items, dismissButtons, toasts } = await setup({ toasts: [saved, sent], ondismiss });
+		current = toasts;
+
+		await userEvent.click(dismissButtons()[0]);
+
+		expect(items()).toHaveLength(1);
+		await expect.element(items()[0]).toHaveTextContent('Message sent.');
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(saved);
+		expect(shownWhenReported).toEqual([sent]);
+		expect(toasts()).toEqual([sent]);
+	});
+
+	it('dismisses the toast holding focus on Escape', async () => {
+		const { items, dismissButtons, ondismiss, toasts } = await setup({ toasts: [saved, sent] });
+		await focusByTab(dismissButtons()[0]);
+		await userEvent.tab();
+		await expect.element(dismissButtons()[1]).toHaveFocus();
+		const allowed = keyDefaultAllowed();
+
+		await userEvent.keyboard('{Escape}');
+
+		expect(allowed()).toBe(false);
+		expect(items()).toHaveLength(1);
+		await expect.element(items()[0]).toHaveTextContent('Draft saved.');
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(sent);
+		expect(toasts()).toEqual([saved]);
+	});
+
+	it('moves focus to the next toast when the focused one is dismissed', async () => {
+		const { dismissButtons } = await setup({ toasts: [saved, sent, archived] });
+		await focusByTab(dismissButtons()[0]);
+
+		await userEvent.keyboard('{Escape}');
+
+		expect(dismissButtons()).toHaveLength(2);
+		await expect.element(dismissButtons()[0]).toHaveFocus();
+		expect(dismissButtons()[0].element().closest('li')?.textContent).toContain('Message sent.');
+	});
+
+	it('moves focus to the toast before when the last one is dismissed', async () => {
+		const { dismissButtons } = await setup({ toasts: [saved, sent] });
+		await userEvent.click(dismissButtons()[1]);
+
+		expect(dismissButtons()).toHaveLength(1);
+		await expect.element(dismissButtons()[0]).toHaveFocus();
+	});
+
+	it('moves focus to the list when the toast left has nothing to focus', async () => {
+		// Only the first toast holds a button, which dismisses it.
+		const toast = createRawSnippet((item: () => ToastItem, dismiss: () => () => void) => ({
+			render: () =>
+				item().id === 'saved'
+					? '<button type="button">Undo</button>'
+					: `<span>${item().message}</span>`,
+			setup: (node) => node.addEventListener('click', () => dismiss()())
+		}));
+		addToBody('<button type="button">Elsewhere</button>');
+		await render(Toast, {
+			label: 'Notifications',
+			toasts: [saved, sent],
+			duration: Infinity,
+			toast
+		});
+		const list = page.getByRole('list');
+
+		await userEvent.click(page.getByRole('button', { name: 'Undo' }));
+
+		await expect.element(list).toHaveFocus();
+		await expect.element(list.getByRole('listitem')).toHaveTextContent('Message sent.');
+	});
+
+	it('returns focus to where it was before the region once the last toast is dismissed', async () => {
+		const { dismissButtons, region, elsewhere } = await setup({ toasts: [saved] });
+		await focusByTab(dismissButtons()[0]);
+
+		await userEvent.keyboard('{Escape}');
+
+		await expect.element(region.getByRole('listitem')).not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+		expect(document.activeElement).toBe(elsewhere);
+	});
+
+	it('times new toasts again once the focused toast is dismissed and focus returns', async () => {
+		const { items, dismissButtons, show } = await setup({ toasts: [saved], duration: 300 });
+		await focusByTab(dismissButtons()[0]);
+		await userEvent.keyboard('{Escape}');
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+
+		await show(sent);
+
+		await expect.poll(items).toHaveLength(0);
+	});
+
+	it('leaves focus on its toast when another toast arrives or goes', async () => {
+		const { dismissButtons, show } = await setup({ toasts: [saved, sent] });
+		await focusByTab(dismissButtons()[0]);
+
+		await show(saved, sent, archived);
+		await expect.element(dismissButtons()[0]).toHaveFocus();
+
+		await show(saved, archived);
+		await expect.element(dismissButtons()[0]).toHaveFocus();
+	});
+
+	it('moves focus to the next toast when the consumer removes the focused one', async () => {
+		const { dismissButtons, show } = await setup({ toasts: [saved, sent] });
+		await focusByTab(dismissButtons()[0]);
+
+		await show(sent);
+
+		await expect.element(dismissButtons()[0]).toHaveFocus();
+	});
+
+	it('returns focus and times new toasts again once the consumer removes the last, focused one', async () => {
+		const { items, dismissButtons, show, elsewhere } = await setup({
+			toasts: [{ ...saved, duration: Infinity }],
+			duration: 300
+		});
+		await focusByTab(dismissButtons()[0]);
+
+		await show();
+
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+		expect(document.activeElement).toBe(elsewhere);
+		await show(sent);
+		await expect.poll(items).toHaveLength(0);
+	});
+
+	it('leaves Escape alone while focus is outside the region', async () => {
+		const { items, ondismiss } = await setup({ toasts: [saved] });
+		const allowed = keyDefaultAllowed();
+
+		await userEvent.keyboard('{Escape}');
+
+		expect(allowed()).toBe(true);
+		expect(items()).toHaveLength(1);
+		expect(ondismiss).not.toHaveBeenCalled();
+	});
+
+	it('dismisses the newest toast on Escape while the list holds focus, then returns focus', async () => {
+		const { items, list, ondismiss, elsewhere } = await setup({
+			toasts: [saved, sent],
+			dismissLabel: undefined
+		});
+		await userEvent.keyboard('{F8}');
+		await expect.element(list).toHaveFocus();
+
+		await userEvent.keyboard('{Escape}');
+
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(sent);
+		expect(items()).toHaveLength(1);
+		await expect.element(list).toHaveFocus();
+
+		await userEvent.keyboard('{Escape}');
+
+		expect(ondismiss).toHaveBeenLastCalledWith(saved);
+		await expect.poll(items).toHaveLength(0);
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+		expect(document.activeElement).toBe(elsewhere);
+	});
+
+	it('moves focus to the list on F8, from where Tab reaches the toasts', async () => {
+		const { list, dismissButtons } = await setup({ toasts: [saved, sent] });
+
+		const allowed = keyDefaultAllowed();
+
+		await userEvent.keyboard('{F8}');
+
+		expect(allowed()).toBe(false);
+		await expect.element(list).toHaveFocus();
+		await userEvent.tab();
+		await expect.element(dismissButtons()[0]).toHaveFocus();
+	});
+
+	it('moves F8 to the first of several regions only', async () => {
+		await setup({ toasts: [saved], copies: 2 });
+		const lists = page.getByRole('list').all();
+		expect(lists).toHaveLength(2);
+
+		await userEvent.keyboard('{F8}');
+
+		await expect.element(lists[0]).toHaveFocus();
+	});
+
+	it('leaves F8 to the page while it holds no toasts', async () => {
+		await setup({ toasts: [] });
+		const allowed = keyDefaultAllowed();
+
+		await userEvent.keyboard('{F8}');
+
+		expect(allowed()).toBe(true);
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+	});
+
+	it.each(['Shift', 'Alt', 'Control', 'Meta'])('leaves %s+F8 to the page', async (modifier) => {
+		const { list } = await setup({ toasts: [saved] });
+
+		await userEvent.keyboard(`{${modifier}>}{F8}{/${modifier}}`);
+
+		await expect.element(list).not.toHaveFocus();
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+	});
+
+	it('keeps the list out of the tab order', async () => {
+		const { list, dismissButtons } = await setup({ toasts: [saved] });
+
+		await focusByTab(dismissButtons()[0]);
+		expect(list.element().tabIndex).toBe(-1);
+	});
+
+	it('times nothing while the page is hidden as it mounts, until it shows', async () => {
+		hidePage();
+		const { items } = await setup({ toasts: [saved], duration: 400 });
+
+		await wait(600);
+		expect(items()).toHaveLength(1);
+
+		showPage();
+		await expect.poll(items).toHaveLength(0);
+	});
+
+	it('stops timing its toasts once it is unmounted', async () => {
+		const { unmount, ondismiss } = await setup({ toasts: [saved], duration: 200 });
+
+		await unmount();
+		await wait(400);
+
+		expect(ondismiss).not.toHaveBeenCalled();
+	});
+
+	it('ignores dismiss for a toast that is already gone', async () => {
+		const dismissers = new Map<string, () => void>();
+		const toast = createRawSnippet((item: () => ToastItem, dismiss: () => () => void) => ({
+			render: () => `<span>${item().message}</span>`,
+			setup: () => {
+				dismissers.set(item().id, dismiss());
+			}
+		}));
+		const ondismiss = vi.fn();
+		let toasts: ToastItem[] = $state([saved, sent]);
+		await render(Toast, {
+			label: 'Notifications',
+			duration: Infinity,
+			toast,
+			ondismiss,
+			get toasts() {
+				return toasts;
+			},
+			set toasts(value: ToastItem[] | undefined) {
+				toasts = value ?? [];
+			}
+		});
+		const dismissSaved = dismissers.get('saved')!;
+
+		toasts = [sent];
+		await expect.poll(() => page.getByRole('listitem').all()).toHaveLength(1);
+		dismissSaved();
+
+		expect(toasts).toEqual([sent]);
+		expect(ondismiss).not.toHaveBeenCalled();
+	});
+
+	it('renders each toast through the toast snippet, which can dismiss it', async () => {
+		const { list, items, ondismiss, toasts } = await setup({
+			toasts: [saved, sent],
+			withToast: true
+		});
+		await expect.element(list.getByRole('strong').first()).toHaveTextContent('Draft saved.');
+
+		await userEvent.click(list.getByRole('button', { name: 'Undo' }).first());
+
+		expect(items()).toHaveLength(1);
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(saved);
+		expect(toasts()).toEqual([sent]);
+	});
+
+	it('shows above the page, even above an element stacked over everything', async () => {
+		const { items } = await setup({ toasts: [saved] });
+		addToBody(
+			'<div style="position: fixed; inset: 0; z-index: 2147483647; background: white"></div>'
+		);
+
+		expect(isOnTop(items()[0].element().querySelector('.message')!)).toBe(true);
+	});
+
+	it.each([
+		['ltr', (region: DOMRect) => document.documentElement.clientWidth - region.right],
+		['rtl', (region: DOMRect) => region.left]
+	] as const)('in %s, sits 1rem from the viewport’s bottom and end edges', async (dir, endGap) => {
+		if (dir === 'rtl') rightToLeftPage();
+		const { region } = await setup({ toasts: [saved] });
+
+		const box = rect(region.element());
+		expect(endGap(box)).toBeCloseTo(16, 0);
+		expect(document.documentElement.clientHeight - box.bottom).toBeCloseTo(16, 0);
+	});
+
+	it.each([
+		['ltr', (toast: DOMRect, button: DOMRect) => toast.right - button.right],
+		['rtl', (toast: DOMRect, button: DOMRect) => button.left - toast.left]
+	] as const)('in %s, puts the dismiss button at the toast’s end', async (dir, endGap) => {
+		if (dir === 'rtl') rightToLeftPage();
+		const { items, dismissButtons } = await setup({ toasts: [saved] });
+
+		const toast = rect(items()[0].element());
+		const button = rect(dismissButtons()[0].element());
+		const message = rect(items()[0].element().querySelector('.message')!);
+		// Inside the 1px border, by the 16px of --ui-space-4, less the 8px the button reaches out.
+		expect(endGap(toast, button)).toBeCloseTo(9, 0);
+		if (dir === 'ltr') expect(message.right).toBeLessThanOrEqual(button.left);
+		else expect(message.left).toBeGreaterThanOrEqual(button.right);
+	});
+
+	it('gives the dismiss button a target at least 24px square', async () => {
+		const { dismissButtons } = await setup({ toasts: [saved] });
+
+		const button = rect(dismissButtons()[0].element());
+		expect(button.width).toBeGreaterThanOrEqual(24);
+		expect(button.height).toBeGreaterThanOrEqual(24);
+	});
+
+	it('wraps a long unbroken message inside the toast, beside its dismiss button', async () => {
+		const { region, items, dismissButtons } = await setup({
+			toasts: [{ id: 'long', message: 'x'.repeat(200) }]
+		});
+
+		const toast = rect(items()[0].element());
+		const button = rect(dismissButtons()[0].element());
+		const message = rect(items()[0].element().querySelector('.message')!);
+		expect(toast.width).toBeLessThanOrEqual(rect(region.element()).width);
+		expect(toast.right - button.right).toBeCloseTo(9, 0);
+		expect(message.right).toBeLessThanOrEqual(button.left);
+		expect(message.height).toBeGreaterThan(button.height);
+	});
+
+	it('is 24rem wide where there is room, and keeps 1rem from both edges where not', async () => {
+		await resizeViewport(1280, 800);
+		const { region } = await setup({ toasts: [saved] });
+		await expect.poll(() => rect(region.element()).width).toBe(384);
+
+		await resizeViewport(300, 800);
+
+		await expect.poll(() => rect(region.element()).width).toBe(300 - 32);
+		expect(rect(region.element()).left).toBeCloseTo(16, 0);
+	});
+
+	it('styles each toast with the design tokens, which consumers can override', async () => {
+		overrideToken('--ui-color-border', 'oklch(50% 0.2 140)');
+		overrideToken('--ui-color-bg', 'oklch(95% 0.02 90)');
+		overrideToken('--ui-color-fg', 'oklch(30% 0.1 30)');
+		overrideToken('--ui-radius-md', '12px');
+		overrideToken('--ui-space-3', '13px');
+		overrideToken('--ui-space-4', '17px');
+		const { items } = await setup({ toasts: [saved] });
+
+		const style = getComputedStyle(items()[0].element());
+		expect(style.borderTopStyle).toBe('solid');
+		expect(style.borderTopColor).toBe('oklch(0.5 0.2 140)');
+		expect(style.backgroundColor).toBe('oklch(0.95 0.02 90)');
+		expect(style.color).toBe('oklch(0.3 0.1 30)');
+		expect(style.borderTopLeftRadius).toBe('12px');
+		expect([style.paddingTop, style.paddingLeft]).toEqual(['13px', '17px']);
+		expect(style.boxShadow).not.toBe('none');
+	});
+
+	it('draws a focus ring on the list in the accent color when F8 focuses it', async () => {
+		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+		const { list } = await setup({ toasts: [saved] });
+
+		await userEvent.keyboard('{F8}');
+
+		const style = getComputedStyle(list.element());
+		expect(style.outlineStyle).toBe('solid');
+		expect(style.outlineColor).toBe('oklch(0.5 0.2 140)');
+	});
+
+	it('draws a focus ring on a dismiss button in the accent color for keyboard focus', async () => {
+		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+		const { dismissButtons } = await setup({ toasts: [saved] });
+
+		await userEvent.keyboard('{F8}');
+		await userEvent.tab();
+
+		const style = getComputedStyle(dismissButtons()[0].element());
+		expect(style.outlineStyle).toBe('solid');
+		expect(style.outlineColor).toBe('oklch(0.5 0.2 140)');
+	});
+
+	it('tints a dismiss button with the accent on hover', async () => {
+		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+		const { dismissButtons } = await setup({ toasts: [saved] });
+		const button = dismissButtons()[0];
+		expect(getComputedStyle(button.element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+
+		await userEvent.hover(button);
+
+		expect(getComputedStyle(button.element()).backgroundColor).toBe(
+			resolvedColor('color-mix(in oklch, oklch(50% 0.2 140) 10%, var(--ui-color-bg))')
+		);
+	});
+
+	it('draws each toast’s border in the system text color in forced colors mode', async () => {
+		await forceColors();
+		const { items } = await setup({ toasts: [saved] });
+
+		const [canvasText] = systemColors('CanvasText');
+		const style = getComputedStyle(items()[0].element());
+		expect(style.borderTopStyle).toBe('solid');
+		expect(parseFloat(style.borderTopWidth)).toBeGreaterThan(0);
+		expect(style.borderTopColor).toBe(canvasText);
+	});
+
+	it('takes the surrounding font', async () => {
+		const wrapper = fontWrapper();
+		await render(Toast, {
+			target: wrapper,
+			props: { label: 'Notifications', toasts: [saved], duration: Infinity }
+		});
+
+		expect(fontOf(page.getByRole('listitem').element())).toEqual(fontOf(wrapper));
+	});
+});
+
+describe('Toast attributes', () => {
+	it('merges a consumer class with its own and passes style and other attributes to the region', async () => {
+		const { region } = await setup({
+			class: ['top', { hidden: false }],
+			style: 'inline-size: 20rem',
+			'data-testid': 'notes'
+		});
+
+		await expect.element(region).toHaveClass('toast-region', 'top');
+		await expect.element(region).not.toHaveClass('hidden');
+		expect(rect(region.element()).width).toBe(320);
+		await expect.element(region).toHaveAttribute('data-testid', 'notes');
+	});
+
+	it('lets a consumer class override its styles', async () => {
+		addToBody('<style>.top { inset-block-end: auto; inset-block-start: 0 }</style>');
+		const { region } = await setup({ class: 'top' });
+
+		expect(rect(region.element()).top).toBe(0);
+	});
+
+	it('binds ref to the region', async () => {
+		let ref: HTMLDivElement | null | undefined;
+		await render(Toast, {
+			label: 'Notifications',
+			toasts: [saved],
+			get ref() {
+				return ref;
+			},
+			set ref(element) {
+				ref = element;
+			}
+		});
+
+		expect(ref).toBe(page.getByRole('region', { name: 'Notifications' }).element());
+	});
+
+	it('keeps the attributes it owns', async () => {
+		// @ts-expect-error `role`, `popover` and `aria-label` are owned.
+		const owned: Partial<ToastProps> = { role: 'status', popover: 'auto', 'aria-label': 'Other' };
+		const { region } = await setup(owned);
+
+		await expect.element(region).toHaveAttribute('role', 'region');
+		await expect.element(region).toHaveAttribute('popover', 'manual');
+		await expect.element(region).toHaveAttribute('aria-label', 'Notifications');
+	});
+
+	it('runs a consumer onkeydown before its own, and keeps the toast when it prevents Escape', async () => {
+		const onkeydown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+		const { items, dismissButtons, ondismiss } = await setup({ toasts: [saved], onkeydown });
+		await focusByTab(dismissButtons()[0]);
+
+		await userEvent.keyboard('{Escape}');
+
+		expect(onkeydown).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ key: 'Escape' }));
+		expect(items()).toHaveLength(1);
+		expect(ondismiss).not.toHaveBeenCalled();
+	});
+
+	it('runs consumer focus and pointer handlers alongside its own', async () => {
+		const handlers = {
+			onfocusin: vi.fn(),
+			onfocusout: vi.fn(),
+			onpointerenter: vi.fn(),
+			onpointerleave: vi.fn()
+		};
+		const { items, dismissButtons, elsewhere } = await setup({
+			toasts: [saved],
+			duration: 400,
+			...handlers
+		});
+
+		await userEvent.hover(dismissButtons()[0]);
+		await focusByTab(dismissButtons()[0]);
+		await userEvent.click(elsewhere);
+
+		for (const [handler, type] of [
+			[handlers.onfocusin, 'focusin'],
+			[handlers.onfocusout, 'focusout'],
+			[handlers.onpointerenter, 'pointerenter'],
+			[handlers.onpointerleave, 'pointerleave']
+		] as const)
+			expect(handler).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type }));
+		await expect.poll(items).toHaveLength(0);
+	});
+});

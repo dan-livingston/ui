@@ -33,6 +33,7 @@ describe('readApi', () => {
 			'slider',
 			'switch',
 			'tabs',
+			'toast',
 			'toolbar',
 			'tooltip'
 		]);

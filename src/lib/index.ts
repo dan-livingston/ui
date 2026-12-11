@@ -53,6 +53,8 @@ export {
 	type TabsOrientation,
 	type TabsProps
 } from './tabs/tabs.js';
+export { default as Toast } from './toast/Toast.svelte';
+export { type ToastItem, type ToastProps } from './toast/toast.js';
 export { default as Toolbar } from './toolbar/Toolbar.svelte';
 export { type ToolbarOrientation, type ToolbarProps } from './toolbar/toolbar.js';
 export { default as Tooltip } from './tooltip/Tooltip.svelte';
