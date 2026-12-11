@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+	arrowSteps,
 	enabledItems,
 	navigatedIndex,
 	nextEnabledIndex,
 	orientedIndex,
+	firstSelectedIndex,
 	selectedIndex,
+	toggledValue,
+	valuesIn,
 	type NavigableItem
 } from '#lib/list-navigation/list-navigation.js';
 import { labelledItem as valued } from '../fixtures/labelled-item.js';
@@ -41,6 +45,53 @@ describe('nextEnabledIndex', () => {
 	it('returns -1 when no item is enabled', () => {
 		expect(nextEnabledIndex([item(true)], -1, 1)).toBe(-1);
 		expect(nextEnabledIndex([], -1, 1)).toBe(-1);
+	});
+});
+
+describe('valuesIn', () => {
+	const items = [valued('A'), valued('B', true), valued('C'), valued('D')];
+
+	it('keeps the values that name items, in item order', () => {
+		expect(valuesIn(items, ['d', 'x', 'a'], true)).toEqual(['a', 'd']);
+	});
+
+	it('keeps only the first item named unless multiple', () => {
+		expect(valuesIn(items, ['d', 'a'], false)).toEqual(['a']);
+		expect(valuesIn(items, ['x'], false)).toEqual([]);
+	});
+
+	it('keeps a disabled item', () => {
+		expect(valuesIn(items, ['b'], false)).toEqual(['b']);
+	});
+});
+
+describe('toggledValue', () => {
+	const items = [valued('A'), valued('B'), valued('C')];
+
+	it('adds a missing value in item order', () => {
+		expect(toggledValue(items, ['c'], items[0])).toEqual(['a', 'c']);
+	});
+
+	it('removes a present value', () => {
+		expect(toggledValue(items, ['a', 'c'], items[2])).toEqual(['a']);
+	});
+});
+
+describe('firstSelectedIndex', () => {
+	const items = [valued('A'), valued('B', true), valued('C'), valued('D')];
+
+	it('finds the first enabled item the values name, in item order', () => {
+		expect(firstSelectedIndex(items, ['b', 'd', 'c'])).toBe(2);
+	});
+
+	it('falls back to the first enabled item when the values name none, or only disabled ones', () => {
+		expect(firstSelectedIndex(items, [])).toBe(0);
+		expect(firstSelectedIndex(items, ['b'])).toBe(0);
+		expect(firstSelectedIndex([valued('A', true), valued('B')], [])).toBe(1);
+	});
+
+	it('returns -1 when every item is disabled', () => {
+		expect(firstSelectedIndex([valued('A', true)], ['a'])).toBe(-1);
 	});
 });
 
@@ -88,6 +139,30 @@ describe('navigatedIndex', () => {
 	it('ignores keys with no step', () => {
 		expect(navigatedIndex(items, 1, 'ArrowRight', steps)).toBeUndefined();
 		expect(navigatedIndex(items, 1, 'Enter', steps)).toBeUndefined();
+	});
+});
+
+describe('arrowSteps', () => {
+	it('steps forward with the right arrow and back with the left along a horizontal line', () => {
+		const steps = arrowSteps('horizontal', 'ltr');
+		expect(steps.get('ArrowRight')).toBe(1);
+		expect(steps.get('ArrowLeft')).toBe(-1);
+		expect(steps.get('ArrowDown')).toBeUndefined();
+	});
+
+	it('swaps the left and right arrows in right-to-left text', () => {
+		const steps = arrowSteps('horizontal', 'rtl');
+		expect(steps.get('ArrowLeft')).toBe(1);
+		expect(steps.get('ArrowRight')).toBe(-1);
+	});
+
+	it('steps with the down and up arrows down a vertical list, whatever the direction', () => {
+		for (const direction of ['ltr', 'rtl']) {
+			const steps = arrowSteps('vertical', direction);
+			expect(steps.get('ArrowDown')).toBe(1);
+			expect(steps.get('ArrowUp')).toBe(-1);
+			expect(steps.get('ArrowRight')).toBeUndefined();
+		}
 	});
 });
 

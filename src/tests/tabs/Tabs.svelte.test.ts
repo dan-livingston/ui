@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Tabs, type TabsProps } from '#lib';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { formOnPage } from '../fixtures/form.js';
@@ -217,12 +217,9 @@ describe('Tabs', () => {
 		it('leaves the tablist with Shift+Tab from a focused tab after the selected one', async () => {
 			// Without a button before the tablist, Shift+Tab leaves the test's frame, and later tests
 			// can't Tab back in.
-			addToBody('<button type="button">Before</button>');
+			const target = betweenButtons();
 			const before = page.getByRole('button', { name: 'Before' });
-			const context = await setup(
-				{ activation: 'manual' },
-				addToBody('<div></div>') as HTMLElement
-			);
+			const context = await setup({ activation: 'manual' }, target);
 			await userEvent.click(before);
 			await focusTablist(context);
 			await userEvent.keyboard('{ArrowLeft}');

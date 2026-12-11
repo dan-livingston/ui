@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import SelectFixture from '../fixtures/SelectFixture.svelte';
 import { fruits } from '../fixtures/fruits.js';
 import {
+	elementIds,
 	has,
 	hasClass,
+	hiddenIn,
 	one as oneOf,
 	serverElements,
 	type ServerElement
@@ -27,7 +29,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof SelectFixture>> = {
 		/** The text the button shows, from the span inside it. */
 		shown: () =>
 			one((element) => element.name === 'span' && hasClass('value')(element)).text.trim(),
-		hidden: () => one(has('type', 'hidden')),
+		hidden: () => hiddenIn(elements),
 		required: () => elements.filter((element) => element.attributes.required !== undefined),
 		listbox: () => one(has('role', 'listbox'))
 	};
@@ -82,9 +84,7 @@ describe('Select on the server', () => {
 		const { elements } = renderOnServer({ copies: 2, description: 'Pick one', error: 'Required' });
 
 		expect(elements.filter(has('role', 'combobox'))).toHaveLength(2);
-		const ids = elements.flatMap(({ attributes }) =>
-			typeof attributes.id === 'string' ? [attributes.id] : []
-		);
+		const ids = elementIds(elements);
 		expect(ids.length).toBeGreaterThan(0);
 		expect(new Set(ids).size).toBe(ids.length);
 	});

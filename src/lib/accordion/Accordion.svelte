@@ -6,8 +6,8 @@
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
+	import { valuesIn } from '../list-navigation/list-navigation.js';
 	import {
-		expandedValues,
 		indexForKey,
 		isLocked,
 		toggled,
@@ -36,7 +36,7 @@
 	const headerId = (index: number) => `${id}-header-${index}`;
 	const panelId = (index: number) => `${id}-panel-${index}`;
 
-	let expanded = $derived(expandedValues(items, value, multiple));
+	let expanded = $derived(valuesIn(items, value, multiple));
 
 	function toggle(item: AccordionItem) {
 		const next = toggled(items, expanded, item, multiple, collapsible);

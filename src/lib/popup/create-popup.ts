@@ -15,7 +15,8 @@ export interface PopupTargetOptions extends PopupPlacement {
  * both are plain attributes, so they render on the server and the popup starts closed.
  *
  * The popup opens in the top layer, so no ancestor's overflow or stacking clips it, and CSS anchor
- * positioning places it. The component still owns its look: border, padding and background.
+ * positioning places it. The component still owns its look: border, padding and background, or
+ * those of `surface.css`, which a popup that lists items opts into.
  *
  * @param id a unique ID, such as one from `$props.id()`
  */

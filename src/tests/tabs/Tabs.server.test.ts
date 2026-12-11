@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import TabsFixture from '../fixtures/TabsFixture.svelte';
 import { planets } from '../fixtures/planets.js';
 import {
+	elementIds,
 	has,
 	hasAttribute,
 	one,
@@ -101,9 +102,7 @@ describe('Tabs on the server', () => {
 		const { elements } = renderOnServer({ copies: 2 });
 
 		expect(elements.filter(has('role', 'tablist'))).toHaveLength(2);
-		const ids = elements.flatMap(({ attributes }) =>
-			typeof attributes.id === 'string' ? [attributes.id] : []
-		);
+		const ids = elementIds(elements);
 		expect(ids).toHaveLength(planets.length * 4);
 		expect(new Set(ids).size).toBe(ids.length);
 	});

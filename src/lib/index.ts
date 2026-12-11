@@ -12,12 +12,16 @@ export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
 export { type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb/breadcrumb.js';
 export { default as Button } from './button/Button.svelte';
 export { type ButtonProps } from './button/button.js';
+export { default as Calendar } from './calendar/Calendar.svelte';
+export { type CalendarProps, type CalendarWeekday } from './calendar/calendar.js';
 export { default as Carousel } from './carousel/Carousel.svelte';
 export {
 	type CarouselProps,
 	type CarouselRotation,
 	type CarouselSlide
 } from './carousel/carousel.js';
+export { default as Checkbox } from './checkbox/Checkbox.svelte';
+export { type CheckboxProps } from './checkbox/checkbox.js';
 export { default as Combobox } from './combobox/Combobox.svelte';
 export {
 	labelContains,
@@ -29,6 +33,19 @@ export { default as Dialog } from './dialog/Dialog.svelte';
 export { type DialogProps } from './dialog/dialog.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';
 export { type DisclosureProps } from './disclosure/disclosure.js';
+export { default as Listbox } from './listbox/Listbox.svelte';
+export { type ListboxOption, type ListboxProps } from './listbox/listbox.js';
+export { default as Menubar } from './menubar/Menubar.svelte';
+export {
+	type MenubarCheckbox,
+	type MenubarItem,
+	type MenubarLabelledItem,
+	type MenubarMenuEntry,
+	type MenubarProps,
+	type MenubarRadio,
+	type MenubarRadioGroup,
+	type MenubarSeparator
+} from './menubar/menubar.js';
 export { default as Meter } from './meter/Meter.svelte';
 export { type MeterProps } from './meter/meter.js';
 export { default as Select } from './select/Select.svelte';

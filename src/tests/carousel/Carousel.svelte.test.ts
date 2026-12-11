@@ -272,6 +272,7 @@ describe('Carousel', () => {
 				await expect
 					.element(context.tab(label))
 					.toHaveAttribute('aria-controls', context.slide(label).element().id);
+				expect(context.tab(label).element().localName).toBe('button');
 				await expect.element(context.tab(label)).toHaveAttribute('type', 'button');
 				await expect
 					.element(context.slide(label))

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { scrollIntoViewWhen } from '#lib/list-navigation/scroll-into-view.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import { expectScrolledIntoView } from '../fixtures/rect.js';
 
 const list = () =>
 	addToBody(
@@ -13,11 +14,8 @@ describe('scrollIntoViewWhen', () => {
 
 		void scrollIntoViewWhen(true)(items.children[6] as HTMLElement);
 
-		const item = items.children[6].getBoundingClientRect();
-		const box = items.getBoundingClientRect();
 		expect(items.scrollTop).toBeGreaterThan(0);
-		expect(item.top).toBeGreaterThanOrEqual(box.top);
-		expect(item.bottom).toBeLessThanOrEqual(box.bottom);
+		expectScrolledIntoView(items.children[6], items);
 	});
 
 	it('leaves the list alone for an inactive item', () => {

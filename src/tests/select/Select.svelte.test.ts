@@ -10,7 +10,10 @@ import {
 	afterReset,
 	clickReset,
 	formEntries,
-	formOnPage
+	formOnPage,
+	expectFieldMessages,
+	expectInDocumentOrder,
+	requiredMessage
 } from '../fixtures/form.js';
 import { fruits } from '../fixtures/fruits.js';
 import { manyOptions } from '../fixtures/many-options.js';
@@ -18,8 +21,9 @@ import { isOnTop } from '../fixtures/on-top.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { pickOption } from '../fixtures/pick-option.js';
+import { expectScrolledIntoView } from '../fixtures/rect.js';
 import { overrideToken } from '../fixtures/tokens.js';
-import { wait } from '../fixtures/wait.js';
+import { typeaheadPause, wait } from '../fixtures/wait.js';
 
 async function setup(props: Partial<ComponentProps<typeof Select>> = {}) {
 	const onchange = vi.fn();
@@ -40,9 +44,6 @@ const active = (name: string) =>
 	expect
 		.element(page.getByRole('option', { name, exact: true }))
 		.toHaveAttribute('aria-selected', 'true');
-
-/** Longer than typeahead waits before starting a new search. */
-const typeaheadPause = () => wait(600);
 
 describe('Select', () => {
 	it('starts collapsed and shows the selected label', async () => {
@@ -260,13 +261,10 @@ describe('Select', () => {
 
 		await button.click();
 
-		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
-		const selected = page
-			.getByRole('option', { name: 'Option 40' })
-			.element()
-			.getBoundingClientRect();
-		expect(selected.top).toBeGreaterThanOrEqual(listbox.top);
-		expect(selected.bottom).toBeLessThanOrEqual(listbox.bottom);
+		expectScrolledIntoView(
+			page.getByRole('option', { name: 'Option 40' }).element(),
+			page.getByRole('listbox').element()
+		);
 	});
 
 	// A click that doesn't focus the button, as in Safari on macOS or from assistive technology.
@@ -286,10 +284,10 @@ describe('Select', () => {
 
 		await userEvent.keyboard('{End}');
 
-		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
-		const last = page.getByRole('option', { name: 'Option 49' }).element().getBoundingClientRect();
-		expect(last.bottom).toBeLessThanOrEqual(listbox.bottom);
-		expect(last.top).toBeGreaterThanOrEqual(listbox.top);
+		expectScrolledIntoView(
+			page.getByRole('option', { name: 'Option 49' }).element(),
+			page.getByRole('listbox').element()
+		);
 	});
 
 	it.each([
@@ -953,13 +951,7 @@ describe('Select in a form', () => {
 	])('links the %s to the button', async (_, props, description, invalid) => {
 		const { button } = await setupInForm(props);
 
-		await expect.element(button).toHaveAccessibleDescription(description);
-		for (const text of [props.description, props.error].filter((part) => part !== undefined)) {
-			expect(page.getByText(text).element().closest('[aria-live]')).toBeNull();
-		}
-		await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
-		if (invalid) await expect.element(button).toHaveAttribute('aria-invalid', 'true');
-		else await expect.element(button).not.toHaveAttribute('aria-invalid');
+		await expectFieldMessages(button, props, description, invalid);
 	});
 
 	it('adds a consumer aria-describedby after the description and error', async () => {
@@ -986,18 +978,12 @@ describe('Select in a form', () => {
 
 	it('renders the label, description, button and error in that order', async () => {
 		const { button } = await setupInForm({ description: 'Pick one.', error: 'Choose a fruit.' });
-		const parts = [
+		expectInDocumentOrder(
 			page.getByText('Fruit', { exact: true }),
 			page.getByText('Pick one.'),
 			button,
 			page.getByText('Choose a fruit.')
-		].map((part) => part.element());
-
-		for (const [index, part] of parts.slice(1).entries()) {
-			expect(parts[index].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-				Node.DOCUMENT_POSITION_FOLLOWING
-			);
-		}
+		);
 	});
 
 	it('submits the value, not the visible label, under its name', async () => {
@@ -1049,12 +1035,6 @@ describe('Select in a form', () => {
 		expect(form.checkValidity()).toBe(true);
 	});
 
-	/** The message the browser gives an empty required field, in its own language. */
-	const requiredMessage = () => {
-		const input = addToBody('<input required>') as HTMLInputElement;
-		return input.validationMessage;
-	};
-
 	it('focuses the button and shows the browser’s message when a submit finds nothing selected', async () => {
 		const { button, onsubmit } = await setupInForm({ required: true, description: 'Pick one.' });
 		const message = requiredMessage();
@@ -1088,6 +1068,22 @@ describe('Select in a form', () => {
 		await reset();
 
 		await expect.element(button).not.toHaveAttribute('aria-invalid');
+	});
+
+	// The browser's own message would point at the hidden input; no test can see the bubble itself.
+	it('cancels the browser’s own message for the hidden constraint', async () => {
+		const { form } = await setupInForm({ required: true });
+		const prevented: boolean[] = [];
+		form.addEventListener(
+			'invalid',
+			(event) => {
+				queueMicrotask(() => prevented.push(event.defaultPrevented));
+			},
+			true
+		);
+
+		form.reportValidity();
+		await expect.poll(() => prevented).toEqual([true]);
 	});
 
 	it('shows its error in place of the browser’s message', async () => {
@@ -1137,8 +1133,10 @@ describe('Select in a form', () => {
 		await expect.element(button).toHaveFocus();
 	});
 
-	it('keeps the required constraint out of the accessibility tree and the tab order', async () => {
+	it('keeps the required constraint out of sight, the accessibility tree and the tab order', async () => {
 		const { button } = await setupInForm({ required: true });
+		const constraint = button.element().parentElement!.querySelector(':invalid')!;
+		expect(getComputedStyle(constraint).opacity).toBe('0');
 		await focusByTab(button);
 
 		await userEvent.tab();

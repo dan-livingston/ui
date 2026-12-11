@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import AccordionFixture from '../fixtures/AccordionFixture.svelte';
 import { planets } from '../fixtures/planets.js';
 import {
+	elementIds,
 	has,
 	hasAttribute,
 	serverElements,
@@ -113,9 +114,7 @@ describe('Accordion on the server', () => {
 		const { elements, headers } = renderOnServer({ copies: 2 });
 
 		expect(headers()).toHaveLength(planets.length * 2);
-		const ids = elements.flatMap(({ attributes }) =>
-			typeof attributes.id === 'string' ? [attributes.id] : []
-		);
+		const ids = elementIds(elements);
 		expect(ids).toHaveLength(planets.length * 4);
 		expect(new Set(ids).size).toBe(ids.length);
 	});

@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
@@ -199,6 +200,7 @@
 			role="listbox"
 			aria-label={label}
 			{...popup.target({ open: expanded, matchWidth: 'exact' })}
+			data-ui-popup-surface
 			onmousedown={(event) => event.preventDefault()}
 		>
 			{#each visibleOptions as option, index (option.value)}
@@ -209,7 +211,7 @@
 					role="option"
 					aria-selected={index === activeIndex}
 					aria-disabled={option.disabled}
-					class={{ active: index === activeIndex }}
+					data-ui-highlighted={index === activeIndex ? '' : undefined}
 					onclick={() => select(option)}
 					{@attach scrollIntoViewWhen(index === activeIndex)}
 				>
@@ -226,7 +228,11 @@
 			<!-- The live region stays mounted so screen readers announce the message when it appears inside. -->
 			<div role="status">
 				{#if open && visibleOptions.length === 0}
-					<div class="empty" {...popup.target({ open: true, matchWidth: 'exact' })}>
+					<div
+						class="empty"
+						{...popup.target({ open: true, matchWidth: 'exact' })}
+						data-ui-popup-surface
+					>
 						{@render empty(query)}
 					</div>
 				{/if}
@@ -304,19 +310,9 @@
 		pointer-events: none;
 	}
 
-	:where(ul, .empty) {
-		box-sizing: border-box;
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		box-shadow: var(--ui-shadow-popover) var(--ui-color-shadow);
-	}
-
 	:where(ul) {
 		/* 100% is the space beside the input that the popup's position leaves it. */
 		max-block-size: min(var(--combobox-max-block-size, var(--ui-listbox-max-block-size)), 100%);
-		overflow: auto;
-		padding: var(--ui-space-1);
 		list-style: none;
 	}
 
@@ -324,15 +320,6 @@
 		padding: var(--ui-space-2);
 		border-radius: var(--ui-radius-sm);
 		cursor: pointer;
-
-		&:where(.active) {
-			background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
-
-			@media (forced-colors: active) {
-				background: Highlight;
-				color: HighlightText;
-			}
-		}
 
 		&:where([aria-disabled='true']) {
 			opacity: var(--ui-opacity-disabled);

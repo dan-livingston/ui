@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { attributeText, walkNodes, walkSvelte } from './svelte-ast.js';
+import { attributeText, walkSvelte, type SvelteNode } from './svelte-ast.js';
 
 export interface ServerElement {
 	name: string;
@@ -13,12 +13,15 @@ interface AttributeNode {
 	value: unknown;
 }
 
-function textOf(tree: unknown): string {
-	let text = '';
-	walkNodes(tree, (node) => {
-		if (node.type === 'Text') text += String(node.data);
-	});
-	return text;
+/** The text inside a fragment, through nested elements but not their attribute values. */
+function textOf(fragment: unknown): string {
+	const { nodes = [] } = fragment as { nodes?: SvelteNode[] };
+	return nodes
+		.map((node) => {
+			if (node.type === 'Text') return String(node.data);
+			return 'fragment' in node ? textOf(node.fragment) : '';
+		})
+		.join('');
 }
 
 /**
@@ -39,6 +42,14 @@ export function serverElements(html: string): ServerElement[] {
 	});
 	return elements;
 }
+
+/** The IDs the elements carry, in document order. */
+export const elementIds = (elements: ServerElement[]) =>
+	elements.flatMap(({ attributes }) => (typeof attributes.id === 'string' ? [attributes.id] : []));
+
+/** The `aria-label`s the elements carry, in document order. */
+export const ariaLabels = (elements: ServerElement[]) =>
+	elements.map(({ attributes }) => attributes['aria-label']);
 
 /** Whether an element has the attribute `name` set to `value`. */
 export const has = (name: string, value: string) => (element: ServerElement) =>
@@ -68,3 +79,6 @@ export function one(
 /** The text of the panels among `panels` that render without `hidden`, in order. */
 export const shownPanels = (panels: ServerElement[]) =>
 	panels.filter((panel) => !hasAttribute('hidden')(panel)).map(({ text }) => text.trim());
+
+/** The one hidden input among `elements`, through which a form control submits its value. */
+export const hiddenIn = (elements: ServerElement[]) => one(elements, has('type', 'hidden'));

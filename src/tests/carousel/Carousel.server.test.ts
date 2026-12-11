@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import CarouselFixture from '../fixtures/CarouselFixture.svelte';
 import { slides } from '../fixtures/slides.js';
 import {
+	ariaLabels,
+	elementIds,
 	has,
 	hasAttribute,
 	isTag,
@@ -41,9 +43,6 @@ function renderOnServer(props: Partial<ComponentProps<typeof CarouselFixture>> =
 	};
 }
 
-const labels = (elements: { attributes: Record<string, string | true> }[]) =>
-	elements.map(({ attributes }) => attributes['aria-label']);
-
 describe('Carousel on the server', () => {
 	it('renders a named carousel of named slides, the first shown', () => {
 		const { carousel, slideElements } = renderOnServer();
@@ -55,7 +54,7 @@ describe('Carousel on the server', () => {
 		expect(slideElements().map(({ attributes }) => attributes.role)).toEqual(
 			slides.map(() => 'group')
 		);
-		expect(labels(slideElements())).toEqual(slides.map(({ label }) => label));
+		expect(ariaLabels(slideElements())).toEqual(slides.map(({ label }) => label));
 		expect(slideElements().map(({ attributes }) => attributes['aria-roledescription'])).toEqual(
 			slides.map(() => 'slide')
 		);
@@ -71,7 +70,7 @@ describe('Carousel on the server', () => {
 	it('renders previous and next buttons that control the slides and do not submit', () => {
 		const { buttons, slidesElement } = renderOnServer();
 
-		expect(labels(buttons())).toEqual(['Previous slide', 'Next slide']);
+		expect(ariaLabels(buttons())).toEqual(['Previous slide', 'Next slide']);
 		for (const button of buttons()) {
 			expect(button.attributes).toMatchObject({
 				type: 'button',
@@ -84,7 +83,7 @@ describe('Carousel on the server', () => {
 	it('renders a rotation control first, labelled to stop, with the slides not live', () => {
 		const { buttons, slidesElement } = renderOnServer({ rotation });
 
-		expect(labels(buttons())).toEqual(['Stop rotation', 'Previous slide', 'Next slide']);
+		expect(ariaLabels(buttons())).toEqual(['Stop rotation', 'Previous slide', 'Next slide']);
 		expect(slidesElement().attributes['aria-live']).toBe('off');
 	});
 
@@ -95,7 +94,7 @@ describe('Carousel on the server', () => {
 		});
 
 		expect(one(elements, has('role', 'tablist')).attributes['aria-label']).toBe('Choose a slide');
-		expect(labels(tabs())).toEqual(slides.map(({ label }) => label));
+		expect(ariaLabels(tabs())).toEqual(slides.map(({ label }) => label));
 		expect(tabs().map(({ attributes }) => attributes['aria-selected'])).toEqual([
 			'false',
 			'true',
@@ -125,9 +124,7 @@ describe('Carousel on the server', () => {
 		const { elements } = renderOnServer({ copies: 2, pickerLabel: 'Choose a slide' });
 
 		expect(elements.filter(has('role', 'region'))).toHaveLength(2);
-		const ids = elements.flatMap(({ attributes }) =>
-			typeof attributes.id === 'string' ? [attributes.id] : []
-		);
+		const ids = elementIds(elements);
 		expect(ids).toHaveLength((1 + slides.length * 2) * 2);
 		expect(new Set(ids).size).toBe(ids.length);
 	});

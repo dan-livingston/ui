@@ -39,12 +39,48 @@ export function nextEnabledIndex(
 }
 
 /**
+ * The values of the items `value` names, in item order. Unless `multiple`, only the first item it
+ * names counts. Disabled items count too.
+ */
+export function valuesIn(
+	items: readonly ValuedItem[],
+	value: readonly string[],
+	multiple: boolean
+): string[] {
+	const named = items.filter((item) => value.includes(item.value)).map((item) => item.value);
+	return multiple ? named : named.slice(0, 1);
+}
+
+/**
+ * `values` with `item`'s value removed when it's there, and otherwise added, in item order.
+ */
+export function toggledValue(
+	items: readonly ValuedItem[],
+	values: readonly string[],
+	item: ValuedItem
+): string[] {
+	if (values.includes(item.value)) return values.filter((value) => value !== item.value);
+	return valuesIn(items, [...values, item.value], true);
+}
+
+/**
+ * The index of the first enabled item one of `values` names, or of the first enabled item when
+ * they name none, or only disabled ones; -1 when every item is disabled.
+ */
+export function firstSelectedIndex(
+	items: readonly ValuedItem[],
+	values: readonly string[]
+): number {
+	const index = items.findIndex((item) => !item.disabled && values.includes(item.value));
+	return index === -1 ? nextEnabledIndex(items, -1, 1) : index;
+}
+
+/**
  * The index of the item `value` names, or of the first enabled item when it names none or a
  * disabled one; -1 when every item is disabled.
  */
 export function selectedIndex(items: readonly ValuedItem[], value: string | undefined): number {
-	const index = items.findIndex((item) => item.value === value && !item.disabled);
-	return index === -1 ? nextEnabledIndex(items, -1, 1) : index;
+	return firstSelectedIndex(items, value === undefined ? [] : [value]);
 }
 
 /**
@@ -84,6 +120,19 @@ const orientedSteps: Record<Orientation | 'horizontal-rtl', ReadonlyMap<string, 
 };
 
 /**
+ * The arrow keys that step forward and back along a list laid out in `orientation`, for
+ * `navigatedIndex`. Along a horizontal line the arrow pointing toward its end steps forward, so
+ * `direction`, a computed `direction`, swaps them in right-to-left text.
+ */
+export function arrowSteps(
+	orientation: Orientation,
+	direction: string
+): ReadonlyMap<string, 1 | -1> {
+	const mirrored = orientation === 'horizontal' && direction === 'rtl';
+	return orientedSteps[mirrored ? 'horizontal-rtl' : orientation];
+}
+
+/**
  * The index `key` moves focus to from the item at `from`, in a list that runs along `orientation`:
  * the arrows along it step, skipping disabled items and wrapping around the ends, and Home and End
  * go to either end. Undefined when the key doesn't move focus. In a horizontal list the arrow
@@ -97,6 +146,5 @@ export function orientedIndex(
 	orientation: Orientation,
 	direction: string
 ): number | undefined {
-	const mirrored = orientation === 'horizontal' && direction === 'rtl';
-	return navigatedIndex(items, from, key, orientedSteps[mirrored ? 'horizontal-rtl' : orientation]);
+	return navigatedIndex(items, from, key, arrowSteps(orientation, direction));
 }

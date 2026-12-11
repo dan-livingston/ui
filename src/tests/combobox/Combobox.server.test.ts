@@ -3,7 +3,14 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import ComboboxFixture from '../fixtures/ComboboxFixture.svelte';
 import { fruits } from '../fixtures/fruits.js';
-import { has, one as oneOf, serverElements, type ServerElement } from '../fixtures/server-html.js';
+import {
+	elementIds,
+	has,
+	hiddenIn,
+	one as oneOf,
+	serverElements,
+	type ServerElement
+} from '../fixtures/server-html.js';
 
 function renderOnServer(props: Partial<ComponentProps<typeof ComboboxFixture>> = {}) {
 	const { body } = render(ComboboxFixture, {
@@ -18,7 +25,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof ComboboxFixture>> =
 		one,
 		label: () => one((element) => element.name === 'label'),
 		input: () => one(has('role', 'combobox')),
-		hidden: () => one(has('type', 'hidden')),
+		hidden: () => hiddenIn(elements),
 		listbox: () => one(has('role', 'listbox'))
 	};
 }
@@ -62,9 +69,7 @@ describe('Combobox on the server', () => {
 		const { elements } = renderOnServer({ copies: 2, description: 'Pick one', error: 'Required' });
 
 		expect(elements.filter(has('role', 'combobox'))).toHaveLength(2);
-		const ids = elements.flatMap(({ attributes }) =>
-			typeof attributes.id === 'string' ? [attributes.id] : []
-		);
+		const ids = elementIds(elements);
 		expect(ids.length).toBeGreaterThan(0);
 		expect(new Set(ids).size).toBe(ids.length);
 	});

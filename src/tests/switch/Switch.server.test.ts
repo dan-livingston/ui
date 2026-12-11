@@ -2,7 +2,14 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import SwitchFixture from '../fixtures/SwitchFixture.svelte';
-import { has, hasClass, one, serverElements, type ServerElement } from '../fixtures/server-html.js';
+import {
+	has,
+	hasClass,
+	hiddenIn,
+	one,
+	serverElements,
+	type ServerElement
+} from '../fixtures/server-html.js';
 
 type FixtureProps = ComponentProps<typeof SwitchFixture>;
 
@@ -10,7 +17,6 @@ const renderElements = (props: Partial<FixtureProps> = {}) =>
 	serverElements(render(SwitchFixture, { props }).body);
 
 const switchIn = (elements: ServerElement[]) => one(elements, has('role', 'switch'));
-const hiddenIn = (elements: ServerElement[]) => one(elements, has('type', 'hidden'));
 
 describe('Switch on the server', () => {
 	it('renders an off switch named by its label', () => {
