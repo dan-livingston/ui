@@ -26,11 +26,17 @@ export interface PopupTargetOptions extends PopupPlacement {
 export function createPopup(id: string) {
 	const name = anchorName(id);
 
-	function placement({ side = 'bottom', align = 'start', matchWidth }: PopupPlacement = {}) {
+	function placement({
+		side = 'bottom',
+		align = 'start',
+		matchWidth,
+		flipAlign
+	}: PopupPlacement = {}) {
 		return {
 			'data-ui-popup': '',
 			'data-ui-popup-side': side,
 			'data-ui-popup-width': matchWidth,
+			'data-ui-popup-flip-align': flipAlign ? '' : undefined,
 			style: `--popup-anchor: ${name}; --popup-area: ${positionArea(side, align)}`
 		};
 	}

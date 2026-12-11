@@ -8,32 +8,31 @@
 	menus, so keyboard users can find them; they just do nothing.
 -->
 <script lang="ts">
-	import { flushSync } from 'svelte';
 	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
 	import {
-		arrowSteps,
 		enabledItems,
-		navigatedIndex,
 		nextEnabledIndex,
 		orientedIndex
 	} from '../list-navigation/list-navigation.js';
 	import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
-	import { createPopup } from '../popup/create-popup.js';
 	import {
-		checkedAfter,
 		hasSubmenu,
 		heldForBrowser,
-		menubarIndex,
+		labelsOf,
 		menuEntries,
 		menuSections,
+		opens,
+		roles,
+		type MenuEntry
+	} from '../menu/menu.js';
+	import { createMenuTree, fromMouse } from '../menu/menu-tree.svelte.js';
+	import { createPopup } from '../popup/create-popup.js';
+	import {
+		menubarIndex,
 		onMenubar,
-		openPathTo,
-		parentKey,
-		type MenuEntry,
-		type MenubarItem,
 		type MenubarLabelledItem,
 		type MenubarMenuEntry,
 		type MenubarProps
@@ -59,88 +58,47 @@
 	const popupFor = (key: string) => createPopup(menuId(key));
 
 	const topSelector = ':scope > [role="none"] > [role="menuitem"]';
-	/** A menu's own items: in it, in a radio group, or beside their submenu, not in that submenu. */
-	const itemSelector = [':scope', ':scope > [role="group"]', ':scope > [role="none"]']
-		.map((parent) => `${parent} > [role^="menuitem"]`)
-		.join(', ');
-	/** Whether `target` is in `menu` itself, rather than in a submenu nested inside it. */
-	const inMenu = (target: EventTarget | null, menu: Element) =>
-		(target as Element).closest('[role="menu"]') === menu;
-	const roles = { item: 'menuitem', checkbox: 'menuitemcheckbox', radio: 'menuitemradio' } as const;
 
 	let checkedValues = $derived(checked ?? []);
-	/** The keys of the items whose submenus are open, from the menubar inward. */
-	let openPath: string[] = $state([]);
 	// The tab stop follows focus along the menubar, and goes back to the first enabled item once
 	// focus leaves, so Tab back in lands there, as the APG says.
 	let focused: number | undefined = $state();
 	let tabStop = $derived(focused ?? Math.max(nextEnabledIndex(items, -1, 1), 0));
-	/** The key of the menu item with focus, which is highlighted whether the keyboard or the pointer moved it. */
-	let focusedEntry: string | undefined = $state();
-
-	// Every item counts for the arrow keys and typeahead, disabled ones included, so a keyboard user
-	// can find each one.
-	const labelsOf = (list: readonly { label: string }[]) => list.map(({ label }) => ({ label }));
-	const opens = (item: MenubarItem) => hasSubmenu(item) && !item.disabled;
 
 	let root: HTMLDivElement | undefined = $state();
 
-	function element(elementId: string) {
-		const tree = root?.getRootNode() as Document | ShadowRoot | undefined;
-		return tree?.getElementById(elementId) ?? undefined;
-	}
-
-	function focusItem(key: string) {
-		flushSync();
-		element(itemId(key))?.focus();
-	}
-
-	/** Opens the submenu of the item keyed `key`, closing any off its path, then focuses into it. */
-	function openSubmenu(key: string, focus?: 'first' | 'last') {
-		openPath = openPathTo(key);
-		if (!focus) return;
-		flushSync();
-		const menuItems = [
-			...(element(menuId(key))?.querySelectorAll<HTMLElement>(itemSelector) ?? [])
-		];
-		(focus === 'first' ? menuItems[0] : menuItems.at(-1))?.focus();
-	}
+	const tree = createMenuTree({
+		root: () => root,
+		directed: () => root?.firstElementChild ?? undefined,
+		itemId,
+		menuId,
+		checked: () => checkedValues,
+		commitChecked: (next) => {
+			checked = next;
+			oncheckedchange?.(next);
+		},
+		select: (value) => onselect?.(value),
+		closeAll,
+		isTop: onMenubar,
+		closeTop: (parent) => tree.closeSubmenu(parent),
+		/** Moves along the menubar from the item the menu sits under, as the arrow points. */
+		arrowOut: (entry, step) => {
+			const from = menubarIndex(entry.key);
+			moveTo(nextEnabledIndex(enabledItems(items.length), from, step), true);
+		}
+	});
 
 	/** Closes every menu, first moving focus out of them to the menubar item keyed `key`. */
 	function closeAll(key: string) {
-		focusItem(String(menubarIndex(key)));
-		openPath = [];
-	}
-
-	/** Closes the submenu of the item keyed `key`, and any inside it, returning focus to that item. */
-	function closeSubmenu(key: string) {
-		focusItem(key);
-		openPath = openPathTo(key).slice(0, -1);
+		tree.focusItem(String(menubarIndex(key)));
+		tree.openPath = [];
 	}
 
 	/** Moves focus along the menubar, opening the item's menu if one was open. */
 	function moveTo(index: number, wasOpen: boolean) {
 		const key = String(index);
-		focusItem(key);
-		openPath = wasOpen && opens(items[index]) ? [key] : [];
-	}
-
-	function pick(entry: MenuEntry, closeAfter: boolean) {
-		if (entry.item.disabled) return;
-		if (entry.kind === 'item') {
-			if (hasSubmenu(entry.item)) {
-				openSubmenu(entry.key, 'first');
-				return;
-			}
-			closeAll(entry.key);
-			onselect?.(entry.item.value);
-			return;
-		}
-		if (closeAfter) closeAll(entry.key);
-		const next = checkedAfter(checkedValues, entry);
-		if (next === undefined) return;
-		checked = next;
-		oncheckedchange?.(next);
+		tree.focusItem(key);
+		tree.openPath = wasOpen && opens(items[index]) ? [key] : [];
 	}
 
 	function pickTop(index: number) {
@@ -148,10 +106,10 @@
 		if (item.disabled) return;
 		const key = String(index);
 		if (hasSubmenu(item)) {
-			openPath = openPath[0] === key ? [] : [key];
+			tree.openPath = tree.openPath[0] === key ? [] : [key];
 			return;
 		}
-		openPath = [];
+		tree.openPath = [];
 		onselect?.(item.value);
 	}
 
@@ -161,26 +119,26 @@
 		const index = topItems.indexOf(event.target as HTMLElement);
 		if (index === -1) return;
 		const key = String(index);
-		const wasOpen = openPath.length > 0;
+		const wasOpen = tree.openPath.length > 0;
 		if (heldForBrowser(event)) return;
 
 		switch (event.key) {
 			case 'Enter':
 			case ' ':
 				event.preventDefault();
-				if (opens(items[index])) openSubmenu(key, 'first');
+				if (opens(items[index])) tree.openSubmenu(key, 'first');
 				else pickTop(index);
 				return;
 			case 'ArrowDown':
 			case 'ArrowUp':
 				if (!opens(items[index])) return;
 				event.preventDefault();
-				openSubmenu(key, event.key === 'ArrowDown' ? 'first' : 'last');
+				tree.openSubmenu(key, event.key === 'ArrowDown' ? 'first' : 'last');
 				return;
 			case 'Escape':
 				if (!wasOpen) return;
 				event.preventDefault();
-				openPath = [];
+				tree.openPath = [];
 				return;
 		}
 
@@ -193,86 +151,11 @@
 		if (to !== undefined) moveTo(to, wasOpen);
 	}
 
-	function onMenuKeydown(
-		event: ElementEvent<KeyboardEvent, HTMLDivElement>,
-		entries: readonly MenuEntry[]
-	) {
-		const menu = event.currentTarget;
-		// A key in a submenu bubbles up through the menus around it, which find no item of theirs.
-		const index = [...menu.querySelectorAll(itemSelector)].indexOf(event.target as Element);
-		if (index === -1) return;
-		if (heldForBrowser(event)) return;
-		const entry = entries[index];
-		const parent = parentKey(entry);
-		// The menubar's direction, which a consumer's `dir` reaches, steers the keys in its menus too.
-		const direction = getComputedStyle(root?.firstElementChild ?? menu).direction;
-		const along = arrowSteps('horizontal', direction);
-		const step = along.get(event.key);
-		/** Moves along the menubar from the item this menu sits under, as the key points. */
-		const moveAlong = () => {
-			const from = menubarIndex(entry.key);
-			moveTo(navigatedIndex(enabledItems(items.length), from, event.key, along) ?? from, true);
-		};
-
-		switch (event.key) {
-			case 'Enter':
-			case ' ':
-				event.preventDefault();
-				pick(entry, event.key === 'Enter');
-				return;
-			case 'Escape':
-				event.preventDefault();
-				closeSubmenu(parent);
-				return;
-			case 'Tab':
-				// Focus leaves from the menubar item, so Shift+Tab reaches what comes before the menubar.
-				closeAll(entry.key);
-				return;
-		}
-
-		if (step === 1) {
-			event.preventDefault();
-			if (entry.kind !== 'item' || !hasSubmenu(entry.item)) moveAlong();
-			else if (!entry.item.disabled) openSubmenu(entry.key, 'first');
-			return;
-		}
-
-		if (step === -1) {
-			event.preventDefault();
-			if (onMenubar(parent)) moveAlong();
-			else closeSubmenu(parent);
-			return;
-		}
-
-		focusForKey(event, itemSelector, (from, key) =>
-			isPrintableKey(event)
-				? typeaheadIndex(labelsOf(entries.map((each) => each.item)), key, from)
-				: orientedIndex(enabledItems(entries.length), from, key, 'vertical', direction)
-		);
-	}
-
-	/**
-	 * Whether a mouse pointed at the element. Handlers listen for moving, not entering: browsers report a pointer entering
-	 * an element that appears under it, as a menu opened from the keyboard can, and that mustn't move
-	 * focus out from under the keyboard. A finger dragging through a long menu doesn't point either.
-	 */
-	const fromMouse = (event: PointerEvent) => event.pointerType === 'mouse';
-
 	/** While a menu is open, pointing at another menubar item opens its menu instead. */
 	function onTopPointermove(event: PointerEvent, index: number) {
 		const key = String(index);
-		if (!fromMouse(event) || openPath.length === 0 || openPath[0] === key) return;
+		if (!fromMouse(event) || tree.openPath.length === 0 || tree.openPath[0] === key) return;
 		moveTo(index, true);
-	}
-
-	/** Pointing at a menu item focuses it, and opens its submenu if it has one. */
-	function onEntryPointermove(event: PointerEvent, entry: MenuEntry) {
-		const target = event.currentTarget as HTMLElement;
-		if (!fromMouse(event)) return;
-		if (target !== document.activeElement) target.focus();
-		if (entry.kind === 'item' && opens(entry.item) && !openPath.includes(entry.key)) {
-			openSubmenu(entry.key);
-		}
 	}
 </script>
 
@@ -292,17 +175,12 @@
 		aria-checked={entry.kind === 'item' ? undefined : checkedValues.includes(entry.item.value)}
 		aria-disabled={entry.item.disabled ? 'true' : undefined}
 		aria-haspopup={submenu ? 'menu' : undefined}
-		aria-expanded={submenu ? openPath.includes(entry.key) : undefined}
+		aria-expanded={submenu ? tree.openPath.includes(entry.key) : undefined}
 		aria-controls={submenu ? menuId(entry.key) : undefined}
 		tabindex="-1"
-		data-ui-highlighted={focusedEntry === entry.key ? '' : undefined}
+		data-ui-highlighted={tree.focusedEntry === entry.key ? '' : undefined}
 		{...submenu ? popupFor(entry.key).anchor : {}}
-		onclick={() => pick(entry, true)}
-		onfocus={() => (focusedEntry = entry.key)}
-		onblur={() => {
-			if (focusedEntry === entry.key) focusedEntry = undefined;
-		}}
-		onpointermove={(event) => onEntryPointermove(event, entry)}
+		{...tree.itemHandlers(entry)}
 	>
 		<svg class="indicator" viewBox="0 0 16 16" aria-hidden="true">
 			{#if entry.kind === 'checkbox'}
@@ -332,21 +210,16 @@
 {/snippet}
 
 {#snippet menu(entries: readonly MenubarMenuEntry[], key: string)}
-	<!-- Preventing mousedown keeps focus on the item the pointer focused, so a click doesn't blur it first. -->
 	<div
 		id={menuId(key)}
 		role="menu"
 		aria-labelledby={itemId(key)}
 		{...popupFor(key).target({
-			open: openPath.includes(key),
+			open: tree.openPath.includes(key),
 			side: onMenubar(key) ? 'bottom' : 'end'
 		})}
 		data-ui-popup-surface
-		onkeydown={(event) => onMenuKeydown(event, menuEntries(entries, key))}
-		onfocusin={(event) => {
-			if (inMenu(event.target, event.currentTarget)) openPath = openPathTo(key);
-		}}
-		onmousedown={(event) => event.preventDefault()}
+		{...tree.menuHandlers(key, () => menuEntries(entries, key))}
 	>
 		{#each menuSections(entries, key) as section, index (index)}
 			{#if section.type === 'separator'}
@@ -370,7 +243,7 @@
 	{style}
 	onfocusout={(event) => {
 		if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-		openPath = [];
+		tree.openPath = [];
 		focused = undefined;
 	}}
 >
@@ -391,10 +264,10 @@
 					role="menuitem"
 					aria-disabled={item.disabled ? 'true' : undefined}
 					aria-haspopup={submenu ? 'menu' : undefined}
-					aria-expanded={submenu ? openPath[0] === key : undefined}
+					aria-expanded={submenu ? tree.openPath[0] === key : undefined}
 					aria-controls={submenu ? menuId(key) : undefined}
 					tabindex={index === tabStop ? 0 : -1}
-					data-ui-highlighted={submenu && openPath[0] === key ? '' : undefined}
+					data-ui-highlighted={submenu && tree.openPath[0] === key ? '' : undefined}
 					{...submenu ? popupFor(key).anchor : {}}
 					onclick={(event) => {
 						// Safari on macOS doesn't focus a button it clicks, and the menubar's keys need focus:
@@ -466,7 +339,7 @@
 	}
 
 	:where([role='menu']) {
-		min-inline-size: 10rem;
+		min-inline-size: var(--ui-menu-min-inline-size);
 		/* 100% is the space beside the item that the popup's position leaves it. */
 		max-block-size: min(var(--menubar-max-block-size, var(--ui-listbox-max-block-size)), 100%);
 		color: var(--ui-color-fg);

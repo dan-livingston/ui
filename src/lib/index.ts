@@ -29,6 +29,17 @@ export {
 	type ComboboxOption,
 	type ComboboxProps
 } from './combobox/combobox.js';
+export { default as ContextMenu } from './context-menu/ContextMenu.svelte';
+export {
+	type ContextMenuCheckbox,
+	type ContextMenuEntry,
+	type ContextMenuItem,
+	type ContextMenuLabelledItem,
+	type ContextMenuProps,
+	type ContextMenuRadio,
+	type ContextMenuRadioGroup,
+	type ContextMenuSeparator
+} from './context-menu/context-menu.js';
 export { default as DatePicker } from './date-picker/DatePicker.svelte';
 export { type DatePickerProps } from './date-picker/date-picker.js';
 export { default as Dialog } from './dialog/Dialog.svelte';

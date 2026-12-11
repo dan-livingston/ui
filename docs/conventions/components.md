@@ -70,4 +70,4 @@ Consumers render components with SvelteKit on the server, so every component ren
 ## Accessibility
 
 - Implement the matching [WAI-ARIA APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), and link it in a comment at the top of the component.
-- Reserve `svelte-ignore` for a11y false positives, with a comment above it explaining why the warning doesn't apply.
+- Reserve `svelte-ignore` for a11y false positives, with a comment above it explaining why the warning doesn't apply. One deliberate exception: an area that must take focus so the keyboard can open a popup over it, with no role of its own to give it, such as ContextMenu's, may ignore `a11y_no_noninteractive_tabindex`. Its role and name are the consumer's to give, so its page says so, and a `tabindex` prop takes it out of the tab order where its content can take focus itself.
