@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Calendar, type CalendarProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
-import { setClock } from '../fixtures/clock.js';
+import { date, today } from '../fixtures/calendar-dates.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab, tabTo } from '../fixtures/focus.js';
 import {
@@ -46,12 +46,6 @@ async function setupFocused(props: Props & { focused: string }) {
 	return result;
 }
 
-const english = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'UTC' });
-
-/** The cell of the `YYYY-MM-DD` date, found by its full English name. */
-const date = (iso: string) =>
-	page.getByRole('gridcell', { name: english.format(new Date(`${iso}T00:00Z`)), exact: true });
-
 const previousButton = () => page.getByRole('button', { name: 'Previous month' });
 const nextButton = () => page.getByRole('button', { name: 'Next month' });
 
@@ -61,11 +55,6 @@ const selectedDates = () =>
 		.getByRole('gridcell', { selected: true })
 		.all()
 		.map((cell) => cell.element().getAttribute('aria-label'));
-
-/** Sets the clock to noon local time on the `YYYY-MM-DD` date until the current test finishes. */
-function today(date: string) {
-	setClock(new Date(`${date}T12:00`));
-}
 
 describe('Calendar', () => {
 	it('shows the month in a grid named by its label and the month, with each date named in full', async () => {
