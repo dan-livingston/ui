@@ -61,6 +61,8 @@ export {
 } from './menubar/menubar.js';
 export { default as Meter } from './meter/Meter.svelte';
 export { type MeterProps } from './meter/meter.js';
+export { default as Pagination } from './pagination/Pagination.svelte';
+export { type PaginationProps } from './pagination/pagination.js';
 export { default as Select } from './select/Select.svelte';
 export { type SelectOption, type SelectProps } from './select/select.js';
 export { default as Slider } from './slider/Slider.svelte';

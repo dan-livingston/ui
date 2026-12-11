@@ -33,6 +33,7 @@ describe('readApi', () => {
 			'listbox',
 			'menubar',
 			'meter',
+			'pagination',
 			'select',
 			'slider',
 			'switch',

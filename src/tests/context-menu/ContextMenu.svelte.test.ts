@@ -4,7 +4,7 @@ import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { ContextMenu } from '#lib';
 import ContextMenuFixture from '../fixtures/ContextMenuFixture.svelte';
-import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
+import { addToBody, betweenButtons, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { fileActions } from '../fixtures/file-actions.js';
 import { focusByTab } from '../fixtures/focus.js';
@@ -235,8 +235,8 @@ describe('ContextMenu', () => {
 		});
 
 		it('works inside a shadow root', async () => {
-			const shadow = addToBody('<div></div>').attachShadow({ mode: 'open' });
-			const context = await setup({}, shadow.appendChild(document.createElement('div')));
+			const { shadow, target } = shadowTarget();
+			const context = await setup({}, target);
 			const focused = () => shadow.activeElement;
 
 			await rightClick(context);
