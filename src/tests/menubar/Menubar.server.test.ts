@@ -3,6 +3,7 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import MenubarFixture from '../fixtures/MenubarFixture.svelte';
 import {
+	ariaLabels,
 	elementIds,
 	has,
 	isTag,
@@ -60,7 +61,7 @@ describe('Menubar on the server', () => {
 
 		expect(labels(byRole('menuitemcheckbox'))).toEqual(['Word wrap', 'Ruler']);
 		expect(labels(byRole('menuitemradio'))).toEqual(['Small', 'Medium', 'Large']);
-		expect(byRole('group').map((group) => group.attributes['aria-label'])).toEqual(['Zoom']);
+		expect(ariaLabels(byRole('group'))).toEqual(['Zoom']);
 		expect(byRole('separator')).toHaveLength(2);
 	});
 

@@ -3,6 +3,7 @@ import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import CalendarFixture from '../fixtures/CalendarFixture.svelte';
 import {
+	ariaLabels,
 	elementIds,
 	has,
 	hasAttribute,
@@ -125,7 +126,7 @@ describe('Calendar on the server', () => {
 			nextYearLabel: 'Next year'
 		});
 
-		expect(buttons().map((button) => button.attributes['aria-label'])).toEqual([
+		expect(ariaLabels(buttons())).toEqual([
 			'Previous year',
 			'Previous month',
 			'Next month',

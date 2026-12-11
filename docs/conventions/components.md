@@ -9,7 +9,7 @@ Logic that more than one component uses goes in its own plain folder in `src/lib
 ## API
 
 - Type props with a `<Name>Props` interface in the component's `.ts` module (see [Attributes and refs](#attributes-and-refs)). Add a `/** */` comment to a prop only when its name and type don't tell the whole story ("values must be unique").
-- Make a primary value that the user or the component changes `$bindable`, and pair it with an `on<event>` callback that fires only when the value actually changes. A value the component only displays, such as Meter's, is a plain prop: nothing inside it would ever write the binding. A secondary state the component changes alongside the primary value, such as Checkbox's `indeterminate`, which toggling clears and a reset restores, is `$bindable` with no callback of its own: a consumer who needs to follow it binds it. So is view state the user changes on its own, such as the month Calendar shows: it isn't data the user enters, and a native date input has no event for it either.
+- Make a primary value that the user or the component changes `$bindable`, and pair it with an `on<event>` callback that fires only when the value actually changes. A value the component only displays, such as Meter's, is a plain prop: nothing inside it would ever write the binding. A secondary state the component changes alongside the primary value, such as Checkbox's `indeterminate`, which toggling clears and a reset restores, is `$bindable` with no callback of its own: a consumer who needs to follow it binds it. So is view state the user changes on its own, such as the month Calendar shows: it isn't data the user enters, and a native date input has no event for it either. A control's own play state, such as whether Carousel's rotation runs, stays internal: its APG pattern gives that state to the rotation control, which the user starts and stops.
 - Customize rendering with snippet props (`option`, `empty`).
 - Take every piece of user-facing text from props or snippets, so the consumer controls language. A part with no text supplied isn't rendered.
 - Generate element IDs with `$props.id()`.
@@ -53,7 +53,7 @@ Nor are a menu's checkbox and radio items, as in Menubar: like a toggle button's
 
 - Inherit direction from the page; never set `dir`.
 - Map horizontal arrow keys through the primary element's computed `direction`, so the key pointing toward the end moves toward the end.
-- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is.
+- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is, and so does a media icon such as play, which points along time rather than the line, as the carousel's rotation control does.
 
 The layout side is in [styling.md](styling.md#direction).
 

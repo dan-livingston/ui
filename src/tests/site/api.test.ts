@@ -23,6 +23,7 @@ describe('readApi', () => {
 			'breadcrumb',
 			'button',
 			'calendar',
+			'carousel',
 			'checkbox',
 			'combobox',
 			'dialog',

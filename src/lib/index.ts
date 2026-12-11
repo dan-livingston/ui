@@ -14,6 +14,12 @@ export { default as Button } from './button/Button.svelte';
 export { type ButtonProps } from './button/button.js';
 export { default as Calendar } from './calendar/Calendar.svelte';
 export { type CalendarProps, type CalendarWeekday } from './calendar/calendar.js';
+export { default as Carousel } from './carousel/Carousel.svelte';
+export {
+	type CarouselProps,
+	type CarouselRotation,
+	type CarouselSlide
+} from './carousel/carousel.js';
 export { default as Checkbox } from './checkbox/Checkbox.svelte';
 export { type CheckboxProps } from './checkbox/checkbox.js';
 export { default as Combobox } from './combobox/Combobox.svelte';

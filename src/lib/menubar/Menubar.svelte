@@ -15,6 +15,7 @@
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
 	import {
 		arrowSteps,
+		enabledItems,
 		navigatedIndex,
 		nextEnabledIndex,
 		orientedIndex
@@ -79,7 +80,6 @@
 
 	// Every item counts for the arrow keys and typeahead, disabled ones included, so a keyboard user
 	// can find each one.
-	const anyItems = (count: number) => Array.from({ length: count }, () => ({}));
 	const labelsOf = (list: readonly { label: string }[]) => list.map(({ label }) => ({ label }));
 	const opens = (item: MenubarItem) => hasSubmenu(item) && !item.disabled;
 
@@ -188,7 +188,7 @@
 		const to = focusForKey(event, topSelector, (from, key) =>
 			isPrintableKey(event)
 				? typeaheadIndex(labelsOf(items), key, from)
-				: orientedIndex(anyItems(items.length), from, key, 'horizontal', direction)
+				: orientedIndex(enabledItems(items.length), from, key, 'horizontal', direction)
 		);
 		if (to !== undefined) moveTo(to, wasOpen);
 	}
@@ -211,7 +211,7 @@
 		/** Moves along the menubar from the item this menu sits under, as the key points. */
 		const moveAlong = () => {
 			const from = menubarIndex(entry.key);
-			moveTo(navigatedIndex(anyItems(items.length), from, event.key, along) ?? from, true);
+			moveTo(navigatedIndex(enabledItems(items.length), from, event.key, along) ?? from, true);
 		};
 
 		switch (event.key) {
@@ -247,7 +247,7 @@
 		focusForKey(event, itemSelector, (from, key) =>
 			isPrintableKey(event)
 				? typeaheadIndex(labelsOf(entries.map((each) => each.item)), key, from)
-				: orientedIndex(anyItems(entries.length), from, key, 'vertical', direction)
+				: orientedIndex(enabledItems(entries.length), from, key, 'vertical', direction)
 		);
 	}
 

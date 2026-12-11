@@ -10,7 +10,7 @@ import { formOnPage } from '../fixtures/form.js';
 import { labelPanel, strongLabel } from '../fixtures/labelled-snippets.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { planets } from '../fixtures/planets.js';
-import { scrolledPage } from '../fixtures/scroll.js';
+import { scrolledPage, unscrolledPage } from '../fixtures/scroll.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -151,13 +151,13 @@ describe('Tabs', () => {
 
 		it('keeps the page from scrolling on the keys it handles', async () => {
 			const context = await setup();
-			addToBody('<div style="block-size: 300vh"></div>');
+			const expectUnscrolled = unscrolledPage();
 			await focusTablist(context);
 
 			await userEvent.keyboard('{End}');
 
 			await expect.element(context.tab('Mars')).toHaveFocus();
-			expect(document.scrollingElement!.scrollTop).toBe(0);
+			await expectUnscrolled();
 		});
 
 		it.each(['ArrowDown', 'ArrowUp'])('ignores %s in a horizontal tablist', async (key) => {

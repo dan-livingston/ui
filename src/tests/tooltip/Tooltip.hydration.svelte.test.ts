@@ -2,7 +2,7 @@ import type { ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import TooltipFixture from '../fixtures/TooltipFixture.svelte';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { hoverOutside } from '../fixtures/hover.js';
 import { expectAdopted, hydrateFromServer, warmUpServerRender } from '../fixtures/hydration.js';
 
 type FixtureProps = ComponentProps<typeof TooltipFixture>;
@@ -43,8 +43,7 @@ describe('Tooltip hydration', () => {
 	);
 
 	it('shows on hover after hydrating', async () => {
-		// The pointer may rest where the button renders, and a hover that doesn't move fires no pointerenter.
-		await userEvent.hover(page.elementLocator(addToBody('<p>Elsewhere</p>')));
+		await hoverOutside();
 		await hydrateFixture({ delay: 0 });
 
 		await userEvent.hover(page.getByRole('button', { name: 'Copy' }));

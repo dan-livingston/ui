@@ -13,7 +13,7 @@ import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { strongLabel } from '../fixtures/labelled-snippets.js';
 import { rect } from '../fixtures/rect.js';
-import { scrolledPage } from '../fixtures/scroll.js';
+import { scrolledPage, unscrolledPage } from '../fixtures/scroll.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -253,7 +253,7 @@ describe('Menubar', () => {
 
 		it('keeps the page from scrolling on the keys it handles', async () => {
 			const context = await setup();
-			addToBody('<div style="block-size: 300vh"></div>');
+			const expectUnscrolled = unscrolledPage();
 			await focusByTab(context.item('File'));
 
 			await userEvent.keyboard('{End}{Home}{ArrowDown}{Escape}{ArrowUp}');
@@ -261,7 +261,7 @@ describe('Menubar', () => {
 			await userEvent.keyboard('{Escape}[Space]{ArrowDown}');
 
 			await expect.element(context.item('Open')).toHaveFocus();
-			expect(document.scrollingElement!.scrollTop).toBe(0);
+			await expectUnscrolled();
 		});
 
 		it('leaves Down Arrow on an item with no menu to the browser, which scrolls', async () => {

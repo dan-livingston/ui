@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { focusForKey } from '#lib/list-navigation/focus-for-key.js';
+import { focusForKey, focusForOrientedKey } from '#lib/list-navigation/focus-for-key.js';
+import type { Orientation } from '#lib/list-navigation/list-navigation.js';
 import type { ElementEvent } from '#lib/events/composed.js';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
+import { scrolledPage } from '../fixtures/scroll.js';
 
 /**
  * A group of three buttons, plus one nested a level deeper, whose keydown moves focus with
@@ -117,5 +119,61 @@ describe('focusForKey', () => {
 
 		await expect.element(button('Two')).toHaveFocus();
 		expect(returned).toEqual([0]);
+	});
+});
+
+describe('focusForOrientedKey', () => {
+	/** Four buttons, the second disabled, in an element with direction `dir`, whose keydown moves focus along `orientation`. */
+	function row(orientation: Orientation, dir: 'ltr' | 'rtl' = 'ltr') {
+		const root = addToBody(`
+			<div dir="${dir}">
+				<button type="button">One</button>
+				<button type="button">Two</button>
+				<button type="button">Three</button>
+				<button type="button">Four</button>
+			</div>
+		`) as HTMLElement;
+		const returned: (number | undefined)[] = [];
+		root.addEventListener('keydown', (event) => {
+			returned.push(
+				focusForOrientedKey(
+					event as ElementEvent<KeyboardEvent, HTMLElement>,
+					':scope > button',
+					[{}, { disabled: true }, {}, {}],
+					orientation
+				)
+			);
+		});
+		return { button: (name: string) => page.getByRole('button', { name }), returned };
+	}
+
+	it.each([
+		['horizontal', 'ltr', 'ArrowRight'],
+		['horizontal', 'rtl', 'ArrowLeft'],
+		['vertical', 'rtl', 'ArrowDown']
+	] as const)(
+		'in a %s %s list, %s moves forward, skipping disabled items',
+		async (orientation, dir, key) => {
+			const { button, returned } = row(orientation, dir);
+			await userEvent.click(button('One'));
+
+			await userEvent.keyboard(`{${key}}`);
+
+			await expect.element(button('Three')).toHaveFocus();
+			expect(returned).toEqual([2]);
+		}
+	);
+
+	it('leaves the arrows across the list to the browser, which scrolls', async () => {
+		const { button, returned } = row('vertical');
+		const position = scrolledPage();
+		await userEvent.click(button('One'));
+		const before = position();
+
+		await userEvent.keyboard('{ArrowRight}');
+
+		await expect.element(button('One')).toHaveFocus();
+		expect(returned).toEqual([undefined]);
+		await expect.poll(position).not.toEqual(before);
 	});
 });
