@@ -247,6 +247,8 @@ describe('Listbox', () => {
 			expect(allowed()).toBe(false);
 		});
 
+		// Alt+Down scrolls the page in Chromium only, and Control+Down in Firefox only, so the test
+		// checks the default rather than the scroll.
 		it.each([
 			['Alt+ArrowDown', '{Alt>}{ArrowDown}{/Alt}'],
 			['Control+ArrowDown', '{Control>}{ArrowDown}{/Control}'],

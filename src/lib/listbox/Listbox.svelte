@@ -6,6 +6,10 @@
 	With one option selectable, selection follows focus, as in a native list select. With several,
 	it follows the pattern's recommended model, which needs no key held while moving: Space toggles
 	the focused option, and Shift with the arrows, Space, Home and End selects as it moves.
+
+	Disabled options are skipped, as in a native select and Select, rather than focused as the APG's
+	general guidance prefers. Selection is shown with aria-selected in both modes, as in Select,
+	not aria-checked, which the pattern suggests for multiple selection with a check mark.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';

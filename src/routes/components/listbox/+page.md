@@ -89,7 +89,7 @@ With `multiple`, it follows the pattern's recommended model, which needs no key 
 | Control + A                          | Selects every option, or, when all are selected, unselects them.                       |
 | Letters and numbers                  | Move focus to the next option whose label starts with them.                            |
 
-Command works in place of Control. Typed characters build a search until you pause; typing one character again cycles through the options it starts.
+Command works in place of Control. Disabled options are skipped, as in a native select. Selected options are marked `aria-selected`, in both modes. Typed characters build a search until you pause; typing one character again cycles through the options it starts.
 
 ## Forms
 

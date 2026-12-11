@@ -506,7 +506,11 @@
 		stroke-width: 1.5;
 	}
 
+	/* Drawn like Listbox's and Checkbox's check. */
 	:where(.indicator) {
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 		visibility: hidden;
 	}
 
