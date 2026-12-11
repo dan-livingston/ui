@@ -81,7 +81,7 @@ In right-to-left text the menu opens toward the left of the pointer, submenus op
 
 ## Accessibility
 
-ContextMenu's menu follows the [WAI-ARIA menu and menubar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/). Name it with `label`, such as after the thing it acts on; each submenu takes its name from the item that opens it. Nothing in ARIA tells assistive technology that an element has a context menu, so mention it where users need to know, such as in the area's description. The menu opens with focus on its first item, flipping to fit in the viewport, and closes when focus leaves it.
+ContextMenu's menu follows the [WAI-ARIA menu and menubar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/). Name it with `label`, such as after the thing it acts on; each submenu takes its name from the item that opens it. The area takes focus, so keyboard users can open the menu, but has no role of its own: give it one and a name that say what it holds, such as `role="region"` with `aria-label`, or pass `tabindex={-1}` when its content takes focus itself. Nothing in ARIA tells assistive technology that an element has a context menu, so mention it where users need to know, such as in the area's description. The menu opens with focus on its first item, flipping to fit in the viewport, and closes when focus leaves it.
 
 | Key                  | Action                                                                          |
 | -------------------- | ------------------------------------------------------------------------------- |
