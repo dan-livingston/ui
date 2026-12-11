@@ -13,7 +13,14 @@
 	import '../styles/tokens.css';
 	import Calendar from '../calendar/Calendar.svelte';
 	import Button from '../button/Button.svelte';
-	import { clampDate, inRange, monthOf, tabStopDate, today } from '../calendar/calendar.js';
+	import {
+		calendarFormat,
+		clampDate,
+		inRange,
+		monthOf,
+		tabStopDate,
+		today
+	} from '../calendar/calendar.js';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
@@ -24,6 +31,7 @@
 	let {
 		label,
 		buttonLabel,
+		changeButtonLabel,
 		previousMonthLabel,
 		nextMonthLabel,
 		previousYearLabel,
@@ -60,6 +68,12 @@
 	let inputId = $derived(idProp ?? `${id}-input`);
 	let describedBy = $derived(fieldDescribedBy(id, { description, error }, consumerDescribedBy));
 	let dates = $derived(dateText(locale));
+	let shownDate = $derived(parseFullDate(value) ? value : undefined);
+	let triggerLabel = $derived(
+		shownDate && changeButtonLabel
+			? changeButtonLabel(calendarFormat(locale).date(shownDate))
+			: buttonLabel
+	);
 	let text = $derived(dates.format(value));
 
 	let open = $state(false);
@@ -84,6 +98,8 @@
 
 	/** Takes the typed text as the value if it names a date that can be selected, else reverts it. */
 	function apply() {
+		// Untouched text leaves the value alone, even one that names no date and so shows none.
+		if (text === dates.format(value)) return;
 		if (text.trim() === '') commit(undefined);
 		else {
 			const date = dates.parse(text);
@@ -107,7 +123,7 @@
 	async function show(event: ElementEvent<MouseEvent, HTMLButtonElement>) {
 		// Closing returns focus to what had it on opening, and a click focuses no button in Safari.
 		event.currentTarget.focus();
-		const shown = parseFullDate(value) ? value : undefined;
+		const shown = shownDate;
 		// Today may lie outside min and max, where the calendar would open on no date to choose.
 		const nearestToday = clampDate(today(), min, max);
 		month = monthOf(shown ?? nearestToday);
@@ -177,7 +193,7 @@
 		<button
 			type="button"
 			class="trigger"
-			aria-label={buttonLabel}
+			aria-label={triggerLabel}
 			aria-haspopup="dialog"
 			{disabled}
 			onclick={show}

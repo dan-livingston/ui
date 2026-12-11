@@ -84,6 +84,12 @@ interface DatePickerOwnProps {
 	label: string;
 	/** The accessible name of the button beside the input that opens the calendar. */
 	buttonLabel: string;
+	/**
+	 * Builds the button's accessible name while a date is selected, from the date in full, such as
+	 * "Thursday, March 12, 2026", into "Change date, Thursday, March 12, 2026". Without it, the
+	 * button keeps `buttonLabel`.
+	 */
+	changeButtonLabel?: (date: string) => string;
 	/** The accessible name of the calendar's button that shows the previous month. */
 	previousMonthLabel: string;
 	/** The accessible name of the calendar's button that shows the next month. */
@@ -96,9 +102,15 @@ interface DatePickerOwnProps {
 	closeLabel?: string;
 	/** The selected date, as `YYYY-MM-DD`, the form a native date input's value takes. */
 	value?: string;
-	/** The earliest date that can be selected, as `YYYY-MM-DD`. */
+	/**
+	 * The earliest date the user can select or type, as `YYYY-MM-DD`. It doesn't check a `value`
+	 * you pass, which submits as it is.
+	 */
 	min?: string;
-	/** The latest date that can be selected, as `YYYY-MM-DD`. */
+	/**
+	 * The latest date the user can select or type, as `YYYY-MM-DD`. It doesn't check a `value` you
+	 * pass, which submits as it is.
+	 */
 	max?: string;
 	/**
 	 * The BCP 47 language tag whose numeric form the input shows and reads dates in, and which

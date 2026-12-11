@@ -17,6 +17,7 @@ const hydrateFixture = (overrides: Partial<FixtureProps> = {}) =>
 const states: Record<string, Partial<FixtureProps>> = {
 	'without a value': {},
 	'with a value': { value: '2026-03-12' },
+	'with the button named after the value': { value: '2026-03-12', withChangeLabel: true },
 	'in another locale': { value: '2026-03-12', locale: 'de' },
 	'in a locale with digits of its own': { value: '2026-03-12', locale: 'ar-EG' },
 	'with a description and error': { description: 'Pick one', error: 'Required' },

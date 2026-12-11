@@ -39,7 +39,7 @@ A Baseline feature that one engine gets wrong is still used, not worked around. 
 
 ## Popups
 
-Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and its open state; a popup that lists items, such as a listbox or a menu, takes its panel and highlighted item from [`surface.css`](../../src/lib/popup/surface.css), with `data-ui-popup-surface` and `data-ui-highlighted`.
+Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. A modal popup, which `showModal()` already opens in the top layer, such as DatePicker's calendar dialog, spreads `placement(...)` in place of `target(...)`: the same position, without the popover. The component keeps its own look and its open state; a popup that lists items, such as a listbox or a menu, takes its panel and highlighted item from [`surface.css`](../../src/lib/popup/surface.css), with `data-ui-popup-surface` and `data-ui-highlighted`.
 
 ## Reuse
 

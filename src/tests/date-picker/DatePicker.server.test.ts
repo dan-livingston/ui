@@ -51,6 +51,14 @@ describe('DatePicker on the server', () => {
 		expect(input().attributes.value).toBe('١٢‏/٠٣‏/٢٠٢٦');
 	});
 
+	it('names the button after the selected date given changeButtonLabel', () => {
+		const { one } = renderOnServer({ value: '2026-03-12', withChangeLabel: true });
+
+		expect(one(has('aria-haspopup', 'dialog')).attributes['aria-label']).toBe(
+			'Change date, Thursday, March 12, 2026'
+		);
+	});
+
 	it('submits an empty string without a value', () => {
 		const { input, hidden } = renderOnServer();
 

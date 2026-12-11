@@ -115,6 +115,48 @@ describe('DatePicker', () => {
 		await expect.element(page.getByRole('dialog', { includeHidden: true })).not.toBeVisible();
 	});
 
+	describe('button name', () => {
+		const changeButtonLabel = (date: string) => `Change date, ${date}`;
+
+		it('names the button after the selected date with changeButtonLabel', async () => {
+			await setup({ value: '2026-03-12', changeButtonLabel });
+
+			await expect
+				.element(page.getByRole('button', { name: 'Change date, Thursday, March 12, 2026' }))
+				.toHaveAttribute('aria-haspopup', 'dialog');
+			await expect.element(button()).not.toBeInTheDocument();
+		});
+
+		it('renames the button after a date chosen from the calendar', async () => {
+			await setup({ value: '2026-03-12', changeButtonLabel });
+			await userEvent.click(page.getByRole('button', { name: /^Change date/ }));
+
+			await userEvent.click(date('2026-03-20'));
+
+			await expect
+				.element(page.getByRole('button', { name: 'Change date, Friday, March 20, 2026' }))
+				.toHaveFocus();
+		});
+
+		it('writes the date in the button name in its locale', async () => {
+			await setup({ value: '2026-03-12', locale: 'fr', changeButtonLabel });
+
+			await expect
+				.element(page.getByRole('button', { name: 'Change date, jeudi 12 mars 2026' }))
+				.toBeVisible();
+		});
+
+		it.each([
+			['without a date', { changeButtonLabel }],
+			['without changeButtonLabel', { value: '2026-03-12' }],
+			['for a value that names no date', { value: '2026-02-30', changeButtonLabel }]
+		])('keeps buttonLabel %s', async (_, props) => {
+			const { button } = await setup(props);
+
+			await expect.element(button).toBeVisible();
+		});
+	});
+
 	describe('typing', () => {
 		it('takes a typed date once the input loses focus, writing it in full', async () => {
 			const { input, onchange } = await setup();
@@ -152,6 +194,15 @@ describe('DatePicker', () => {
 			await userEvent.tab();
 
 			await expect.element(input).toHaveValue('03/12/2026');
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
+		it('leaves a value that names no date alone when the input loses focus untouched', async () => {
+			const { input, onchange } = await setup({ value: '2026-02-30' });
+
+			await input.click();
+			await userEvent.tab();
+
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
@@ -818,6 +869,15 @@ describe('DatePicker in a form', () => {
 		await userEvent.click(date('2026-03-20'));
 
 		await expect.poll(entries).toEqual([['due', '2026-03-20']]);
+	});
+
+	it('keeps submitting a value that names no date after focus passes through', async () => {
+		const { input, entries } = await setupInForm({ value: '2026-02-30' });
+
+		await input.click();
+		await userEvent.tab();
+
+		expect(entries()).toEqual([['due', '2026-02-30']]);
 	});
 
 	it('submits an empty string without a value', async () => {

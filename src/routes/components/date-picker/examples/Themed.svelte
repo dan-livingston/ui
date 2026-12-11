@@ -8,6 +8,7 @@
 		buttonLabel="Choose date"
 		previousMonthLabel="Previous month"
 		nextMonthLabel="Next month"
+		description="Month, day and year, as MM/DD/YYYY."
 		value="2026-03-12"
 	/>
 </div>

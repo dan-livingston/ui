@@ -32,23 +32,23 @@ import { DatePicker } from '{name}'; // [!eval ="{name}"]
 
 ## Usage
 
-`value` is the selected date as `YYYY-MM-DD`, the form a native date input's value takes, so it carries no time or time zone. `buttonLabel` names the button beside the field, which shows only an icon, and `previousMonthLabel` and `nextMonthLabel` name the calendar's month buttons.
+`value` is the selected date as `YYYY-MM-DD`, the form a native date input's value takes, so it carries no time or time zone. `buttonLabel` names the button beside the field, which shows only an icon. Give `changeButtonLabel` to name it after the selected date while there is one, as the [WAI-ARIA example](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) does: it receives the date in full and returns the name, such as "Change date, Thursday, March 12, 2026". `previousMonthLabel` and `nextMonthLabel` name the calendar's month buttons.
 
 ### Typing a date
 
-The field shows the date in the numeric form of `locale`, such as `03/12/2026` in `en-US`, and reads a date typed the same way once it loses focus or on Enter: the day, month and 4-digit year in the locale's order, with any separators and no leading zeros needed. `YYYY-MM-DD` is read in every locale. Text that names no date, or one outside `min` and `max`, reverts to the date before, and an emptied field clears the value. Say which form you expect, in `placeholder` or `description`. Bind `value` to follow it:
+The field shows the date in the numeric form of `locale`, such as `03/12/2026` in `en-US`, and reads a date typed the same way once it loses focus or on Enter: the day, month and 4-digit year in the locale's order, with any separators and no leading zeros needed. `YYYY-MM-DD` is read in every locale. Text that names no date, or one outside `min` and `max`, reverts to the date before, and an emptied field clears the value. Say which form you expect in `description`, as every example here does: a screen reader reads it with the field, which a `placeholder` isn't. Leaving the field without editing it never changes the value. Bind `value` to follow it:
 
 <Example example={value} label="Value example" />
 
 ### Calendar buttons
 
-The calendar opens on the selected date, or else today. `previousYearLabel` and `nextYearLabel` add buttons that move a year at a time, for dates far off, such as a birthday. `closeLabel` adds a button that closes the calendar without a change, for users without an Escape key, as on a touch screen. Without them there are no such buttons.
+The calendar opens on the selected date, or else today. `previousYearLabel` and `nextYearLabel` add buttons that move a year at a time, for dates far off, such as a birthday. `closeLabel` adds a button that closes the calendar without a change, for users without an Escape key, as on a touch screen. Without them there are no such buttons. The example also names the button after the date with `changeButtonLabel`.
 
 <Example example={buttons} label="Calendar buttons example" />
 
 ### Min and max
 
-`min` and `max` bound the dates that can be selected, in the calendar and typed.
+`min` and `max` bound the dates the user can select or type. They don't check a `value` you pass, which submits as it is: unlike a native date input, the form doesn't block one outside them, so check it yourself if your own code might set one.
 
 <Example example={minMax} label="Min and max example" />
 
@@ -76,7 +76,7 @@ The button sits at the field's left end, and the calendar opens aligned to its r
 
 ## Accessibility
 
-DatePicker follows the WAI-ARIA [date picker dialog example](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) of the [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). The field is a plain text input named by the label. The button beside it is marked `aria-haspopup="dialog"` and opens a modal dialog, named by the label too, which holds a [Calendar](../calendar/+page.md) and makes the rest of the page inert until it closes. The dialog opens below the field, or above it where there's no room below.
+DatePicker follows the WAI-ARIA [date picker dialog example](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) of the [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). The field is a plain text input named by the label. The button beside it is marked `aria-haspopup="dialog"`, named after the selected date with `changeButtonLabel`, and opens a modal dialog, named by the label too, which holds a [Calendar](../calendar/+page.md) and makes the rest of the page inert until it closes. The dialog opens below the field, or above it where there's no room below.
 
 On opening, focus moves to the selected date, or else today, or else the first date that can be selected. In the calendar, the keys work as in [Calendar](../calendar/+page.md#accessibility), and choosing a date closes the dialog:
 

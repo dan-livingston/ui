@@ -10,6 +10,6 @@
 	closeLabel="Annuler"
 	locale="fr"
 	firstDayOfWeek={1}
-	placeholder="JJ/MM/AAAA"
+	description="Jour, mois et année, au format JJ/MM/AAAA."
 	value="2026-03-12"
 />

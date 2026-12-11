@@ -9,7 +9,7 @@
 	buttonLabel="Choose date"
 	previousMonthLabel="Previous month"
 	nextMonthLabel="Next month"
-	placeholder="MM/DD/YYYY"
+	description="Month, day and year, as MM/DD/YYYY."
 	bind:value
 />
 <p>Value: {value ?? 'none'}</p>

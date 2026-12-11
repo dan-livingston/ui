@@ -9,5 +9,5 @@
 	nextMonthLabel="Next month"
 	min="2026-03-09"
 	max="2026-04-17"
-	description="Between March 9 and April 17."
+	description="As MM/DD/YYYY, between March 9 and April 17."
 />
