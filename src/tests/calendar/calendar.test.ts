@@ -244,8 +244,17 @@ describe('dateForKey', () => {
 		expect(dateForKey(date, key('End'), 0, 'ltr')).toBe('2026-03-07');
 		expect(dateForKey(date, key('Home'), 1, 'ltr')).toBe('2026-03-02');
 		expect(dateForKey(date, key('End'), 1, 'ltr')).toBe('2026-03-08');
-		expect(dateForKey(date, key('Home'), 4, 'ltr')).toBe('2026-02-26');
+		expect(dateForKey(date, key('Home'), 4, 'ltr')).toBe('2026-03-01');
 		expect(dateForKey(date, key('End'), 4, 'ltr')).toBe('2026-03-04');
+	});
+
+	it('stops Home and End at the ends of the month', () => {
+		// The week of March 31st, a Tuesday, runs from Sunday the 29th into April.
+		expect(dateForKey('2026-03-31', key('End'), 0, 'ltr')).toBe('2026-03-31');
+		expect(dateForKey('2026-03-31', key('Home'), 0, 'ltr')).toBe('2026-03-29');
+		// March 1st is a Sunday, so with weeks from Monday its week starts in February.
+		expect(dateForKey('2026-03-01', key('Home'), 1, 'ltr')).toBe('2026-03-01');
+		expect(dateForKey('2026-03-02', key('End'), 0, 'ltr')).toBe('2026-03-07');
 	});
 
 	it('moves a month with Page Up and Down, and a year with Shift', () => {

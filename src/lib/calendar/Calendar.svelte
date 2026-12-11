@@ -8,9 +8,9 @@
 	month changed from the buttons is announced. Each date is named in full, such as "Sunday, March
 	1, 2026", so it makes sense without its column header.
 
-	ARIA allows neither aria-invalid nor aria-required on a grid. Its dates, which take focus, are
-	marked aria-invalid instead. A required calendar says so only through its label, where every
-	component here leaves the marker to the consumer.
+	ARIA allows neither aria-invalid nor aria-required on a grid, so its dates, which take focus,
+	carry both instead. Only the selected date is marked aria-selected, as in the APG example, so
+	screen readers don't announce every other date as not selected.
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
@@ -39,6 +39,8 @@
 		label,
 		previousMonthLabel,
 		nextMonthLabel,
+		previousYearLabel,
+		nextYearLabel,
 		value = $bindable(),
 		month = $bindable(),
 		min,
@@ -91,6 +93,8 @@
 	let weeks = $derived(monthWeeks(shownMonth, firstDayOfWeek));
 	let previousMonth = $derived(addMonthsToMonth(shownMonth, -1));
 	let nextMonth = $derived(addMonthsToMonth(shownMonth, 1));
+	let previousYear = $derived(addMonthsToMonth(shownMonth, -12));
+	let nextYear = $derived(addMonthsToMonth(shownMonth, 12));
 
 	/** Today's date, read once mounted, so the server's clock never decides what's marked. */
 	let today: string | undefined = $state();
@@ -150,7 +154,7 @@
 	}
 
 	/**
-	 * Shows `next` from a month button, moving focus on to the grid if the button can't go further,
+	 * Shows `next` from a month or year button, moving focus on to the grid if the button can't go further,
 	 * which disables it and would drop focus to the page.
 	 */
 	async function showMonth(next: string, event: MouseEvent & { currentTarget: HTMLButtonElement }) {
@@ -186,6 +190,19 @@
 
 	<div class="control">
 		<div class="header">
+			{#if previousYearLabel}
+				<button
+					type="button"
+					class="nav"
+					aria-label={previousYearLabel}
+					disabled={disabled || !monthInRange(previousYear, min, max)}
+					onclick={(event) => showMonth(previousYear, event)}
+				>
+					<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+						<path d="M8 3.5 3.5 8 8 12.5M12.5 3.5 8 8l4.5 4.5" />
+					</svg>
+				</button>
+			{/if}
 			<button
 				type="button"
 				class="nav"
@@ -209,6 +226,19 @@
 					<path d="M6 3.5 10.5 8 6 12.5" />
 				</svg>
 			</button>
+			{#if nextYearLabel}
+				<button
+					type="button"
+					class="nav"
+					aria-label={nextYearLabel}
+					disabled={disabled || !monthInRange(nextYear, min, max)}
+					onclick={(event) => showMonth(nextYear, event)}
+				>
+					<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
+						<path d="M3.5 3.5 8 8l-4.5 4.5M8 3.5l4.5 4.5L8 12.5" />
+					</svg>
+				</button>
+			{/if}
 		</div>
 
 		<table
@@ -239,10 +269,11 @@
 									role="gridcell"
 									tabindex={disabled ? undefined : date === tabStop ? 0 : -1}
 									aria-label={format.date(date)}
-									aria-selected={date === value}
+									aria-selected={date === value ? 'true' : undefined}
 									aria-disabled={enabled ? undefined : 'true'}
 									aria-current={date === today ? 'date' : undefined}
 									aria-invalid={shownError ? 'true' : undefined}
+									aria-required={required ? 'true' : undefined}
 									data-date={date}
 									onclick={() => select(date)}
 								>
@@ -314,13 +345,13 @@
 	}
 
 	:where(.header) {
-		display: grid;
-		grid-template-columns: auto 1fr auto;
+		display: flex;
 		align-items: center;
-		gap: var(--ui-space-2);
+		gap: var(--ui-space-1);
 	}
 
 	:where(.month) {
+		flex: 1;
 		font-weight: var(--ui-font-weight-heading);
 		text-align: center;
 	}

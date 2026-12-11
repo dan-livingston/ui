@@ -162,10 +162,14 @@ export function today(): string {
 	return isoDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
 }
 
+const minDate = (a: string, b: string) => (a < b ? a : b);
+const maxDate = (a: string, b: string) => (a > b ? a : b);
+
 /**
  * The date a key moves focus to from `date`, following the WAI-ARIA date picker grid, or undefined
  * for a key that doesn't move it. `direction`, a computed `direction`, swaps Left and Right in
- * right-to-left text, where the week runs from right to left.
+ * right-to-left text, where the week runs from right to left. Home and End stop at the ends of
+ * the month, since the grid leaves the days of the months either side blank.
  */
 export function dateForKey(
 	date: string,
@@ -182,9 +186,9 @@ export function dateForKey(
 		case 'ArrowUp':
 			return addDays(date, -7);
 		case 'Home':
-			return addDays(date, -sinceWeekStart);
+			return maxDate(addDays(date, -sinceWeekStart), monthBounds(monthOf(date))[0]);
 		case 'End':
-			return addDays(date, 6 - sinceWeekStart);
+			return minDate(addDays(date, 6 - sinceWeekStart), monthBounds(monthOf(date))[1]);
 		case 'PageDown':
 			return addMonths(date, shiftKey ? 12 : 1);
 		case 'PageUp':
@@ -232,6 +236,16 @@ interface CalendarOwnProps {
 	previousMonthLabel: string;
 	/** The accessible name of the button that shows the next month. */
 	nextMonthLabel: string;
+	/**
+	 * The accessible name of a button that shows the same month a year earlier. Without it, there's
+	 * no such button, and Shift+Page Up is the only way back a year.
+	 */
+	previousYearLabel?: string;
+	/**
+	 * The accessible name of a button that shows the same month a year later. Without it, there's no
+	 * such button, and Shift+Page Down is the only way on a year.
+	 */
+	nextYearLabel?: string;
 	/** The selected date, as `YYYY-MM-DD`, the form a native date input's value takes. */
 	value?: string;
 	/**

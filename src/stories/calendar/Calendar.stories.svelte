@@ -44,6 +44,26 @@
 
 <Story name="Focused" args={{ value: '2026-03-12' }} play={focusDate} />
 
+<Story
+	name="Year buttons"
+	args={{ previousYearLabel: 'Previous year', nextYearLabel: 'Next year', value: '2026-03-12' }}
+/>
+
+<Story
+	name="Six weeks, long month name"
+	args={{
+		label: 'Date de livraison',
+		previousMonthLabel: 'Mois précédent',
+		nextMonthLabel: 'Mois suivant',
+		previousYearLabel: 'Année précédente',
+		nextYearLabel: 'Année suivante',
+		locale: 'fr',
+		firstDayOfWeek: 1,
+		month: '2026-11',
+		value: '2026-11-30'
+	}}
+/>
+
 <Story name="Min and max" args={{ min: '2026-03-09', max: '2026-03-27', value: '2026-03-12' }} />
 
 <Story name="Disabled" args={{ value: '2026-03-12', disabled: true }} />

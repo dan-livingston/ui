@@ -107,7 +107,8 @@ describe('Calendar', () => {
 		await setup({ value: '2026-03-15' });
 
 		expect(selectedDates()).toEqual(['Sunday, March 15, 2026']);
-		await expect.element(date('2026-03-14')).toHaveAttribute('aria-selected', 'false');
+		// As in the APG example, so screen readers don't announce every other date as not selected.
+		await expect.element(date('2026-03-14')).not.toHaveAttribute('aria-selected');
 	});
 
 	it('shows the month of its value without a month', async () => {
@@ -346,6 +347,18 @@ describe('Calendar', () => {
 			await expect.element(date('2026-03-15')).toHaveFocus();
 		});
 
+		it('stops Home and End at the ends of the month, whose neighbours it leaves blank', async () => {
+			// With weeks from Monday, Sunday March 1st ends a week that starts in February, and
+			// Monday March 30th starts one that ends in April.
+			const { grid } = await setupFocused({ focused: '2026-03-01', firstDayOfWeek: 1 });
+
+			await userEvent.keyboard('{Home}');
+			await expect.element(date('2026-03-01')).toHaveFocus();
+			await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowRight}{End}');
+			await expect.element(date('2026-03-31')).toHaveFocus();
+			await expect.element(grid).toHaveAccessibleName('Due date March 2026');
+		});
+
 		it('moves a month with Page Down and Page Up, and a year with Shift', async () => {
 			const { grid } = await setupFocused({ value: '2026-03-31', focused: '2026-03-31' });
 
@@ -411,6 +424,63 @@ describe('Calendar', () => {
 			await userEvent.keyboard('a');
 
 			expect(allowed()).toBe(true);
+		});
+	});
+
+	describe('years', () => {
+		const years = { previousYearLabel: 'Previous year', nextYearLabel: 'Next year' };
+		const previousYear = () => page.getByRole('button', { name: 'Previous year' });
+		const nextYear = () => page.getByRole('button', { name: 'Next year' });
+
+		it('renders no year buttons without their labels', async () => {
+			await setup();
+
+			expect(page.getByRole('button').elements()).toEqual([
+				previousButton().element(),
+				nextButton().element()
+			]);
+		});
+
+		it('shows the same month a year away from its year buttons, either side of the month ones', async () => {
+			const { grid } = await setup(years);
+			expect(page.getByRole('button').elements()).toEqual([
+				previousYear().element(),
+				previousButton().element(),
+				nextButton().element(),
+				nextYear().element()
+			]);
+
+			await nextYear().click();
+			await expect.element(grid).toHaveAccessibleName('Due date March 2027');
+			await expect.element(nextYear()).toHaveFocus();
+			await previousYear().click();
+			await previousYear().click();
+			await expect.element(grid).toHaveAccessibleName('Due date March 2025');
+			await expect.element(previousYear()).toHaveAttribute('type', 'button');
+			await expect.element(nextYear()).toHaveAttribute('type', 'button');
+		});
+
+		it('disables a year button whose month lies wholly outside min and max', async () => {
+			await setup({ ...years, min: '2025-03-31', max: '2027-02-28' });
+
+			await expect.element(previousYear()).toBeEnabled();
+			await expect.element(nextYear()).toBeDisabled();
+		});
+
+		it('moves focus on to the grid when a year button reaches the last year it can show', async () => {
+			await setup({ ...years, min: '2025-03-10' });
+
+			await previousYear().click();
+
+			await expect.element(previousYear()).toBeDisabled();
+			await expect.element(date('2025-03-10')).toHaveFocus();
+		});
+
+		it('disables its year buttons when disabled', async () => {
+			await setup({ ...years, disabled: true });
+
+			await expect.element(previousYear()).toBeDisabled();
+			await expect.element(nextYear()).toBeDisabled();
 		});
 	});
 
@@ -903,6 +973,26 @@ describe('Calendar in a form', () => {
 		const { entries } = await setupInForm({ value: '2026-03-12', disabled: true });
 
 		expect(entries()).toEqual([]);
+	});
+
+	it('marks every date required when required, as the grid can carry no aria-required', async () => {
+		await setupInForm({ required: true });
+
+		const dates = page
+			.getByRole('gridcell')
+			.elements()
+			.filter((cell) => cell.ariaLabel);
+		expect(dates).toHaveLength(31);
+		for (const cell of dates) expect(cell).toHaveAttribute('aria-required', 'true');
+		await expect.element(page.getByRole('grid')).not.toHaveAttribute('aria-required');
+	});
+
+	it('marks no date required by default', async () => {
+		await setupInForm();
+
+		for (const cell of page.getByRole('gridcell').elements()) {
+			expect(cell).not.toHaveAttribute('aria-required');
+		}
 	});
 
 	it('blocks submission while required and empty', async () => {

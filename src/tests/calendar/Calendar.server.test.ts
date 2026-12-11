@@ -119,6 +119,27 @@ describe('Calendar on the server', () => {
 		for (const button of buttons()) expect(button.attributes).not.toHaveProperty('disabled');
 	});
 
+	it('renders year buttons, named, only given their labels', () => {
+		const { buttons } = renderOnServer({
+			previousYearLabel: 'Previous year',
+			nextYearLabel: 'Next year'
+		});
+
+		expect(buttons().map((button) => button.attributes['aria-label'])).toEqual([
+			'Previous year',
+			'Previous month',
+			'Next month',
+			'Next year'
+		]);
+	});
+
+	it('marks only the selected date selected, and every date required when required', () => {
+		const { dates } = renderOnServer({ value: '2026-03-12', required: true });
+
+		expect(dates().filter(hasAttribute('aria-selected'))).toHaveLength(1);
+		expect(dates().every(has('aria-required', 'true'))).toBe(true);
+	});
+
 	it('gives each instance its own IDs', () => {
 		const { elements } = renderOnServer({ copies: 2, description: 'Pick one', error: 'Required' });
 

@@ -21,6 +21,7 @@ const states: Record<string, Partial<FixtureProps>> = {
 	'with a value and no month': { month: undefined, value: '2001-07-04' },
 	'in another locale, from another week start': { locale: 'ar-EG', firstDayOfWeek: 6 },
 	'with min and max': { min: '2000-03-10', max: '2000-03-20' },
+	'with year buttons': { previousYearLabel: 'Previous year', nextYearLabel: 'Next year' },
 	'with a description and error': { description: 'Pick one', error: 'Required' },
 	'with a consumer aria-describedby': {
 		description: 'Pick one',
