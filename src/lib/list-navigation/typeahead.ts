@@ -31,3 +31,25 @@ export function typeaheadIndex(
 export function isPrintableKey(event: KeyboardEvent): boolean {
 	return [...event.key].length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
 }
+
+/** How long after the last keystroke typeahead starts a new search, as in a native select. */
+const typeaheadTimeout = 500;
+
+/** The characters typed into a typeahead search so far, which a pause in typing clears. */
+export function typeaheadQuery() {
+	let typed = '';
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	return {
+		/** Adds `character` to the search, restarting the pause, and returns the search so far. */
+		type(character: string): string {
+			clearTimeout(timer);
+			typed += character;
+			timer = setTimeout(() => (typed = ''), typeaheadTimeout);
+			return typed;
+		},
+		/** Whether a search is under way, so a Space typed now belongs to it. */
+		get typing(): boolean {
+			return typed !== '';
+		}
+	};
+}

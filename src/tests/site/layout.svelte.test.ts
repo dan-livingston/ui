@@ -240,6 +240,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('slider'))
 						.or(card.getByRole('switch'))
 						.or(card.getByRole('checkbox'))
+						.or(card.getByRole('listbox'))
 						.or(card.getByRole('navigation'))
 						.or(card.getByRole('menubar'))
 						.or(card.getByRole('alert'))

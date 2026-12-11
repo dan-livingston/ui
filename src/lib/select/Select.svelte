@@ -13,11 +13,13 @@
 	import { composed } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
+	import { takeInvalid } from '../forms/hidden-constraint.js';
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
+	import { listboxIndex } from '../list-navigation/listbox-index.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
-	import { indexForKey, type SelectOption, type SelectProps } from './select.js';
+	import { isPrintableKey, typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
+	import type { SelectOption, SelectProps } from './select.js';
 
 	let {
 		label,
@@ -44,9 +46,6 @@
 		...rest
 	}: SelectProps = $props();
 
-	/** How long after the last keystroke typeahead starts a new search, as in a native select. */
-	const typeaheadTimeout = 500;
-
 	const id = $props.id();
 	const listboxId = `${id}-listbox`;
 	const { description: descriptionId, error: errorId } = fieldIds(id);
@@ -68,8 +67,7 @@
 	let activeOption = $derived(open ? options[activeIndex] : undefined);
 	let validity: HTMLInputElement | undefined = $state();
 
-	let typed = '';
-	let typedTimer: ReturnType<typeof setTimeout> | undefined;
+	const query = typeaheadQuery();
 
 	function show() {
 		open = true;
@@ -99,9 +97,7 @@
 	}
 
 	function typeahead(character: string) {
-		clearTimeout(typedTimer);
-		typed += character;
-		typedTimer = setTimeout(() => (typed = ''), typeaheadTimeout);
+		const typed = query.type(character);
 		// Opening by typing searches on from the selected option, not the first one show() highlights.
 		const from = open ? activeIndex : options.findIndex((option) => option.value === value);
 		if (!open) show();
@@ -111,7 +107,7 @@
 
 	function onkeydown(event: KeyboardEvent) {
 		// Space selects, except as part of a typeahead query such as "Sri Lanka".
-		if (isPrintableKey(event) && (event.key !== ' ' || typed !== '')) {
+		if (isPrintableKey(event) && (event.key !== ' ' || query.typing)) {
 			event.preventDefault();
 			typeahead(event.key);
 			return;
@@ -130,7 +126,7 @@
 				case 'End':
 					event.preventDefault();
 					show();
-					activeIndex = indexForKey(options, activeIndex, event.key) ?? activeIndex;
+					activeIndex = listboxIndex(options, activeIndex, event.key) ?? activeIndex;
 					break;
 			}
 			return;
@@ -157,7 +153,7 @@
 			return;
 		}
 
-		const next = indexForKey(options, activeIndex, event.key);
+		const next = listboxIndex(options, activeIndex, event.key);
 		if (next !== undefined) {
 			event.preventDefault();
 			activeIndex = next;
@@ -188,14 +184,7 @@
 	// The browser's own message would point at an input no one sees, so the select shows the
 	// message itself.
 	function oninvalid(event: Event & { currentTarget: HTMLInputElement }) {
-		event.preventDefault();
-		const input = event.currentTarget;
-		constraintMessage = input.validationMessage;
-		const controls = [...(input.form?.elements ?? [])] as HTMLInputElement[];
-		const firstInvalid = controls.find(
-			(control) => control.willValidate && !control.validity.valid
-		);
-		if (firstInvalid === input) ref?.focus();
+		constraintMessage = takeInvalid(event, () => ref?.focus());
 	}
 
 	const restore = restoreOnReset<HTMLButtonElement>(() => {

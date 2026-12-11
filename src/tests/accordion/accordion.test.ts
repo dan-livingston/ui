@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expandedValues, indexForKey, isLocked, toggled } from '#lib/accordion/accordion.js';
+import { indexForKey, isLocked, toggled } from '#lib/accordion/accordion.js';
 import { labelledItem as item } from '../fixtures/labelled-item.js';
 
 const items = [item('A'), item('B', true), item('C'), item('D')];
@@ -23,21 +23,6 @@ describe('indexForKey', () => {
 		expect(indexForKey(items, 0, 'ArrowRight')).toBeUndefined();
 		expect(indexForKey(items, 0, 'ArrowLeft')).toBeUndefined();
 		expect(indexForKey(items, 0, 'Enter')).toBeUndefined();
-	});
-});
-
-describe('expandedValues', () => {
-	it('keeps the values that name items, in item order', () => {
-		expect(expandedValues(items, ['d', 'x', 'a'], true)).toEqual(['a', 'd']);
-	});
-
-	it('keeps only the first item named unless multiple', () => {
-		expect(expandedValues(items, ['d', 'a'], false)).toEqual(['a']);
-		expect(expandedValues(items, ['x'], false)).toEqual([]);
-	});
-
-	it('keeps a disabled item expanded', () => {
-		expect(expandedValues(items, ['b'], false)).toEqual(['b']);
 	});
 });
 

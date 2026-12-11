@@ -25,6 +25,8 @@ export { default as Dialog } from './dialog/Dialog.svelte';
 export { type DialogProps } from './dialog/dialog.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';
 export { type DisclosureProps } from './disclosure/disclosure.js';
+export { default as Listbox } from './listbox/Listbox.svelte';
+export { type ListboxOption, type ListboxProps } from './listbox/listbox.js';
 export { default as Menubar } from './menubar/Menubar.svelte';
 export {
 	type MenubarCheckbox,

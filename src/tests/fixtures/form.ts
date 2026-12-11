@@ -69,3 +69,12 @@ export function expectInDocumentOrder(...parts: Locator[]): void {
 		).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 	}
 }
+
+/** The message the browser gives an empty required field, in its own language. */
+export function requiredMessage(): string {
+	const input = document.body.appendChild(document.createElement('input'));
+	input.required = true;
+	const message = input.validationMessage;
+	input.remove();
+	return message;
+}
