@@ -1133,8 +1133,10 @@ describe('Select in a form', () => {
 		await expect.element(button).toHaveFocus();
 	});
 
-	it('keeps the required constraint out of the accessibility tree and the tab order', async () => {
+	it('keeps the required constraint out of sight, the accessibility tree and the tab order', async () => {
 		const { button } = await setupInForm({ required: true });
+		const constraint = button.element().parentElement!.querySelector(':invalid')!;
+		expect(getComputedStyle(constraint).opacity).toBe('0');
 		await focusByTab(button);
 
 		await userEvent.tab();

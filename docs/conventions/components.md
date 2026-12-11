@@ -64,6 +64,7 @@ Consumers render components with SvelteKit on the server, so every component ren
 - Touch the DOM, `window` and `document` only in attachments, effects and event handlers, never in the script's top level or the markup. Attachments and effects don't run on the server.
 - Generate IDs only with `$props.id()`, never with a counter or `Math.random()`, so the server's HTML and the client agree. Svelte rewrites an ID that differs while hydrating, but until then the page carries the server's.
 - Make the first render depend only on props, never on browser state such as `matchMedia`, the computed `direction` or the viewport. Read that state when the user acts, as the arrow keys read `direction`.
+- The clock counts as browser state: the server's date and time zone needn't match the user's. Mark today only once mounted, as Calendar's `aria-current="date"` is. Where a component must show something before then and no prop says what, as Calendar's month without `month` or `value`, it may fall back on the clock, with its prop's comment telling server-rendering apps to pass the prop.
 - Render what a form needs before JavaScript loads: the visible input shows the selected label and the hidden input carries the value.
 
 ## Accessibility

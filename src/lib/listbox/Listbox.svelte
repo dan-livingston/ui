@@ -14,6 +14,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../popup/surface.css';
+	import '../forms/hidden-constraint.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
@@ -275,7 +276,7 @@
 			-->
 			<input
 				bind:this={validity}
-				class="validity"
+				data-ui-hidden-constraint
 				tabindex="-1"
 				aria-hidden="true"
 				autocomplete="off"
@@ -370,19 +371,6 @@
 
 	:where(.content) {
 		min-inline-size: 0;
-	}
-
-	:where(.validity) {
-		position: absolute;
-		inset: 0;
-		box-sizing: border-box;
-		inline-size: 100%;
-		block-size: 100%;
-		margin: 0;
-		padding: 0;
-		border: 0;
-		opacity: 0;
-		pointer-events: none;
 	}
 
 	:where(.description, .error) {

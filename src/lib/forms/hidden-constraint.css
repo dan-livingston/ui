@@ -1,0 +1,18 @@
+/*
+	The look of the visually hidden input that carries a native constraint for a control that
+	can't, such as Select's button or Listbox's list (see hidden-constraint.ts). A component opts in
+	with data-ui-hidden-constraint on the input, and positions the input's parent: the input lies
+	over it, out of sight and out of the pointer's way. Every selector is wrapped in :where().
+*/
+:where([data-ui-hidden-constraint]) {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	pointer-events: none;
+}

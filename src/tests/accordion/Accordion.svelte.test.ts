@@ -1,10 +1,11 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { page, userEvent, type Locator } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Accordion, type AccordionItem } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
+import { tabTo } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { labelPanel, strongLabel } from '../fixtures/labelled-snippets.js';
@@ -42,14 +43,6 @@ async function expectExpanded({ header, region }: Setup, ...names: string[]) {
 		if (expanded) await expect.element(region(label)).toBeVisible();
 		else await expect.element(page.getByText(`${label} panel`)).not.toBeVisible();
 	}
-}
-
-/** Tabs forward from the page until `target` has focus, as a keyboard user does. */
-async function tabTo(target: Locator) {
-	for (let step = 0; step < 10 && document.activeElement !== target.element(); step++) {
-		await userEvent.tab();
-	}
-	await expect.element(target).toHaveFocus();
 }
 
 const activations = [
