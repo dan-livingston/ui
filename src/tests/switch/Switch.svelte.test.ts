@@ -12,7 +12,9 @@ import {
 	afterReset,
 	clickReset,
 	formEntries,
-	formOnPage
+	formOnPage,
+	expectFieldMessages,
+	expectInDocumentOrder
 } from '../fixtures/form.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { innerRect, rect } from '../fixtures/rect.js';
@@ -424,12 +426,7 @@ describe('Switch in a form', () => {
 	])('links the %s to the switch', async (_, props, description, invalid) => {
 		const { wifi } = await setupInForm(props);
 
-		await expect.element(wifi).toHaveAccessibleDescription(description);
-		for (const text of [props.description, props.error].filter((part) => part !== undefined)) {
-			expect(page.getByText(text).element().closest('[aria-live]')).toBeNull();
-		}
-		if (invalid) await expect.element(wifi).toHaveAttribute('aria-invalid', 'true');
-		else await expect.element(wifi).not.toHaveAttribute('aria-invalid');
+		await expectFieldMessages(wifi, props, description, invalid);
 	});
 
 	it('adds a consumer aria-describedby after the description and error', async () => {
@@ -455,18 +452,12 @@ describe('Switch in a form', () => {
 
 	it('renders the label, description, switch and error in that order', async () => {
 		const { wifi } = await setupInForm({ description: 'Uses more battery.', error: 'Turn it on.' });
-		const order = [
+		expectInDocumentOrder(
 			page.getByText('Wi-Fi', { exact: true }),
 			page.getByText('Uses more battery.'),
 			wifi,
 			page.getByText('Turn it on.')
-		].map((part) => part.element());
-
-		for (const [index, part] of order.slice(1).entries()) {
-			expect(order[index].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-				Node.DOCUMENT_POSITION_FOLLOWING
-			);
-		}
+		);
 	});
 
 	it('shows the description and error under the label', async () => {

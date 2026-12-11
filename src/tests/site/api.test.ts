@@ -22,6 +22,7 @@ describe('readApi', () => {
 			'alert-dialog',
 			'breadcrumb',
 			'button',
+			'checkbox',
 			'combobox',
 			'dialog',
 			'disclosure',
