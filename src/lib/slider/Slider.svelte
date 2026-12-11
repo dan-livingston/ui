@@ -6,7 +6,7 @@
 	import { untrack } from 'svelte';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
-	import { describedBy as joinIds } from '../forms/described-by.js';
+	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { fractionOf } from '../range/range.js';
 	import {
@@ -46,14 +46,11 @@
 
 	const id = $props.id();
 	const labelId = `${id}-label`;
-	const descriptionId = `${id}-description`;
-	const errorId = `${id}-error`;
+	const { description: descriptionId, error: errorId } = fieldIds(id);
 
 	let thumbId = $derived(idProp ?? `${id}-thumb`);
 	let labelledBy = $derived(joinIds(labelId, consumerLabelledby));
-	let describedBy = $derived(
-		joinIds(description && descriptionId, error && errorId, consumerDescribedBy)
-	);
+	let describedBy = $derived(fieldDescribedBy(id, { description, error }, consumerDescribedBy));
 
 	let range = $derived(sliderRange(min, max, step));
 	let current = $derived(snap(value ?? NaN, range));

@@ -61,9 +61,10 @@ export function navigatedIndex(
 	return step === undefined ? undefined : nextEnabledIndex(items, from, step);
 }
 
-export type ArrowOrientation = 'horizontal' | 'vertical';
+/** The axis a list of items runs along. */
+export type Orientation = 'horizontal' | 'vertical';
 
-const arrows: Record<ArrowOrientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
+const orientedSteps: Record<Orientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
 	horizontal: new Map([
 		['ArrowRight', 1],
 		['ArrowLeft', -1]
@@ -84,10 +85,26 @@ const arrows: Record<ArrowOrientation | 'horizontal-rtl', ReadonlyMap<string, 1 
  * `direction`, a computed `direction`, swaps them in right-to-left text.
  */
 export function arrowSteps(
-	orientation: ArrowOrientation,
+	orientation: Orientation,
 	direction: string
 ): ReadonlyMap<string, 1 | -1> {
-	return arrows[
-		orientation === 'horizontal' && direction === 'rtl' ? 'horizontal-rtl' : orientation
-	];
+	const mirrored = orientation === 'horizontal' && direction === 'rtl';
+	return orientedSteps[mirrored ? 'horizontal-rtl' : orientation];
+}
+
+/**
+ * The index `key` moves focus to from the item at `from`, in a list that runs along `orientation`:
+ * the arrows along it step, skipping disabled items and wrapping around the ends, and Home and End
+ * go to either end. Undefined when the key doesn't move focus. In a horizontal list the arrow
+ * pointing toward the end of the line moves forward, so `direction` swaps them in right-to-left
+ * text.
+ */
+export function orientedIndex(
+	items: readonly NavigableItem[],
+	from: number,
+	key: string,
+	orientation: Orientation,
+	direction: string
+): number | undefined {
+	return navigatedIndex(items, from, key, arrowSteps(orientation, direction));
 }

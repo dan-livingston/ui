@@ -4,6 +4,8 @@ export {
 	type AccordionItem,
 	type AccordionProps
 } from './accordion/accordion.js';
+export { default as Alert } from './alert/Alert.svelte';
+export { type AlertProps } from './alert/alert.js';
 export { default as AlertDialog } from './alert-dialog/AlertDialog.svelte';
 export { type AlertDialogProps } from './alert-dialog/alert-dialog.js';
 export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
@@ -38,6 +40,8 @@ export { default as Select } from './select/Select.svelte';
 export { type SelectOption, type SelectProps } from './select/select.js';
 export { default as Slider } from './slider/Slider.svelte';
 export { type SliderOrientation, type SliderProps } from './slider/slider.js';
+export { default as Switch } from './switch/Switch.svelte';
+export { type SwitchProps } from './switch/switch.js';
 export { default as Tabs } from './tabs/Tabs.svelte';
 export {
 	type TabsActivation,
@@ -45,6 +49,8 @@ export {
 	type TabsOrientation,
 	type TabsProps
 } from './tabs/tabs.js';
+export { default as Toolbar } from './toolbar/Toolbar.svelte';
+export { type ToolbarOrientation, type ToolbarProps } from './toolbar/toolbar.js';
 export { default as Tooltip } from './tooltip/Tooltip.svelte';
 export {
 	type TooltipAlign,

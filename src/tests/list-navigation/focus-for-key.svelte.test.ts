@@ -7,10 +7,10 @@ import { keyDefaultAllowed } from '../fixtures/key-default.js';
 
 /**
  * A group of three buttons, plus one nested a level deeper, whose keydown moves focus with
- * `focusForKey`: ArrowDown steps forward, wrapping, and End gives -1. Returns the indexes it
+ * `focusForKey` between the elements `selector` picks, by default the three: ArrowDown steps forward, wrapping, and End gives -1. Returns the indexes it
  * returned.
  */
-function group() {
+function group(selector: Parameters<typeof focusForKey>[1] = ':scope > button') {
 	const root = addToBody(`
 		<div>
 			<button type="button">One</button>
@@ -28,7 +28,7 @@ function group() {
 	const prevented: boolean[] = [];
 	root.addEventListener('keydown', (event) => {
 		returned.push(
-			focusForKey(event as ElementEvent<KeyboardEvent, HTMLElement>, ':scope > button', indexFor)
+			focusForKey(event as ElementEvent<KeyboardEvent, HTMLElement>, selector, indexFor)
 		);
 		prevented.push(event.defaultPrevented);
 	});
@@ -105,5 +105,17 @@ describe('focusForKey', () => {
 		await expect.element(button('Nested')).toHaveFocus();
 		expect(indexFor).not.toHaveBeenCalled();
 		expect(returned).toEqual([undefined]);
+	});
+
+	it('moves between the elements a function returns for the handler element', async () => {
+		const { button, returned } = group((container) =>
+			[...container.querySelectorAll<HTMLElement>('button')].slice(1)
+		);
+		await userEvent.click(button('Nested'));
+
+		await userEvent.keyboard('{ArrowDown}');
+
+		await expect.element(button('Two')).toHaveFocus();
+		expect(returned).toEqual([0]);
 	});
 });

@@ -76,10 +76,15 @@ export default defineConfig(({ command }) => ({
 							typeSlowly
 						},
 						// Every engine in the browser target, since anchor positioning differs most between them.
+						// Playwright's Windows WebKit acts like Safari on macOS (a click doesn't focus a button,
+						// Tab skips links), unlike the Linux WebKit CI runs, so on Windows `pnpm run test:webkit`
+						// runs WebKit in Linux through Docker instead.
 						instances: [
 							{ browser: 'chromium', headless: true },
 							{ browser: 'firefox', headless: true },
-							{ browser: 'webkit', headless: true }
+							...(process.platform === 'win32'
+								? []
+								: [{ browser: 'webkit' as const, headless: true }])
 						]
 					},
 					include: ['src/**/*.svelte.test.{js,ts}'],

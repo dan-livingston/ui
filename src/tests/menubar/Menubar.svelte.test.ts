@@ -371,9 +371,43 @@ describe('Menubar', () => {
 				await expect.element(context.item('File')).toHaveFocus();
 			}
 		);
+
+		it.each([
+			['Alt', 'ArrowDown'],
+			['Control', 'ArrowUp'],
+			['Meta', 'ArrowDown']
+		])('leaves %s+%s on a menubar item to the browser', async (modifier, key) => {
+			const context = await setup();
+			await focusByTab(context.item('File'));
+			const allowed = keyDefaultAllowed();
+
+			await userEvent.keyboard(`{${modifier}>}{${key}}`);
+			expect(allowed()).toBe(true);
+			await userEvent.keyboard(`{/${modifier}}`);
+
+			await expectAllClosed(context);
+		});
 	});
 
 	describe('menu keyboard', () => {
+		it.each(
+			['Alt', 'Control', 'Meta'].flatMap((modifier) =>
+				['ArrowLeft', 'ArrowRight', 'ArrowDown'].map((key) => [modifier, key])
+			)
+		)('leaves %s+%s in a menu to the browser', async (modifier, key) => {
+			const context = await setup();
+			await openFile(context);
+			await expect.element(context.item('New')).toHaveFocus();
+			const allowed = keyDefaultAllowed();
+
+			await userEvent.keyboard(`{${modifier}>}{${key}}`);
+			expect(allowed()).toBe(true);
+			await userEvent.keyboard(`{/${modifier}}`);
+
+			await expect.element(context.item('New')).toHaveFocus();
+			await expectOpen(context, 'File');
+		});
+
 		it.each([
 			['ArrowDown', 'New', '', 'Open'],
 			['ArrowDown', 'Open recent', '{ArrowDown}{ArrowDown}', 'Print'],

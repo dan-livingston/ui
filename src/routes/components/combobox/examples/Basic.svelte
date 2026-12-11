@@ -10,9 +10,6 @@
 		{ value: 'grape', label: 'Grape' },
 		{ value: 'mango', label: 'Mango' }
 	];
-
-	let value: string | undefined = $state();
 </script>
 
-<Combobox label="Fruit" options={fruits} placeholder="Search fruit…" bind:value />
-<p>Value: {value ?? 'none'}</p>
+<Combobox label="Fruit" options={fruits} placeholder="Search fruit…" />

@@ -4,6 +4,7 @@ import {
 	checkedAfter,
 	childKey,
 	hasSubmenu,
+	heldForBrowser,
 	menubarIndex,
 	menuEntries,
 	menuSections,
@@ -119,5 +120,33 @@ describe('menubarIndex', () => {
 	it('gives the index of the menubar item a key is, or sits under', () => {
 		expect(menubarIndex('4')).toBe(4);
 		expect(menubarIndex('12-0-3')).toBe(12);
+	});
+});
+
+describe('heldForBrowser', () => {
+	const press = (
+		key: string,
+		held: Partial<Record<'altKey' | 'ctrlKey' | 'metaKey', boolean>>
+	) => ({
+		key,
+		altKey: false,
+		ctrlKey: false,
+		metaKey: false,
+		...held
+	});
+
+	it('leaves keys held with Alt, Control or Meta to the browser', () => {
+		expect(heldForBrowser(press('ArrowLeft', { altKey: true }))).toBe(true);
+		expect(heldForBrowser(press('ArrowDown', { ctrlKey: true }))).toBe(true);
+		expect(heldForBrowser(press('Enter', { metaKey: true }))).toBe(true);
+	});
+
+	it('keeps keys pressed alone', () => {
+		expect(heldForBrowser(press('ArrowLeft', {}))).toBe(false);
+	});
+
+	it('keeps Escape and Tab with modifiers, so they still close the menus', () => {
+		expect(heldForBrowser(press('Escape', { altKey: true }))).toBe(false);
+		expect(heldForBrowser(press('Tab', { ctrlKey: true }))).toBe(false);
 	});
 });

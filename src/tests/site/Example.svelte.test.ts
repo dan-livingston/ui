@@ -20,8 +20,11 @@ describe('Example', () => {
 		await expect
 			.element(page.getByRole('tab', { name: 'Preview' }))
 			.toHaveAttribute('aria-selected', 'true');
-		await userEvent.click(page.getByRole('button', { name: 'Save' }));
-		await expect.element(page.getByText('Saved 1 times')).toBeVisible();
+		await expect
+			.element(
+				page.getByRole('tabpanel', { name: 'Preview' }).getByRole('button', { name: 'Save' })
+			)
+			.toBeVisible();
 	});
 
 	it('shows the highlighted source in the Code tab, and copies it', async () => {

@@ -18,6 +18,7 @@ describe('readApi', () => {
 	it('reads every component folder index.ts exports from', () => {
 		expect(Object.keys(api).sort()).toEqual([
 			'accordion',
+			'alert',
 			'alert-dialog',
 			'breadcrumb',
 			'button',
@@ -28,7 +29,9 @@ describe('readApi', () => {
 			'meter',
 			'select',
 			'slider',
+			'switch',
 			'tabs',
+			'toolbar',
 			'tooltip'
 		]);
 		expect(component('tabs')).toMatchObject({ name: 'Tabs', propsType: 'TabsProps' });

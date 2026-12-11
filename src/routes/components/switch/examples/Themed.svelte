@@ -1,0 +1,13 @@
+<script lang="ts">
+	import { Switch } from '@dan-livingston/ui';
+</script>
+
+<div class="brand">
+	<Switch label="Wi-Fi" checked />
+</div>
+
+<style>
+	.brand {
+		--ui-color-accent: light-dark(oklch(50% 0.1 165), oklch(75% 0.13 165));
+	}
+</style>

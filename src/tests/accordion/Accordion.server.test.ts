@@ -6,6 +6,7 @@ import { planets } from '../fixtures/planets.js';
 import {
 	elementIds,
 	has,
+	hasAttribute,
 	serverElements,
 	shownPanels,
 	type ServerElement
@@ -84,7 +85,7 @@ describe('Accordion on the server', () => {
 	it('disables a disabled item’s header', () => {
 		const { headers } = renderOnServer();
 
-		expect(headers().filter((header) => 'disabled' in header.attributes)).toEqual([
+		expect(headers().filter(hasAttribute('disabled'))).toEqual([
 			expect.objectContaining({ text: expect.stringContaining('Earth') as string })
 		]);
 	});

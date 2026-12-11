@@ -22,9 +22,6 @@
 		},
 		{ value: 'help', label: 'Help' }
 	];
-
-	let picked = $state('nothing yet');
 </script>
 
-<Menubar label="Editor" items={menus} onselect={(value: string) => (picked = value)} />
-<p>Picked: {picked}</p>
+<Menubar label="Editor" items={menus} />

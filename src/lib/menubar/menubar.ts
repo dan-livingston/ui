@@ -172,3 +172,15 @@ export interface MenubarProps
 	extends
 		MenubarOwnProps,
 		Omit<HTMLAttributes<HTMLDivElement>, OwnedMenubarAttribute | keyof MenubarOwnProps> {}
+
+/**
+ * Whether Menubar leaves `event` to the browser: a key held with Alt, Control or Meta belongs to
+ * the browser and assistive technology, such as Alt+Left for back. Escape and Tab still close the
+ * menus.
+ */
+export function heldForBrowser(
+	event: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>
+): boolean {
+	const modified = event.altKey || event.ctrlKey || event.metaKey;
+	return modified && event.key !== 'Escape' && event.key !== 'Tab';
+}

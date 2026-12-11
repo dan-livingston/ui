@@ -1,5 +1,6 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parse } from 'svelte/compiler';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import packageJson from '../../../package.json' with { type: 'json' };
@@ -78,6 +79,19 @@ describe('docs pages', () => {
 		const hero = page.indexOf('<Example ', title);
 		expect(hero).toBeGreaterThan(title);
 		expect(hero).toBeLessThan(page.indexOf('## Import'));
+	});
+
+	// The hero, also the landing page's card, shows the component alone: no output text or wrapper.
+	// A component that opens from a trigger, such as Dialog, needs the trigger Button beside it.
+	it.each(components)('$name’s hero example holds nothing but library components', ({ from }) => {
+		const hero = path.join(path.dirname(pageOf(folderOf(from))), 'examples/Basic.svelte');
+		const { fragment } = parse(readFileSync(hero, 'utf8'), { modern: true });
+		const library = new Set(exported.map(({ name }) => name));
+		const others = fragment.nodes
+			.filter((node) => !(node.type === 'Text' && node.data.trim() === ''))
+			.filter((node) => !(node.type === 'Component' && library.has(node.name)))
+			.map((node) => node.type);
+		expect(others).toEqual([]);
 	});
 
 	it.each(components)(

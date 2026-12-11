@@ -15,13 +15,15 @@
 	import {
 		arrowSteps,
 		navigatedIndex,
-		nextEnabledIndex
+		nextEnabledIndex,
+		orientedIndex
 	} from '../list-navigation/list-navigation.js';
 	import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import {
 		checkedAfter,
 		hasSubmenu,
+		heldForBrowser,
 		menubarIndex,
 		menuEntries,
 		menuSections,
@@ -157,6 +159,7 @@
 		if (index === -1) return;
 		const key = String(index);
 		const wasOpen = openPath.length > 0;
+		if (heldForBrowser(event)) return;
 
 		switch (event.key) {
 			case 'Enter':
@@ -182,7 +185,7 @@
 		const to = focusForKey(event, topSelector, (from, key) =>
 			isPrintableKey(event)
 				? typeaheadIndex(labelsOf(items), key, from)
-				: navigatedIndex(anyItems(items.length), from, key, arrowSteps('horizontal', direction))
+				: orientedIndex(anyItems(items.length), from, key, 'horizontal', direction)
 		);
 		if (to !== undefined) moveTo(to, wasOpen);
 	}
@@ -195,6 +198,7 @@
 		// A key in a submenu bubbles up through the menus around it, which find no item of theirs.
 		const index = [...menu.querySelectorAll(itemSelector)].indexOf(event.target as Element);
 		if (index === -1) return;
+		if (heldForBrowser(event)) return;
 		const entry = entries[index];
 		const parent = parentKey(entry);
 		// The menubar's direction, which a consumer's `dir` reaches, steers the keys in its menus too.
@@ -240,7 +244,7 @@
 		focusForKey(event, itemSelector, (from, key) =>
 			isPrintableKey(event)
 				? typeaheadIndex(labelsOf(entries.map((each) => each.item)), key, from)
-				: navigatedIndex(anyItems(entries.length), from, key, arrowSteps('vertical', direction))
+				: orientedIndex(anyItems(entries.length), from, key, 'vertical', direction)
 		);
 	}
 

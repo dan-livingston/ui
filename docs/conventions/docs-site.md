@@ -27,7 +27,7 @@ import { Tabs } from '{name}'; // [!eval ="{name}"]
 A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses the component template. Its sections, in this order:
 
 1. **Title and summary**: the `#` heading is the component's name, and the paragraph under it says what it is in one line.
-2. **Hero example**: the most common use, live, in `examples/Basic.svelte`. The landing page shows it on the component's card.
+2. **Hero example**: the most common use, live, in `examples/Basic.svelte`. The landing page shows it on the component's card. It shows the component alone: its markup is nothing but library components, with no wrapper or text around them, such as a readout of the value. A component that opens from a trigger, such as Dialog, has its trigger Button beside it. `src/tests/tooling/docs-pages.test.ts` enforces this.
 3. **Import**: the `import` line for the component.
 4. **Usage**: one example for each customization point: each optional snippet, the states, theming a subtree, and right to left where the component's layout has start and end sides. A required snippet, such as Tabs' `panel`, is in every example, so the hero shows it; it gets its own example only when its content can be more than text, such as an icon that must stay out of the accessible name, as Disclosure's `summary` does. A state the hero already shows, such as Dialog's `open`, which no dialog can be shown without, needs no second example: its subsection describes it and leans on the hero.
 5. **Accessibility**: the WAI-ARIA APG pattern it implements, linked, and a table of its keyboard interactions.
@@ -51,6 +51,7 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses th
 ```
 
 - Examples are type-checked and linted like any other source file, and follow [styling.md](styling.md): tokens, `oklch()` and logical properties.
+- The site's styles in `src/site/site.css` stop at an example's own markup, inside an `@scope` that ends at the children of `.example-preview` and `.component-card-demo`, so an example looks as it would in a reader's app. Only the inherited text styles on `:root` reach it. Put any new site rule inside that `@scope`.
 
 ## Site chrome
 

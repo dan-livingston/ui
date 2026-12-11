@@ -1,10 +1,12 @@
 import type { Component } from 'svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import api from 'virtual:docs/api';
 import { name } from '../../../package.json';
 import Landing from '../../routes/+page.md';
+import Accordion from '../../routes/components/accordion/+page.md';
+import Alert from '../../routes/components/alert/+page.md';
 import Tabs from '../../routes/components/tabs/+page.md';
 import { roomyTarget } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
@@ -17,10 +19,34 @@ const { afterNavigate } = vi.hoisted(() => ({
 }));
 vi.mock('$app/navigation', () => ({ afterNavigate }));
 
-async function setup(component: Component, width: number) {
-	await resizeViewport(width, 800);
-	await render(SitePage, { target: roomyTarget(), props: { page: component } });
+async function setup(
+	component: Component,
+	width: number,
+	{ height = 800, target = roomyTarget() }: { height?: number; target?: HTMLElement } = {}
+) {
+	await resizeViewport(width, height);
+	await render(SitePage, { target, props: { page: component } });
 	return page.getByRole('navigation', { name: 'Documentation' });
+}
+
+/**
+ * Turns off the test runner's own `body { min-height: 100vh }` until the current test finishes, so a
+ * test of the page's height measures the site's rule alone.
+ */
+function withoutRunnerBodyHeight() {
+	const sheet = [...document.styleSheets].find((candidate) =>
+		[...candidate.cssRules].some(
+			(rule) =>
+				rule instanceof CSSStyleRule &&
+				rule.selectorText === 'body' &&
+				rule.style.minHeight === '100vh'
+		)
+	);
+	if (!sheet) return;
+	sheet.disabled = true;
+	onTestFinished(() => {
+		sheet.disabled = false;
+	});
 }
 
 describe('the site layout', () => {
@@ -73,6 +99,55 @@ describe('the site layout', () => {
 		afterNavigate.mock.calls[0][0]();
 		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
 		await expect.element(nav).not.toBeInTheDocument();
+	});
+
+	it('draws the sidebar’s edge down the page’s full height, past the sidebar’s links', async () => {
+		const nav = await setup(Theming, 1200);
+		const sidebar = nav.element().closest('.site-nav')!;
+		const main = page.getByRole('main').element();
+		const body = main.parentElement!.getBoundingClientRect();
+		expect(sidebar.getBoundingClientRect().bottom).toBeLessThan(body.bottom);
+		expect(getComputedStyle(sidebar).borderInlineEndStyle).toBe('none');
+		expect(getComputedStyle(main).borderInlineStartStyle).toBe('solid');
+		expect(main.getBoundingClientRect().top).toBe(body.top);
+		expect(main.getBoundingClientRect().bottom).toBe(body.bottom);
+	});
+
+	it('draws the sidebar’s edge to the viewport’s bottom on a page shorter than the viewport', async () => {
+		withoutRunnerBodyHeight();
+		await setup(Theming, 1200, { height: 8000, target: document.body });
+		const main = page.getByRole('main').element();
+		expect(main.getBoundingClientRect().bottom).toBeCloseTo(window.innerHeight, 0);
+	});
+
+	it('draws no sidebar edge on narrow screens, where the menu sits above the page', async () => {
+		await setup(Theming, 400);
+		expect(getComputedStyle(page.getByRole('main').element()).borderInlineStartStyle).toBe('none');
+	});
+
+	it('keeps the site’s styles off an example’s own markup', async () => {
+		await setup(Accordion, 1200);
+		const pageHeading = page.getByRole('heading', { name: 'Usage', level: 2 }).element();
+		expect(getComputedStyle(pageHeading).borderBlockStartStyle).toBe('solid');
+		const preview = page.getByRole('tabpanel', { name: 'Preview' }).first();
+		const heading = preview
+			.getByRole('heading', { name: 'How long does shipping take?', level: 2 })
+			.element();
+		expect(getComputedStyle(heading).borderBlockStartStyle).toBe('none');
+		expect(getComputedStyle(heading).marginBlockStart).toBe('0px');
+	});
+
+	it('shows the Alert page’s message example changing its alert’s message', async () => {
+		await setup(Alert, 1200);
+		const message = 'Your changes could not be published. Try again in a minute.';
+		const publish = page.getByRole('button', { name: 'Publish' });
+		const alert = page
+			.getByRole('tabpanel', { name: 'Preview' })
+			.filter({ has: publish })
+			.getByRole('alert');
+		expect(alert.element().textContent).toBe('');
+		await userEvent.click(publish);
+		await expect.element(alert).toHaveTextContent(message);
 	});
 
 	it('keeps the sidebar open on wide screens, with no disclosure', async () => {
@@ -163,8 +238,10 @@ describe('the landing page', () => {
 						.or(card.getByRole('tab'))
 						.or(card.getByRole('meter'))
 						.or(card.getByRole('slider'))
+						.or(card.getByRole('switch'))
 						.or(card.getByRole('navigation'))
 						.or(card.getByRole('menubar'))
+						.or(card.getByRole('alert'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}
@@ -176,5 +253,15 @@ describe('the landing page', () => {
 			.element(main.getByRole('link', { name: 'Theming' }))
 			.toHaveAttribute('href', '/theming');
 		await expect.element(main.getByRole('button', { name: 'Save' })).toBeVisible();
+	});
+
+	it('keeps the site’s link color off a card’s live demo', async () => {
+		await setup(Landing, 1200);
+		const card = page.getByRole('region', { name: 'Breadcrumb', exact: true });
+		const trail = card.getByRole('navigation').element();
+		const current = card.getByRole('link', { name: 'Pruning shears' }).element();
+		expect(getComputedStyle(current).color).toBe(getComputedStyle(trail).color);
+		const guide = page.getByRole('main').getByRole('link', { name: 'Theming' }).element();
+		expect(getComputedStyle(guide).color).not.toBe(getComputedStyle(trail).color);
 	});
 });
