@@ -22,7 +22,7 @@
 </script>
 
 <div class="brand">
-	<Menubar label="Editor" items={menus} />
+	<Menubar label="Editor" items={menus} --menubar-max-block-size="8rem" />
 </div>
 
 <style>

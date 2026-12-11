@@ -68,6 +68,8 @@ In right-to-left text the menubar runs from the right, submenus open to the left
 
 ### Theming a subtree
 
+`--menubar-max-block-size` sets how tall a menu grows before it scrolls.
+
 <Example example={themed} label="Theming example" />
 
 ## Accessibility
@@ -96,7 +98,7 @@ Menus are drawn like other popups, with `--ui-color-bg`, `--ui-shadow-popover` a
 
 <UsedTokens module="menubar" />
 
-Override any of them on `:root`, or on an element to theme only what's inside it, as [Theming](../../theming/+page.md) shows and [Theming a subtree](#theming-a-subtree) does.
+Override any of them on `:root`, or on an element to theme only what's inside it, as [Theming](../../theming/+page.md) shows and [Theming a subtree](#theming-a-subtree) does. `--menubar-max-block-size` sets how tall its menus grow, as [the example](#theming-a-subtree) shows.
 
 ## API
 

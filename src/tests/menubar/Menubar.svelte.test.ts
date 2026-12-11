@@ -1097,6 +1097,28 @@ describe('Menubar', () => {
 			await expect.element(context.item('Option 59')).toBeInViewport();
 		});
 
+		async function openLong(style?: string) {
+			const context = await setup({
+				items: [{ value: 'long', label: 'Long', items: manyOptions(60) }],
+				style
+			});
+			await focusByTab(context.item('Long'));
+			await userEvent.keyboard('{ArrowDown}');
+			return context.menu('Long').element();
+		}
+
+		it('caps a menu at --ui-listbox-max-block-size', async () => {
+			overrideToken('--ui-listbox-max-block-size', '5rem');
+
+			expect((await openLong()).getBoundingClientRect().height).toBeCloseTo(80, 0);
+		});
+
+		it('caps a menu at --menubar-max-block-size', async () => {
+			const menu = await openLong('--menubar-max-block-size: 5rem');
+
+			expect(menu.getBoundingClientRect().height).toBeCloseTo(80, 0);
+		});
+
 		it('opens a menu below its item, and a submenu beside its own', async () => {
 			const context = await setup();
 			await openFile(context);

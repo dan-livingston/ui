@@ -9,6 +9,7 @@
 -->
 <script lang="ts">
 	import { flushSync } from 'svelte';
+	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
@@ -73,6 +74,8 @@
 	// focus leaves, so Tab back in lands there, as the APG says.
 	let focused: number | undefined = $state();
 	let tabStop = $derived(focused ?? Math.max(nextEnabledIndex(items, -1, 1), 0));
+	/** The key of the menu item with focus, which is highlighted whether the keyboard or the pointer moved it. */
+	let focusedEntry: string | undefined = $state();
 
 	// Every item counts for the arrow keys and typeahead, disabled ones included, so a keyboard user
 	// can find each one.
@@ -292,8 +295,13 @@
 		aria-expanded={submenu ? openPath.includes(entry.key) : undefined}
 		aria-controls={submenu ? menuId(entry.key) : undefined}
 		tabindex="-1"
+		data-ui-highlighted={focusedEntry === entry.key ? '' : undefined}
 		{...submenu ? popupFor(entry.key).anchor : {}}
 		onclick={() => pick(entry, true)}
+		onfocus={() => (focusedEntry = entry.key)}
+		onblur={() => {
+			if (focusedEntry === entry.key) focusedEntry = undefined;
+		}}
 		onpointermove={(event) => onEntryPointermove(event, entry)}
 	>
 		<svg class="indicator" viewBox="0 0 16 16" aria-hidden="true">
@@ -333,6 +341,7 @@
 			open: openPath.includes(key),
 			side: onMenubar(key) ? 'bottom' : 'end'
 		})}
+		data-ui-popup-surface
 		onkeydown={(event) => onMenuKeydown(event, menuEntries(entries, key))}
 		onfocusin={(event) => {
 			if (inMenu(event.target, event.currentTarget)) openPath = openPathTo(key);
@@ -385,9 +394,11 @@
 					aria-expanded={submenu ? openPath[0] === key : undefined}
 					aria-controls={submenu ? menuId(key) : undefined}
 					tabindex={index === tabStop ? 0 : -1}
+					data-ui-highlighted={submenu && openPath[0] === key ? '' : undefined}
 					{...submenu ? popupFor(key).anchor : {}}
 					onclick={(event) => {
-						// Safari on macOS doesn't focus a button it clicks, and the menubar's keys need focus.
+						// Safari on macOS doesn't focus a button it clicks, and the menubar's keys need focus:
+						// https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#clicking_and_focus
 						event.currentTarget.focus();
 						pickTop(index);
 					}}
@@ -424,11 +435,15 @@
 		margin: 0;
 		border: none;
 		border-radius: var(--ui-radius-sm);
-		background: transparent;
-		color: inherit;
 		font: inherit;
 		text-align: start;
 		cursor: default;
+
+		/* A highlighted item takes its colors from surface.css's layer, which these would beat. */
+		&:where(:not([data-ui-highlighted])) {
+			background: transparent;
+			color: inherit;
+		}
 
 		&:where([aria-disabled='true']) {
 			opacity: var(--ui-opacity-disabled);
@@ -440,7 +455,7 @@
 		padding-block: var(--ui-space-1);
 		padding-inline: var(--ui-space-3);
 
-		&:where(:hover:not([aria-disabled='true'])) {
+		&:where(:hover:not([aria-disabled='true'], [data-ui-highlighted])) {
 			background: color-mix(in oklch, var(--ui-color-accent) 10%, transparent);
 		}
 
@@ -448,28 +463,12 @@
 			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
 			outline-offset: calc(-1 * var(--ui-focus-ring-width));
 		}
-
-		&:where([aria-expanded='true']) {
-			background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
-
-			@media (forced-colors: active) {
-				background: Highlight;
-				color: HighlightText;
-			}
-		}
 	}
 
 	:where([role='menu']) {
-		box-sizing: border-box;
 		min-inline-size: 10rem;
 		/* 100% is the space beside the item that the popup's position leaves it. */
-		max-block-size: 100%;
-		overflow: auto;
-		padding: var(--ui-space-1);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		box-shadow: var(--ui-shadow-popover) var(--ui-color-shadow);
+		max-block-size: min(var(--menubar-max-block-size, var(--ui-listbox-max-block-size)), 100%);
 		color: var(--ui-color-fg);
 
 		&:where(:popover-open) {
@@ -496,12 +495,6 @@
 		/* The highlight shows focus, whether the keyboard or the pointer moved it. */
 		&:where(:focus) {
 			outline: none;
-			background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
-
-			@media (forced-colors: active) {
-				background: Highlight;
-				color: HighlightText;
-			}
 		}
 	}
 
