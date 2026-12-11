@@ -126,6 +126,34 @@ describe('createPopup', () => {
 		}
 	);
 
+	it('with flipAlign, swaps its alignment when it does not fit along the anchor', async () => {
+		const { rects } = await setup({
+			side: 'bottom',
+			align: 'start',
+			flipAlign: true,
+			frame: 'padding: 40vh 0 0 calc(100vw - 9rem)',
+			children: textSnippet('A'.repeat(20))
+		});
+
+		const { anchor, popup } = rects();
+		expect(popup.top - anchor.bottom).toBeCloseTo(gap);
+		expect(popup.right).toBeCloseTo(anchor.right, alignPrecision);
+	});
+
+	it('with flipAlign, flips both ways from an anchor in the viewport’s far corner', async () => {
+		const { rects } = await setup({
+			side: 'bottom',
+			align: 'start',
+			flipAlign: true,
+			frame: 'padding: calc(100vh - 3rem) 0 0 calc(100vw - 9rem)',
+			children: textSnippet('A'.repeat(20))
+		});
+
+		const { anchor, popup } = rects();
+		expect(anchor.top - popup.bottom).toBeCloseTo(gap);
+		expect(popup.right).toBeCloseTo(anchor.right, alignPrecision);
+	});
+
 	describe.each(['page', 'subtree'] as const)('in a right-to-left %s', (scope) => {
 		const frame = 'padding: 40vh 40vw 0 0';
 		const dir = scope === 'subtree' ? 'rtl' : undefined;

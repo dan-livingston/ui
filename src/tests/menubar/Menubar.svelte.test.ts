@@ -1275,6 +1275,14 @@ describe('Menubar', () => {
 			expect(style.borderTopColor).toBe('oklch(0.6 0.1 30)');
 		});
 
+		it('makes a menu at least --ui-menu-min-inline-size wide', async () => {
+			overrideToken('--ui-menu-min-inline-size', '20rem');
+			const context = await setup();
+			await openFile(context);
+
+			expect(rect(context.menu('File').element()).width).toBeCloseTo(320, 0);
+		});
+
 		it('dims disabled items', async () => {
 			const context = await setup();
 			await openFile(context);

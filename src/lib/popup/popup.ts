@@ -7,6 +7,11 @@ export interface PopupPlacement {
 	side?: PopupSide;
 	align?: PopupAlign;
 	matchWidth?: PopupWidth;
+	/**
+	 * Lets a popup above or below the anchor also swap its alignment when it doesn't fit along the
+	 * anchor, as a menu opened at a point near the viewport's edge does.
+	 */
+	flipAlign?: boolean;
 }
 
 const sideAreas: Record<PopupSide, string> = {
