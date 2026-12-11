@@ -21,7 +21,7 @@ const daysInMonth = (year: number, month: number) =>
 	month === 2 && isLeap(year) ? 29 : monthLengths[month - 1];
 
 /** The date as `YYYY-MM-DD`, the form a native date input's value takes. */
-function isoDate({ year, month, day }: CalendarDate): string {
+export function isoDate({ year, month, day }: CalendarDate): string {
 	return `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 }
 

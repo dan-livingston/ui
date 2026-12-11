@@ -18,15 +18,29 @@ export interface PopupTargetOptions extends PopupPlacement {
  * positioning places it. The component still owns its look: border, padding and background, or
  * those of `surface.css`, which a popup that lists items opts into.
  *
+ * A modal popup, such as a date picker's dialog, which `showModal()` opens in the top layer instead,
+ * takes `placement(...)` in place of `target(...)`: the same position, without the popover.
+ *
  * @param id a unique ID, such as one from `$props.id()`
  */
 export function createPopup(id: string) {
 	const name = anchorName(id);
 
+	function placement({ side = 'bottom', align = 'start', matchWidth }: PopupPlacement = {}) {
+		return {
+			'data-ui-popup': '',
+			'data-ui-popup-side': side,
+			'data-ui-popup-width': matchWidth,
+			style: `--popup-anchor: ${name}; --popup-area: ${positionArea(side, align)}`
+		};
+	}
+
 	return {
 		anchor: { 'data-ui-popup-anchor': '', style: `--popup-anchor-name: ${name}` },
 
-		target({ open, side = 'bottom', align = 'start', matchWidth }: PopupTargetOptions) {
+		placement,
+
+		target({ open, ...options }: PopupTargetOptions) {
 			const toggle: Attachment<HTMLElement> = (node) => {
 				// An update can land after the component unmounted, and a detached popover throws.
 				if (node.isConnected) node.togglePopover(open);
@@ -34,10 +48,7 @@ export function createPopup(id: string) {
 
 			return {
 				popover: 'manual' as const,
-				'data-ui-popup': '',
-				'data-ui-popup-side': side,
-				'data-ui-popup-width': matchWidth,
-				style: `--popup-anchor: ${name}; --popup-area: ${positionArea(side, align)}`,
+				...placement(options),
 				[createAttachmentKey()]: toggle
 			};
 		}

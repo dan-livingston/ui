@@ -26,6 +26,7 @@ describe('readApi', () => {
 			'carousel',
 			'checkbox',
 			'combobox',
+			'date-picker',
 			'dialog',
 			'disclosure',
 			'listbox',
