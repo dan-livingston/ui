@@ -51,7 +51,7 @@ Nor is a value that picks what's shown rather than holding data the user enters,
 
 - Inherit direction from the page; never set `dir`.
 - Map horizontal arrow keys through the primary element's computed `direction`, so the key pointing toward the end moves toward the end.
-- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is.
+- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is, and so does a media icon such as play, which points along time rather than the line, as the carousel's rotation control does.
 
 The layout side is in [styling.md](styling.md#direction).
 

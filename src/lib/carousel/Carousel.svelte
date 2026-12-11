@@ -65,10 +65,14 @@
 		return () => clearTimeout(timer);
 	});
 
+	let slidesElement: HTMLDivElement | undefined = $state();
+
 	function onfocusin(event: ElementEvent<FocusEvent, HTMLDivElement>) {
-		// Focus a pointer gives, such as a click on a control, isn't keyboard focus: the hover pause
-		// already covers it, and a click on the rotation control would otherwise undo itself.
-		if ((event.target as Element).matches(':focus-visible')) stopped = true;
+		const target = event.target as Element;
+		// Focus a pointer gives a control, such as a click on Next, isn't keyboard focus: the hover
+		// pause already covers it, and a click on the rotation control would otherwise undo itself.
+		// Within a slide it stops rotation too, which would otherwise hide the slide holding focus.
+		if (target.matches(':focus-visible') || slidesElement?.contains(target)) stopped = true;
 	}
 
 	function onpickerkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
@@ -152,7 +156,13 @@
 	</div>
 
 	<!-- Announces a slide the user picks, but not each one rotation brings. -->
-	<div id={slidesId} class="slides" aria-live={rotating ? 'off' : 'polite'} aria-atomic="false">
+	<div
+		bind:this={slidesElement}
+		id={slidesId}
+		class="slides"
+		aria-live={rotating ? 'off' : 'polite'}
+		aria-atomic="false"
+	>
 		{#each slides as item, index (item.value)}
 			<div
 				id={slideId(index)}

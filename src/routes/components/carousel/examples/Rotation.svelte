@@ -17,6 +17,7 @@
 <Carousel
 	label="Highlights"
 	roleDescription="carousel"
+	slideRoleDescription="slide"
 	slides={landscapes}
 	previousLabel="Previous slide"
 	nextLabel="Next slide"

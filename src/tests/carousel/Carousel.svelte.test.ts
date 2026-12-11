@@ -51,9 +51,9 @@ async function setup(props: Partial<ComponentProps<typeof Carousel>> = {}, targe
 
 type Setup = Awaited<ReturnType<typeof setup>>;
 
-/** A slide snippet holding a link named "<label> link", so focus can land inside a slide. */
-const linkSlide = createRawSnippet((item: () => CarouselSlide) => ({
-	render: () => `<p><a href="#${item().value}">${item().label} link</a></p>`
+/** A slide snippet holding a button named "<label> details", so focus can land inside a slide. */
+const buttonSlide = createRawSnippet((item: () => CarouselSlide) => ({
+	render: () => `<p><button type="button">${item().label} details</button></p>`
 }));
 
 async function expectShown({ slide }: Setup, name: string) {
@@ -103,13 +103,6 @@ describe('Carousel', () => {
 			await expect.element(context.slide(label)).toHaveAttribute('aria-roledescription', 'slide');
 		}
 		await expectShown(context, 'Mountains');
-	});
-
-	it('leaves the role descriptions out when none is given', async () => {
-		const context = await setup({ roleDescription: undefined, slideRoleDescription: undefined });
-
-		await expect.element(context.carousel).not.toHaveAttribute('aria-roledescription');
-		await expect.element(context.slide('Mountains')).not.toHaveAttribute('aria-roledescription');
 	});
 
 	it('shows the slide the value names', async () => {
@@ -178,6 +171,8 @@ describe('Carousel', () => {
 		let bound: string | undefined = 'mountains';
 		await render(Carousel, {
 			slides,
+			roleDescription: 'carousel',
+			slideRoleDescription: 'slide',
 			previousLabel: 'Previous slide',
 			nextLabel: 'Next slide',
 			slide: labelPanel,
@@ -546,15 +541,29 @@ describe('Carousel', () => {
 		});
 
 		it('stops when keyboard focus reaches content inside a slide', async () => {
-			const context = await setup({ rotation: fast, slide: linkSlide });
+			const context = await setup({ rotation: fast, slide: buttonSlide });
 			const outside = await hoverOutside();
 			await userEvent.click(outside);
 
 			await userEvent.tab({ shift: true });
 
 			const focused = page.elementLocator(document.activeElement!);
-			await expect.element(focused).toHaveRole('link');
+			await expect.element(focused).toHaveRole('button');
 			expect(slidesOf(context).contains(focused.element())).toBe(true);
+			await expect.element(start(context)).toBeVisible();
+			await expectStill(context);
+		});
+
+		it('stops when a click focuses content inside a slide', async () => {
+			const context = await setup({ rotation: fast, slide: buttonSlide });
+			const outside = await hoverOutside();
+			// Hovering pauses rotation, and the wait outlasts the fade, so one slide's button shows.
+			await userEvent.hover(context.carousel);
+			await wait(500);
+
+			await page.getByRole('button', { name: /details$/ }).click();
+			await userEvent.hover(outside);
+
 			await expect.element(start(context)).toBeVisible();
 			await expectStill(context);
 		});
@@ -730,6 +739,8 @@ describe('Carousel attributes', () => {
 		await render(Carousel, {
 			label: 'Landscapes',
 			slides,
+			roleDescription: 'carousel',
+			slideRoleDescription: 'slide',
 			previousLabel: 'Previous slide',
 			nextLabel: 'Next slide',
 			slide: labelPanel,

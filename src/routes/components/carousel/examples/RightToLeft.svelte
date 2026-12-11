@@ -12,6 +12,7 @@
 	<Carousel
 		label="مناظر طبيعية"
 		roleDescription="عرض شرائح"
+		slideRoleDescription="شريحة"
 		slides={landscapes}
 		previousLabel="الشريحة السابقة"
 		nextLabel="الشريحة التالية"

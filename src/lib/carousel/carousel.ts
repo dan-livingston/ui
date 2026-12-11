@@ -26,12 +26,12 @@ interface CarouselOwnProps {
 	 */
 	label?: string;
 	/** What assistive technology calls the carousel in place of "region", such as "carousel". */
-	roleDescription?: string;
+	roleDescription: string;
 	/**
 	 * What assistive technology calls each slide in place of "group", such as "slide". Unused with
 	 * `pickerLabel`, which makes each slide a tab panel.
 	 */
-	slideRoleDescription?: string;
+	slideRoleDescription: string;
 	/** Slide values must be unique. */
 	slides: CarouselSlide[];
 	/** The shown slide's value. Defaults to the first slide. */
@@ -42,7 +42,8 @@ interface CarouselOwnProps {
 	pickerLabel?: string;
 	/**
 	 * Rotates through the slides on a timer, with a control to stop and restart it. Rotation pauses
-	 * while the pointer is over the carousel, and stops whenever keyboard focus moves to anything in it.
+	 * while the pointer is over the carousel, and stops whenever keyboard focus moves to anything in it,
+	 * or any focus to a slide's content.
 	 */
 	rotation?: CarouselRotation;
 	slide: Snippet<[CarouselSlide]>;

@@ -9,6 +9,7 @@ section: Components
 	import UsedTokens from '../../../site/UsedTokens.svelte';
 	import * as basic from './examples/Basic.svelte?example';
 	import * as value from './examples/Value.svelte?example';
+	import * as visibleLabel from './examples/VisibleLabel.svelte?example';
 	import * as picker from './examples/Picker.svelte?example';
 	import * as rotation from './examples/Rotation.svelte?example';
 	import * as rightToLeft from './examples/RightToLeft.svelte?example';
@@ -31,6 +32,12 @@ import { Carousel } from '{name}'; // [!eval ="{name}"]
 
 The `slide` snippet renders each slide. Each slide's `label` names it for assistive technology, so give it the slide's title, or its position, such as "2 of 5", when it has none. `roleDescription` and `slideRoleDescription` tell assistive technology what the carousel and its slides are, such as "carousel" and "slide", in the page's language. With a [slide picker](#slide-picker), the slides are tab panels and go without one. The previous and next buttons wrap around the ends.
 
+### Visible label
+
+Name the carousel by a heading with `aria-labelledby` in place of `label`.
+
+<Example example={visibleLabel} label="Visible label example" />
+
 ### Value
 
 `value` names the slide shown, and `bind:value` follows it as it changes. Without one, the first slide shows.
@@ -45,7 +52,7 @@ The `slide` snippet renders each slide. Each slide's `label` names it for assist
 
 ### Rotation
 
-`rotation` moves to the next slide every `interval` milliseconds, and adds a control, first in the tab order, to stop and restart it, labelled with `stopLabel` or `startLabel`. Rotation pauses while the pointer is over the carousel, and stops whenever keyboard focus moves to anything in it, until the user restarts it from the rotation control. Assistive technology isn't told of each slide rotation brings, only of those the user picks.
+`rotation` moves to the next slide every `interval` milliseconds, and adds a control, first in the tab order, to stop and restart it, labelled with `stopLabel` or `startLabel`. Rotation pauses while the pointer is over the carousel, and stops whenever keyboard focus moves to anything in it, or a click focuses something inside a slide, until the user restarts it from the rotation control. Assistive technology isn't told of each slide rotation brings, only of those the user picks.
 
 <Example example={rotation} label="Rotation example" />
 
