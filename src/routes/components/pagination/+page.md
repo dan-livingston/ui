@@ -66,6 +66,8 @@ The APG has no pagination pattern, so Pagination is a navigation landmark, as th
 
 Each page keeps its button as the pages around it change, so focus stays where it was. At the first or last page, the previous or next button is disabled; if it had focus, focus moves on to the current page rather than dropping to the document.
 
+Focus stays on the control the user pressed, and screen readers don't announce `aria-current` moving to another page, so Pagination doesn't say which page is now shown. Announce it with the results that change: move focus to their heading, or put a summary such as "Page 3 of 10" in a polite live region.
+
 | Key   | Action                                            |
 | ----- | ------------------------------------------------- |
 | Tab   | Moves focus to the next control.                  |
