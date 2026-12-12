@@ -1,7 +1,7 @@
 import type { Attachment } from 'svelte/attachments';
 import type { ElementEvent } from '../events/composed.js';
-import { focusableElements, inTabOrder } from '../focus/focusable.js';
-import { nextTabStop, tabOrder, type FocusPosition } from './tab-order.js';
+import { follows, tabStops } from '../focus/tab-stops.js';
+import { nextTabStop, type FocusPosition } from './tab-order.js';
 
 /** The open state a modal follows, and writes back when it closes itself. */
 export interface ModalState {
@@ -9,30 +9,11 @@ export interface ModalState {
 	onopenchange?: (open: boolean) => void;
 }
 
-function tabStops(root: HTMLDialogElement) {
-	const candidates = focusableElements(root)
-		.filter(
-			(element) => inTabOrder(element) && element.checkVisibility({ visibilityProperty: true })
-		)
-		.map((element) => {
-			const radio = element instanceof HTMLInputElement && element.type === 'radio';
-			return {
-				element,
-				tabIndex: element.tabIndex,
-				radioGroup: radio && element.name ? element.name : undefined,
-				checked: radio && element.checked
-			};
-		});
-	return tabOrder(candidates).map(({ element }) => element);
-}
-
 /** Where focus sits among the tab stops; off them, as on the dialog itself, by document position. */
 function positionOf(focused: Node, stops: HTMLElement[]): FocusPosition {
 	const index = stops.indexOf(focused as HTMLElement);
 	if (index >= 0) return { before: index, after: stops.length - 1 - index };
-	const after = stops.filter((stop) =>
-		Boolean(focused.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING)
-	).length;
+	const after = stops.filter((stop) => follows(focused, stop)).length;
 	return { before: stops.length - after, after };
 }
 

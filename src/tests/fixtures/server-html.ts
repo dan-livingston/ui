@@ -85,3 +85,7 @@ export const shownPanels = (panels: ServerElement[]) =>
 
 /** The one hidden input among `elements`, through which a form control submits its value. */
 export const hiddenIn = (elements: ServerElement[]) => one(elements, has('type', 'hidden'));
+
+/** The one element in `elements` with the ID `id`, such as an `aria-labelledby` names. */
+export const byId = (elements: ServerElement[], id: string | true | undefined) =>
+	one(elements, has('id', String(id)));

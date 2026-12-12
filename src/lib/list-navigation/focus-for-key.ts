@@ -46,3 +46,7 @@ export function focusForOrientedKey(
 		orientedIndex(items, from, key, orientation, direction)
 	);
 }
+
+/** The index of the child of `parent` that holds `node`, or -1 when none does. */
+export const childIndexOf = (parent: Element, node: EventTarget | null): number =>
+	[...parent.children].findIndex((child) => child.contains(node as Node | null));

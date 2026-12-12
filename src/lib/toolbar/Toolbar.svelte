@@ -6,7 +6,7 @@
 	import '../styles/tokens.css';
 	import type { Attachment } from 'svelte/attachments';
 	import { composed, type ElementEvent } from '../events/composed.js';
-	import { focusableElements, inTabOrder } from '../focus/focusable.js';
+	import { focusableElements, inTabOrder, keyHandlingField } from '../focus/focusable.js';
 	import { focusForOrientedKey } from '../list-navigation/focus-for-key.js';
 	import { enabledItems } from '../list-navigation/list-navigation.js';
 	import type { ToolbarProps } from './toolbar.js';
@@ -24,9 +24,6 @@
 
 	// A popover's controls belong to the popup, not the toolbar's row.
 	const outOfReach = '[aria-hidden="true"], [popover]';
-	// Fields whose arrow keys move a caret or change the value, as the browser handles them.
-	const arrowKeyField =
-		'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="reset"], [type="submit"]), select, textarea, [contenteditable]:not([contenteditable="false"])';
 	// Changes that can add or remove a control. The toolbar's own `tabindex` writes are watched
 	// too, for a control that drops its own when disabled, but `sync` skips unchanged values, so
 	// they settle after one pass.
@@ -118,7 +115,7 @@
 	}
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
-		if ((event.target as Element).matches(arrowKeyField)) return;
+		if ((event.target as Element).matches(keyHandlingField)) return;
 		const items = itemsOf(event.currentTarget);
 		// Every control found can take focus, so none is skipped as disabled.
 		focusForOrientedKey(event, () => items, enabledItems(items.length), orientation);
