@@ -6,7 +6,16 @@ export async function focusByTab(target: Locator): Promise<void> {
 	// The test frame only takes keyboard focus once the page has been focused.
 	window.focus();
 	await userEvent.tab();
-	await expect.element(target).toHaveFocus();
+	await expectFocus(target);
+}
+
+/** Expects `target` to have focus, also inside a shadow root. */
+export async function expectFocus(target: Locator): Promise<void> {
+	const root = target.element().getRootNode();
+	// Inside a shadow root the document's active element is the host; the root knows what has focus.
+	if (root instanceof ShadowRoot)
+		await expect.poll(() => root.activeElement).toBe(target.element());
+	else await expect.element(target).toHaveFocus();
 }
 
 /**
