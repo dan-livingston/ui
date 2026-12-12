@@ -5,6 +5,7 @@
 -->
 <script lang="ts" generics="T extends FeedItem">
 	import '../styles/tokens.css';
+	import { DEV } from 'esm-env';
 	import type { Attachment } from 'svelte/attachments';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { keyHandlingField } from '../focus/focusable.js';
@@ -36,6 +37,16 @@
 		label: `${id}-article-${index}-label`,
 		description: `${id}-article-${index}-description`
 	});
+
+	// Without its label the article has no name, which the snippet can only miss by mistake.
+	const labelled =
+		(item: T, label: string): Attachment<HTMLElement> =>
+		(article) => {
+			if (!DEV || article.querySelector(`[id="${CSS.escape(label)}"]`)) return;
+			console.warn(
+				`Feed: the article for "${item.value}" holds no element with ids.label as its id, so it has no name.`
+			);
+		};
 
 	const loadsMore: Attachment<HTMLElement> = (last) => {
 		if (!onloadmore || !wantsMore(items.length, total, busy)) return;
@@ -81,8 +92,9 @@
 	}
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
-		// A widget inside an article that handled the key, or a field that uses it, keeps it.
-		if (event.defaultPrevented || (event.target as Element).matches(keyHandlingField)) return;
+		// A field that uses the key keeps it. A widget, or a nested feed, that handled it has prevented
+		// its default, so `composed` doesn't call this at all.
+		if ((event.target as Element).matches(keyHandlingField)) return;
 		const target = targetFor(event);
 		if (!target) return;
 		event.preventDefault();
@@ -111,6 +123,7 @@
 			aria-describedby={articleIds.description}
 			aria-posinset={index + 1}
 			aria-setsize={setSizeOf(total)}
+			{@attach labelled(item, articleIds.label)}
 			{@attach index === items.length - 1 && loadsMore}
 		>
 			{@render article(item, articleIds)}

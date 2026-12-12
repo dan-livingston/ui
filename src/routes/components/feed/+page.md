@@ -27,7 +27,7 @@ import { Feed } from '{name}'; // [!eval ="{name}"]
 
 ## Usage
 
-Pass the articles loaded so far as `items`, each with a unique `value`, and render each one's content with the `article` snippet. The snippet gets the item and a pair of IDs: put `ids.label` on what tells the article apart, such as its heading, and `ids.description` on its main content. They name and describe the article to assistive technology, which reads the description when the reader lands on it.
+Pass the articles loaded so far as `items`, each with a unique `value`, starting from the feed's first article: each article reports its position counting from it. Render each one's content with the `article` snippet. The snippet gets the item and a pair of IDs: put `ids.label` on what tells the article apart, such as its heading, and `ids.description` on its main content. They name and describe the article to assistive technology, which reads the description when the reader lands on it. An article holding no element with its `ids.label` has no name, and Feed warns about it in development.
 
 ### Loading more
 
@@ -57,9 +57,11 @@ Readers can't discover these keys on their own, since feeds share no keyboard co
 | -------------- | ------------------------------------------------------------------------ |
 | Page Down      | Moves focus to the next article, from the article or anything inside it. |
 | Page Up        | Moves focus to the previous article.                                     |
-| Control + End  | Moves focus to the first element after the feed that Tab reaches.        |
-| Control + Home | Moves focus to the last element before the feed that Tab reaches.        |
+| Control + End  | Moves focus to the element Tab reaches after the feed.                   |
+| Control + Home | Moves focus to the element Shift+Tab reaches before the feed.            |
 | Tab            | Moves through the articles and the controls inside them.                 |
+
+A feed can nest in an article, such as the comments on a post. Page Down and Page Up move within the nested feed, and on from its last article to the outer feed's next one. Control+End leaves the nested feed for what Tab reaches after it: the outer feed's next article, or a control in the same article that follows the nested feed.
 
 A text field, select or other control inside an article that uses one of these keys itself keeps it, as does a widget that handles the key and prevents its default action. Page Down on the last article and Page Up on the first leave the key to the browser, which scrolls.
 

@@ -6,12 +6,19 @@
 -->
 <script lang="ts">
 	import { Feed, type FeedArticleIds, type FeedProps } from '#lib';
-	import type { Post } from './posts.js';
+	import { posts, type Post } from './posts.js';
+
+	const comments: Post[] = posts(2).map((comment, index) => ({
+		...comment,
+		value: `comment-${index + 1}`,
+		title: `Comment ${index + 1}`
+	}));
 
 	let {
 		withLink = false,
 		withField = false,
 		withButton = false,
+		withComments = false,
 		copies = 1,
 		...props
 	}: Omit<FeedProps<Post>, 'article'> & {
@@ -21,6 +28,8 @@
 		withField?: boolean;
 		/** A "Like <title>" button in each post, which handles Page Down itself. */
 		withButton?: boolean;
+		/** A feed of two comments, "Comment 1" and "Comment 2", nested in the first post. */
+		withComments?: boolean;
 		copies?: number;
 	} = $props();
 
@@ -32,6 +41,9 @@
 {#snippet article(post: Post, ids: FeedArticleIds)}
 	<h2 id={ids.label}>{post.title}</h2>
 	<p id={ids.description}>{post.body}</p>
+	{#if withComments && post === props.items[0]}
+		<Feed label="Comments" items={comments} total={comments.length} {article} />
+	{/if}
 	{#if withLink}
 		<a href="#{post.value}">Read {post.title}</a>
 	{/if}

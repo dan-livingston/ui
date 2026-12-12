@@ -1,5 +1,5 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Feed, type FeedArticleIds, type FeedItem } from '#lib';
@@ -33,6 +33,10 @@ const pushedDown = () => {
 
 const valueSnippet = createRawSnippet((item: () => FeedItem, ids: () => FeedArticleIds) => ({
 	render: () => `<h2 id="${ids().label}">${item().value}</h2>`
+}));
+
+const unlabelledSnippet = createRawSnippet((item: () => FeedItem) => ({
+	render: () => `<p>${item().value}</p>`
 }));
 
 describe('Feed', () => {
@@ -412,6 +416,53 @@ describe('Feed', () => {
 		await frames();
 
 		expect(onloadmore).not.toHaveBeenCalled();
+	});
+
+	it('moves between the articles of a nested feed without moving the outer feed', async () => {
+		const { article } = await setup({ withComments: true });
+		await userEvent.click(article('Comment 1'));
+
+		await userEvent.keyboard('{PageDown}');
+
+		await expect.element(article('Comment 2')).toHaveFocus();
+	});
+
+	it('moves on to the outer feed’s next article with Page Down from a nested feed’s last', async () => {
+		const { article } = await setup({ withComments: true });
+		await userEvent.click(article('Comment 2'));
+
+		await userEvent.keyboard('{PageDown}');
+
+		await expect.element(article('Post 2')).toHaveFocus();
+	});
+
+	it('moves past a nested feed with Control+End, to what Tab reaches after it', async () => {
+		const { article } = await setup({ withComments: true });
+		await userEvent.click(article('Comment 1'));
+
+		await userEvent.keyboard('{Control>}{End}{/Control}');
+
+		await expect.element(article('Post 2')).toHaveFocus();
+	});
+
+	it('warns when an article holds no element with its label ID', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		onTestFinished(() => warn.mockRestore());
+
+		await render(Feed, { items: posts(1), article: unlabelledSnippet });
+
+		expect(warn).toHaveBeenCalledExactlyOnceWith(
+			'Feed: the article for "post-1" holds no element with ids.label as its id, so it has no name.'
+		);
+	});
+
+	it('doesn’t warn when every article holds its label', async () => {
+		const warn = vi.spyOn(console, 'warn');
+		onTestFinished(() => warn.mockRestore());
+
+		await setup();
+
+		expect(warn).not.toHaveBeenCalled();
 	});
 
 	it('puts other attributes and class on the feed and binds it as ref', async () => {

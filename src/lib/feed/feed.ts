@@ -35,7 +35,10 @@ export const wantsMore = (count: number, total: number | undefined, busy: boolea
 type OwnedFeedAttribute = 'role' | 'aria-busy' | 'aria-label' | 'children' | `bind:${string}`;
 
 interface FeedOwnProps<T extends FeedItem> {
-	/** The articles loaded so far, in order. */
+	/**
+	 * The articles loaded so far, in order, starting from the feed's first: each article's position
+	 * counts from it.
+	 */
 	items: T[];
 	/**
 	 * Renders an article's content. Put `ids.label` on the element that tells it apart, such as its
