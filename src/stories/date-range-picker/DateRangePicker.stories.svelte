@@ -3,19 +3,7 @@
 	import { expect, fn, within } from 'storybook/test';
 	import { DateRangePicker } from '#lib';
 	import preview from '../../../.storybook/preview';
-
-	/** The open calendar's dialog, which makes the rest of the page inert, so it's found from the document. */
-	const openDialog = ({ canvasElement }: StoryContext) =>
-		within(canvasElement.ownerDocument.body).getByRole('dialog');
-
-	/** Opens the calendar from its button, so the dialog and the range's first date show. */
-	async function openCalendar(context: StoryContext) {
-		const { args, canvas, userEvent } = context;
-		await userEvent.click(canvas.getByRole('button', { name: String(args.buttonLabel) }));
-		const dialog = openDialog(context);
-		await expect(dialog).toBeVisible();
-		await expect(within(dialog).getAllByRole('gridcell', { selected: true })[0]).toHaveFocus();
-	}
+	import { openCalendar, openDialog } from '../calendar-dialog.js';
 
 	/** Opens the calendar and chooses a first date, so only it shows selected until a second ends the range. */
 	async function startRange(context: StoryContext) {
