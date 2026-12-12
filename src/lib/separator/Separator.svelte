@@ -15,10 +15,13 @@
 		ref = $bindable(),
 		...rest
 	}: SeparatorProps = $props();
+
+	// A focusable separator is a window splitter, which this isn't, so a `tabindex` is dropped.
+	const attributes = $derived({ ...rest, tabindex: undefined });
 </script>
 
 <div
-	{...rest}
+	{...attributes}
 	bind:this={ref}
 	class={['separator', className]}
 	data-orientation={orientation}

@@ -13,14 +13,15 @@ async function setup(props: Partial<ComponentProps<typeof Separator>> = {}, targ
 	return { ...result, separator: page.getByRole('separator') };
 }
 
-/** A flex row 40px tall that centers its items, with text beside where the separator renders. */
+/** A flex row 40px tall that centers its items, with a button beside where the separator renders. */
 const row = () =>
 	addToBody(
-		'<div style="display: flex; align-items: center; gap: 8px; block-size: 40px"><span>Bold</span></div>'
+		'<div style="display: flex; align-items: center; gap: 8px; block-size: 40px"><button type="button">Bold</button></div>'
 	) as HTMLElement;
 
-/** The element rendered after the text in `row()`, for a decorative separator, which has no role. */
-const lineAfterText = () => page.getByText('Bold').element().nextElementSibling!;
+/** The element rendered after the button in `row()`, for a decorative separator, which has no role. */
+const lineAfterButton = () =>
+	page.getByRole('button', { name: 'Bold' }).element().nextElementSibling!;
 
 describe('Separator', () => {
 	it('is a horizontal separator', async () => {
@@ -46,7 +47,7 @@ describe('Separator', () => {
 
 	it('is hidden from assistive technology when decorative', async () => {
 		await setup({ decorative: true }, row());
-		const line = lineAfterText();
+		const line = lineAfterButton();
 
 		expect(line).not.toHaveAttribute('role');
 		expect(line).not.toHaveAttribute('aria-orientation');
@@ -95,7 +96,7 @@ describe('Separator', () => {
 
 	it('draws a decorative vertical line as tall as its flex row, one border wide', async () => {
 		await setup({ orientation: 'vertical', decorative: true }, row());
-		const line = rect(lineAfterText());
+		const line = rect(lineAfterButton());
 
 		expect(line.height).toBe(40);
 		expect(line.width).toBe(1);
@@ -187,10 +188,13 @@ describe('Separator attributes', () => {
 			// @ts-expect-error `aria-orientation` is owned.
 			{ 'aria-orientation': 'vertical' },
 			// @ts-expect-error `children` is owned: a separator's children are presentational.
-			{ children: undefined }
+			{ children: undefined },
+			// @ts-expect-error `tabindex` is owned.
+			{ tabindex: 0 }
 		];
 		const { separator } = await setup(Object.assign({}, ...owned) as Partial<SeparatorProps>);
 
 		await expect.element(separator).toHaveAttribute('aria-orientation', 'horizontal');
+		await expect.element(separator).not.toHaveAttribute('tabindex');
 	});
 });

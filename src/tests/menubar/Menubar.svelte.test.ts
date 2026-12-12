@@ -1275,6 +1275,15 @@ describe('Menubar', () => {
 			expect(style.borderTopColor).toBe('oklch(0.6 0.1 30)');
 		});
 
+		it('draws the separator in the text color in forced colors mode', async () => {
+			await forceColors();
+			const context = await setup();
+			await openFile(context);
+
+			const separator = context.menu('File').getByRole('separator').element();
+			expect(getComputedStyle(separator).borderTopColor).toBe(systemColors('CanvasText')[0]);
+		});
+
 		it('makes a menu at least --ui-menu-min-inline-size wide', async () => {
 			overrideToken('--ui-menu-min-inline-size', '20rem');
 			const context = await setup();

@@ -3,8 +3,13 @@ import type { Orientation } from '../list-navigation/list-navigation.js';
 
 export type SeparatorOrientation = Orientation;
 
-/** Attributes Separator sets on its element itself; consumers can't override them. */
-type OwnedSeparatorAttribute = 'children' | 'role' | 'aria-orientation' | `bind:${string}`;
+/**
+ * Attributes Separator sets on its element itself; consumers can't override them. It owns
+ * `tabindex` so it stays static: a focusable separator is a window splitter, which ARIA requires
+ * to carry a value.
+ */
+type OwnedSeparatorAttribute =
+	'children' | 'role' | 'aria-orientation' | 'tabindex' | `bind:${string}`;
 
 interface SeparatorOwnProps {
 	/** A vertical separator stretches to the height of the flex or grid row it sits in. */
