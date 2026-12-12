@@ -237,6 +237,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('combobox'))
 						.or(card.getByRole('tab'))
 						.or(card.getByRole('meter'))
+						.or(card.getByRole('separator'))
 						.or(card.getByRole('slider'))
 						.or(card.getByRole('switch'))
 						.or(card.getByRole('checkbox'))
