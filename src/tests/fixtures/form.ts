@@ -41,14 +41,15 @@ export const afterReset = () => wait();
 
 /**
  * Asserts a form field's description and error, those given, describe `control` as
- * `accessibleDescription`, without being or sitting in a live region, and that `control` is marked
- * invalid exactly when `invalid`.
+ * `accessibleDescription`, without being or sitting in a live region, and that `marked`, the
+ * control unless its role forbids `aria-invalid`, is marked invalid exactly when `invalid`.
  */
 export async function expectFieldMessages(
 	control: Locator,
 	{ description, error }: { description?: string; error?: string },
 	accessibleDescription: string,
-	invalid: boolean
+	invalid: boolean,
+	marked: Locator = control
 ): Promise<void> {
 	await expect.element(control).toHaveAccessibleDescription(accessibleDescription);
 	for (const text of [description, error].filter((part) => part !== undefined)) {
@@ -56,8 +57,8 @@ export async function expectFieldMessages(
 	}
 	await expect.element(page.getByRole('status')).not.toBeInTheDocument();
 	await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
-	if (invalid) await expect.element(control).toHaveAttribute('aria-invalid', 'true');
-	else await expect.element(control).not.toHaveAttribute('aria-invalid');
+	if (invalid) await expect.element(marked).toHaveAttribute('aria-invalid', 'true');
+	else await expect.element(marked).not.toHaveAttribute('aria-invalid');
 }
 
 /** Asserts the elements `parts` locate come in that order in the document. */

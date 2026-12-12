@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { focusableElements, inTabOrder } from '#lib/focus/focusable.js';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { page, userEvent } from 'vitest/browser';
+import { focusableElements, focusedIn, inTabOrder } from '#lib/focus/focusable.js';
+import { addToBody, shadowTarget } from '../fixtures/add-to-body.js';
 
 const names = (elements: HTMLElement[]) =>
 	elements.map((element) => element.dataset.name ?? element.localName);
@@ -69,5 +70,35 @@ describe('focusableElements', () => {
 		`);
 
 		expect(focusableElements(root).map(inTabOrder)).toEqual([true, false, true, true]);
+	});
+});
+
+describe('focusedIn', () => {
+	it('finds the focused element inside the container', async () => {
+		const root = addToBody('<div><button type="button">Inside</button></div>');
+		const button = page.getByRole('button', { name: 'Inside' });
+
+		await userEvent.click(button);
+
+		expect(focusedIn(root)).toBe(button.element());
+	});
+
+	it('finds nothing when focus is outside the container', async () => {
+		const root = addToBody('<div><button type="button">Inside</button></div>');
+		addToBody('<button type="button">Outside</button>');
+
+		await userEvent.click(page.getByRole('button', { name: 'Outside' }));
+
+		expect(focusedIn(root)).toBeUndefined();
+	});
+
+	it('finds the focused element inside a shadow root', async () => {
+		const { target } = shadowTarget();
+		target.innerHTML = '<button type="button">Shadowed</button>';
+		const button = page.getByRole('button', { name: 'Shadowed' });
+
+		await userEvent.click(button);
+
+		expect(focusedIn(target)).toBe(button.element());
 	});
 });

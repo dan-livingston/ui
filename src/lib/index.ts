@@ -12,6 +12,14 @@ export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
 export { type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb/breadcrumb.js';
 export { default as Button } from './button/Button.svelte';
 export { type ButtonProps } from './button/button.js';
+export { default as Calendar } from './calendar/Calendar.svelte';
+export { type CalendarProps, type CalendarWeekday } from './calendar/calendar.js';
+export { default as Carousel } from './carousel/Carousel.svelte';
+export {
+	type CarouselProps,
+	type CarouselRotation,
+	type CarouselSlide
+} from './carousel/carousel.js';
 export { default as Checkbox } from './checkbox/Checkbox.svelte';
 export { type CheckboxProps } from './checkbox/checkbox.js';
 export { default as Combobox } from './combobox/Combobox.svelte';
@@ -21,6 +29,19 @@ export {
 	type ComboboxOption,
 	type ComboboxProps
 } from './combobox/combobox.js';
+export { default as ContextMenu } from './context-menu/ContextMenu.svelte';
+export {
+	type ContextMenuCheckbox,
+	type ContextMenuEntry,
+	type ContextMenuItem,
+	type ContextMenuLabelledItem,
+	type ContextMenuProps,
+	type ContextMenuRadio,
+	type ContextMenuRadioGroup,
+	type ContextMenuSeparator
+} from './context-menu/context-menu.js';
+export { default as DatePicker } from './date-picker/DatePicker.svelte';
+export { type DatePickerProps } from './date-picker/date-picker.js';
 export { default as Dialog } from './dialog/Dialog.svelte';
 export { type DialogProps } from './dialog/dialog.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';
@@ -40,6 +61,8 @@ export {
 } from './menubar/menubar.js';
 export { default as Meter } from './meter/Meter.svelte';
 export { type MeterProps } from './meter/meter.js';
+export { default as Pagination } from './pagination/Pagination.svelte';
+export { type PaginationProps } from './pagination/pagination.js';
 export { default as Select } from './select/Select.svelte';
 export { type SelectOption, type SelectProps } from './select/select.js';
 export { default as Slider } from './slider/Slider.svelte';

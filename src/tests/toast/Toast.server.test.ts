@@ -8,6 +8,7 @@ import {
 	isTag,
 	one,
 	serverElements,
+	texts,
 	type ServerElement
 } from '../fixtures/server-html.js';
 import { saved, sent } from '../fixtures/toasts.js';
@@ -21,8 +22,7 @@ const renderElements = (props: Partial<FixtureProps> = {}) =>
 	);
 
 const regionIn = (elements: ServerElement[]) => one(elements, has('role', 'region'));
-const toastsIn = (elements: ServerElement[]) =>
-	elements.filter(isTag('li')).map(({ text }) => text.trim());
+const toastsIn = (elements: ServerElement[]) => texts(elements.filter(isTag('li')));
 
 describe('Toast on the server', () => {
 	it('renders a named region in a manual popover, holding an empty live list', () => {

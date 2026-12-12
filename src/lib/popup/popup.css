@@ -44,6 +44,15 @@
 	position-try-fallbacks: flip-inline;
 }
 
+:where([data-ui-popup-side='top'], [data-ui-popup-side='bottom']):where(
+	[data-ui-popup-flip-align]
+) {
+	position-try-fallbacks:
+		flip-block,
+		flip-inline,
+		flip-block flip-inline;
+}
+
 :where([data-ui-popup-side='top']) {
 	margin-block-end: var(--ui-space-1);
 }

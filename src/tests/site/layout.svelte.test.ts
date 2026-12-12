@@ -241,8 +241,11 @@ describe('the landing page', () => {
 						.or(card.getByRole('switch'))
 						.or(card.getByRole('checkbox'))
 						.or(card.getByRole('listbox'))
+						.or(card.getByRole('grid'))
 						.or(card.getByRole('navigation'))
 						.or(card.getByRole('menubar'))
+						// A context menu's area has no role of its own; its menu waits, closed, inside it.
+						.or(card.getByRole('menu', { includeHidden: true }))
 						.or(card.getByRole('alert'))
 						.elements().length
 				).toBeGreaterThan(0);

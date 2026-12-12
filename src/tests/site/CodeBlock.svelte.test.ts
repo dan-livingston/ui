@@ -1,9 +1,10 @@
 import type { ComponentProps } from 'svelte';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { roomyTarget } from '../fixtures/add-to-body.js';
 import CodeBlockFixture from '../fixtures/CodeBlockFixture.svelte';
+import { fakeTimers } from '../fixtures/timers.js';
 
 function setup(props: ComponentProps<typeof CodeBlockFixture>) {
 	return render(CodeBlockFixture, { target: roomyTarget(), props });
@@ -23,10 +24,7 @@ describe('CodeBlock', () => {
 		await setup({ code: 'pnpm add ui' });
 		const copy = page.getByRole('button', { name: 'Copy code' });
 		const status = page.getByRole('status');
-		vi.useFakeTimers();
-		onTestFinished(() => {
-			vi.useRealTimers();
-		});
+		fakeTimers();
 		await userEvent.click(copy);
 		await expect.element(status).toHaveTextContent('Copied');
 		await vi.advanceTimersByTimeAsync(2000);

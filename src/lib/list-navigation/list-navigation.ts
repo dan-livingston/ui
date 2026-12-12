@@ -3,6 +3,10 @@ export interface NavigableItem {
 	disabled?: boolean;
 }
 
+/** `count` navigable items, none disabled, for a list whose items can always take focus. */
+export const enabledItems = (count: number): NavigableItem[] =>
+	Array.from({ length: count }, () => ({}));
+
 /** A navigable item that stands for a value. */
 export interface ValuedItem extends NavigableItem {
 	value: string;

@@ -4,9 +4,9 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Dialog, Toast, type ToastItem, type ToastProps } from '#lib';
 import ToastFixture from '../fixtures/ToastFixture.svelte';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { addToBody, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { focusByTab } from '../fixtures/focus.js';
+import { expectFocus, focusByTab } from '../fixtures/focus.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
@@ -25,22 +25,26 @@ type Props = Partial<Omit<ToastProps, 'toast'>> & { withToast?: boolean; copies?
  * Elsewhere. It clicks that button first: that focuses the page and moves the pointer off the
  * corner where the toasts render, where the last test may have left it.
  */
-async function setup(props: Props = {}) {
+async function setup(props: Props = {}, { inShadowRoot = false } = {}) {
 	const elsewhere = addToBody('<button type="button">Elsewhere</button>') as HTMLButtonElement;
 	await userEvent.click(elsewhere);
+	const target = inShadowRoot ? shadowTarget().target : undefined;
 	const ondismiss = vi.fn();
 	let toasts: ToastItem[] = $state(props.toasts ?? [saved]);
 	const result = await render(ToastFixture, {
-		label: 'Notifications',
-		dismissLabel: 'Dismiss',
-		duration: Infinity,
-		ondismiss,
-		...props,
-		get toasts() {
-			return toasts;
-		},
-		set toasts(value: ToastItem[] | undefined) {
-			toasts = value ?? [];
+		target,
+		props: {
+			label: 'Notifications',
+			dismissLabel: 'Dismiss',
+			duration: Infinity,
+			ondismiss,
+			...props,
+			get toasts() {
+				return toasts;
+			},
+			set toasts(value: ToastItem[] | undefined) {
+				toasts = value ?? [];
+			}
 		}
 	});
 	const region = page.getByRole('region', { name: 'Notifications' });
@@ -309,6 +313,63 @@ describe('Toast', () => {
 		await expect.element(region.getByRole('listitem')).not.toBeInTheDocument();
 		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
 		expect(document.activeElement).toBe(elsewhere);
+	});
+
+	it('returns focus to where it was before the region once toasts are dismissed one after another', async () => {
+		const { dismissButtons, region, elsewhere } = await setup({ toasts: [saved, sent] });
+		await focusByTab(dismissButtons()[0]);
+
+		await userEvent.keyboard('{Escape}');
+		await expect.element(dismissButtons()[0]).toHaveFocus();
+		await userEvent.keyboard('{Escape}');
+
+		await expect.element(region.getByRole('listitem')).not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+		expect(document.activeElement).toBe(elsewhere);
+	});
+
+	describe('inside a shadow root', () => {
+		it('moves focus to the next toast when the focused one is dismissed', async () => {
+			const { dismissButtons } = await setup({ toasts: [saved, sent] }, { inShadowRoot: true });
+			await focusByTab(dismissButtons()[0]);
+
+			await userEvent.keyboard('{Escape}');
+
+			expect(dismissButtons()).toHaveLength(1);
+			await expectFocus(dismissButtons()[0]);
+		});
+
+		it('keeps the time stopped once focus moves on to the next toast', async () => {
+			const kept = { ...saved, duration: Infinity };
+			const { items, dismissButtons } = await setup(
+				{ toasts: [kept, sent], duration: 300 },
+				{ inShadowRoot: true }
+			);
+			await focusByTab(dismissButtons()[0]);
+
+			await userEvent.keyboard('{Escape}');
+			await wait(500);
+
+			expect(items()).toHaveLength(1);
+			await expectFocus(dismissButtons()[0]);
+		});
+
+		it('returns focus to where it was once the list holding focus is emptied', async () => {
+			const last: ToastItem = { id: 'last', message: 'Settings updated.' };
+			const { list, dismissButtons, show, elsewhere } = await setup(
+				{ toasts: [saved, sent, archived, last] },
+				{ inShadowRoot: true }
+			);
+			await focusByTab(dismissButtons()[0]);
+			await userEvent.tab();
+			await show(last);
+			await expectFocus(list);
+
+			await show();
+
+			await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+			expect(document.activeElement).toBe(elsewhere);
+		});
 	});
 
 	it('times new toasts again once the focused toast is dismissed and focus returns', async () => {

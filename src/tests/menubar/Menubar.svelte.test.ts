@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Menubar, type MenubarProps } from '#lib';
-import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
+import { addToBody, betweenButtons, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { editorMenus } from '../fixtures/editor-menus.js';
 import { focusByTab } from '../fixtures/focus.js';
@@ -13,7 +13,7 @@ import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { strongLabel } from '../fixtures/labelled-snippets.js';
 import { rect } from '../fixtures/rect.js';
-import { scrolledPage } from '../fixtures/scroll.js';
+import { scrolledPage, unscrolledPage } from '../fixtures/scroll.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -253,7 +253,7 @@ describe('Menubar', () => {
 
 		it('keeps the page from scrolling on the keys it handles', async () => {
 			const context = await setup();
-			addToBody('<div style="block-size: 300vh"></div>');
+			const expectUnscrolled = unscrolledPage();
 			await focusByTab(context.item('File'));
 
 			await userEvent.keyboard('{End}{Home}{ArrowDown}{Escape}{ArrowUp}');
@@ -261,7 +261,7 @@ describe('Menubar', () => {
 			await userEvent.keyboard('{Escape}[Space]{ArrowDown}');
 
 			await expect.element(context.item('Open')).toHaveFocus();
-			expect(document.scrollingElement!.scrollTop).toBe(0);
+			await expectUnscrolled();
 		});
 
 		it('leaves Down Arrow on an item with no menu to the browser, which scrolls', async () => {
@@ -1060,8 +1060,8 @@ describe('Menubar', () => {
 		});
 
 		it('opens and closes menus from the keyboard inside a shadow root', async () => {
-			const shadow = addToBody('<div></div>').attachShadow({ mode: 'open' });
-			const context = await setup({}, shadow.appendChild(document.createElement('div')));
+			const { shadow, target } = shadowTarget();
+			const context = await setup({}, target);
 			// The document's active element is the host; the shadow root knows which item has focus.
 			const focused = () => shadow.activeElement;
 			await context.item('File').click();
@@ -1273,6 +1273,14 @@ describe('Menubar', () => {
 			const style = getComputedStyle(context.menu('File').getByRole('separator').element());
 			expect(style.borderTopStyle).toBe('solid');
 			expect(style.borderTopColor).toBe('oklch(0.6 0.1 30)');
+		});
+
+		it('makes a menu at least --ui-menu-min-inline-size wide', async () => {
+			overrideToken('--ui-menu-min-inline-size', '20rem');
+			const context = await setup();
+			await openFile(context);
+
+			expect(rect(context.menu('File').element()).width).toBeCloseTo(320, 0);
 		});
 
 		it('dims disabled items', async () => {

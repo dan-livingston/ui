@@ -11,7 +11,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
-	import { focusableElements } from '../focus/focusable.js';
+	import { focusableElements, focusedIn } from '../focus/focusable.js';
 	import { toastTimers, type ToastItem, type ToastProps } from './toast.js';
 
 	let {
@@ -39,6 +39,7 @@
 
 	// Where focus was before it entered the region, to return it there once the toasts are gone.
 	let focusOrigin: HTMLElement | null = null;
+	let refocusing = false;
 	const timers = toastTimers((item) => dismiss(item));
 
 	$effect(() => timers.sync(toasts, duration));
@@ -50,8 +51,7 @@
 
 	$effect.pre(() => {
 		void toasts.length;
-		const element =
-			list && [...list.children].find((child) => child.contains(document.activeElement));
+		const element = list && [...list.children].find((child) => focusedIn(child));
 		focusedToast = element && {
 			element,
 			neighbours: [element.nextElementSibling, element.previousElementSibling].filter(
@@ -65,7 +65,7 @@
 		const removed = focusedToast && !focusedToast.element.isConnected;
 		const neighbour = focusedToast?.neighbours.find((element) => element.isConnected);
 		focusedToast = undefined;
-		if (removed || (document.activeElement === list && toasts.length === 0)) refocus(neighbour);
+		if (removed || (list && focusedIn(list) === list && toasts.length === 0)) refocus(neighbour);
 	});
 
 	const showRegion: Attachment<HTMLDivElement> = (region) => {
@@ -91,10 +91,12 @@
 		const next =
 			(neighbour && focusableElements(neighbour)[0]) ??
 			(toasts.length > 0 ? list : focusOrigin?.isConnected ? focusOrigin : undefined);
+		refocusing = true;
 		next?.focus();
+		refocusing = false;
 		// Under the HTML spec's focus fixup, removing the focused element fires no focusout, though
 		// Chromium fires one, so this can't wait for the event.
-		focusWithin = ref?.contains(document.activeElement) ?? false;
+		focusWithin = ref ? focusedIn(ref) !== undefined : false;
 	}
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
@@ -118,7 +120,8 @@
 
 	function onfocusin(event: ElementEvent<FocusEvent, HTMLDivElement>) {
 		const from = event.relatedTarget;
-		if (!event.currentTarget.contains(from as Node | null))
+		// Focus moved on by `refocus` comes from a removed toast, so it has no `relatedTarget`.
+		if (!refocusing && !event.currentTarget.contains(from as Node | null))
 			focusOrigin = from instanceof HTMLElement ? from : null;
 		focusWithin = true;
 	}

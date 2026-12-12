@@ -47,6 +47,13 @@ export function serverElements(html: string): ServerElement[] {
 export const elementIds = (elements: ServerElement[]) =>
 	elements.flatMap(({ attributes }) => (typeof attributes.id === 'string' ? [attributes.id] : []));
 
+/** The text of each element, trimmed, in document order. */
+export const texts = (elements: ServerElement[]) => elements.map(({ text }) => text.trim());
+
+/** The `aria-label`s the elements carry, in document order. */
+export const ariaLabels = (elements: ServerElement[]) =>
+	elements.map(({ attributes }) => attributes['aria-label']);
+
 /** Whether an element has the attribute `name` set to `value`. */
 export const has = (name: string, value: string) => (element: ServerElement) =>
 	element.attributes[name] === value;

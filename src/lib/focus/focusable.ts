@@ -31,3 +31,12 @@ export function focusableElements(root: ParentNode): HTMLElement[] {
  */
 export const inTabOrder = (element: HTMLElement) =>
 	!element.hasAttribute('tabindex') || element.tabIndex >= 0;
+
+/**
+ * The element inside `container` that has focus, if any. Reads its root's active element, which
+ * holds inside a shadow root and while the document itself isn't focused, unlike `:focus`.
+ */
+export function focusedIn(container: Element): HTMLElement | undefined {
+	const active = (container.getRootNode() as Document | ShadowRoot).activeElement;
+	return active instanceof HTMLElement && container.contains(active) ? active : undefined;
+}

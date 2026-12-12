@@ -1,4 +1,5 @@
 import type { ElementEvent } from '../events/composed.js';
+import { orientedIndex, type NavigableItem, type Orientation } from './list-navigation.js';
 
 /**
  * Moves focus between the elements `selector` matches within the handler's element, or that it
@@ -28,4 +29,20 @@ export function focusForKey(
 	event.preventDefault();
 	elements[to].focus();
 	return to;
+}
+
+/**
+ * `focusForKey` for a list of `items` running along `orientation`, as `orientedIndex` moves
+ * through it, reading the direction from the handler's element.
+ */
+export function focusForOrientedKey(
+	event: ElementEvent<KeyboardEvent, HTMLElement>,
+	selector: string | ((container: HTMLElement) => HTMLElement[]),
+	items: readonly NavigableItem[],
+	orientation: Orientation
+): number | undefined {
+	const { direction } = getComputedStyle(event.currentTarget);
+	return focusForKey(event, selector, (from, key) =>
+		orientedIndex(items, from, key, orientation, direction)
+	);
 }

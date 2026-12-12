@@ -7,8 +7,8 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusableElements, inTabOrder } from '../focus/focusable.js';
-	import { focusForKey } from '../list-navigation/focus-for-key.js';
-	import { orientedIndex } from '../list-navigation/list-navigation.js';
+	import { focusForOrientedKey } from '../list-navigation/focus-for-key.js';
+	import { enabledItems } from '../list-navigation/list-navigation.js';
 	import type { ToolbarProps } from './toolbar.js';
 
 	let {
@@ -119,16 +119,9 @@
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
 		if ((event.target as Element).matches(arrowKeyField)) return;
-		const toolbar = event.currentTarget;
-		const items = itemsOf(toolbar);
+		const items = itemsOf(event.currentTarget);
 		// Every control found can take focus, so none is skipped as disabled.
-		const navigable = items.map(() => ({}));
-		focusForKey(
-			event,
-			() => items,
-			(from, key) =>
-				orientedIndex(navigable, from, key, orientation, getComputedStyle(toolbar).direction)
-		);
+		focusForOrientedKey(event, () => items, enabledItems(items.length), orientation);
 	}
 </script>
 

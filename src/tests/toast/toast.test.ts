@@ -1,14 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { countdown, toastTimers } from '#lib/toast/toast.js';
+import { fakeTimers } from '../fixtures/timers.js';
 import { saved, sent } from '../fixtures/toasts.js';
 
 describe('countdown', () => {
 	beforeEach(() => {
-		vi.useFakeTimers();
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
+		fakeTimers();
 	});
 
 	it('runs out after its time', () => {
@@ -109,11 +106,7 @@ describe('countdown', () => {
 
 describe('toastTimers', () => {
 	beforeEach(() => {
-		vi.useFakeTimers();
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
+		fakeTimers();
 	});
 
 	it('times each toast by the duration given, or its own', () => {
