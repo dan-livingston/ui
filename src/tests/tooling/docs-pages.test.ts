@@ -58,13 +58,13 @@ describe('docs pages', () => {
 		expect(documentedNames.has(name)).toBe(true);
 	});
 
-	// Forms only for form controls, which take a `name`.
+	// Forms only for form controls, which take a `form`; some take a name per value in place of `name`.
 	it.each(components)('$name’s page has its sections in order', ({ name, from }) => {
 		const folder = folderOf(from);
 		const page = readFileSync(pageOf(folder), 'utf8');
 		const headings = [...page.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
 		const isFormControl = api[folder].components.some((component) =>
-			component.props.some((prop) => prop.name === 'name')
+			component.props.some((prop) => prop.name === 'form')
 		);
 		expect(headings).toEqual([
 			'Import',

@@ -162,8 +162,46 @@ export function today(): string {
 	return isoDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
 }
 
+/**
+ * The date a calendar opening on `value`, or else today, focuses: `value` while within `min` and
+ * `max`, else today moved within them, else the first date of the month it opens on that is. Today
+ * may lie outside them, where the calendar would open on no date to choose.
+ */
+export function openingDate(value: string | undefined, min?: string, max?: string): string {
+	const nearestToday = clampDate(today(), min, max);
+	return tabStopDate(monthOf(value ?? nearestToday), { value, today: nearestToday, min, max });
+}
+
 const minDate = (a: string, b: string) => (a < b ? a : b);
 const maxDate = (a: string, b: string) => (a > b ? a : b);
+
+/** The earlier of two `YYYY-MM-DD` dates, either of which may be absent. */
+export const earlierDate = (a?: string, b?: string) => (a && b ? minDate(a, b) : (a ?? b));
+
+/** The later of two `YYYY-MM-DD` dates, either of which may be absent. */
+export const laterDate = (a?: string, b?: string) => (a && b ? maxDate(a, b) : (a ?? b));
+
+/** A range of `YYYY-MM-DD` dates, from `start` to `end`, both included. */
+export interface CalendarRange {
+	start: string;
+	end: string;
+}
+
+/** Whether the calendar marks `date` selected: within `range` when there is one, else the value. */
+export const isSelected = (date: string, value: string | undefined, range?: CalendarRange) =>
+	range ? inRange(date, range.start, range.end) : date === value;
+
+/** The ends of `range` that `date` is: its start, its end, both for a range of one day, or none. */
+export function rangeEndsAt(date: string, range?: CalendarRange): ('start' | 'end')[] {
+	if (!range) return [];
+	return [date === range.start && 'start', date === range.end && 'end'].filter(
+		(end): end is 'start' | 'end' => end !== false
+	);
+}
+
+/** Whether `date` lies inside `range`, not at either end, which the calendar shows lighter. */
+export const isBetweenEnds = (date: string, range?: CalendarRange) =>
+	!!range && date > range.start && date < range.end;
 
 /**
  * The date a key moves focus to from `date`, following the WAI-ARIA date picker grid, or undefined

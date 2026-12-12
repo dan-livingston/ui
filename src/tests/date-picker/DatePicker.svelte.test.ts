@@ -1,14 +1,16 @@
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { commands, page, userEvent, type Locator } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { DatePicker, type DatePickerProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { date, today } from '../fixtures/calendar-dates.js';
+import { expectClosed } from '../fixtures/calendar-dialog.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import {
 	addFormButtons,
 	afterReset,
+	chooseByTyping,
 	clickReset,
 	expectFieldMessages,
 	expectInDocumentOrder,
@@ -43,11 +45,6 @@ const grid = () => page.getByRole('grid');
 async function openCalendar() {
 	await userEvent.click(button());
 	await expect.element(dialog()).toBeVisible();
-}
-
-async function expectClosed() {
-	await expect.element(page.getByRole('dialog', { includeHidden: true })).not.toBeVisible();
-	await expect.element(grid()).not.toBeInTheDocument();
 }
 
 describe('DatePicker', () => {
@@ -112,7 +109,7 @@ describe('DatePicker', () => {
 
 		await expect.element(button).toHaveAttribute('type', 'button');
 		await expect.element(button).toHaveAttribute('aria-haspopup', 'dialog');
-		await expect.element(page.getByRole('dialog', { includeHidden: true })).not.toBeVisible();
+		await expectClosed();
 	});
 
 	describe('button name', () => {
@@ -798,12 +795,6 @@ describe('DatePicker in a form', () => {
 		addFormButtons(form, 'reset');
 		const entries = () => formEntries(form);
 		return { form, input: input(), onchange, onsubmit, entries, unmount };
-	}
-
-	async function chooseByTyping(field: Locator, text: string, onchange: ReturnType<typeof vi.fn>) {
-		await field.fill(text);
-		await userEvent.tab();
-		onchange.mockClear();
 	}
 
 	it.each<[string, { description?: string; error?: string }, string, boolean]>([

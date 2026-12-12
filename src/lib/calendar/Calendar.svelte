@@ -10,7 +10,9 @@
 
 	ARIA allows neither aria-invalid nor aria-required on a grid, so its dates, which take focus,
 	carry both instead. Only the selected date is marked aria-selected, as in the APG example, so
-	screen readers don't announce every other date as not selected.
+	screen readers don't announce every other date as not selected. Inside a component that asks it
+	to show a range, such as DateRangePicker, every date in the range is selected instead, and the
+	range's ends are described by the text it gives them, which tells them from the dates between.
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
@@ -26,7 +28,10 @@
 		clampDate,
 		dateForKey,
 		inRange,
+		isBetweenEnds,
+		isSelected,
 		monthInRange,
+		rangeEndsAt,
 		monthOf,
 		monthWeeks,
 		parseDate,
@@ -34,6 +39,7 @@
 		today as localToday,
 		type CalendarProps
 	} from './calendar.js';
+	import { shownRange } from './range-context.js';
 
 	let {
 		label,
@@ -102,9 +108,28 @@
 		today = localToday();
 	});
 
+	const rangeShown = shownRange();
+	let shown = $derived(rangeShown?.());
+	let range = $derived(shown?.range);
+	const rangeEndIds = { start: `${id}-range-start`, end: `${id}-range-end` };
+	const rangeEndsDescribedBy = (date: string) =>
+		joinIds(
+			...rangeEndsAt(date, range).map(
+				(end) => (end === 'start' ? shown?.startLabel : shown?.endLabel) && rangeEndIds[end]
+			)
+		);
+
 	/** The date focus was last on, which keeps the tab stop while its month is shown. */
 	let focusedDate: string | undefined = $state();
-	let tabStop = $derived(tabStopDate(shownMonth, { focused: focusedDate, value, today, min, max }));
+	let tabStop = $derived(
+		tabStopDate(shownMonth, {
+			focused: focusedDate,
+			value: range?.start ?? value,
+			today,
+			min,
+			max
+		})
+	);
 
 	let validity: HTMLInputElement | undefined = $state();
 
@@ -269,7 +294,9 @@
 									role="gridcell"
 									tabindex={disabled ? undefined : date === tabStop ? 0 : -1}
 									aria-label={format.date(date)}
-									aria-selected={date === value ? 'true' : undefined}
+									class={{ between: isBetweenEnds(date, range) }}
+									aria-selected={isSelected(date, value, range) ? 'true' : undefined}
+									aria-describedby={rangeEndsDescribedBy(date)}
 									aria-disabled={enabled ? undefined : 'true'}
 									aria-current={date === today ? 'date' : undefined}
 									aria-invalid={shownError ? 'true' : undefined}
@@ -287,6 +314,13 @@
 				{/each}
 			</tbody>
 		</table>
+
+		{#if shown?.startLabel}
+			<span id={rangeEndIds.start} hidden>{shown.startLabel}</span>
+		{/if}
+		{#if shown?.endLabel}
+			<span id={rangeEndIds.end} hidden>{shown.endLabel}</span>
+		{/if}
 
 		<input type="hidden" {name} {form} value={value ?? ''} {disabled} />
 		<input type="hidden" {form} disabled {@attach restore} />
@@ -441,6 +475,18 @@
 			@media (forced-colors: active) {
 				background: SelectedItem;
 				color: SelectedItemText;
+			}
+		}
+
+		/* The dates inside a range are lighter than its ends, so the ends stand out. In forced colors, only outlined. */
+		&:where(.between) {
+			background: color-mix(in oklch, var(--ui-color-accent) 20%, var(--ui-color-bg));
+			color: var(--ui-color-fg);
+
+			@media (forced-colors: active) {
+				border-color: SelectedItem;
+				background: Canvas;
+				color: CanvasText;
 			}
 		}
 

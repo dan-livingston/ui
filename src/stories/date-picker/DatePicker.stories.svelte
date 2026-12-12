@@ -1,17 +1,8 @@
 <script module lang="ts">
-	import type { StoryContext } from '@storybook/sveltekit';
-	import { expect, fn, within } from 'storybook/test';
+	import { fn } from 'storybook/test';
 	import { DatePicker } from '#lib';
 	import preview from '../../../.storybook/preview';
-
-	/** Opens the calendar from its button, so the dialog and its focused date show. */
-	async function openCalendar({ args, canvas, canvasElement, userEvent }: StoryContext) {
-		await userEvent.click(canvas.getByRole('button', { name: String(args.buttonLabel) }));
-		// The open dialog makes the rest of the page inert, so it's found from the document.
-		const dialog = within(canvasElement.ownerDocument.body).getByRole('dialog');
-		await expect(dialog).toBeVisible();
-		await expect(within(dialog).getByRole('gridcell', { selected: true })).toHaveFocus();
-	}
+	import { openCalendar } from '../calendar-dialog.js';
 
 	const { Story } = preview.meta({
 		title: 'Components/DatePicker',

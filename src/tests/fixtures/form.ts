@@ -79,3 +79,14 @@ export function requiredMessage(): string {
 	input.remove();
 	return message;
 }
+
+/** Types `text` into `field` and leaves it, so the field takes it, then forgets the calls `onchange` saw. */
+export async function chooseByTyping(
+	field: Locator,
+	text: string,
+	onchange: ReturnType<typeof vi.fn>
+): Promise<void> {
+	await field.fill(text);
+	await userEvent.tab();
+	onchange.mockClear();
+}

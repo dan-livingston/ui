@@ -9,24 +9,19 @@
 	that names no date it allows reverts when the input loses focus.
 -->
 <script lang="ts">
-	import { tick, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import '../styles/tokens.css';
 	import Calendar from '../calendar/Calendar.svelte';
 	import Button from '../button/Button.svelte';
-	import {
-		calendarFormat,
-		clampDate,
-		inRange,
-		monthOf,
-		tabStopDate,
-		today
-	} from '../calendar/calendar.js';
-	import { composed, type ElementEvent } from '../events/composed.js';
+	import { calendarFormat, inRange, openingDate } from '../calendar/calendar.js';
+	import { CalendarDialog } from '../date-field/calendar-dialog.svelte.js';
+	import { DateEntry } from '../date-field/date-entry.svelte.js';
+	import { dateText, parseFullDate } from '../date-field/date-text.js';
+	import { composed } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
-	import { createModal } from '../modal/modal.svelte.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import { dateText, parseFullDate, type DatePickerProps } from './date-picker.js';
+	import type { DatePickerProps } from './date-picker.js';
 
 	let {
 		label,
@@ -74,21 +69,6 @@
 			? changeButtonLabel(calendarFormat(locale).date(shownDate))
 			: buttonLabel
 	);
-	let text = $derived(dates.format(value));
-
-	let open = $state(false);
-	/** The month the calendar opens on, set as it opens. */
-	let month: string | undefined = $state();
-	let grid: HTMLTableElement | null | undefined = $state();
-
-	const modal = createModal({
-		get open() {
-			return open;
-		},
-		set open(next) {
-			open = next;
-		}
-	});
 
 	function commit(next: string | undefined) {
 		if (next === value) return;
@@ -96,72 +76,34 @@
 		onchange?.(next);
 	}
 
-	/** Takes the typed text as the value if it names a date that can be selected, else reverts it. */
-	function apply() {
-		// Untouched text leaves the value alone, even one that names no date and so shows none.
-		if (text === dates.format(value)) return;
-		if (text.trim() === '') commit(undefined);
-		else {
-			const date = dates.parse(text);
-			if (date && inRange(date, min, max)) commit(date);
-		}
-		text = dates.format(value);
-	}
+	const entry = new DateEntry({
+		get value() {
+			return value;
+		},
+		get dates() {
+			return dates;
+		},
+		get min() {
+			return min;
+		},
+		get max() {
+			return max;
+		},
+		commit
+	});
 
-	function oninput(event: ElementEvent<Event, HTMLInputElement>) {
-		text = event.currentTarget.value;
-	}
-
-	function onkeydown(event: KeyboardEvent) {
-		// Unfinished text would submit a value the input doesn't show.
-		if (event.key === 'Enter' && text !== dates.format(value)) {
-			event.preventDefault();
-			apply();
-		}
-	}
-
-	async function show(event: ElementEvent<MouseEvent, HTMLButtonElement>) {
-		// Closing returns focus to what had it on opening, and a click focuses no button in Safari.
-		event.currentTarget.focus();
-		const shown = shownDate;
-		// Today may lie outside min and max, where the calendar would open on no date to choose.
-		const nearestToday = clampDate(today(), min, max);
-		month = monthOf(shown ?? nearestToday);
-		open = true;
-		await tick();
-		const focusDate = tabStopDate(month, { value: shown, today: nearestToday, min, max });
-		grid?.querySelector<HTMLElement>(`[data-date="${focusDate}"]`)?.focus();
-	}
-
-	/** Selects `date` and closes, returning whether it could be selected. */
-	function choose(date: string | undefined): boolean {
-		if (!date || !inRange(date, min, max)) return false;
+	// Choosing the selected date again closes the dialog too, though nothing changes.
+	const dialog = new CalendarDialog((date) => {
+		if (!inRange(date, min, max)) return false;
 		commit(date);
-		modal.close();
+		dialog.close();
 		return true;
-	}
-
-	// Calendar selects on click, Enter and Space too, but only reports a change: choosing the
-	// selected date again must still close the dialog.
-	function ongridclick(event: MouseEvent) {
-		choose((event.target as HTMLElement).closest<HTMLElement>('[data-date]')?.dataset.date);
-	}
-
-	function ongridkeydown(event: KeyboardEvent) {
-		if (event.altKey || event.ctrlKey || event.metaKey) return;
-		if (event.key !== 'Enter' && event.key !== ' ') return;
-		if (choose((event.target as HTMLElement).dataset.date)) event.preventDefault();
-	}
-
-	// A click on the dialog itself, rather than inside its panel, lands on its backdrop.
-	function ondialogclick(event: MouseEvent) {
-		if (event.target === event.currentTarget) modal.close();
-	}
+	});
 
 	const restore = restoreOnReset<HTMLInputElement>((input) => {
 		commit(initialValue);
-		text = dates.format(value);
-		input.value = text;
+		entry.showValue();
+		input.value = entry.text;
 	});
 </script>
 
@@ -184,10 +126,10 @@
 			{form}
 			{required}
 			{disabled}
-			value={text}
-			oninput={composed(consumerOninput, oninput)}
-			onblur={composed(consumerOnblur, apply)}
-			onkeydown={composed(consumerOnkeydown, onkeydown)}
+			value={entry.text}
+			oninput={composed(consumerOninput, entry.oninput)}
+			onblur={composed(consumerOnblur, entry.apply)}
+			onkeydown={composed(consumerOnkeydown, entry.onkeydown)}
 			{@attach restore}
 		/>
 		<button
@@ -196,7 +138,7 @@
 			aria-label={triggerLabel}
 			aria-haspopup="dialog"
 			{disabled}
-			onclick={show}
+			onclick={(event) => dialog.show(event, openingDate(shownDate, min, max))}
 		>
 			<svg viewBox="0 0 16 16" aria-hidden="true">
 				<rect x="2.5" y="3.5" width="11" height="10" rx="1.5" />
@@ -210,32 +152,32 @@
 			aria-modal="true"
 			aria-label={label}
 			{...popup.placement()}
-			{@attach modal.attach}
-			onclose={modal.onclose}
-			onkeydown={modal.onkeydown}
-			onclick={ondialogclick}
+			{@attach dialog.modal.attach}
+			onclose={dialog.modal.onclose}
+			onkeydown={dialog.modal.onkeydown}
+			onclick={dialog.ondialogclick}
 		>
-			{#if open}
+			{#if dialog.open}
 				<div class="panel">
 					<Calendar
-						bind:ref={grid}
+						bind:ref={dialog.grid}
 						{label}
 						{previousMonthLabel}
 						{nextMonthLabel}
 						{previousYearLabel}
 						{nextYearLabel}
 						{value}
-						{month}
+						month={dialog.month}
 						{min}
 						{max}
 						{locale}
 						{firstDayOfWeek}
-						onclick={ongridclick}
-						onkeydown={ongridkeydown}
+						onclick={dialog.ongridclick}
+						onkeydown={dialog.ongridkeydown}
 					/>
 					{#if closeLabel}
 						<div class="actions">
-							<Button onclick={modal.close}>{closeLabel}</Button>
+							<Button onclick={dialog.close}>{closeLabel}</Button>
 						</div>
 					{/if}
 				</div>

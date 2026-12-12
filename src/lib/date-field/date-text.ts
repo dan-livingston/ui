@@ -1,0 +1,76 @@
+import { isoDate, parseDate } from '../calendar/calendar.js';
+
+/** The date a `YYYY-MM-DD` string names, or undefined if it names none, a month included. */
+export const parseFullDate = (text: string | undefined) =>
+	text?.length === 10 ? parseDate(text) : undefined;
+
+type DateField = 'year' | 'month' | 'day';
+
+const fieldLengths: Record<DateField, number> = { year: 4, month: 2, day: 2 };
+
+/**
+ * Writes and reads dates as typed text in `locale`'s numeric form, such as `03/12/2026` in `en-US`,
+ * `12.03.2026` in `de` or `٢٠٢٦/٠٣/١٢` in `ar-EG`: the fields in the locale's order, separated as
+ * it separates them, in its digits.
+ */
+export function dateText(locale: string) {
+	// 2001-02-03 has a different number in each field, which tells them apart.
+	const parts = new Intl.DateTimeFormat(locale, {
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		calendar: 'gregory',
+		timeZone: 'UTC'
+	}).formatToParts(new Date(Date.UTC(2001, 1, 3)));
+	const order = parts
+		.map(({ type }) => type)
+		.filter((type): type is DateField => type in fieldLengths);
+	const numbers = Object.fromEntries(
+		Object.entries(fieldLengths).map(([field, length]) => [
+			field,
+			new Intl.NumberFormat(locale, { minimumIntegerDigits: length, useGrouping: false })
+		])
+	) as Record<DateField, Intl.NumberFormat>;
+	const digits = new Map(
+		Array.from({ length: 10 }, (_, digit) => [numbers.day.format(digit).slice(-1), String(digit)])
+	);
+	const toAscii = (text: string) => [...text].map((char) => digits.get(char) ?? char).join('');
+
+	/** The digit runs `runs`, read as the fields in `fieldOrder`, as a `YYYY-MM-DD` date, or undefined. */
+	function dateFrom(runs: string[], fieldOrder: DateField[]): string | undefined {
+		const fields = Object.fromEntries(fieldOrder.map((field, index) => [field, runs[index]]));
+		if (fields.year.length !== 4 || fields.month.length > 2 || fields.day.length > 2) return;
+		const iso = isoDate({
+			year: Number(fields.year),
+			month: Number(fields.month),
+			day: Number(fields.day)
+		});
+		return parseDate(iso) && iso;
+	}
+
+	return {
+		/** A `YYYY-MM-DD` date as text, or `""` for no date or one that isn't valid. */
+		format(date: string | undefined): string {
+			const parsed = parseFullDate(date);
+			if (!parsed) return '';
+			return parts
+				.map(({ type, value }) =>
+					type in fieldLengths
+						? numbers[type as DateField].format(parsed[type as DateField])
+						: value
+				)
+				.join('');
+		},
+
+		/**
+		 * The `YYYY-MM-DD` date typed text names, or undefined if it names none. It takes the
+		 * locale's order with any separators, a 4-digit year, the locale's digits or ASCII ones, and
+		 * also `YYYY-MM-DD` itself.
+		 */
+		parse: (text: string): string | undefined => {
+			const runs = toAscii(text).match(/\d+/g) ?? [];
+			if (runs.length !== 3) return undefined;
+			return dateFrom(runs, order) ?? dateFrom(runs, ['year', 'month', 'day']);
+		}
+	};
+}

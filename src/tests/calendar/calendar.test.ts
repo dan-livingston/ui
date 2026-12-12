@@ -6,12 +6,18 @@ import {
 	calendarFormat,
 	clampDate,
 	dateForKey,
+	earlierDate,
 	inRange,
+	isBetweenEnds,
+	isSelected,
+	laterDate,
 	monthBounds,
 	monthInRange,
 	monthOf,
 	monthWeeks,
+	openingDate,
 	parseDate,
+	rangeEndsAt,
 	tabStopDate,
 	today
 } from '#lib/calendar/calendar.js';
@@ -220,6 +226,84 @@ describe('tabStopDate', () => {
 	it('takes the first day of a month wholly outside min and max', () => {
 		expect(tabStopDate(month, { max: '2026-02-20' })).toBe('2026-03-01');
 		expect(tabStopDate(month, { min: '2026-04-20' })).toBe('2026-03-01');
+	});
+});
+
+describe('earlierDate and laterDate', () => {
+	it('take the earlier or later of two dates, either of which may be absent', () => {
+		expect(earlierDate('2026-03-12', '2026-03-15')).toBe('2026-03-12');
+		expect(earlierDate('2026-03-15', '2026-03-12')).toBe('2026-03-12');
+		expect(laterDate('2026-03-12', '2026-03-15')).toBe('2026-03-15');
+		expect(laterDate('2026-03-15', '2026-03-12')).toBe('2026-03-15');
+		expect(laterDate(undefined, '2026-03-12')).toBe('2026-03-12');
+		expect(earlierDate('2026-03-12', undefined)).toBe('2026-03-12');
+		expect(laterDate()).toBeUndefined();
+	});
+});
+
+describe('isSelected', () => {
+	const range = { start: '2026-03-12', end: '2026-03-15' };
+
+	it('selects the value without a range', () => {
+		expect(isSelected('2026-03-12', '2026-03-12')).toBe(true);
+		expect(isSelected('2026-03-13', '2026-03-12')).toBe(false);
+	});
+
+	it('selects every date in a range, ends included, in place of the value', () => {
+		expect(
+			['2026-03-11', '2026-03-12', '2026-03-14', '2026-03-15', '2026-03-16'].map((date) =>
+				isSelected(date, '2026-03-20', range)
+			)
+		).toEqual([false, true, true, true, false]);
+		expect(isSelected('2026-03-20', '2026-03-20', range)).toBe(false);
+	});
+});
+
+describe('rangeEndsAt', () => {
+	it('names the ends of the range a date is', () => {
+		const range = { start: '2026-03-12', end: '2026-03-15' };
+		expect(rangeEndsAt('2026-03-12', range)).toEqual(['start']);
+		expect(rangeEndsAt('2026-03-15', range)).toEqual(['end']);
+		expect(rangeEndsAt('2026-03-13', range)).toEqual([]);
+		expect(rangeEndsAt('2026-03-12', { start: '2026-03-12', end: '2026-03-12' })).toEqual([
+			'start',
+			'end'
+		]);
+		expect(rangeEndsAt('2026-03-12')).toEqual([]);
+	});
+});
+
+describe('isBetweenEnds', () => {
+	it('takes the dates inside a range, not its ends', () => {
+		const range = { start: '2026-03-12', end: '2026-03-15' };
+		expect(
+			['2026-03-12', '2026-03-13', '2026-03-14', '2026-03-15'].map((date) =>
+				isBetweenEnds(date, range)
+			)
+		).toEqual([false, true, true, false]);
+		expect(isBetweenEnds('2026-03-13')).toBe(false);
+	});
+});
+
+describe('openingDate', () => {
+	it('takes the value, else today', () => {
+		setClock(new Date('2026-03-05T12:00'));
+
+		expect(openingDate('2026-07-14')).toBe('2026-07-14');
+		expect(openingDate(undefined)).toBe('2026-03-05');
+	});
+
+	it('moves today within min and max', () => {
+		setClock(new Date('2026-03-05T12:00'));
+
+		expect(openingDate(undefined, '2026-03-10')).toBe('2026-03-10');
+		expect(openingDate(undefined, undefined, '2026-02-20')).toBe('2026-02-20');
+	});
+
+	it('takes the first date it allows in the month of a value outside min and max', () => {
+		setClock(new Date('2026-03-05T12:00'));
+
+		expect(openingDate('2026-04-02', '2026-04-10')).toBe('2026-04-10');
 	});
 });
 

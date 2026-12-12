@@ -28,6 +28,7 @@ describe('readApi', () => {
 			'combobox',
 			'context-menu',
 			'date-picker',
+			'date-range-picker',
 			'dialog',
 			'disclosure',
 			'listbox',
