@@ -10,20 +10,23 @@ type FixtureProps = ComponentProps<typeof ToastFixture>;
 const fixturePath = new URL('../fixtures/ToastFixture.svelte', import.meta.url).pathname;
 
 const hydrateFixture = (props: Partial<FixtureProps> = {}) =>
-	hydrateFromServer(ToastFixture, fixturePath, { label: 'Notifications', ...props });
+	hydrateFromServer(ToastFixture, fixturePath, {
+		label: 'Notifications',
+		dismissLabel: 'Dismiss',
+		...props
+	});
 
 // Finite, since props cross to the server as JSON, which has no Infinity.
 const states: Record<string, Partial<FixtureProps>> = {
 	'with no toasts': {},
 	'with toasts': { toasts: [saved, sent], duration: 60_000 },
-	'with dismiss buttons': { toasts: [saved], dismissLabel: 'Dismiss', duration: 60_000 },
 	'with the toast snippet': { toasts: [saved], withToast: true, duration: 60_000 },
 	'with other attributes': { 'aria-describedby': 'help', 'data-test': 'notes' },
-	'as two instances': { toasts: [saved], dismissLabel: 'Dismiss', copies: 2, duration: 60_000 }
+	'as two instances': { toasts: [saved], copies: 2, duration: 60_000 }
 };
 
 describe('Toast hydration', () => {
-	warmUpServerRender(fixturePath, { label: 'Notifications' });
+	warmUpServerRender(fixturePath, { label: 'Notifications', dismissLabel: 'Dismiss' });
 
 	it.each(Object.entries(states))(
 		'adopts the server-rendered DOM %s without a mismatch',
@@ -38,7 +41,7 @@ describe('Toast hydration', () => {
 	);
 
 	it('dismisses a toast from its button after hydrating', async () => {
-		await hydrateFixture({ toasts: [saved, sent], dismissLabel: 'Dismiss', duration: 60_000 });
+		await hydrateFixture({ toasts: [saved, sent], duration: 60_000 });
 		const items = () => page.getByRole('listitem').all();
 
 		await userEvent.click(page.getByRole('button', { name: 'Dismiss' }).first());

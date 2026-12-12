@@ -125,8 +125,7 @@ describe('toastTimers', () => {
 		vi.advanceTimersByTime(500);
 		expect(ondone).toHaveBeenCalledExactlyOnceWith({ ...sent, duration: 500 });
 		vi.advanceTimersByTime(500);
-		expect(ondone).toHaveBeenLastCalledWith(saved);
-		expect(ondone).toHaveBeenCalledTimes(2);
+		expect(ondone.mock.calls).toEqual([[{ ...sent, duration: 500 }], [saved]]);
 	});
 
 	it('keeps timing a toast it already times, from when it first saw it', () => {
@@ -140,7 +139,7 @@ describe('toastTimers', () => {
 
 		expect(ondone).toHaveBeenCalledExactlyOnceWith(saved);
 		vi.advanceTimersByTime(600);
-		expect(ondone).toHaveBeenLastCalledWith(sent);
+		expect(ondone.mock.calls).toEqual([[saved], [sent]]);
 	});
 
 	it('stops timing a toast gone from the toasts', () => {
@@ -184,7 +183,7 @@ describe('toastTimers', () => {
 		vi.advanceTimersByTime(400);
 		expect(ondone).toHaveBeenCalledExactlyOnceWith(saved);
 		vi.advanceTimersByTime(600);
-		expect(ondone).toHaveBeenLastCalledWith(sent);
+		expect(ondone.mock.calls).toEqual([[saved], [sent]]);
 	});
 
 	it('times nothing once cancelled', () => {

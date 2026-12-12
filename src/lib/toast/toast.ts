@@ -26,8 +26,11 @@ interface ToastOwnProps {
 	 * they're dismissed.
 	 */
 	duration?: number;
-	/** The accessible name of each toast's dismiss button. Without it, toasts have no such button. */
-	dismissLabel?: string;
+	/**
+	 * The accessible name of each toast's dismiss button, such as "Dismiss". Every toast has one, so
+	 * a pointer can always dismiss it.
+	 */
+	dismissLabel: string;
 	/** Renders a toast's content in place of its message. Call `dismiss` to dismiss the toast. */
 	toast?: Snippet<[ToastItem, () => void]>;
 	/**

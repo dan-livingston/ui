@@ -2,7 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { Toast, type ToastItem, type ToastProps } from '#lib';
+import { Dialog, Toast, type ToastItem, type ToastProps } from '#lib';
 import ToastFixture from '../fixtures/ToastFixture.svelte';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
@@ -11,6 +11,7 @@ import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { rect } from '../fixtures/rect.js';
+import { textSnippet } from '../fixtures/text-snippet.js';
 import { forceColors, resolvedColor, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { resizeViewport } from '../fixtures/viewport.js';
@@ -225,14 +226,8 @@ describe('Toast', () => {
 		await expect.element(items()[0]).toHaveTextContent('Draft saved.');
 	});
 
-	it('renders a dismiss button in each toast only when given its label', async () => {
-		const { rerender, region, dismissButtons } = await setup({
-			toasts: [saved, sent],
-			dismissLabel: undefined
-		});
-		await expect.element(region.getByRole('button')).not.toBeInTheDocument();
-
-		await rerender({ dismissLabel: 'Dismiss' });
+	it('renders a dismiss button in each toast, named by its label', async () => {
+		const { dismissButtons } = await setup({ toasts: [saved, sent] });
 
 		expect(dismissButtons()).toHaveLength(2);
 		const button = dismissButtons()[0];
@@ -293,28 +288,16 @@ describe('Toast', () => {
 		await expect.element(dismissButtons()[0]).toHaveFocus();
 	});
 
-	it('moves focus to the list when the toast left has nothing to focus', async () => {
-		// Only the first toast holds a button, which dismisses it.
-		const toast = createRawSnippet((item: () => ToastItem, dismiss: () => () => void) => ({
-			render: () =>
-				item().id === 'saved'
-					? '<button type="button">Undo</button>'
-					: `<span>${item().message}</span>`,
-			setup: (node) => node.addEventListener('click', () => dismiss()())
-		}));
-		addToBody('<button type="button">Elsewhere</button>');
-		await render(Toast, {
-			label: 'Notifications',
-			toasts: [saved, sent],
-			duration: Infinity,
-			toast
-		});
-		const list = page.getByRole('list');
+	it('moves focus to the list when the focused toast goes with both its neighbours', async () => {
+		const last: ToastItem = { id: 'last', message: 'Settings updated.' };
+		const { list, dismissButtons, show } = await setup({ toasts: [saved, sent, archived, last] });
+		await focusByTab(dismissButtons()[0]);
+		await userEvent.tab();
+		await expect.element(dismissButtons()[1]).toHaveFocus();
 
-		await userEvent.click(page.getByRole('button', { name: 'Undo' }));
+		await show(last);
 
 		await expect.element(list).toHaveFocus();
-		await expect.element(list.getByRole('listitem')).toHaveTextContent('Message sent.');
 	});
 
 	it('returns focus to where it was before the region once the last toast is dismissed', async () => {
@@ -387,8 +370,7 @@ describe('Toast', () => {
 
 	it('dismisses the newest toast on Escape while the list holds focus, then returns focus', async () => {
 		const { items, list, ondismiss, elsewhere } = await setup({
-			toasts: [saved, sent],
-			dismissLabel: undefined
+			toasts: [saved, sent]
 		});
 		await userEvent.keyboard('{F8}');
 		await expect.element(list).toHaveFocus();
@@ -401,7 +383,7 @@ describe('Toast', () => {
 
 		await userEvent.keyboard('{Escape}');
 
-		expect(ondismiss).toHaveBeenLastCalledWith(saved);
+		expect(ondismiss.mock.calls).toEqual([[sent], [saved]]);
 		await expect.poll(items).toHaveLength(0);
 		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
 		expect(document.activeElement).toBe(elsewhere);
@@ -438,6 +420,22 @@ describe('Toast', () => {
 
 		expect(allowed()).toBe(true);
 		await expect.element(page.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+	});
+
+	it('is inert while a modal dialog is open, so F8 leaves focus in the dialog', async () => {
+		const { list } = await setup({ toasts: [saved] });
+		await render(Dialog, {
+			heading: textSnippet('Edit profile'),
+			children: textSnippet('<button type="button">Save</button>'),
+			open: true
+		});
+		const save = page.getByRole('button', { name: 'Save' });
+		await expect.element(save).toHaveFocus();
+
+		await userEvent.keyboard('{F8}');
+
+		await expect.element(list).not.toHaveFocus();
+		await expect.element(save).toHaveFocus();
 	});
 
 	it.each(['Shift', 'Alt', 'Control', 'Meta'])('leaves %s+F8 to the page', async (modifier) => {
@@ -488,6 +486,7 @@ describe('Toast', () => {
 		let toasts: ToastItem[] = $state([saved, sent]);
 		await render(Toast, {
 			label: 'Notifications',
+			dismissLabel: 'Dismiss',
 			duration: Infinity,
 			toast,
 			ondismiss,
@@ -662,7 +661,12 @@ describe('Toast', () => {
 		const wrapper = fontWrapper();
 		await render(Toast, {
 			target: wrapper,
-			props: { label: 'Notifications', toasts: [saved], duration: Infinity }
+			props: {
+				label: 'Notifications',
+				dismissLabel: 'Dismiss',
+				toasts: [saved],
+				duration: Infinity
+			}
 		});
 
 		expect(fontOf(page.getByRole('listitem').element())).toEqual(fontOf(wrapper));
@@ -694,6 +698,7 @@ describe('Toast attributes', () => {
 		let ref: HTMLDivElement | null | undefined;
 		await render(Toast, {
 			label: 'Notifications',
+			dismissLabel: 'Dismiss',
 			toasts: [saved],
 			get ref() {
 				return ref;

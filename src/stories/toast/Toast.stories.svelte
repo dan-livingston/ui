@@ -60,8 +60,6 @@
 
 <Story name="Default" />
 
-<Story name="Without a dismiss button" args={{ dismissLabel: undefined }} />
-
 <Story name="Focused" play={focusFirstToast} />
 
 <Story

@@ -99,8 +99,8 @@
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
 		if (event.key !== 'Escape') return;
-		// On the list itself, Escape dismisses the newest toast, so even a toast with no time limit
-		// and nothing focusable in it can be dismissed from the keyboard.
+		// On the list itself, as F8 leaves focus, Escape dismisses the newest toast, so that takes
+		// no Tab to its dismiss button.
 		const onList = event.target === list;
 		const index = onList ? toasts.length - 1 : toastIndexOf(event.target);
 		if (index === -1) return;
@@ -158,16 +158,14 @@
 						{item.message}
 					{/if}
 				</div>
-				{#if dismissLabel}
-					<button
-						type="button"
-						class="dismiss"
-						aria-label={dismissLabel}
-						onclick={() => dismiss(item)}
-					>
-						<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
-					</button>
-				{/if}
+				<button
+					type="button"
+					class="dismiss"
+					aria-label={dismissLabel}
+					onclick={() => dismiss(item)}
+				>
+					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+				</button>
 			</li>
 		{/each}
 	</ol>

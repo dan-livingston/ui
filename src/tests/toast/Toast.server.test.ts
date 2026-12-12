@@ -15,7 +15,10 @@ import { saved, sent } from '../fixtures/toasts.js';
 type FixtureProps = ComponentProps<typeof ToastFixture>;
 
 const renderElements = (props: Partial<FixtureProps> = {}) =>
-	serverElements(render(ToastFixture, { props: { label: 'Notifications', ...props } }).body);
+	serverElements(
+		render(ToastFixture, { props: { label: 'Notifications', dismissLabel: 'Dismiss', ...props } })
+			.body
+	);
 
 const regionIn = (elements: ServerElement[]) => one(elements, has('role', 'region'));
 const toastsIn = (elements: ServerElement[]) =>
@@ -43,12 +46,8 @@ describe('Toast on the server', () => {
 		]);
 	});
 
-	it('renders a dismiss button in each toast only when given its label', () => {
-		expect(renderElements({ toasts: [saved, sent] }).filter(isTag('button'))).toEqual([]);
-
-		const buttons = renderElements({ toasts: [saved, sent], dismissLabel: 'Dismiss' }).filter(
-			isTag('button')
-		);
+	it('renders a dismiss button in each toast, named by its label', () => {
+		const buttons = renderElements({ toasts: [saved, sent] }).filter(isTag('button'));
 		expect(buttons).toHaveLength(2);
 		for (const button of buttons)
 			expect(button.attributes).toMatchObject({ type: 'button', 'aria-label': 'Dismiss' });
@@ -58,11 +57,11 @@ describe('Toast on the server', () => {
 		const elements = renderElements({ toasts: [saved], withToast: true });
 
 		expect(one(elements, isTag('strong')).text).toBe('Draft saved.');
-		expect(one(elements, isTag('button')).text).toBe('Undo');
+		expect(one(elements, (element) => element.text === 'Undo').name).toBe('button');
 	});
 
 	it('gives two instances no ids that could collide', () => {
-		const elements = renderElements({ toasts: [saved], dismissLabel: 'Dismiss', copies: 2 });
+		const elements = renderElements({ toasts: [saved], copies: 2 });
 
 		expect(elements.filter(has('role', 'region'))).toHaveLength(2);
 		expect(elements.filter(hasAttribute('id'))).toEqual([]);

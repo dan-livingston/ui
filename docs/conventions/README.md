@@ -39,7 +39,9 @@ A Baseline feature that one engine gets wrong is still used, not worked around. 
 
 ## Popups
 
-Build every popup (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and its open state; a popup that lists items, such as a listbox or a menu, takes its panel and highlighted item from [`surface.css`](../../src/lib/popup/surface.css), with `data-ui-popup-surface` and `data-ui-highlighted`.
+Build every popup anchored to an element (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and its open state; a popup that lists items, such as a listbox or a menu, takes its panel and highlighted item from [`surface.css`](../../src/lib/popup/surface.css), with `data-ui-popup-surface` and `data-ui-highlighted`.
+
+A top-layer surface pinned to the viewport rather than to an element, such as Toast's region, has nothing to anchor or flip, so it manages its own `popover` and places itself with `position: fixed`.
 
 ## Reuse
 

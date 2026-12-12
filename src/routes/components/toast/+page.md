@@ -45,7 +45,7 @@ The time runs only while the pointer and focus are outside the region and the pa
 
 ### Dismissing
 
-Give `dismissLabel` to add a dismiss button to each toast, named by the label. Without it there's no such button, so a toast with no time limit goes only by an action in its content, or by Escape. Escape dismisses the toast that holds focus, or the newest one while the list itself holds focus, as it does after F8.
+Every toast has a dismiss button, named by `dismissLabel`, so a pointer or a finger can always dismiss it, even one with no time limit. Escape dismisses the toast that holds focus, or the newest one while the list itself holds focus, as it does after F8.
 
 Toast removes a dismissed toast from `toasts`, then calls `ondismiss` with it, however it went: its button, Escape, running out of time, or `dismiss` from the `toast` snippet. A toast you remove from `toasts` yourself isn't reported.
 
@@ -73,7 +73,9 @@ The WAI-ARIA APG has no toast pattern. Toast follows its [alert pattern](https:/
 
 The toasts sit in a list inside a region landmark named by `label`, so screen reader users can find them again from the landmarks list. The list is a live region that's on the page from the start, even while empty, because screen readers announce content added to a live region more reliably than a new one. A toast already on the page as it loads isn't announced.
 
-Time limits follow WCAG 2.2.1 (timing adjustable): the time stops while the pointer or focus is in the region, and a toast with an infinite `duration` stays.
+Time limits follow WCAG 2.2.1 (timing adjustable): the time stops while the pointer or focus is in the region, and a toast with an infinite `duration` stays. A screen reader user hears a polite announcement once the reader is free, and may need F8 and Tab to reach the toast, so pausing on focus isn't enough for them: give a toast that holds an action an infinite `duration`, or it doesn't meet 2.2.1.
+
+While a modal dialog is open, such as a [Dialog](../dialog/+page.md) or an [AlertDialog](../alert-dialog/+page.md), everything outside it is inert, the toasts included: a toast shown then is neither announced nor reachable, by pointer or keyboard. Report what happens inside a dialog with an [Alert](../alert/+page.md) in the dialog, and show the toast once it closes.
 
 | Key         | Action                                                                                   |
 | ----------- | ---------------------------------------------------------------------------------------- |
