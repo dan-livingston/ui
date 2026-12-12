@@ -3,11 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { commands, page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Sidebar } from '#lib';
+import {
+	expectAccentFocusRing,
+	expectAccentHoverTint,
+	overrideAccent
+} from '../fixtures/accent.js';
 import { betweenButtons } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab } from '../fixtures/focus.js';
-import { centerOf, isOnTop } from '../fixtures/on-top.js';
+import { isOnTop, isOnTopWithin } from '../fixtures/on-top.js';
 import {
 	forceColors,
 	resolvedColor,
@@ -188,6 +193,20 @@ describe('Sidebar on a narrow screen', () => {
 		expect(onopenchange).toHaveBeenCalledExactlyOnceWith(false);
 	});
 
+	it('leaves focus where a click outside the drawer puts it, not on the toggle', async () => {
+		const { toggle, nav, inbox } = await openByToggle();
+		await userEvent.tab();
+		await expect.element(inbox).toHaveFocus();
+		const { right, top } = nav.element().getBoundingClientRect();
+
+		// userEvent.click aims only at an element, and this press lands beside any.
+		await commands.dragPointer([{ x: right + 40, y: top + 20 }]);
+
+		await expect.element(nav).not.toBeInTheDocument();
+		await expect.element(toggle).not.toHaveFocus();
+		expect(document.activeElement).toBe(document.body);
+	});
+
 	it('closes when focus leaves the drawer for the page behind it', async () => {
 		const { nav, archive, onopenchange } = await openByToggle();
 		await userEvent.click(archive);
@@ -228,8 +247,7 @@ describe('Sidebar on a narrow screen', () => {
 		const { toggle, nav, inbox, onopenchange } = await openByToggle({ style: uncovered });
 		await userEvent.tab();
 		await expect.element(inbox).toHaveFocus();
-		const { x, y } = centerOf(toggle.element());
-		expect(toggle.element().contains(document.elementFromPoint(x, y))).toBe(true);
+		expect(isOnTopWithin(toggle.element())).toBe(true);
 		onopenchange.mockClear();
 
 		await userEvent.click(toggle);
@@ -255,28 +273,20 @@ describe('Sidebar on a narrow screen', () => {
 
 	it('draws a focus ring on its close button in the accent color for keyboard focus', async () => {
 		await openByToggle({ closeLabel: 'Close' });
-		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+		overrideAccent();
 		const close = page.getByRole('button', { name: 'Close' });
 
 		await userEvent.tab();
 
 		await expect.element(close).toHaveFocus();
-		const style = getComputedStyle(close.element());
-		expect(style.outlineStyle).toBe('solid');
-		expect(style.outlineColor).toBe('oklch(0.5 0.2 140)');
+		expectAccentFocusRing(close.element());
 	});
 
 	it('tints its close button with the accent on hover', async () => {
 		await openByToggle({ closeLabel: 'Close' });
-		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
-		const close = page.getByRole('button', { name: 'Close' });
-		expect(getComputedStyle(close.element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		overrideAccent();
 
-		await userEvent.hover(close);
-
-		expect(getComputedStyle(close.element()).backgroundColor).toBe(
-			resolvedColor('color-mix(in oklch, oklch(50% 0.2 140) 10%, var(--ui-color-bg))')
-		);
+		await expectAccentHoverTint(page.getByRole('button', { name: 'Close' }));
 	});
 
 	it('stays open when a click on its text moves focus nowhere', async () => {
