@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateText, parseFullDate } from '#lib/date-picker/date-picker.js';
+import { dateText, parseFullDate } from '#lib/date-field/date-text.js';
 
 describe('parseFullDate', () => {
 	it('reads a YYYY-MM-DD date', () => {

@@ -42,6 +42,11 @@ export {
 } from './context-menu/context-menu.js';
 export { default as DatePicker } from './date-picker/DatePicker.svelte';
 export { type DatePickerProps } from './date-picker/date-picker.js';
+export { default as DateRangePicker } from './date-range-picker/DateRangePicker.svelte';
+export {
+	type DateRange,
+	type DateRangePickerProps
+} from './date-range-picker/date-range-picker.js';
 export { default as Dialog } from './dialog/Dialog.svelte';
 export { type DialogProps } from './dialog/dialog.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';

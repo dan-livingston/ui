@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Calendar, type CalendarProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
-import { date, today } from '../fixtures/calendar-dates.js';
+import { date, dateNames, selectedDates, today } from '../fixtures/calendar-dates.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab, tabTo } from '../fixtures/focus.js';
 import {
@@ -49,13 +49,6 @@ async function setupFocused(props: Props & { focused: string }) {
 const previousButton = () => page.getByRole('button', { name: 'Previous month' });
 const nextButton = () => page.getByRole('button', { name: 'Next month' });
 
-/** The dates marked selected, as their full names. */
-const selectedDates = () =>
-	page
-		.getByRole('gridcell', { selected: true })
-		.all()
-		.map((cell) => cell.element().getAttribute('aria-label'));
-
 describe('Calendar', () => {
 	it('shows the month in a grid named by its label and the month, with each date named in full', async () => {
 		const { grid } = await setup();
@@ -95,7 +88,7 @@ describe('Calendar', () => {
 	it('marks the selected date, and only it', async () => {
 		await setup({ value: '2026-03-15' });
 
-		expect(selectedDates()).toEqual(['Sunday, March 15, 2026']);
+		expect(selectedDates()).toEqual(dateNames('2026-03-15'));
 		// As in the APG example, so screen readers don't announce every other date as not selected.
 		await expect.element(date('2026-03-14')).not.toHaveAttribute('aria-selected');
 	});
@@ -104,7 +97,7 @@ describe('Calendar', () => {
 		const { grid } = await setup({ month: undefined, value: '2025-07-04' });
 
 		await expect.element(grid).toHaveAccessibleName('Due date July 2025');
-		expect(selectedDates()).toEqual(['Friday, July 4, 2025']);
+		expect(selectedDates()).toEqual(dateNames('2025-07-04'));
 	});
 
 	it('shows the current month, marking today, without a month or value', async () => {
@@ -170,7 +163,7 @@ describe('Calendar', () => {
 
 		await rerender({ value: '2026-03-09' });
 
-		expect(selectedDates()).toEqual(['Monday, March 9, 2026']);
+		expect(selectedDates()).toEqual(dateNames('2026-03-09'));
 	});
 
 	it('names months and days in its locale, starting weeks on the day given', async () => {
@@ -199,7 +192,7 @@ describe('Calendar', () => {
 
 			await date('2026-03-18').click();
 
-			expect(selectedDates()).toEqual(['Wednesday, March 18, 2026']);
+			expect(selectedDates()).toEqual(dateNames('2026-03-18'));
 			expect(onchange).toHaveBeenCalledExactlyOnceWith('2026-03-18');
 			await expect.element(date('2026-03-18')).toHaveFocus();
 		});
@@ -212,7 +205,7 @@ describe('Calendar', () => {
 
 			await userEvent.keyboard(`{ArrowRight}${keys}`);
 
-			expect(selectedDates()).toEqual(['Monday, March 2, 2026']);
+			expect(selectedDates()).toEqual(dateNames('2026-03-02'));
 			expect(onchange).toHaveBeenCalledExactlyOnceWith('2026-03-02');
 		});
 
@@ -518,7 +511,7 @@ describe('Calendar', () => {
 			expect(selectedDates()).toEqual([]);
 			await previousButton().click();
 
-			expect(selectedDates()).toEqual(['Thursday, March 12, 2026']);
+			expect(selectedDates()).toEqual(dateNames('2026-03-12'));
 		});
 	});
 
@@ -615,7 +608,7 @@ describe('Calendar', () => {
 
 			await date('2026-03-15').click({ force: true });
 
-			expect(selectedDates()).toEqual(['Thursday, March 12, 2026']);
+			expect(selectedDates()).toEqual(dateNames('2026-03-12'));
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
@@ -633,7 +626,7 @@ describe('Calendar', () => {
 					.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 			}
 
-			expect(selectedDates()).toEqual(['Thursday, March 12, 2026']);
+			expect(selectedDates()).toEqual(dateNames('2026-03-12'));
 			expect(onchange).not.toHaveBeenCalled();
 			await expect.element(page.getByRole('grid')).toHaveAccessibleName('Due date March 2026');
 		});
@@ -857,7 +850,7 @@ describe('Calendar attributes', () => {
 		await date('2026-03-12').click();
 
 		expect(onclick).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent));
-		expect(selectedDates()).toEqual(['Thursday, March 12, 2026']);
+		expect(selectedDates()).toEqual(dateNames('2026-03-12'));
 	});
 });
 
@@ -1117,7 +1110,7 @@ describe('Calendar in a form', () => {
 
 		await expect.poll(entries).toEqual([['due', '2026-03-12']]);
 		await expect.element(grid).toHaveAccessibleName('Due date March 2026');
-		expect(selectedDates()).toEqual(['Thursday, March 12, 2026']);
+		expect(selectedDates()).toEqual(dateNames('2026-03-12'));
 		expect(onchange).toHaveBeenCalledExactlyOnceWith('2026-03-12');
 	});
 
@@ -1166,7 +1159,7 @@ describe('Calendar in a form', () => {
 		await reset();
 		await afterReset();
 
-		expect(selectedDates()).toEqual(['Thursday, March 12, 2026']);
+		expect(selectedDates()).toEqual(dateNames('2026-03-12'));
 		expect(onchange).not.toHaveBeenCalled();
 	});
 
@@ -1195,7 +1188,7 @@ describe('Calendar in a form', () => {
 		await reset();
 		await afterReset();
 
-		expect(selectedDates()).toEqual(['Friday, March 20, 2026']);
+		expect(selectedDates()).toEqual(dateNames('2026-03-20'));
 		expect(onchange).not.toHaveBeenCalled();
 	});
 
@@ -1206,7 +1199,7 @@ describe('Calendar in a form', () => {
 		await userEvent.keyboard('{Enter}');
 
 		expect(onsubmit).not.toHaveBeenCalled();
-		expect(selectedDates()).toEqual(['Sunday, March 1, 2026']);
+		expect(selectedDates()).toEqual(dateNames('2026-03-01'));
 	});
 
 	it('submits to, takes focus for, and resets with the form named by form, from outside it', async () => {
