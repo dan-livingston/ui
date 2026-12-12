@@ -25,6 +25,7 @@ describe('readApi', () => {
 			'calendar',
 			'carousel',
 			'checkbox',
+			'color-picker',
 			'combobox',
 			'context-menu',
 			'date-picker',

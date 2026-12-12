@@ -12,6 +12,17 @@ export function innerRect(element: Element) {
 	return { left, top, width, height, right: left + width, bottom: top + height };
 }
 
+/**
+ * The point `fraction` of the way along the inside of `track`, from its left, or for a vertical
+ * track its bottom, centred across it.
+ */
+export function pointAlong(track: Element, fraction: number, orientation = 'horizontal') {
+	const inner = innerRect(track);
+	return orientation === 'vertical'
+		? { x: inner.left + inner.width / 2, y: inner.top + inner.height * (1 - fraction) }
+		: { x: inner.left + inner.width * fraction, y: inner.top + inner.height / 2 };
+}
+
 /** Asserts `item` is wholly inside the visible box of `container`, the list it scrolls within. */
 export function expectScrolledIntoView(item: Element, container: Element): void {
 	const box = rect(container);

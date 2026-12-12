@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { colorTokens, declarationsOf, onlyWhen, styledFiles } from '../fixtures/css.js';
+import { colorTokens, declarationsOf, inlineCss, onlyWhen, styledFiles } from '../fixtures/css.js';
 
 const nonOklchColor =
 	/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab)\(|color-mix\(in (?!oklch\b)/gi;
@@ -27,6 +27,16 @@ function cssOf(file: string, source: string): { stylesheets: string[]; attribute
 	};
 }
 
+/**
+ * The text of a file that can hold a CSS color: all of a `.css` file, or a `.svelte` file without
+ * its scripts, plus the inline styles they set. A color in script is data, such as a color
+ * picker's `#rrggbb` value, unless it's a style.
+ */
+function styleText(file: string, source: string): string {
+	if (file.endsWith('.css')) return source;
+	return `${source.replace(/<script[^>]*>[\s\S]*?<\/script>/g, '')}\n${inlineCss(source)}`;
+}
+
 /** System colors in `css` outside a forced-colors query, and in `attributes`, which no query can hold. */
 function strayedSystemColors({ stylesheets, attributes }: ReturnType<typeof cssOf>): string[] {
 	const values = [
@@ -48,7 +58,7 @@ describe('colors', () => {
 
 	it.each(files)('%s defines colors only in oklch', (file) => {
 		const source = readFileSync(file, 'utf8');
-		expect(source.match(nonOklchColor)).toBeNull();
+		expect(styleText(file, source).match(nonOklchColor)).toBeNull();
 		const css = cssOf(file, source);
 		expect([...css.stylesheets, ...css.attributes].join('\n').match(namedColor)).toBeNull();
 		expect(strayedSystemColors(css)).toEqual([]);
@@ -80,6 +90,19 @@ describe('colors', () => {
 			? declarationsOf(source).filter(({ property }) => property === 'color-scheme')
 			: (source.match(/color-scheme|colorScheme/g) ?? []);
 		expect(setters).toEqual([]);
+	});
+
+	it('flags colors outside oklch in styles, but not in script data', () => {
+		const component = `
+			<script>const value = '#3366cc'; const args = { style: 'color: #fff' };</script>
+			<div style="color: rgb(0 0 0)" style:background="hsl(0 0% 0%)"></div>
+			<Picker value="#123" />
+			<style>a { color: #abcdef }</style>
+		`;
+
+		expect(new Set(styleText('Example.svelte', component).match(nonOklchColor))).toEqual(
+			new Set(['rgb(', 'hsl(', '#123', '#abcdef', '#fff'])
+		);
 	});
 
 	it('flags system colors outside a forced-colors query', () => {
