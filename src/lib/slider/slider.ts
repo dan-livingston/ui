@@ -1,5 +1,5 @@
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { clamp, fractionOf, validBounds } from '../range/range.js';
+import { clamp, fractionOf, validBounds, validStep } from '../range/range.js';
 
 export type SliderOrientation = 'horizontal' | 'vertical';
 
@@ -72,7 +72,7 @@ export interface SliderRange {
  */
 export function sliderRange(low: number, high: number, gap: number): SliderRange {
 	const { min, max: top } = validBounds(low, high);
-	const step = Number.isFinite(gap) && gap > 0 ? gap : 1;
+	const step = validStep(gap, 1);
 	// Rounding the quotient first keeps noise such as 0.3 / 0.1 = 2.9999999999999996 from losing a step.
 	const steps = Math.floor(Number(((top - min) / step).toFixed(9)));
 	return { min, step, max: onStep(min + steps * step, { min, step }) };

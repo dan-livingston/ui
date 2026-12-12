@@ -96,3 +96,8 @@ export {
 	type TooltipSide,
 	type TooltipTrigger
 } from './tooltip/tooltip.js';
+export { default as WindowSplitter } from './window-splitter/WindowSplitter.svelte';
+export {
+	type WindowSplitterOrientation,
+	type WindowSplitterProps
+} from './window-splitter/window-splitter.js';

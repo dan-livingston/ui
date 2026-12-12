@@ -6,6 +6,7 @@
 	import { untrack } from 'svelte';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
+	import { isDragging, startDrag } from '../events/pointer-drag.js';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { fractionOf } from '../range/range.js';
@@ -96,17 +97,12 @@
 	// The whole control takes the pointer, so a press beside the thin track still lands.
 	function onpointerdown(event: PointerEvent & { currentTarget: HTMLDivElement }) {
 		// A consumer handler on the thumb runs first, and can prevent the drag.
-		if (disabled || event.defaultPrevented || event.button !== 0) return;
-		// The press's own focus change would move focus off the thumb, and a drag would select text,
-		// so cancel both and focus the thumb by hand.
-		event.preventDefault();
-		ref?.focus();
-		event.currentTarget.setPointerCapture(event.pointerId);
+		if (disabled || event.defaultPrevented || !startDrag(event, ref)) return;
 		moveTo(event);
 	}
 
 	function onpointermove(event: PointerEvent & { currentTarget: HTMLDivElement }) {
-		if (event.currentTarget.hasPointerCapture(event.pointerId)) moveTo(event);
+		if (isDragging(event)) moveTo(event);
 	}
 
 	const restore = restoreOnReset<HTMLInputElement>((input) => {
