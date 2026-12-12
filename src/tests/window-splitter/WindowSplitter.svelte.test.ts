@@ -296,14 +296,14 @@ describe('WindowSplitter', () => {
 			await expect.element(splitter).toHaveAttribute('aria-valuenow', '45');
 		});
 
-		it('stays collapsed on Enter with no size to restore', async () => {
+		it('opens a pane that started collapsed to an equal split', async () => {
 			const { splitter, onchange } = await setup({ value: 0 });
 			await focusByTab(splitter);
 
 			await userEvent.keyboard('{Enter}');
 
-			await expect.element(splitter).toHaveAttribute('aria-valuenow', '0');
-			expect(onchange).not.toHaveBeenCalled();
+			await expect.element(splitter).toHaveAttribute('aria-valuenow', '50');
+			expect(onchange).toHaveBeenCalledExactlyOnceWith(50);
 		});
 
 		it('makes a collapsed pane’s content inert, out of the tab order', async () => {

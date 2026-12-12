@@ -109,8 +109,9 @@ describe('toggleCollapse', () => {
 		expect(toggleCollapse(10, 95, range)).toBe(90);
 	});
 
-	it('leaves a collapsed pane with nowhere to return to', () => {
-		expect(toggleCollapse(10, undefined, range)).toBeUndefined();
+	it('opens a collapsed pane with nowhere to return to to an equal split, within the range', () => {
+		expect(toggleCollapse(10, undefined, range)).toBe(50);
+		expect(toggleCollapse(60, undefined, { min: 60, max: 100 })).toBe(60);
 	});
 });
 

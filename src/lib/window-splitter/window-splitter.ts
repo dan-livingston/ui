@@ -118,16 +118,14 @@ export function valueForKey(
 
 /**
  * Where Enter moves the splitter from `value`: a pane larger than its smallest share collapses to
- * it, and a collapsed one returns to `restore`, the position it collapsed from. A collapsed pane
- * with no position to return to stays put, as undefined says.
+ * it, and a collapsed one returns to `restore`, the position it collapsed from. A pane that
+ * started collapsed, with no position to return to, opens to an equal split, kept within `range`.
  */
-export function toggleCollapse(
-	value: number,
-	restore: number | undefined,
-	range: Bounds
-): number | undefined {
+export function toggleCollapse(value: number, restore: number | undefined, range: Bounds): number {
 	if (value !== range.min) return range.min;
-	return restore === undefined ? undefined : clamp(restore, range.min, range.max);
+	return restore === undefined
+		? splitterValue(undefined, range)
+		: clamp(restore, range.min, range.max);
 }
 
 /**

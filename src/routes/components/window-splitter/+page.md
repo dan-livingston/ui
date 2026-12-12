@@ -49,7 +49,7 @@ A value outside the range moves to its nearest end. A bound outside 0 to 100 mov
 
 ### Collapsing
 
-Enter collapses the primary pane to `min`, and Enter again restores the size it had before. Leave `min` at 0 for a pane that collapses away entirely. A pane with no space at all, the primary one at 0 or the secondary one at 100, is inert: its content leaves the tab order and the accessibility tree until it opens again.
+Enter collapses the primary pane to `min`, and Enter again restores the size it had before. A pane that starts collapsed, with no size to restore, opens to an equal split, kept within `min` and `max`. Leave `min` at 0 for a pane that collapses away entirely: with a larger `min`, the collapsed pane stays that size, so its content stays usable. A pane with no space at all, the primary one at 0 or the secondary one at 100, is inert: its content leaves the tab order and the accessibility tree until it opens again.
 
 ### Visible label
 
@@ -82,7 +82,7 @@ WindowSplitter follows the [WAI-ARIA window splitter pattern](https://www.w3.org
 | End         | Gives the primary pane its largest share, `max`.                                          |
 | Tab         | Moves on to the secondary pane's content.                                                 |
 
-The pattern's optional F6, which moves between the panes, is left to your app: it cycles through every pane of the window, which only the app knows.
+The pattern's optional F6, which moves between the panes, is left to your app: it cycles through every pane of the window, which only the app knows. WindowSplitter is the pattern's variable splitter; it doesn't offer the fixed splitter, which only toggles between two positions with Enter.
 
 ## Theming
 
