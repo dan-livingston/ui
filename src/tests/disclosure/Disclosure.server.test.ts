@@ -2,7 +2,7 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import DisclosureFixture from '../fixtures/DisclosureFixture.svelte';
-import { has, one, serverElements, type ServerElement } from '../fixtures/server-html.js';
+import { byId, one, serverElements, type ServerElement } from '../fixtures/server-html.js';
 
 type FixtureProps = Partial<ComponentProps<typeof DisclosureFixture>>;
 
@@ -10,8 +10,7 @@ function renderOnServer(props: FixtureProps = {}) {
 	const { body } = render(DisclosureFixture, { props });
 	const elements = serverElements(body);
 	const buttons = () => elements.filter((element) => element.name === 'button');
-	const contentOf = (button: ServerElement) =>
-		one(elements, has('id', String(button.attributes['aria-controls'])));
+	const contentOf = (button: ServerElement) => byId(elements, button.attributes['aria-controls']);
 	return { elements, buttons, button: () => one(buttons(), () => true), contentOf };
 }
 

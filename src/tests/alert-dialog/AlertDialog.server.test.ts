@@ -2,7 +2,7 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import AlertDialogFixture from '../fixtures/AlertDialogFixture.svelte';
-import { has, one, serverElements } from '../fixtures/server-html.js';
+import { byId as elementById, one, serverElements } from '../fixtures/server-html.js';
 
 type FixtureProps = Partial<ComponentProps<typeof AlertDialogFixture>>;
 
@@ -10,7 +10,7 @@ function renderOnServer(props: FixtureProps = {}) {
 	const { body } = render(AlertDialogFixture, { props });
 	const elements = serverElements(body);
 	const dialogs = () => elements.filter((element) => element.name === 'dialog');
-	const byId = (id: string | true | undefined) => one(elements, has('id', String(id)));
+	const byId = (id: string | true | undefined) => elementById(elements, id);
 	const buttons = () => elements.filter((element) => element.name === 'button');
 	return { elements, dialogs, dialog: () => one(dialogs(), () => true), byId, buttons };
 }

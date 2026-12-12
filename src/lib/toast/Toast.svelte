@@ -12,6 +12,7 @@
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusableElements, focusedIn } from '../focus/focusable.js';
+	import { childIndexOf } from '../list-navigation/focus-for-key.js';
 	import { toastTimers, type ToastItem, type ToastProps } from './toast.js';
 
 	let {
@@ -76,8 +77,7 @@
 		};
 	};
 
-	const toastIndexOf = (target: EventTarget | null) =>
-		list ? [...list.children].findIndex((child) => child.contains(target as Node | null)) : -1;
+	const toastIndexOf = (target: EventTarget | null) => (list ? childIndexOf(list, target) : -1);
 
 	function dismiss(item: ToastItem) {
 		const index = toasts.findIndex((shown) => shown.id === item.id);

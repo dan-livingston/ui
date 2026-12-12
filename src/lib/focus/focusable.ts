@@ -40,3 +40,11 @@ export function focusedIn(container: Element): HTMLElement | undefined {
 	const active = (container.getRootNode() as Document | ShadowRoot).activeElement;
 	return active instanceof HTMLElement && container.contains(active) ? active : undefined;
 }
+
+/**
+ * Fields that use navigation keys themselves, as the browser handles them, to move a caret or change
+ * the value: arrows in every one, and Home, End and the Page keys in most. A composite widget
+ * around one leaves its own navigation keys to the field.
+ */
+export const keyHandlingField =
+	'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="reset"], [type="submit"]), select, textarea, [contenteditable]:not([contenteditable="false"])';

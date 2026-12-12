@@ -1,5 +1,6 @@
 import { expect } from 'vitest';
 import { addToBody } from './add-to-body.js';
+import { frames } from './wait.js';
 
 /**
  * Makes the page scrollable both ways and scrolls it partway, so a key the browser scrolls with
@@ -20,7 +21,7 @@ export function unscrolledPage() {
 	addToBody('<div style="block-size: 300vh"></div>');
 	return async () => {
 		// The browser scrolls a frame or more after the key, so give it time to start.
-		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		await frames();
 		expect(document.scrollingElement!.scrollTop).toBe(0);
 	};
 }
