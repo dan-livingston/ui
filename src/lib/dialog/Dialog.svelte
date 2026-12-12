@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import '../styles/tokens.css';
+	import '../icon-button/icon-button.css';
 	import { composed } from '../events/composed.js';
 	import { describedBy } from '../forms/described-by.js';
 	import { createModal } from '../modal/modal.svelte.js';
@@ -60,7 +61,13 @@
 	{/if}
 	<div class="content">{@render children()}</div>
 	{#if closeLabel}
-		<button type="button" class="close" aria-label={closeLabel} onclick={modal.close}>
+		<button
+			type="button"
+			class="close"
+			data-ui-icon-button
+			aria-label={closeLabel}
+			onclick={modal.close}
+		>
 			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
 		</button>
 	{/if}
@@ -110,29 +117,5 @@
 		position: absolute;
 		inset-block-start: var(--ui-space-3);
 		inset-inline-end: var(--ui-space-3);
-		display: grid;
-		padding: var(--ui-space-1);
-		border: none;
-		border-radius: var(--ui-radius-sm);
-		background: transparent;
-		color: inherit;
-		cursor: pointer;
-
-		&:where(:hover) {
-			background: color-mix(in oklch, var(--ui-color-accent) 10%, var(--ui-color-bg));
-		}
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: 0;
-		}
-
-		& :where(svg) {
-			inline-size: var(--ui-icon-size);
-			block-size: var(--ui-icon-size);
-			fill: none;
-			stroke: currentColor;
-			stroke-width: 1.5;
-		}
 	}
 </style>

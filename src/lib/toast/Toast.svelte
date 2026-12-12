@@ -10,6 +10,7 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
 	import '../styles/tokens.css';
+	import '../icon-button/icon-button.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusableElements, focusedIn } from '../focus/focusable.js';
 	import { childIndexOf } from '../list-navigation/focus-for-key.js';
@@ -164,6 +165,7 @@
 				<button
 					type="button"
 					class="dismiss"
+					data-ui-icon-button
 					aria-label={dismissLabel}
 					onclick={() => dismiss(item)}
 				>
@@ -237,33 +239,9 @@
 	}
 
 	:where(.dismiss) {
-		display: grid;
 		flex: none;
 		/* Pulls the button out to the toast's corner without growing the toast past one line. */
 		margin-block: calc(-1 * var(--ui-space-1));
 		margin-inline-end: calc(-1 * var(--ui-space-2));
-		padding: var(--ui-space-1);
-		border: none;
-		border-radius: var(--ui-radius-sm);
-		background: transparent;
-		color: inherit;
-		cursor: pointer;
-
-		&:where(:hover) {
-			background: color-mix(in oklch, var(--ui-color-accent) 10%, var(--ui-color-bg));
-		}
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: 0;
-		}
-
-		& :where(svg) {
-			inline-size: var(--ui-icon-size);
-			block-size: var(--ui-icon-size);
-			fill: none;
-			stroke: currentColor;
-			stroke-width: 1.5;
-		}
 	}
 </style>
