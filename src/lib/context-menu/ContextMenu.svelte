@@ -15,6 +15,7 @@
 	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import { focusedIn } from '../focus/focusable.js';
 	import {
 		hasSubmenu,
 		menuEntries,
@@ -92,10 +93,9 @@
 	/** Opens the menu at `at`, a point in the viewport, focusing its first item. */
 	function openAt(at: ViewportPoint) {
 		if (!area || !point) return;
-		const focused = (area.getRootNode() as Document | ShadowRoot).activeElement;
 		// Focus returns to what had it inside the area, or else to the area, which can always take
 		// it: the element the event came from may be text that can't.
-		opener = focused instanceof HTMLElement && area.contains(focused) ? focused : area;
+		opener = focusedIn(area) ?? area;
 		insets = pointInsets(at, getComputedStyle(area).direction, viewport().width);
 		flushSync();
 		// The point is an anchor in the top layer, laid out against the viewport like the menu, so

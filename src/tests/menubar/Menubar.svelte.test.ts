@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Menubar, type MenubarProps } from '#lib';
-import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
+import { addToBody, betweenButtons, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { editorMenus } from '../fixtures/editor-menus.js';
 import { focusByTab } from '../fixtures/focus.js';
@@ -1060,8 +1060,8 @@ describe('Menubar', () => {
 		});
 
 		it('opens and closes menus from the keyboard inside a shadow root', async () => {
-			const shadow = addToBody('<div></div>').attachShadow({ mode: 'open' });
-			const context = await setup({}, shadow.appendChild(document.createElement('div')));
+			const { shadow, target } = shadowTarget();
+			const context = await setup({}, target);
 			// The document's active element is the host; the shadow root knows which item has focus.
 			const focused = () => shadow.activeElement;
 			await context.item('File').click();

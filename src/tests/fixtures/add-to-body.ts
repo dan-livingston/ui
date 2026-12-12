@@ -29,3 +29,10 @@ export function betweenButtons(): HTMLElement {
 	addToBody('<button type="button">After</button>');
 	return target;
 }
+
+/** A shadow root on the page, with a container inside it to render into. */
+export function shadowTarget(): { shadow: ShadowRoot; target: HTMLElement } {
+	const shadow = addToBody('<div></div>').attachShadow({ mode: 'open' });
+	const target = shadow.appendChild(document.createElement('div'));
+	return { shadow, target };
+}
