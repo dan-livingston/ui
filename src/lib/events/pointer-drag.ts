@@ -15,6 +15,14 @@ export function startDrag(event: PointerOn, focusTarget: HTMLElement | null | un
 	return true;
 }
 
+/** The box inside `element`'s border, in viewport coordinates, where a dragged thumb is positioned. */
+export function innerBox(element: Element) {
+	const box = element.getBoundingClientRect();
+	const left = box.left + element.clientLeft;
+	const top = box.top + element.clientTop;
+	return { left, top, right: left + element.clientWidth, bottom: top + element.clientHeight };
+}
+
 /** Whether `event` is a move of a pointer a drag started with `startDrag` holds. */
 export const isDragging = (event: PointerOn) =>
 	event.currentTarget.hasPointerCapture(event.pointerId);

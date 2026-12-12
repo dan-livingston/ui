@@ -1,5 +1,6 @@
 import { onTestFinished } from 'vitest';
 import { commands } from 'vitest/browser';
+import { parseOklch, type Oklch } from './oklch.js';
 
 /** Emulates forced colors mode (Windows High Contrast) until the current test finishes. */
 export async function forceColors(): Promise<void> {
@@ -29,13 +30,14 @@ export function resolvedColor(value: string, scheme?: 'light' | 'dark'): string 
 	);
 }
 
-/** The OKLCH hue the color `value` resolves to under `scheme`, or the page's own. */
-export function resolvedHue(value: string, scheme?: 'light' | 'dark'): number {
-	const resolved = resolvedColor(`oklch(from ${value} l c h)`, scheme);
-	const match = /^oklch\(\S+ \S+ ([\d.]+)/.exec(resolved);
-	if (!match) throw new Error(`not an oklch() color: ${resolved}`);
-	return Number(match[1]);
+/** The OKLCH lightness, chroma and hue the color `value` resolves to under `scheme`, or the page's own. */
+export function resolvedOklch(value: string, scheme?: 'light' | 'dark'): Oklch {
+	return parseOklch(resolvedColor(`oklch(from ${value} l c h)`, scheme));
 }
+
+/** The OKLCH hue the color `value` resolves to under `scheme`, or the page's own. */
+export const resolvedHue = (value: string, scheme?: 'light' | 'dark') =>
+	resolvedOklch(value, scheme)[2];
 
 /** The width in pixels the length `value`, such as `var(--ui-field-min-inline-size)`, resolves to. */
 export function resolvedLength(value: string): number {

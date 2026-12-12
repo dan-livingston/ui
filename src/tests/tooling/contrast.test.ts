@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { colorTokens } from '../fixtures/css.js';
-
-type Oklch = [l: number, c: number, h: number];
-
-/** The OKLCH color in a literal `oklch(L% C H)`, lightness as a fraction and a `none` hue as 0. */
-function parseOklch(value: string): Oklch {
-	const match = /^oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+|none)\s*(?:\/[^)]*)?\)$/.exec(
-		value.trim()
-	);
-	if (!match) throw new Error(`not an oklch() literal: ${value}`);
-	return [Number(match[1]) / 100, Number(match[2]), match[3] === 'none' ? 0 : Number(match[3])];
-}
+import { parseOklch, type Oklch } from '../fixtures/oklch.js';
 
 /** WCAG relative luminance, clipping to sRGB as a screen does. Conversion from https://bottosson.github.io/posts/oklab/. */
 function luminance([l, c, h]: Oklch): number {

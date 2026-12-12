@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { declarationsOf, libraryCss, styledFiles } from '../fixtures/css.js';
-import { attributeText, walkSvelte } from '../fixtures/svelte-ast.js';
+import { declarationsOf, inlineCss, libraryCss, styledFiles } from '../fixtures/css.js';
 
 /** Physical properties with a logical equivalent (`inline-size`, `inset-inline-end`, `overflow-block`, …). */
 const physicalProperty =
@@ -56,32 +55,6 @@ function physicalStyles(css: string): string[] {
 				movesSideways(property, value)
 		)
 		.map(({ property, value }) => `${property}: ${value}`);
-}
-
-/**
- * The inline styles in a component or story, as one stylesheet: `style="…"` attributes,
- * `style:property` directives, and `style: '…'` strings in script, such as a story's args.
- */
-function inlineCss(source: string): string {
-	const declarations: string[] = [];
-	walkSvelte(source, (node) => {
-		if (node.type === 'Attribute' && node.name === 'style')
-			declarations.push(attributeText(node.value));
-		if (node.type === 'StyleDirective') {
-			declarations.push(`${String(node.name)}: ${attributeText(node.value) || 'initial'}`);
-		}
-		const key = node.key as { name?: unknown; value?: unknown } | undefined;
-		const value = node.value as { type?: unknown; value?: unknown } | undefined;
-		if (
-			node.type === 'Property' &&
-			(key?.name ?? key?.value) === 'style' &&
-			value?.type === 'Literal' &&
-			typeof value.value === 'string'
-		) {
-			declarations.push(value.value);
-		}
-	});
-	return `a { ${declarations.join('; ')} }`;
 }
 
 const files = styledFiles;

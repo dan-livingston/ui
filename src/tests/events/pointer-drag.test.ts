@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isDragging, startDrag } from '#lib/events/pointer-drag.js';
+import { innerBox, isDragging, startDrag } from '#lib/events/pointer-drag.js';
 
 /** A press on an element that records pointer capture, as a browser's element does. */
 function press(button: number) {
@@ -36,5 +36,19 @@ describe('startDrag', () => {
 		expect(preventDefault).not.toHaveBeenCalled();
 		expect(focus).not.toHaveBeenCalled();
 		expect(isDragging(event)).toBe(false);
+	});
+});
+
+describe('innerBox', () => {
+	it('is the box inside the element’s border', () => {
+		const element = {
+			getBoundingClientRect: () => ({ left: 10, top: 20 }),
+			clientLeft: 2,
+			clientTop: 3,
+			clientWidth: 100,
+			clientHeight: 50
+		} as unknown as Element;
+
+		expect(innerBox(element)).toEqual({ left: 12, top: 23, right: 112, bottom: 73 });
 	});
 });

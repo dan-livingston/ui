@@ -6,7 +6,7 @@
 	import { untrack } from 'svelte';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
-	import { isDragging, startDrag } from '../events/pointer-drag.js';
+	import { innerBox, isDragging, startDrag } from '../events/pointer-drag.js';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { fractionOf } from '../range/range.js';
@@ -85,11 +85,8 @@
 
 	function moveTo(event: PointerEvent) {
 		if (!track) return;
-		const box = track.getBoundingClientRect();
 		// Measured inside the border, where the fill and thumb are positioned.
-		const left = box.left + track.clientLeft;
-		const top = box.top + track.clientTop;
-		const inner = { left, top, right: left + track.clientWidth, bottom: top + track.clientHeight };
+		const inner = innerBox(track);
 		const fraction = fractionAtPoint(event.clientX, event.clientY, inner, orientation, direction());
 		commit(valueAt(fraction, range));
 	}

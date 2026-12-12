@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { compile, parseCss, type AST } from 'svelte/compiler';
 import { parseTokens } from '../../site/vite/tokens.ts';
+import { attributeText, walkSvelte } from './svelte-ast.js';
 
 /** Every file in the library, its stories and the docs site that can hold CSS, for repo-wide style checks. */
 export const styledFiles = globSync('src/{lib,stories,site,routes}/**/*.{css,svelte}');
@@ -10,6 +11,32 @@ export function libraryCss(file: string): string {
 	const source = readFileSync(file, 'utf8');
 	if (file.endsWith('.css')) return source;
 	return compile(source, { filename: file, css: 'external' }).css?.code ?? '';
+}
+
+/**
+ * The inline styles in a component or story, as one stylesheet: `style="…"` attributes,
+ * `style:property` directives, and `style: '…'` strings in script, such as a story's args.
+ */
+export function inlineCss(source: string): string {
+	const declarations: string[] = [];
+	walkSvelte(source, (node) => {
+		if (node.type === 'Attribute' && node.name === 'style')
+			declarations.push(attributeText(node.value));
+		if (node.type === 'StyleDirective') {
+			declarations.push(`${String(node.name)}: ${attributeText(node.value) || 'initial'}`);
+		}
+		const key = node.key as { name?: unknown; value?: unknown } | undefined;
+		const value = node.value as { type?: unknown; value?: unknown } | undefined;
+		if (
+			node.type === 'Property' &&
+			(key?.name ?? key?.value) === 'style' &&
+			value?.type === 'Literal' &&
+			typeof value.value === 'string'
+		) {
+			declarations.push(value.value);
+		}
+	});
+	return `a { ${declarations.join('; ')} }`;
 }
 
 export interface CssContext {
