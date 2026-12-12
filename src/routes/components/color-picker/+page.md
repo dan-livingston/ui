@@ -40,7 +40,7 @@ import { ColorPicker } from '{name}'; // [!eval ="{name}"]
 
 The area moves saturation across and brightness up, and the slider moves the hue. A gray has no hue and black no saturation, so the picker keeps the hue and saturation last picked while the color passes through them, and returns to them after.
 
-The hex field takes three or six hex digits, with or without the `#`, when it loses focus or on Enter. Text that isn't a hex color reverts.
+The hex field takes three or six hex digits, with or without the `#`, when it loses focus or on Enter. Text that isn't a hex color reverts to the value without a message. If your users might type a color name, say in `description` which form the field takes.
 
 <Example example={value} label="Value example" />
 

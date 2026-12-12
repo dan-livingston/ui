@@ -2,8 +2,11 @@
 	An area for saturation and brightness, a hue slider and a hex text field that together pick a
 	color. The APG has no color picker pattern; the area and the hue each follow the WAI-ARIA slider
 	pattern, https://www.w3.org/WAI/ARIA/apg/patterns/slider/, the area as one slider that moves on
-	both axes, announcing both in its value text. The three controls form a group, as the WAI-ARIA
-	group role describes for related fields: https://www.w3.org/TR/wai-aria-1.2/#group
+	both axes, announcing both in its value text. Its `aria-valuenow` is the saturation, so assistive
+	technology that adjusts a slider without keys, such as a mobile screen reader's swipes, reaches
+	only that axis; the hex field takes any color, so it stays one slider rather than two tab stops.
+	The three controls form a group, as the WAI-ARIA group role describes for related fields:
+	https://www.w3.org/TR/wai-aria-1.2/#group
 
 	The hex field takes a color typed as three or six hex digits when the user leaves it or presses
 	Enter; other text reverts.
