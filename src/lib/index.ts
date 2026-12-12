@@ -70,6 +70,8 @@ export { default as Pagination } from './pagination/Pagination.svelte';
 export { type PaginationProps } from './pagination/pagination.js';
 export { default as Select } from './select/Select.svelte';
 export { type SelectOption, type SelectProps } from './select/select.js';
+export { default as Separator } from './separator/Separator.svelte';
+export { type SeparatorOrientation, type SeparatorProps } from './separator/separator.js';
 export { default as Slider } from './slider/Slider.svelte';
 export { type SliderOrientation, type SliderProps } from './slider/slider.js';
 export { default as Switch } from './switch/Switch.svelte';

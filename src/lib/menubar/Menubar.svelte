@@ -30,6 +30,7 @@
 	} from '../menu/menu.js';
 	import { createMenuTree, fromMouse } from '../menu/menu-tree.svelte.js';
 	import { createPopup } from '../popup/create-popup.js';
+	import Separator from '../separator/Separator.svelte';
 	import {
 		menubarIndex,
 		onMenubar,
@@ -223,7 +224,7 @@
 	>
 		{#each menuSections(entries, key) as section, index (index)}
 			{#if section.type === 'separator'}
-				<div role="separator"></div>
+				<Separator style="margin-block: var(--ui-space-1)" />
 			{:else if section.type === 'group'}
 				<div role="group" aria-label={section.label}>
 					{#each section.entries as entry (entry.key)}
@@ -351,11 +352,6 @@
 
 	:where([role='group'], [role='menu'] > [role='none']) {
 		display: grid;
-	}
-
-	:where([role='separator']) {
-		margin-block: var(--ui-space-1);
-		border-block-start: var(--ui-border-width) solid var(--ui-color-border);
 	}
 
 	:where([role='menu'] button) {
