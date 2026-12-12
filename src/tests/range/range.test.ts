@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, fractionOf, validBounds } from '#lib/range/range.js';
+import { clamp, fractionOf, validBounds, validStep } from '#lib/range/range.js';
 
 describe('validBounds', () => {
 	it('keeps valid bounds as they are', () => {
@@ -36,5 +36,18 @@ describe('clamp', () => {
 		[11, 10]
 	])('moves %d to %d within 0 and 10', (value, clamped) => {
 		expect(clamp(value, 0, 10)).toBe(clamped);
+	});
+});
+
+describe('validStep', () => {
+	it('keeps a positive step', () => {
+		expect(validStep(2.5, 1)).toBe(2.5);
+	});
+
+	it('falls back for a step that is not a positive number', () => {
+		expect(validStep(0, 5)).toBe(5);
+		expect(validStep(-1, 5)).toBe(5);
+		expect(validStep(NaN, 5)).toBe(5);
+		expect(validStep(Infinity, 5)).toBe(5);
 	});
 });

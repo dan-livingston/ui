@@ -22,3 +22,8 @@ export function fractionOf(value: number, { min, max }: Bounds): number {
 export function clamp(value: number, min: number, max: number): number {
 	return Math.min(Math.max(value, min), max);
 }
+
+/** `step` when it's a positive number, otherwise `fallback`. */
+export function validStep(step: number, fallback: number): number {
+	return Number.isFinite(step) && step > 0 ? step : fallback;
+}
