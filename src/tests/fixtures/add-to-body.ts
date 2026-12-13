@@ -1,4 +1,5 @@
 import { onTestFinished } from 'vitest';
+import { cleanup } from 'vitest-browser-svelte';
 
 /** Parses `html`, appends its first element to the body until the current test finishes, and returns it. */
 export function addToBody(html: string): Element {
@@ -7,6 +8,10 @@ export function addToBody(html: string): Element {
 	const element = template.content.firstElementChild!;
 	document.body.append(element);
 	onTestFinished(() => {
+		// vitest-browser-svelte unmounts only before the next test, so a component rendered here would
+		// otherwise stay mounted in a detached element, where an effect such as one following the
+		// viewport, which the test's own cleanup resets, could call a method that throws there.
+		cleanup();
 		element.remove();
 	});
 	return element;

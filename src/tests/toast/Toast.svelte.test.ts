@@ -4,6 +4,11 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Dialog, Toast, type ToastItem, type ToastProps } from '#lib';
 import ToastFixture from '../fixtures/ToastFixture.svelte';
+import {
+	expectAccentFocusRing,
+	expectAccentHoverTint,
+	overrideAccent
+} from '../fixtures/accent.js';
 import { addToBody, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { expectFocus, focusByTab } from '../fixtures/focus.js';
@@ -12,7 +17,7 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { rect } from '../fixtures/rect.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
-import { forceColors, resolvedColor, systemColors } from '../fixtures/system-colors.js';
+import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { resizeViewport } from '../fixtures/viewport.js';
 import { wait } from '../fixtures/wait.js';
@@ -683,28 +688,20 @@ describe('Toast', () => {
 	});
 
 	it('draws a focus ring on a dismiss button in the accent color for keyboard focus', async () => {
-		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+		overrideAccent();
 		const { dismissButtons } = await setup({ toasts: [saved] });
 
 		await userEvent.keyboard('{F8}');
 		await userEvent.tab();
 
-		const style = getComputedStyle(dismissButtons()[0].element());
-		expect(style.outlineStyle).toBe('solid');
-		expect(style.outlineColor).toBe('oklch(0.5 0.2 140)');
+		expectAccentFocusRing(dismissButtons()[0].element());
 	});
 
 	it('tints a dismiss button with the accent on hover', async () => {
-		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+		overrideAccent();
 		const { dismissButtons } = await setup({ toasts: [saved] });
-		const button = dismissButtons()[0];
-		expect(getComputedStyle(button.element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
 
-		await userEvent.hover(button);
-
-		expect(getComputedStyle(button.element()).backgroundColor).toBe(
-			resolvedColor('color-mix(in oklch, oklch(50% 0.2 140) 10%, var(--ui-color-bg))')
-		);
+		await expectAccentHoverTint(dismissButtons()[0]);
 	});
 
 	it('draws each toast’s border in the system text color in forced colors mode', async () => {

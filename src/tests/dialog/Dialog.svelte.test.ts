@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Dialog, type DialogProps } from '#lib';
+import {
+	expectAccentFocusRing,
+	expectAccentHoverTint,
+	overrideAccent
+} from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
@@ -554,28 +559,20 @@ describe('Dialog', () => {
 
 	it('draws a focus ring on its close button in the accent color for keyboard focus', async () => {
 		await openFromOpener({ closeLabel: 'Close' });
-		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+		overrideAccent();
 		const close = page.getByRole('button', { name: 'Close' });
 
 		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
 
 		await expect.element(close).toHaveFocus();
-		const style = getComputedStyle(close.element());
-		expect(style.outlineStyle).toBe('solid');
-		expect(style.outlineColor).toBe('oklch(0.5 0.2 140)');
+		expectAccentFocusRing(close.element());
 	});
 
 	it('tints its close button with the accent on hover', async () => {
 		await setup({ open: true, closeLabel: 'Close' });
-		overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
-		const close = page.getByRole('button', { name: 'Close' });
-		expect(getComputedStyle(close.element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		overrideAccent();
 
-		await userEvent.hover(close);
-
-		expect(getComputedStyle(close.element()).backgroundColor).toBe(
-			resolvedColor('color-mix(in oklch, oklch(50% 0.2 140) 10%, var(--ui-color-bg))')
-		);
+		await expectAccentHoverTint(page.getByRole('button', { name: 'Close' }));
 	});
 });
 

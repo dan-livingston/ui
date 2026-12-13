@@ -13,6 +13,7 @@ import { scrolledPage } from '../fixtures/scroll.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
+import { resizeViewport } from '../fixtures/viewport.js';
 import { frames } from '../fixtures/wait.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 
@@ -58,7 +59,11 @@ function parts(splitter: Locator) {
 	return { root, primaryPane, secondaryPane, line };
 }
 
-/** The point `by` pixels across (or down, for a horizontal splitter) from the splitter's centre. */
+/**
+ * The point `by` pixels across (or down, for a horizontal splitter) from the splitter's centre.
+ * Keep it inside the viewport: on CI the test frame fills the browser window, and Playwright's
+ * Firefox reports a move outside the window at 0, 0 with no button held, and drops the release.
+ */
 function beside(splitter: Locator, by: number, orientation = 'vertical') {
 	const { x, y } = centerOf(splitter.element());
 	return orientation === 'vertical' ? { x: x + by, y } : { x, y: y + by };
@@ -506,6 +511,7 @@ describe('WindowSplitter', () => {
 		});
 
 		it('keeps following a drag that leaves it, stopping at its range’s ends', async () => {
+			await resizeViewport(1024, 768);
 			const { splitter } = await setup({ max: 80 });
 
 			await commands.dragPointer([centerOf(splitter.element()), beside(splitter, 300)]);
@@ -528,7 +534,7 @@ describe('WindowSplitter', () => {
 			await commands.dragPointer([
 				centerOf(splitter.element()),
 				beside(splitter, -100),
-				beside(splitter, -300)
+				beside(splitter, -160)
 			]);
 			await expect.element(splitter).toHaveAttribute('aria-valuenow', '0');
 			await userEvent.keyboard('{Enter}');

@@ -1,0 +1,34 @@
+/*
+	The look shared by small buttons that hold only an icon, such as Dialog's close button. A component
+	opts in with data-ui-icon-button on the button, and places it with its own rules. Every selector
+	is wrapped in :where(), and the rules sit in a layer, so a component's own rules and a consumer's
+	win whatever the load order.
+*/
+@layer ui-icon-button {
+	:where([data-ui-icon-button]) {
+		display: grid;
+		padding: var(--ui-space-1);
+		border: none;
+		border-radius: var(--ui-radius-sm);
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+
+		&:where(:hover) {
+			background: color-mix(in oklch, var(--ui-color-accent) 10%, var(--ui-color-bg));
+		}
+
+		&:where(:focus-visible) {
+			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
+			outline-offset: 0;
+		}
+
+		& :where(svg) {
+			inline-size: var(--ui-icon-size);
+			block-size: var(--ui-icon-size);
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.5;
+		}
+	}
+}

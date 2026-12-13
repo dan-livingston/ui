@@ -39,6 +39,7 @@ describe('readApi', () => {
 			'pagination',
 			'select',
 			'separator',
+			'sidebar',
 			'slider',
 			'switch',
 			'tabs',

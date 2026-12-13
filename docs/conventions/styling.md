@@ -18,7 +18,6 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 - Give a gray (chroma 0) the hue `none` (`oklch(100% 0 none)`). `color-mix(in oklch, …)` interpolates hue, so a gray at hue 0 turns an accent mixed into it toward pink; `none` takes the other color's hue.
 - Give tokens literal values. A `var()` inside a custom property is resolved where it's declared, so a token derived from another at `:root` wouldn't follow an override of its source further down the tree.
 - Declare tokens under `:where(:root)`, so any consumer rule overrides them regardless of specificity or load order.
-- Token names are public API: renaming one is a breaking change.
 
 ## Specificity
 
