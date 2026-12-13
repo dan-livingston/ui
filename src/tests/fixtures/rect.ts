@@ -3,6 +3,13 @@ import { expect } from 'vitest';
 /** The element's box on screen. */
 export const rect = (element: Element) => element.getBoundingClientRect();
 
+/** The box on screen of the text in `node`, rather than its element's own box. */
+export function textRect(node: Node) {
+	const range = document.createRange();
+	range.selectNodeContents(node);
+	return range.getBoundingClientRect();
+}
+
 /** The element's box on screen inside its border, where its positioned content sits. */
 export function innerRect(element: Element) {
 	const outer = rect(element);

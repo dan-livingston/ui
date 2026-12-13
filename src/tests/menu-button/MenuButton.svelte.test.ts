@@ -18,7 +18,7 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { manyOptions } from '../fixtures/many-options.js';
-import { rect } from '../fixtures/rect.js';
+import { rect, textRect } from '../fixtures/rect.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -679,9 +679,7 @@ describe('MenuButton', () => {
 			const text = [...context.button.element().childNodes].find((node) =>
 				node.textContent?.includes('Actions')
 			)!;
-			const range = document.createRange();
-			range.selectNodeContents(text);
-			const label = () => range.getBoundingClientRect();
+			const label = () => textRect(text);
 			const chevron = () => rect(context.button.element().querySelector('svg')!);
 			expect(chevron().left).toBeGreaterThanOrEqual(label().right);
 

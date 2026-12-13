@@ -44,6 +44,7 @@ describe('readApi', () => {
 			'slider',
 			'switch',
 			'tabs',
+			'text-field',
 			'toast',
 			'toolbar',
 			'tooltip',

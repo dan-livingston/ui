@@ -235,6 +235,7 @@ describe('the landing page', () => {
 					card
 						.getByRole('button')
 						.or(card.getByRole('combobox'))
+						.or(card.getByRole('textbox'))
 						.or(card.getByRole('tab'))
 						.or(card.getByRole('feed'))
 						.or(card.getByRole('meter'))
