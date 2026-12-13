@@ -12,6 +12,10 @@ The rules on this page apply to every change. Before working in one of these are
 
 A component counts as done only once it has a docs page: [`src/tests/tooling/docs-pages.test.ts`](../../src/tests/tooling/docs-pages.test.ts) fails for a component exported from `src/lib/index.ts` with no page, and for an export that no page's API reference shows.
 
+## Breaking changes
+
+The library is pre-1.0 and its author is its only consumer, so any change may break its API. When a better design needs a renamed or removed prop, export, type or token, or a reshaped component, make the change outright and update every caller, test, story and docs page in the same change, with no alias, deprecation or compatibility option left behind. Likewise, bring an older component up to a convention it predates whenever you touch it or notice the gap.
+
 ## Layout
 
 Each component is a folder, mirrored in three places:
