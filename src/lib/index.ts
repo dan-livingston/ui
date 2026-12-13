@@ -100,6 +100,8 @@ export {
 	type TabsOrientation,
 	type TabsProps
 } from './tabs/tabs.js';
+export { default as TextField } from './text-field/TextField.svelte';
+export { type TextFieldProps, type TextFieldType } from './text-field/text-field.js';
 export { default as Toast } from './toast/Toast.svelte';
 export { type ToastItem, type ToastProps } from './toast/toast.js';
 export { default as Toolbar } from './toolbar/Toolbar.svelte';
