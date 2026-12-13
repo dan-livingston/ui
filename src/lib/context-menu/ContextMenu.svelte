@@ -12,27 +12,18 @@
 -->
 <script lang="ts">
 	import { flushSync } from 'svelte';
-	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { focusedIn } from '../focus/focusable.js';
-	import {
-		hasSubmenu,
-		menuEntries,
-		menuSections,
-		roles,
-		type MenuContent,
-		type MenuEntry
-	} from '../menu/menu.js';
+	import Menu from '../menu/Menu.svelte';
+	import { menuIds } from '../menu/menu.js';
 	import { createMenuTree } from '../menu/menu-tree.svelte.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import Separator from '../separator/Separator.svelte';
 	import {
 		cornerOf,
 		opensFromKeyboard,
 		pointIn,
 		pointInsets,
-		type ContextMenuLabelledItem,
 		type ContextMenuProps,
 		type ViewportPoint
 	} from './context-menu.js';
@@ -56,9 +47,7 @@
 	}: ContextMenuProps = $props();
 
 	const id = $props.id();
-	const itemId = (key: string) => `${id}-item-${key}`;
-	const menuId = (key: string) => `${id}-menu-${key}`;
-	const popupFor = (key: string) => createPopup(menuId(key));
+	const ids = menuIds(id);
 	/** The key of the menu opened from no item, which takes its place from a point. */
 	const top = '';
 
@@ -76,8 +65,7 @@
 	const tree = createMenuTree({
 		root: () => area,
 		directed: () => area,
-		itemId,
-		menuId,
+		...ids,
 		checked: () => checkedValues,
 		commitChecked: (next) => {
 			checked = next;
@@ -152,85 +140,6 @@
 	}
 </script>
 
-{#snippet content(item: ContextMenuLabelledItem)}
-	{#if itemSnippet}
-		{@render itemSnippet(item)}
-	{:else}
-		{item.label}
-	{/if}
-{/snippet}
-
-{#snippet itemButton(entry: MenuEntry, submenu: boolean)}
-	<button
-		id={itemId(entry.key)}
-		type="button"
-		role={roles[entry.kind]}
-		aria-checked={entry.kind === 'item' ? undefined : checkedValues.includes(entry.item.value)}
-		aria-disabled={entry.item.disabled ? 'true' : undefined}
-		aria-haspopup={submenu ? 'menu' : undefined}
-		aria-expanded={submenu ? tree.openPath.includes(entry.key) : undefined}
-		aria-controls={submenu ? menuId(entry.key) : undefined}
-		tabindex="-1"
-		data-ui-highlighted={tree.focusedEntry === entry.key ? '' : undefined}
-		{...submenu ? popupFor(entry.key).anchor : {}}
-		{...tree.itemHandlers(entry)}
-	>
-		<svg class="indicator" viewBox="0 0 16 16" aria-hidden="true">
-			{#if entry.kind === 'checkbox'}
-				<path d="M3.5 8.5l3 3 6-7" />
-			{:else if entry.kind === 'radio'}
-				<circle cx="8" cy="8" r="3" />
-			{/if}
-		</svg>
-		<span class="label">{@render content(entry.item)}</span>
-		{#if submenu}
-			<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
-				<path d="M6 4l4 4-4 4" />
-			</svg>
-		{/if}
-	</button>
-{/snippet}
-
-{#snippet menuItem(entry: MenuEntry)}
-	{#if entry.kind === 'item' && hasSubmenu(entry.item)}
-		<div role="none">
-			{@render itemButton(entry, true)}
-			{@render submenu(entry.item.items, entry.key)}
-		</div>
-	{:else}
-		{@render itemButton(entry, false)}
-	{/if}
-{/snippet}
-
-{#snippet sections(entries: readonly MenuContent[], key: string)}
-	{#each menuSections(entries, key) as section, index (index)}
-		{#if section.type === 'separator'}
-			<Separator style="margin-block: var(--ui-space-1)" />
-		{:else if section.type === 'group'}
-			<div role="group" aria-label={section.label}>
-				{#each section.entries as entry (entry.key)}
-					{@render menuItem(entry)}
-				{/each}
-			</div>
-		{:else}
-			{@render menuItem(section.entry)}
-		{/if}
-	{/each}
-{/snippet}
-
-{#snippet submenu(entries: readonly MenuContent[], key: string)}
-	<div
-		id={menuId(key)}
-		role="menu"
-		aria-labelledby={itemId(key)}
-		{...popupFor(key).target({ open: tree.openPath.includes(key), side: 'end' })}
-		data-ui-popup-surface
-		{...tree.menuHandlers(key, () => menuEntries(entries, key))}
-	>
-		{@render sections(entries, key)}
-	</div>
-{/snippet}
-
 <!-- The area takes focus so keyboard users can open its menu with Shift+F10 or the Menu key, as its
 	keydown handler does; any role it plays in the page is the consumer's to give. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -245,6 +154,7 @@
 	}
 	class={['context-menu', className]}
 	{style}
+	style:--menu-max-block-size="var(--context-menu-max-block-size, var(--ui-listbox-max-block-size))"
 	{tabindex}
 	oncontextmenu={composed(consumerOncontextmenu, oncontextmenu)}
 	onkeydown={composed(consumerOnkeydown, onkeydown)}
@@ -252,24 +162,25 @@
 >
 	{@render children()}
 	<span
-		{...popupFor(top).anchor}
+		{...createPopup(ids.menuId(top)).anchor}
 		class="point"
 		popover="manual"
 		style:inset-block-start="{insets.block}px"
 		style:inset-inline-start="{insets.inline}px"
 		bind:this={point}
 	></span>
-	<div
-		bind:this={menuElement}
-		id={menuId(top)}
-		role="menu"
+	<Menu
+		bind:ref={menuElement}
+		{tree}
+		{ids}
+		key={top}
+		entries={items}
+		checked={checkedValues}
+		{open}
+		placement={{ side: 'bottom', flipAlign: true }}
+		item={itemSnippet}
 		aria-label={label}
-		{...popupFor(top).target({ open, side: 'bottom', flipAlign: true })}
-		data-ui-popup-surface
-		{...tree.menuHandlers(top, () => menuEntries(items, top))}
-	>
-		{@render sections(items, top)}
-	</div>
+	/>
 </div>
 
 <style>
@@ -290,86 +201,5 @@
 		padding: 0;
 		border: 0;
 		overflow: visible;
-	}
-
-	:where(button) {
-		margin: 0;
-		border: none;
-		border-radius: var(--ui-radius-sm);
-		font: inherit;
-		text-align: start;
-		cursor: default;
-
-		/* A highlighted item takes its colors from surface.css's layer, which these would beat. */
-		&:where(:not([data-ui-highlighted])) {
-			background: transparent;
-			color: inherit;
-		}
-
-		&:where([aria-disabled='true']) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-	}
-
-	:where([role='menu']) {
-		min-inline-size: var(--ui-menu-min-inline-size);
-		/* 100% is the space beside the point or item that the popup's position leaves it. */
-		max-block-size: min(var(--context-menu-max-block-size, var(--ui-listbox-max-block-size)), 100%);
-		color: var(--ui-color-fg);
-		font: inherit;
-
-		&:where(:popover-open) {
-			display: grid;
-		}
-	}
-
-	:where([role='group'], [role='menu'] > [role='none']) {
-		display: grid;
-	}
-
-	:where([role='menu'] button) {
-		display: grid;
-		grid-template-columns: var(--ui-icon-size) 1fr var(--ui-icon-size);
-		gap: var(--ui-space-2);
-		align-items: center;
-		padding: var(--ui-space-2);
-
-		/* The highlight shows focus, whether the keyboard or the pointer moved it. */
-		&:where(:focus) {
-			outline: none;
-		}
-	}
-
-	:where(.indicator, .arrow) {
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-	}
-
-	/* Drawn like Menubar's, Listbox's and Checkbox's check. */
-	:where(.indicator) {
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		visibility: hidden;
-	}
-
-	:where([aria-checked='true'] > .indicator) {
-		visibility: visible;
-	}
-
-	:where([role='menuitemradio'] > .indicator) {
-		fill: currentColor;
-	}
-
-	:where(.label) {
-		grid-column: 2;
-	}
-
-	:where(.arrow:dir(rtl)) {
-		scale: -1 1;
 	}
 </style>

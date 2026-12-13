@@ -18,26 +18,11 @@
 		orientedIndex
 	} from '../list-navigation/list-navigation.js';
 	import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
-	import {
-		hasSubmenu,
-		heldForBrowser,
-		labelsOf,
-		menuEntries,
-		menuSections,
-		opens,
-		roles,
-		type MenuEntry
-	} from '../menu/menu.js';
+	import Menu from '../menu/Menu.svelte';
+	import { hasSubmenu, heldForBrowser, labelsOf, menuIds, opens } from '../menu/menu.js';
 	import { createMenuTree, fromMouse } from '../menu/menu-tree.svelte.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import Separator from '../separator/Separator.svelte';
-	import {
-		menubarIndex,
-		onMenubar,
-		type MenubarLabelledItem,
-		type MenubarMenuEntry,
-		type MenubarProps
-	} from './menubar.js';
+	import { menubarIndex, onMenubar, type MenubarProps } from './menubar.js';
 
 	let {
 		label,
@@ -54,9 +39,7 @@
 	}: MenubarProps = $props();
 
 	const id = $props.id();
-	const itemId = (key: string) => `${id}-item-${key}`;
-	const menuId = (key: string) => `${id}-menu-${key}`;
-	const popupFor = (key: string) => createPopup(menuId(key));
+	const ids = menuIds(id);
 
 	const topSelector = ':scope > [role="none"] > [role="menuitem"]';
 
@@ -71,8 +54,7 @@
 	const tree = createMenuTree({
 		root: () => root,
 		directed: () => root?.firstElementChild ?? undefined,
-		itemId,
-		menuId,
+		...ids,
 		checked: () => checkedValues,
 		commitChecked: (next) => {
 			checked = next;
@@ -160,88 +142,11 @@
 	}
 </script>
 
-{#snippet content(item: MenubarLabelledItem)}
-	{#if itemSnippet}
-		{@render itemSnippet(item)}
-	{:else}
-		{item.label}
-	{/if}
-{/snippet}
-
-{#snippet itemButton(entry: MenuEntry, submenu: boolean)}
-	<button
-		id={itemId(entry.key)}
-		type="button"
-		role={roles[entry.kind]}
-		aria-checked={entry.kind === 'item' ? undefined : checkedValues.includes(entry.item.value)}
-		aria-disabled={entry.item.disabled ? 'true' : undefined}
-		aria-haspopup={submenu ? 'menu' : undefined}
-		aria-expanded={submenu ? tree.openPath.includes(entry.key) : undefined}
-		aria-controls={submenu ? menuId(entry.key) : undefined}
-		tabindex="-1"
-		data-ui-highlighted={tree.focusedEntry === entry.key ? '' : undefined}
-		{...submenu ? popupFor(entry.key).anchor : {}}
-		{...tree.itemHandlers(entry)}
-	>
-		<svg class="indicator" viewBox="0 0 16 16" aria-hidden="true">
-			{#if entry.kind === 'checkbox'}
-				<path d="M3.5 8.5l3 3 6-7" />
-			{:else if entry.kind === 'radio'}
-				<circle cx="8" cy="8" r="3" />
-			{/if}
-		</svg>
-		<span class="label">{@render content(entry.item)}</span>
-		{#if submenu}
-			<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
-				<path d="M6 4l4 4-4 4" />
-			</svg>
-		{/if}
-	</button>
-{/snippet}
-
-{#snippet menuItem(entry: MenuEntry)}
-	{#if entry.kind === 'item' && hasSubmenu(entry.item)}
-		<div role="none">
-			{@render itemButton(entry, true)}
-			{@render menu(entry.item.items, entry.key)}
-		</div>
-	{:else}
-		{@render itemButton(entry, false)}
-	{/if}
-{/snippet}
-
-{#snippet menu(entries: readonly MenubarMenuEntry[], key: string)}
-	<div
-		id={menuId(key)}
-		role="menu"
-		aria-labelledby={itemId(key)}
-		{...popupFor(key).target({
-			open: tree.openPath.includes(key),
-			side: onMenubar(key) ? 'bottom' : 'end'
-		})}
-		data-ui-popup-surface
-		{...tree.menuHandlers(key, () => menuEntries(entries, key))}
-	>
-		{#each menuSections(entries, key) as section, index (index)}
-			{#if section.type === 'separator'}
-				<Separator style="margin-block: var(--ui-space-1)" />
-			{:else if section.type === 'group'}
-				<div role="group" aria-label={section.label}>
-					{#each section.entries as entry (entry.key)}
-						{@render menuItem(entry)}
-					{/each}
-				</div>
-			{:else}
-				{@render menuItem(section.entry)}
-			{/if}
-		{/each}
-	</div>
-{/snippet}
-
 <div
 	bind:this={root}
 	class={['menubar', className]}
 	{style}
+	style:--menu-max-block-size="var(--menubar-max-block-size, var(--ui-listbox-max-block-size))"
 	onfocusout={(event) => {
 		if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
 		tree.openPath = [];
@@ -260,16 +165,16 @@
 			{@const submenu = hasSubmenu(item)}
 			<div role="none">
 				<button
-					id={itemId(key)}
+					id={ids.itemId(key)}
 					type="button"
 					role="menuitem"
 					aria-disabled={item.disabled ? 'true' : undefined}
 					aria-haspopup={submenu ? 'menu' : undefined}
 					aria-expanded={submenu ? tree.openPath[0] === key : undefined}
-					aria-controls={submenu ? menuId(key) : undefined}
+					aria-controls={submenu ? ids.menuId(key) : undefined}
 					tabindex={index === tabStop ? 0 : -1}
 					data-ui-highlighted={submenu && tree.openPath[0] === key ? '' : undefined}
-					{...submenu ? popupFor(key).anchor : {}}
+					{...submenu ? createPopup(ids.menuId(key)).anchor : {}}
 					onclick={(event) => {
 						// Safari on macOS doesn't focus a button it clicks, and the menubar's keys need focus:
 						// https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#clicking_and_focus
@@ -279,10 +184,24 @@
 					onpointermove={(event) => onTopPointermove(event, index)}
 					onfocus={() => (focused = index)}
 				>
-					{@render content(item)}
+					{#if itemSnippet}
+						{@render itemSnippet(item)}
+					{:else}
+						{item.label}
+					{/if}
 				</button>
 				{#if hasSubmenu(item)}
-					{@render menu(item.items, key)}
+					<Menu
+						{tree}
+						{ids}
+						{key}
+						entries={item.items}
+						checked={checkedValues}
+						open={tree.openPath.includes(key)}
+						placement={{ side: 'bottom' }}
+						item={itemSnippet}
+						aria-labelledby={ids.itemId(key)}
+					/>
 				{/if}
 			</div>
 		{/each}
@@ -337,65 +256,5 @@
 			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
 			outline-offset: calc(-1 * var(--ui-focus-ring-width));
 		}
-	}
-
-	:where([role='menu']) {
-		min-inline-size: var(--ui-menu-min-inline-size);
-		/* 100% is the space beside the item that the popup's position leaves it. */
-		max-block-size: min(var(--menubar-max-block-size, var(--ui-listbox-max-block-size)), 100%);
-		color: var(--ui-color-fg);
-
-		&:where(:popover-open) {
-			display: grid;
-		}
-	}
-
-	:where([role='group'], [role='menu'] > [role='none']) {
-		display: grid;
-	}
-
-	:where([role='menu'] button) {
-		display: grid;
-		grid-template-columns: var(--ui-icon-size) 1fr var(--ui-icon-size);
-		gap: var(--ui-space-2);
-		align-items: center;
-		padding: var(--ui-space-2);
-
-		/* The highlight shows focus, whether the keyboard or the pointer moved it. */
-		&:where(:focus) {
-			outline: none;
-		}
-	}
-
-	:where(.indicator, .arrow) {
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-	}
-
-	/* Drawn like Listbox's and Checkbox's check. */
-	:where(.indicator) {
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		visibility: hidden;
-	}
-
-	:where([aria-checked='true'] > .indicator) {
-		visibility: visible;
-	}
-
-	:where([role='menuitemradio'] > .indicator) {
-		fill: currentColor;
-	}
-
-	:where(.label) {
-		grid-column: 2;
-	}
-
-	:where(.arrow:dir(rtl)) {
-		scale: -1 1;
 	}
 </style>

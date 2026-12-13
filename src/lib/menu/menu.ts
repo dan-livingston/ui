@@ -1,8 +1,11 @@
+import type { Snippet } from 'svelte';
 import type { LabelledItem } from '../list-navigation/list-navigation.js';
+import type { PopupPlacement } from '../popup/popup.js';
+import type { MenuTree } from './menu-tree.svelte.js';
 
 /*
-	The menus Menubar and ContextMenu open, apart from the DOM. Each component declares its own public
-	entry types, shaped like these, so its API reference names only its own.
+	The menus Menubar, ContextMenu and MenuButton open, apart from the DOM. Each component declares
+	its own public entry types, shaped like these, so its API reference names only its own.
 */
 
 /** An item that runs a command or, with `items`, opens a submenu of them. */
@@ -34,6 +37,15 @@ export type MenuEntry =
 	| { kind: 'item'; key: string; item: MenuCommand }
 	| { kind: 'checkbox'; key: string; item: MenuCheckboxItem }
 	| { kind: 'radio'; key: string; item: LabelledItem; group: MenuRadioGroup };
+
+/** An item a user can focus and pick, as an `item` snippet receives it. */
+export type MenuLabelledItem = MenuEntry['item'];
+
+/** The element IDs of a component's items and menus, each keyed as `MenuEntry` keys them. */
+export const menuIds = (id: string) => ({
+	itemId: (key: string) => `${id}-item-${key}`,
+	menuId: (key: string) => `${id}-menu-${key}`
+});
 
 /**
  * The key of the entry at `index` among the entries of the item keyed `parent`. A menu opened from
@@ -150,4 +162,21 @@ export function heldForBrowser(
 ): boolean {
 	const modified = event.altKey || event.ctrlKey || event.metaKey;
 	return modified && event.key !== 'Escape' && event.key !== 'Tab';
+}
+
+/** A menu and the submenus inside it, as a component that opens menus renders them. */
+export interface MenuProps {
+	tree: MenuTree;
+	ids: ReturnType<typeof menuIds>;
+	/** The key of the item that opens the menu, or `''` for a menu opened from no item. */
+	key: string;
+	entries: readonly MenuContent[];
+	checked: readonly string[];
+	open: boolean;
+	/** Where the menu opens beside its anchor; submenus open beside their items. */
+	placement: PopupPlacement;
+	item?: Snippet<[MenuLabelledItem]>;
+	'aria-label'?: string;
+	'aria-labelledby'?: string;
+	ref?: HTMLDivElement;
 }

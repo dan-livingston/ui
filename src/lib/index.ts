@@ -68,6 +68,17 @@ export {
 	type MenubarRadioGroup,
 	type MenubarSeparator
 } from './menubar/menubar.js';
+export { default as MenuButton } from './menu-button/MenuButton.svelte';
+export {
+	type MenuButtonCheckbox,
+	type MenuButtonEntry,
+	type MenuButtonItem,
+	type MenuButtonLabelledItem,
+	type MenuButtonProps,
+	type MenuButtonRadio,
+	type MenuButtonRadioGroup,
+	type MenuButtonSeparator
+} from './menu-button/menu-button.js';
 export { default as Meter } from './meter/Meter.svelte';
 export { type MeterProps } from './meter/meter.js';
 export { default as Pagination } from './pagination/Pagination.svelte';

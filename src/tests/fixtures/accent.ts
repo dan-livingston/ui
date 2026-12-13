@@ -29,3 +29,14 @@ export async function expectAccentHoverTint(button: Locator): Promise<void> {
 		resolvedColor(`color-mix(in oklch, ${accent} 10%, var(--ui-color-bg))`)
 	);
 }
+
+/**
+ * Expects `highlighted` to be tinted with the accent `overrideAccent` sets and `other` to stay
+ * transparent, as surface.css highlights the item the keyboard or pointer is on in every popup list.
+ */
+export function expectAccentHighlight(highlighted: Element, other: Element): void {
+	expect(getComputedStyle(highlighted).backgroundColor).toBe(
+		resolvedColor(`color-mix(in oklch, ${accent} 15%, transparent)`)
+	);
+	expect(getComputedStyle(other).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+}

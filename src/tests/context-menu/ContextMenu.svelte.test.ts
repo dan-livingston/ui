@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import { ContextMenu } from '#lib';
 import ContextMenuFixture from '../fixtures/ContextMenuFixture.svelte';
 import { addToBody, betweenButtons, shadowTarget } from '../fixtures/add-to-body.js';
+import { consumerHandler } from '../fixtures/consumer-handler.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { fileActions } from '../fixtures/file-actions.js';
 import { focusByTab } from '../fixtures/focus.js';
@@ -980,19 +981,9 @@ describe('ContextMenu attributes', () => {
 		expect(ref).toBe(page.getByText('photo.jpg').element().closest('.context-menu'));
 	});
 
-	/** A consumer handler that records whether the menu was open when it ran. */
-	function consumerHandler(context: () => Setup) {
-		const openWhenCalled: boolean[] = [];
-		const handler = vi.fn((event: Event) => {
-			openWhenCalled.push(context().menu().element().matches(':popover-open'));
-			return event;
-		});
-		return { handler, openWhenCalled };
-	}
-
 	it('runs a consumer oncontextmenu before its own', async () => {
 		// The handler runs only once the menu has rendered, by when `context` is set.
-		const { handler, openWhenCalled } = consumerHandler(() => context);
+		const { handler, openWhenCalled } = consumerHandler(() => context.menu().element());
 		const context = await setup({ oncontextmenu: handler });
 
 		await rightClick(context);
@@ -1004,7 +995,7 @@ describe('ContextMenu attributes', () => {
 
 	it('runs a consumer onkeydown before its own', async () => {
 		// The handler runs only once the menu has rendered, by when `context` is set.
-		const { handler, openWhenCalled } = consumerHandler(() => context);
+		const { handler, openWhenCalled } = consumerHandler(() => context.menu().element());
 		const context = await setup({ onkeydown: handler });
 		await focusByTab(context.areaLocator());
 
