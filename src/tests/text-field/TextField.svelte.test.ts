@@ -311,7 +311,7 @@ describe('TextField attributes', () => {
 		await expect.element(email).toHaveAttribute('autocomplete', 'email');
 		await expect.element(email).toHaveAttribute('data-testid', 'email');
 		expect(root()).not.toHaveAttribute('data-testid');
-		expect(root().querySelector('input[type="hidden"]')).not.toHaveAttribute('data-testid');
+		expect(root().querySelectorAll('[data-testid]')).toHaveLength(1);
 	});
 
 	it('binds ref to the input', async () => {

@@ -69,7 +69,7 @@ The WAI-ARIA APG has no pattern for a plain text field. TextField is a native te
 
 ## Forms
 
-TextField takes part in native forms. A hidden input submits `value` under `name`, an empty string while the field is empty. A password submits from the field itself instead, so the typed password never appears in the page's markup.
+TextField takes part in native forms. The field submits its text under `name`, an empty string while it's empty, as a native input does: text typed before the page loads its JavaScript submits too, and browsers and password managers can recognize the field by its name.
 
 <Example example={form} label="Form example" />
 

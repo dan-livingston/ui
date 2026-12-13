@@ -4,6 +4,10 @@
 
 	Its label names it, and its description and error describe it. Enter submits the form, as in a
 	native text input.
+
+	The input submits its own text under `name`, with no hidden input: text typed before the page
+	hydrates still submits, autofill and password managers see the name, and a password never
+	lands in a hidden input's `value` attribute, out of reach of tools that mask password inputs.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -38,14 +42,6 @@
 	const initialValue = untrack(() => value);
 
 	let inputId = $derived(idProp ?? `${id}-input`);
-	// A hidden input reflects its value to its `value` attribute, where a password would sit in
-	// plain text, out of reach of tools that mask password inputs, so a password submits itself.
-	// It keeps doing so once shown as text, as a show-password toggle does.
-	let wasPassword = $state(untrack(() => type === 'password'));
-	$effect.pre(() => {
-		if (type === 'password') wasPassword = true;
-	});
-	let submitsItself = $derived(wasPassword || type === 'password');
 	let describedBy = $derived(fieldDescribedBy(id, { description, error }, consumerDescribedBy));
 
 	function commit(next: string) {
@@ -77,7 +73,7 @@
 		id={inputId}
 		{type}
 		role={undefined}
-		name={submitsItself ? name : undefined}
+		{name}
 		{value}
 		{form}
 		{required}
@@ -87,9 +83,6 @@
 		oninput={composed(consumerOninput, oninput)}
 		{@attach restore}
 	/>
-	{#if !submitsItself}
-		<input type="hidden" {name} {form} {value} {disabled} />
-	{/if}
 
 	{#if error}
 		<p id={errorId} class="error">{error}</p>

@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import TextFieldFixture from '../fixtures/TextFieldFixture.svelte';
 import { focusByTab } from '../fixtures/focus.js';
-import { formEntries } from '../fixtures/form.js';
+import { formEntries, formOnPage } from '../fixtures/form.js';
 import { expectAdopted, hydrateFromServer, warmUpServerRender } from '../fixtures/hydration.js';
 
 type FixtureProps = ComponentProps<typeof TextFieldFixture>;
@@ -43,7 +43,8 @@ describe('TextField hydration', () => {
 		async (_, props) => {
 			const hydrated = await hydrateFixture(props);
 
-			expect(page.getByRole('textbox').all()).toHaveLength(
+			// By label: a password input has no ARIA role.
+			expect(page.getByLabelText('Email').all()).toHaveLength(
 				(props.copies as number | undefined) ?? 1
 			);
 			expectAdopted(hydrated);
@@ -56,6 +57,15 @@ describe('TextField hydration', () => {
 		await expect
 			.element(page.getByRole('textbox', { name: 'Email' }))
 			.toHaveValue('ada@example.com');
+	});
+
+	it('submits text typed before the page hydrates', async () => {
+		const { form } = formOnPage();
+		form.innerHTML = await commands.renderOnServer(fixturePath, { name: 'email' });
+
+		await page.getByRole('textbox', { name: 'Email' }).fill('ada@example.com');
+
+		expect(formEntries(form)).toEqual([['email', 'ada@example.com']]);
 	});
 
 	it('takes typing after hydrating', async () => {

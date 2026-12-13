@@ -5,7 +5,6 @@ import TextFieldFixture from '../fixtures/TextFieldFixture.svelte';
 import {
 	has,
 	hasClass,
-	hiddenIn,
 	isTag,
 	one,
 	serverElements,
@@ -49,32 +48,31 @@ describe('TextField on the server', () => {
 	it('submits its value under its name to the form it names', () => {
 		const elements = renderElements({ value: 'ada@example.com', name: 'email', form: 'signup' });
 
-		expect(hiddenIn(elements).attributes).toMatchObject({
+		expect(fieldIn(elements).attributes).toMatchObject({
 			name: 'email',
 			form: 'signup',
 			value: 'ada@example.com'
 		});
-		expect(hiddenIn(elements).attributes).not.toHaveProperty('disabled');
-		expect(fieldIn(elements).attributes).toMatchObject({ form: 'signup' });
-		expect(fieldIn(elements).attributes).not.toHaveProperty('name');
+		expect(fieldIn(elements).attributes).not.toHaveProperty('disabled');
 	});
 
-	it('submits a password from the input itself, with no hidden copy', () => {
-		const elements = renderElements({ type: 'password', name: 'password', form: 'signup' });
+	it('submits from the input itself, with no hidden copy', () => {
+		for (const type of ['text', 'password'] as const) {
+			const elements = renderElements({ type, name: 'secret' });
 
-		expect(fieldIn(elements).attributes).toMatchObject({ name: 'password', form: 'signup' });
-		expect(elements.filter(has('type', 'hidden'))).toEqual([]);
+			expect(elements.filter(has('type', 'hidden'))).toEqual([]);
+		}
 	});
 
 	it('submits an empty value as an empty string', () => {
-		expect(hiddenIn(renderElements({ name: 'email' })).attributes.value).toBe('');
+		expect(fieldIn(renderElements({ name: 'email' })).attributes.value).toBe('');
 	});
 
 	it('renders a disabled field, submitting nothing', () => {
 		const elements = renderElements({ value: 'ada@example.com', disabled: true, name: 'email' });
 
+		expect(fieldIn(elements).attributes).toMatchObject({ name: 'email' });
 		expect(fieldIn(elements).attributes).toHaveProperty('disabled');
-		expect(hiddenIn(elements).attributes).toHaveProperty('disabled');
 	});
 
 	it('renders a required field', () => {
