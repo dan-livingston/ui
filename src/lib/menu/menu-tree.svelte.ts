@@ -40,6 +40,8 @@ export interface MenuTreeHost {
 	arrowOut(entry: MenuEntry, step: 1 | -1): void;
 }
 
+export type MenuTree = ReturnType<typeof createMenuTree>;
+
 /** A menu's own items: in it, in a radio group, or beside their submenu, not in that submenu. */
 export const itemSelector = [':scope', ':scope > [role="group"]', ':scope > [role="none"]']
 	.map((parent) => `${parent} > [role^="menuitem"]`)

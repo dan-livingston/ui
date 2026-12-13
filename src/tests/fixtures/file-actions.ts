@@ -1,7 +1,7 @@
 import type { ContextMenuEntry } from '#lib';
 
 /**
- * A file's context menu for context menu tests: a submenu, separators, checkbox and radio items,
+ * A file’s menu for context menu and menu button tests: a submenu, separators, checkbox and radio items,
  * two items starting with the same letter, and disabled items, one of them opening a submenu.
  */
 export const fileActions: ContextMenuEntry[] = [

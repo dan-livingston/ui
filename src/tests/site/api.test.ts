@@ -34,6 +34,7 @@ describe('readApi', () => {
 			'disclosure',
 			'feed',
 			'listbox',
+			'menu-button',
 			'menubar',
 			'meter',
 			'pagination',
