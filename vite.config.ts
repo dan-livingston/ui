@@ -5,11 +5,10 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { emulateForcedColors } from './src/tests/fixtures/forced-colors.ts';
 import { typeSlowly } from './src/tests/fixtures/keyboard.ts';
 import { dragPointer, movePointer } from './src/tests/fixtures/pointer.ts';
 import { renderOnServer } from './src/tests/fixtures/server-render.ts';
-import { emulateColorScheme } from './src/tests/fixtures/color-scheme.ts';
+import { emulateMedia } from './src/tests/fixtures/media.ts';
 import { docsApi } from './src/site/vite/api.ts';
 import { docsExamples } from './src/site/vite/examples.ts';
 import { markdownLinks, markdownPlugins } from './src/site/vite/markdown.ts';
@@ -69,8 +68,7 @@ export default defineConfig(({ command }) => ({
 						provider: playwright(),
 						commands: {
 							dragPointer,
-							emulateColorScheme,
-							emulateForcedColors,
+							emulateMedia,
 							movePointer,
 							renderOnServer,
 							typeSlowly

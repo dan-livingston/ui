@@ -4,8 +4,8 @@ import { parseOklch, type Oklch } from './oklch.js';
 
 /** Emulates forced colors mode (Windows High Contrast) until the current test finishes. */
 export async function forceColors(): Promise<void> {
-	await commands.emulateForcedColors('active');
-	onTestFinished(() => commands.emulateForcedColors('none'));
+	await commands.emulateMedia({ forcedColors: 'active' });
+	onTestFinished(() => commands.emulateMedia({ forcedColors: 'none' }));
 }
 
 /** The colors the given system color keywords resolve to on this page. */

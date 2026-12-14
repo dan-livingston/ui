@@ -8,7 +8,7 @@ import { resolvedColor } from '../fixtures/system-colors.js';
 
 const pages = import.meta.glob<{ default: Component }>('/src/routes/**/+page.md');
 
-afterEach(() => commands.emulateColorScheme('light'));
+afterEach(() => commands.emulateMedia({ colorScheme: 'light' }));
 
 describe.each(['light', 'dark'] as const)('every route in a %s color scheme', (scheme) => {
 	it('finds routes to check', () => {
@@ -16,7 +16,7 @@ describe.each(['light', 'dark'] as const)('every route in a %s color scheme', (s
 	});
 
 	it.each(Object.keys(pages))('%s renders with no accessibility violations', async (file) => {
-		await commands.emulateColorScheme(scheme);
+		await commands.emulateMedia({ colorScheme: scheme });
 		await expect.poll(() => matchMedia(`(prefers-color-scheme: ${scheme})`).matches).toBe(true);
 		const { default: component } = await pages[file]();
 		await render(SitePage, { page: component });

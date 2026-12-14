@@ -5,7 +5,8 @@
 <script lang="ts">
 	import '../styles/tokens.css';
 	import { describedBy as joinIds } from '../forms/described-by.js';
-	import { meterRange, type MeterProps } from './meter.js';
+	import { displayRange } from '../range/range.js';
+	import type { MeterProps } from './meter.js';
 
 	let {
 		value,
@@ -23,7 +24,7 @@
 	const generatedId = $props.id();
 	const id = $derived(consumerId ?? generatedId);
 	const labelId = $derived(`${id}-label`);
-	const range = $derived(meterRange(value, min, max));
+	const range = $derived(displayRange(value, min, max));
 	const labelledby = $derived(joinIds(label !== undefined && labelId, consumerLabelledby));
 </script>
 
