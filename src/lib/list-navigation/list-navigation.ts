@@ -64,6 +64,21 @@ export function toggledValue(
 }
 
 /**
+ * `values` with `item` toggled, in a set of items that holds one value at most, or several when
+ * `multiple`. Unless `multiple`, `item` becomes the only value, or, when it already was, none is;
+ * with it, `item` is added or removed, in item order.
+ */
+export function toggledSelection(
+	items: readonly ValuedItem[],
+	values: readonly string[],
+	item: ValuedItem,
+	multiple: boolean
+): string[] {
+	if (!multiple && !values.includes(item.value)) return [item.value];
+	return toggledValue(items, values, item);
+}
+
+/**
  * The index of the first enabled item one of `values` names, or of the first enabled item when
  * they name none, or only disabled ones; -1 when every item is disabled.
  */

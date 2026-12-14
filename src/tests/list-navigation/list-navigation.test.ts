@@ -7,6 +7,7 @@ import {
 	orientedIndex,
 	firstSelectedIndex,
 	selectedIndex,
+	toggledSelection,
 	toggledValue,
 	valuesIn,
 	type NavigableItem
@@ -74,6 +75,26 @@ describe('toggledValue', () => {
 
 	it('removes a present value', () => {
 		expect(toggledValue(items, ['a', 'c'], items[2])).toEqual(['a']);
+	});
+});
+
+describe('toggledSelection', () => {
+	const items = [valued('A'), valued('B'), valued('C')];
+
+	it('makes an item the only value unless multiple, replacing the one before', () => {
+		expect(toggledSelection(items, ['a'], items[1], false)).toEqual(['b']);
+	});
+
+	it('removes the only value unless multiple', () => {
+		expect(toggledSelection(items, ['b'], items[1], false)).toEqual([]);
+	});
+
+	it('adds an item in item order when multiple', () => {
+		expect(toggledSelection(items, ['c'], items[0], true)).toEqual(['a', 'c']);
+	});
+
+	it('removes one value of several when multiple', () => {
+		expect(toggledSelection(items, ['a', 'c'], items[2], true)).toEqual(['a']);
 	});
 });
 

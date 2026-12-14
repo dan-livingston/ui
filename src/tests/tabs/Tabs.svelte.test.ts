@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Tabs, type TabsProps } from '#lib';
+import { tabInto } from '../fixtures/focus.js';
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
@@ -41,12 +42,6 @@ async function expectSelected({ tab, tabpanel }: Setup, name: string) {
 		await expect.element(tab(other.label)).toHaveAttribute('tabindex', '-1');
 	}
 	expect(page.getByRole('tabpanel').all()).toHaveLength(1);
-}
-
-/** Focuses the selected tab from the page, as a keyboard user does. */
-async function focusTablist({ tablist }: Setup) {
-	await userEvent.tab();
-	expect(tablist.element().contains(document.activeElement)).toBe(true);
 }
 
 describe('Tabs', () => {
@@ -140,7 +135,7 @@ describe('Tabs', () => {
 			['End', 'Mercury', 'Mars']
 		])('%s moves from %s to %s, selecting it', async (key, from, to) => {
 			const context = await setup({ value: from.toLowerCase() });
-			await focusTablist(context);
+			await tabInto(context.tablist);
 
 			await userEvent.keyboard(`{${key}}`);
 
@@ -152,7 +147,7 @@ describe('Tabs', () => {
 		it('keeps the page from scrolling on the keys it handles', async () => {
 			const context = await setup();
 			const expectUnscrolled = unscrolledPage();
-			await focusTablist(context);
+			await tabInto(context.tablist);
 
 			await userEvent.keyboard('{End}');
 
@@ -162,7 +157,7 @@ describe('Tabs', () => {
 
 		it.each(['ArrowDown', 'ArrowUp'])('ignores %s in a horizontal tablist', async (key) => {
 			const context = await setup();
-			await focusTablist(context);
+			await tabInto(context.tablist);
 			const position = scrolledPage();
 			const before = position();
 
@@ -177,7 +172,7 @@ describe('Tabs', () => {
 			'leaves arrows held with %s to the browser',
 			async (key) => {
 				const context = await setup();
-				await focusTablist(context);
+				await tabInto(context.tablist);
 				const allowed = keyDefaultAllowed();
 
 				await userEvent.keyboard(`{${key}>}{ArrowRight}`);
@@ -193,7 +188,7 @@ describe('Tabs', () => {
 	describe('manual activation', () => {
 		it('moves focus with the arrows without selecting', async () => {
 			const context = await setup({ activation: 'manual' });
-			await focusTablist(context);
+			await tabInto(context.tablist);
 
 			await userEvent.keyboard('{ArrowRight}');
 
@@ -205,7 +200,7 @@ describe('Tabs', () => {
 
 		it('leaves the tablist with Tab from a focused tab before the selected one', async () => {
 			const context = await setup({ activation: 'manual', value: 'mars' });
-			await focusTablist(context);
+			await tabInto(context.tablist);
 			await userEvent.keyboard('{ArrowRight}');
 			await expect.element(context.tab('Mercury')).toHaveFocus();
 
@@ -221,7 +216,7 @@ describe('Tabs', () => {
 			const before = page.getByRole('button', { name: 'Before' });
 			const context = await setup({ activation: 'manual' }, target);
 			await userEvent.click(before);
-			await focusTablist(context);
+			await tabInto(context.tablist);
 			await userEvent.keyboard('{ArrowLeft}');
 			await expect.element(context.tab('Mars')).toHaveFocus();
 
@@ -232,7 +227,7 @@ describe('Tabs', () => {
 
 		it('returns to the selected tab when focus comes back to the tablist', async () => {
 			const context = await setup({ activation: 'manual', value: 'mars' });
-			await focusTablist(context);
+			await tabInto(context.tablist);
 			await userEvent.keyboard('{ArrowRight}');
 			await userEvent.tab();
 
@@ -244,7 +239,7 @@ describe('Tabs', () => {
 
 		it.each(['{Enter}', '[Space]'])('selects the focused tab with %s', async (key) => {
 			const context = await setup({ activation: 'manual' });
-			await focusTablist(context);
+			await tabInto(context.tablist);
 			await userEvent.keyboard('{End}');
 
 			await userEvent.keyboard(key);
@@ -262,7 +257,7 @@ describe('Tabs', () => {
 		])('%s moves from %s to %s', async (key, from, to) => {
 			const context = await setup({ orientation: 'vertical', value: from.toLowerCase() });
 			await expect.element(context.tablist).toHaveAttribute('aria-orientation', 'vertical');
-			await focusTablist(context);
+			await tabInto(context.tablist);
 
 			await userEvent.keyboard(`{${key}}`);
 
@@ -272,7 +267,7 @@ describe('Tabs', () => {
 
 		it.each(['ArrowRight', 'ArrowLeft'])('ignores %s', async (key) => {
 			const context = await setup({ orientation: 'vertical' });
-			await focusTablist(context);
+			await tabInto(context.tablist);
 			const position = scrolledPage();
 			const before = position();
 
@@ -290,7 +285,7 @@ describe('Tabs', () => {
 		])('%s moves toward the end of the line in right-to-left text', async (key, to) => {
 			rightToLeftPage();
 			const context = await setup();
-			await focusTablist(context);
+			await tabInto(context.tablist);
 
 			await userEvent.keyboard(`{${key}}`);
 
@@ -299,7 +294,7 @@ describe('Tabs', () => {
 
 		it('follows the direction of a right-to-left subtree', async () => {
 			const context = await setup({}, addToBody('<div dir="rtl"></div>') as HTMLElement);
-			await focusTablist(context);
+			await tabInto(context.tablist);
 
 			await userEvent.keyboard('{ArrowLeft}');
 
@@ -547,7 +542,7 @@ describe('Tabs attributes', () => {
 	it('runs a consumer onkeydown before its own', async () => {
 		const onkeydown = vi.fn();
 		const context = await setup({ onkeydown });
-		await focusTablist(context);
+		await tabInto(context.tablist);
 
 		await userEvent.keyboard('{ArrowRight}');
 
@@ -562,7 +557,7 @@ describe('Tabs attributes', () => {
 			event.preventDefault();
 		});
 		const context = await setup({ onkeydown });
-		await focusTablist(context);
+		await tabInto(context.tablist);
 
 		await userEvent.keyboard('{ArrowRight}');
 
