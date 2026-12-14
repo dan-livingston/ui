@@ -39,6 +39,7 @@ describe('readApi', () => {
 			'meter',
 			'number-field',
 			'pagination',
+			'popover',
 			'radio-group',
 			'select',
 			'separator',

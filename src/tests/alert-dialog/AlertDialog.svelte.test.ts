@@ -10,7 +10,7 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { resolvedColor } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
-import { overrideToken } from '../fixtures/tokens.js';
+import { expectHeadingTokens, overrideToken } from '../fixtures/tokens.js';
 import { resizeViewport } from '../fixtures/viewport.js';
 
 const baseProps = {
@@ -382,19 +382,7 @@ describe('AlertDialog', () => {
 
 	it('sets its heading in the heading tokens, which consumers can override', async () => {
 		await setup({ open: true });
-		const heading = () =>
-			getComputedStyle(page.getByRole('heading', { name: 'Delete file' }).element());
-		expect(heading().fontSize).toBe('18px');
-		expect(heading().fontWeight).toBe('600');
-		expect(parseFloat(heading().lineHeight)).toBeCloseTo(18 * 1.4);
-
-		overrideToken('--ui-font-size-heading', '20px');
-		overrideToken('--ui-font-weight-heading', '700');
-		overrideToken('--ui-line-height-heading', '1.5');
-
-		expect(heading().fontSize).toBe('20px');
-		expect(heading().fontWeight).toBe('700');
-		expect(heading().lineHeight).toBe('30px');
+		expectHeadingTokens(page.getByRole('heading', { name: 'Delete file' }).element());
 	});
 
 	it('takes the surrounding font', async () => {
