@@ -1,0 +1,618 @@
+import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { page, server, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+import { Table, type TableSort } from '#lib';
+import { expectAccentFocusRing, overrideAccent } from '../fixtures/accent.js';
+import { addToBody } from '../fixtures/add-to-body.js';
+import {
+	chemicalElements,
+	elementColumns,
+	namesOf,
+	type ChemicalElement
+} from '../fixtures/chemical-elements.js';
+import { rightToLeftPage } from '../fixtures/direction.js';
+import { focusByTab } from '../fixtures/focus.js';
+import { fontOf, fontWrapper } from '../fixtures/font.js';
+import { hoverOutside } from '../fixtures/hover.js';
+import { bodyRowsOf, cellsOf, firstColumnOf, textsOf } from '../fixtures/element-texts.js';
+import { labelTextRect, rect, textRect } from '../fixtures/rect.js';
+import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import TableFixture from '../fixtures/TableFixture.svelte';
+import { overrideToken } from '../fixtures/tokens.js';
+
+type FixtureProps = ComponentProps<typeof TableFixture>;
+
+async function setup(props: Partial<FixtureProps> = {}) {
+	const onsortchange = vi.fn();
+	const result = await render(TableFixture, {
+		caption: 'Elements',
+		rowHeader: 'name',
+		onsortchange,
+		...props
+	});
+	const table = page.getByRole('table');
+	const header = (name: string) => table.getByRole('columnheader', { name, exact: true });
+	const sortButton = (name: string) => header(name).getByRole('button');
+	const bodyRows = () => bodyRowsOf(table);
+	/** The text of each body row's cells, in order. */
+	const shownRows = () => bodyRows().map((row) => textsOf(cellsOf(row)));
+	/** The element names down the first column, in the order shown. */
+	const shownNames = () => firstColumnOf(table);
+	return { ...result, onsortchange, table, header, sortButton, bodyRows, shownRows, shownNames };
+}
+
+/**
+ * The halves of a sort button's arrow icon its drawn paths take up, top first: `up` above its
+ * middle, `down` below.
+ */
+function drawnArrows(button: Element): string[] {
+	const icon = button.querySelector('svg')!;
+	const middle = (rect(icon).top + rect(icon).bottom) / 2;
+	return [...icon.children]
+		.map(rect)
+		.toSorted((a, b) => a.top - b.top)
+		.map((box) => (box.bottom <= middle ? 'up' : box.top >= middle ? 'down' : 'across'));
+}
+
+const sortedBy = (column: string, direction: TableSort['direction']): TableSort => ({
+	column,
+	direction
+});
+
+describe('Table', () => {
+	it('is a table named by its caption, shown above it', async () => {
+		const { table } = await setup();
+
+		await expect.element(table).toHaveAccessibleName('Elements');
+		const caption = table.getByText('Elements').element();
+		expect(caption.localName).toBe('caption');
+		expect(rect(caption).bottom).toBeLessThanOrEqual(
+			rect(table.getByRole('row').first().element()).top
+		);
+	});
+
+	it('renders no caption without one, and takes its name from aria-label', async () => {
+		const { table } = await setup({ caption: undefined, 'aria-label': 'Elements list' });
+
+		await expect.element(table).toHaveAccessibleName('Elements list');
+		expect(table.element().querySelector('caption')).toBeNull();
+	});
+
+	it('takes its name from a consumer aria-labelledby', async () => {
+		addToBody('<h2 id="heading">The light elements</h2>');
+		const { table } = await setup({ caption: undefined, 'aria-labelledby': 'heading' });
+
+		await expect.element(table).toHaveAccessibleName('The light elements');
+	});
+
+	it('heads each column with its label, in order', async () => {
+		const { table } = await setup();
+
+		const headers = table.getByRole('columnheader').all();
+		expect(textsOf(table.getByRole('columnheader').elements())).toEqual(
+			elementColumns.map((column) => column.label)
+		);
+		for (const header of headers) {
+			expect(header.element().localName).toBe('th');
+			await expect.element(header).toHaveAttribute('scope', 'col');
+		}
+	});
+
+	it('shows a row for each item, in the order given, with a cell for each column', async () => {
+		const { shownRows } = await setup();
+
+		expect(shownRows()).toEqual(
+			chemicalElements.map(({ name, symbol, number, mass }) => [
+				name,
+				symbol,
+				String(number),
+				String(mass)
+			])
+		);
+	});
+
+	it('heads each row with its cell in the row header column', async () => {
+		const { table, bodyRows } = await setup();
+
+		const rowHeaders = table.getByRole('rowheader').all();
+		expect(textsOf(table.getByRole('rowheader').elements())).toEqual(namesOf(chemicalElements));
+		for (const header of rowHeaders) {
+			await expect.element(header).toHaveAttribute('scope', 'row');
+		}
+		await expect.element(bodyRows()[0].getByRole('cell', { name: 'O', exact: true })).toBeVisible();
+		await expect.element(table.getByRole('cell', { name: 'Hydrogen' })).not.toBeInTheDocument();
+	});
+
+	it('heads no rows without a row header column', async () => {
+		const { table } = await setup({ rowHeader: undefined });
+
+		expect(table.getByRole('rowheader').all()).toEqual([]);
+		await expect.element(table.getByRole('cell', { name: 'Hydrogen' })).toBeVisible();
+	});
+
+	it('makes a sortable column’s header a button named by its label, and no other', async () => {
+		const { table, header, sortButton } = await setup();
+
+		for (const name of ['Element', 'Symbol', 'Atomic number']) {
+			await expect.element(sortButton(name)).toHaveAccessibleName(name);
+			await expect.element(sortButton(name)).toHaveAttribute('type', 'button');
+		}
+		expect(header('Atomic mass').getByRole('button').all()).toEqual([]);
+		expect(table.getByRole('button').all()).toHaveLength(3);
+	});
+
+	it('marks no column sorted, and keeps the given order, until a header is pressed', async () => {
+		const { table, shownNames } = await setup();
+
+		expect(table.element().querySelectorAll('[aria-sort]')).toHaveLength(0);
+		expect(shownNames()).toEqual(namesOf(chemicalElements));
+	});
+
+	it('sorts ascending by a column when its header is pressed, marking only that header', async () => {
+		const { table, header, sortButton, shownNames, onsortchange } = await setup();
+
+		await sortButton('Element').click();
+
+		expect(shownNames()).toEqual(['Carbon', 'Helium', 'Hydrogen', 'Iron', 'Oxygen']);
+		await expect.element(header('Element')).toHaveAttribute('aria-sort', 'ascending');
+		expect(table.element().querySelectorAll('[aria-sort]')).toHaveLength(1);
+		expect(onsortchange).toHaveBeenCalledExactlyOnceWith(sortedBy('name', 'ascending'));
+	});
+
+	it('turns a sorted column descending when its header is pressed again, and back', async () => {
+		const { header, sortButton, shownNames, onsortchange } = await setup();
+
+		await sortButton('Element').click();
+		await sortButton('Element').click();
+
+		expect(shownNames()).toEqual(['Oxygen', 'Iron', 'Hydrogen', 'Helium', 'Carbon']);
+		await expect.element(header('Element')).toHaveAttribute('aria-sort', 'descending');
+		expect(onsortchange.mock.calls).toEqual([
+			[sortedBy('name', 'ascending')],
+			[sortedBy('name', 'descending')]
+		]);
+
+		await sortButton('Element').click();
+
+		expect(shownNames()).toEqual(['Carbon', 'Helium', 'Hydrogen', 'Iron', 'Oxygen']);
+		await expect.element(header('Element')).toHaveAttribute('aria-sort', 'ascending');
+		expect(onsortchange.mock.calls).toEqual([
+			[sortedBy('name', 'ascending')],
+			[sortedBy('name', 'descending')],
+			[sortedBy('name', 'ascending')]
+		]);
+	});
+
+	it('moves the sort to another column, ascending, when its header is pressed', async () => {
+		const { table, header, sortButton, shownNames } = await setup();
+
+		await sortButton('Element').click();
+		await sortButton('Element').click();
+		await sortButton('Atomic number').click();
+
+		expect(shownNames()).toEqual(['Hydrogen', 'Helium', 'Carbon', 'Oxygen', 'Iron']);
+		await expect.element(header('Atomic number')).toHaveAttribute('aria-sort', 'ascending');
+		await expect.element(header('Element')).not.toHaveAttribute('aria-sort');
+		expect(table.element().querySelectorAll('[aria-sort]')).toHaveLength(1);
+	});
+
+	it('keeps the sorted column’s header focused as the rows reorder', async () => {
+		const { sortButton } = await setup();
+
+		await focusByTab(sortButton('Element'));
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(sortButton('Element')).toHaveFocus();
+	});
+
+	it('sorts from the keyboard with Enter and Space', async () => {
+		const { header, sortButton, shownNames } = await setup();
+
+		await focusByTab(sortButton('Element'));
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(header('Element')).toHaveAttribute('aria-sort', 'ascending');
+
+		await userEvent.keyboard(' ');
+
+		await expect.element(header('Element')).toHaveAttribute('aria-sort', 'descending');
+		expect(shownNames()).toEqual(['Oxygen', 'Iron', 'Hydrogen', 'Helium', 'Carbon']);
+	});
+
+	it('moves through the sort buttons with Tab, skipping the cells', async () => {
+		const { sortButton } = await setup();
+		const after = addToBody('<button type="button">After</button>');
+
+		await focusByTab(sortButton('Element'));
+		await userEvent.tab();
+		await expect.element(sortButton('Symbol')).toHaveFocus();
+		await userEvent.tab();
+		await expect.element(sortButton('Atomic number')).toHaveFocus();
+		await userEvent.tab();
+		expect(document.activeElement).toBe(after);
+	});
+
+	it('starts sorted by the sort it’s given, without calling onsortchange', async () => {
+		const { header, shownNames, onsortchange } = await setup({
+			sort: sortedBy('number', 'descending')
+		});
+
+		expect(shownNames()).toEqual(['Iron', 'Oxygen', 'Carbon', 'Helium', 'Hydrogen']);
+		await expect.element(header('Atomic number')).toHaveAttribute('aria-sort', 'descending');
+		expect(onsortchange).not.toHaveBeenCalled();
+	});
+
+	it('ignores a sort on a column that isn’t sortable', async () => {
+		const { table, shownNames } = await setup({ sort: sortedBy('mass', 'descending') });
+
+		expect(shownNames()).toEqual(namesOf(chemicalElements));
+		expect(table.element().querySelectorAll('[aria-sort]')).toHaveLength(0);
+	});
+
+	it('follows a new sort from the parent', async () => {
+		const { header, shownNames, rerender } = await setup();
+
+		await rerender({ sort: sortedBy('symbol', 'ascending') });
+
+		expect(shownNames()).toEqual(['Carbon', 'Iron', 'Hydrogen', 'Helium', 'Oxygen']);
+		await expect.element(header('Symbol')).toHaveAttribute('aria-sort', 'ascending');
+	});
+
+	it('writes the sort to a bound sort', async () => {
+		let sort: TableSort | undefined;
+		await render(Table<ChemicalElement>, {
+			rows: chemicalElements,
+			columns: elementColumns,
+			caption: 'Elements',
+			get sort() {
+				return sort;
+			},
+			set sort(next) {
+				sort = next;
+			}
+		});
+
+		await page.getByRole('button', { name: 'Symbol' }).click();
+
+		expect(sort).toEqual(sortedBy('symbol', 'ascending'));
+	});
+
+	it('keeps its sort as new rows arrive from the parent', async () => {
+		// A parent passes its props as reactive state and changes only the rows. The test renderer's
+		// rerender replaces every prop at once, which would also pass the unbound sort again.
+		const props = $state({ rows: chemicalElements, columns: elementColumns, caption: 'Elements' });
+		const app = mount(Table<ChemicalElement>, { target: document.body, props });
+		onTestFinished(() => unmount(app));
+		const table = page.getByRole('table');
+		await table.getByRole('button', { name: 'Element' }).click();
+
+		props.rows = [...chemicalElements, { name: 'Neon', symbol: 'Ne', number: 10, mass: 20.18 }];
+		flushSync();
+
+		expect(firstColumnOf(table)).toEqual([
+			'Carbon',
+			'Helium',
+			'Hydrogen',
+			'Iron',
+			'Neon',
+			'Oxygen'
+		]);
+	});
+
+	it('keeps each row’s own elements as the rows reorder', async () => {
+		const { table, sortButton } = await setup();
+		const iron = table.getByRole('row', { name: /^Iron/ }).element();
+
+		await sortButton('Element').click();
+
+		expect(table.getByRole('row', { name: /^Iron/ }).element()).toBe(iron);
+	});
+
+	it('sorts a column by its own compare', async () => {
+		const { sortButton, shownNames } = await setup({ symbolByLength: true });
+
+		await sortButton('Symbol').click();
+
+		expect(shownNames()).toEqual(['Oxygen', 'Hydrogen', 'Carbon', 'Iron', 'Helium']);
+	});
+
+	it('renders each cell through the cell snippet', async () => {
+		const { table, bodyRows } = await setup({ boldCells: true });
+
+		const cells = cellsOf(bodyRows()[0]);
+		expect(cells.map((cell) => cell.querySelector('strong')?.textContent)).toEqual([
+			'Oxygen',
+			'O',
+			'8',
+			'15.999'
+		]);
+		await expect.element(table.getByRole('rowheader', { name: 'Oxygen' })).toBeVisible();
+	});
+
+	it('shows the empty snippet across every column while there are no rows', async () => {
+		const { table, bodyRows } = await setup({ rows: [], withEmpty: true });
+
+		const rows = bodyRows();
+		expect(rows).toHaveLength(1);
+		const cell = rows[0].getByRole('cell');
+		await expect.element(cell).toHaveTextContent('No elements found');
+		await expect.element(cell).toHaveAttribute('colspan', '4');
+		expect(rect(cell.element()).width).toBeCloseTo(rect(table.element()).width, 0);
+	});
+
+	it('centers the empty snippet in the muted color', async () => {
+		overrideToken('--ui-color-fg-muted', 'oklch(60% 0.1 200)');
+		const { bodyRows } = await setup({ rows: [], withEmpty: true });
+
+		const cell = bodyRows()[0].getByRole('cell').element();
+		const text = textRect(cell);
+		expect(text.left - rect(cell).left).toBeCloseTo(rect(cell).right - text.right, 0);
+		expect(text.left - rect(cell).left).toBeGreaterThan(12);
+		expect(getComputedStyle(cell).color).toBe('oklch(0.6 0.1 200)');
+	});
+
+	it('shows no body rows while there are none and no empty snippet', async () => {
+		const { bodyRows } = await setup({ rows: [] });
+
+		expect(bodyRows()).toEqual([]);
+	});
+
+	it('hides the empty snippet once rows arrive', async () => {
+		const { table, shownNames, rerender } = await setup({ rows: [], withEmpty: true });
+
+		await rerender({ rows: chemicalElements });
+
+		expect(shownNames()).toEqual(namesOf(chemicalElements));
+		await expect.element(table.getByText('No elements found')).not.toBeInTheDocument();
+	});
+
+	it('shows a sortable header’s direction with an arrow hidden from assistive technology', async () => {
+		const { sortButton } = await setup();
+		const arrows = () => drawnArrows(sortButton('Element').element());
+		const icon = sortButton('Element').element().querySelector('svg');
+		expect(icon?.getAttribute('aria-hidden')).toBe('true');
+
+		expect(arrows()).toEqual(['up', 'down']);
+		await sortButton('Element').click();
+		expect(arrows()).toEqual(['up']);
+		await sortButton('Element').click();
+		expect(arrows()).toEqual(['down']);
+	});
+
+	it('draws an unsorted column’s arrows muted and the sorted one’s in the text color', async () => {
+		overrideToken('--ui-color-fg', 'oklch(30% 0.1 30)');
+		overrideToken('--ui-color-fg-muted', 'oklch(60% 0.1 200)');
+		const { sortButton } = await setup({ sort: sortedBy('name', 'ascending') });
+		await hoverOutside();
+		const iconColor = (name: string) =>
+			getComputedStyle(sortButton(name).element().querySelector('svg')!).color;
+
+		expect(iconColor('Symbol')).toBe('oklch(0.6 0.1 200)');
+		expect(iconColor('Element')).toBe('oklch(0.3 0.1 30)');
+	});
+
+	it('puts the arrow after the header’s label', async () => {
+		const { sortButton } = await setup();
+
+		const button = sortButton('Element').element();
+		const label = labelTextRect(button);
+		const icon = rect(button.querySelector('svg')!);
+		expect(icon.left).toBeGreaterThanOrEqual(label.right);
+	});
+
+	it('lines up start columns at the start and end columns at the end', async () => {
+		const { table, header } = await setup();
+
+		const hydrogen = table.getByRole('rowheader', { name: 'Hydrogen' }).element();
+		const number = table.getByRole('cell', { name: '1', exact: true }).element();
+		expect(textRect(hydrogen).left - rect(hydrogen).left).toBeCloseTo(12, 0);
+		expect(rect(number).right - textRect(number).right).toBeCloseTo(12, 0);
+		const numberHeader = header('Atomic number').element();
+		expect(
+			rect(numberHeader).right - rect(numberHeader.querySelector('button')!).right
+		).toBeCloseTo(12, 0);
+		expect(getComputedStyle(number).fontVariantNumeric).toBe('tabular-nums');
+	});
+
+	it('mirrors its layout in right-to-left text', async () => {
+		rightToLeftPage();
+		const { table, header, sortButton } = await setup({ style: 'width: 40rem' });
+		const caption = table.getByText('Elements').element();
+		expect(textRect(caption).right).toBeCloseTo(rect(table.element()).right, 0);
+
+		const columns = ['Element', 'Symbol', 'Atomic number', 'Atomic mass'].map((name) =>
+			rect(header(name).element())
+		);
+		for (const [index, column] of columns.slice(1).entries()) {
+			expect(column.right).toBeLessThanOrEqual(columns[index].left + 1);
+		}
+		const button = sortButton('Element').element();
+		expect(rect(button.querySelector('svg')!).right).toBeLessThanOrEqual(
+			labelTextRect(button).left
+		);
+		const hydrogen = table.getByRole('rowheader', { name: 'Hydrogen' }).element();
+		expect(rect(hydrogen).right - textRect(hydrogen).right).toBeCloseTo(12, 0);
+		const number = table.getByRole('cell', { name: '1', exact: true }).element();
+		expect(textRect(number).left - rect(number).left).toBeCloseTo(12, 0);
+	});
+
+	it('lines up cells at the top of their row and headers at the bottom of theirs', async () => {
+		const { table, header } = await setup({
+			rows: [
+				{ name: 'A made-up element whose name runs long', symbol: 'Mu', number: 200, mass: 500 }
+			],
+			style: 'width: 16rem'
+		});
+
+		const long = table.getByRole('rowheader').element();
+		const short = table.getByRole('cell', { name: 'Mu' }).element();
+		expect(textRect(long).height).toBeGreaterThan(textRect(short).height * 1.5);
+		expect(textRect(short).top).toBeCloseTo(textRect(long).top, 0);
+		const wrapped = header('Atomic number').getByRole('button').element();
+		const single = header('Symbol').getByRole('button').element();
+		expect(rect(wrapped).height).toBeGreaterThan(rect(single).height * 1.5);
+		expect(rect(single).bottom).toBeCloseTo(rect(wrapped).bottom, 0);
+	});
+
+	it('pads cells by the spacing tokens and rules rows with the border token', async () => {
+		overrideToken('--ui-space-2', '5px');
+		overrideToken('--ui-space-3', '15px');
+		overrideToken('--ui-color-border', 'oklch(60% 0.1 200)');
+		const { table, header } = await setup();
+
+		const cell = getComputedStyle(table.getByRole('cell', { name: 'O', exact: true }).element());
+		expect([cell.paddingTop, cell.paddingBottom, cell.paddingLeft, cell.paddingRight]).toEqual([
+			'5px',
+			'5px',
+			'15px',
+			'15px'
+		]);
+		expect([cell.borderBottomStyle, cell.borderBottomWidth, cell.borderBottomColor]).toEqual([
+			'solid',
+			'1px',
+			'oklch(0.6 0.1 200)'
+		]);
+		const headerStyle = getComputedStyle(header('Element').element());
+		expect([headerStyle.borderBottomStyle, headerStyle.borderBottomWidth]).toEqual([
+			'solid',
+			'2px'
+		]);
+	});
+
+	it('sets headers, row headers and the caption in the heading weight', async () => {
+		overrideToken('--ui-font-weight-heading', '800');
+		overrideToken('--ui-font-size-heading', '30px');
+		const { table, header } = await setup({ style: 'width: 40rem' });
+		const caption = table.getByText('Elements').element();
+		expect(getComputedStyle(caption).fontSize).toBe('30px');
+		expect(textRect(caption).left).toBeCloseTo(rect(table.element()).left, 0);
+
+		expect(getComputedStyle(header('Atomic mass').element()).fontWeight).toBe('800');
+		expect(
+			getComputedStyle(table.getByRole('rowheader', { name: 'Iron' }).element()).fontWeight
+		).toBe('800');
+		expect(getComputedStyle(table.getByText('Elements').element()).fontWeight).toBe('800');
+		expect(getComputedStyle(table.getByRole('cell', { name: 'Fe' }).element()).fontWeight).toBe(
+			'400'
+		);
+	});
+
+	it('draws a sort button’s label in the accent color while hovered', async () => {
+		overrideAccent();
+		const { sortButton } = await setup();
+		await hoverOutside();
+		const color = () => getComputedStyle(sortButton('Symbol').element()).color;
+		const resting = color();
+		const style = getComputedStyle(sortButton('Symbol').element());
+		expect([style.backgroundColor, style.borderTopStyle]).toEqual(['rgba(0, 0, 0, 0)', 'none']);
+
+		await sortButton('Symbol').hover();
+
+		expect(resting).not.toBe('oklch(0.5 0.2 140)');
+		expect(color()).toBe('oklch(0.5 0.2 140)');
+	});
+
+	it('draws a focus ring in the accent color on the focused sort button', async () => {
+		overrideAccent();
+		const { sortButton } = await setup();
+
+		await focusByTab(sortButton('Element'));
+
+		expectAccentFocusRing(sortButton('Element').element());
+	});
+
+	it('draws an unsorted arrow in the button text color and keeps the arrows, focus ring and rules in forced colors mode', async () => {
+		await forceColors();
+		const { table, header, sortButton } = await setup({ sort: sortedBy('name', 'descending') });
+
+		await focusByTab(sortButton('Element'));
+
+		const [buttonText] = systemColors('ButtonText');
+		const unsorted = sortButton('Symbol').element().querySelector('svg')!;
+		expect(getComputedStyle(unsorted).stroke).toBe(buttonText);
+		expect(drawnArrows(sortButton('Element').element())).toEqual(['down']);
+		const focused = getComputedStyle(sortButton('Element').element());
+		expect([focused.outlineStyle, focused.outlineWidth]).toEqual(['solid', '2px']);
+		const cell = getComputedStyle(table.getByRole('cell', { name: 'O', exact: true }).element());
+		expect([cell.borderBottomStyle, cell.borderBottomWidth]).toEqual(['solid', '1px']);
+		const headerStyle = getComputedStyle(header('Element').element());
+		expect([headerStyle.borderBottomStyle, headerStyle.borderBottomWidth]).toEqual([
+			'solid',
+			'2px'
+		]);
+	});
+
+	// Safari has no forced colors mode, so WebKit matches the media query but forces no colors.
+	it.skipIf(server.browser === 'webkit')(
+		'draws labels, the sorted arrow and rules in the forced text colors',
+		async () => {
+			await forceColors();
+			const { table, sortButton } = await setup({ sort: sortedBy('name', 'ascending') });
+
+			const [buttonText, canvasText] = systemColors('ButtonText', 'CanvasText');
+			expect(getComputedStyle(sortButton('Symbol').element()).color).toBe(buttonText);
+			const sorted = sortButton('Element').element().querySelector('svg')!;
+			expect(getComputedStyle(sorted).stroke).toBe(buttonText);
+			const cell = getComputedStyle(table.getByRole('cell', { name: 'O', exact: true }).element());
+			expect([cell.color, cell.borderBottomColor]).toEqual([canvasText, canvasText]);
+		}
+	);
+
+	it('takes the surrounding font', async () => {
+		const wrapper = fontWrapper();
+		await render(Table<ChemicalElement>, {
+			target: wrapper,
+			props: { rows: chemicalElements, columns: elementColumns, caption: 'Elements' }
+		});
+
+		const table = page.getByRole('table');
+		expect(fontOf(table.getByRole('cell', { name: 'O', exact: true }).element())).toEqual(
+			fontOf(wrapper)
+		);
+		expect(fontOf(table.getByRole('button', { name: 'Symbol' }).element())).toEqual(
+			fontOf(wrapper)
+		);
+	});
+});
+
+describe('Table attributes', () => {
+	it('merges a consumer class with its own and passes style through', async () => {
+		const { table } = await setup({ class: ['wide', { hidden: false }], style: 'width: 40rem' });
+
+		await expect.element(table).toHaveClass('table', 'wide');
+		await expect.element(table).not.toHaveClass('hidden');
+		expect(rect(table.element()).width).toBe(640);
+	});
+
+	it('lets a consumer class override its styles', async () => {
+		addToBody('<style>.tinted { color: oklch(40% 0.1 100) }</style>');
+		const { table } = await setup({ class: 'tinted' });
+
+		expect(getComputedStyle(table.element()).color).toBe('oklch(0.4 0.1 100)');
+	});
+
+	it('passes other attributes to the table', async () => {
+		const { table } = await setup({ 'data-testid': 'elements', id: 'periodic' });
+
+		await expect.element(table).toHaveAttribute('data-testid', 'elements');
+		await expect.element(table).toHaveAttribute('id', 'periodic');
+	});
+
+	it('binds ref to the table', async () => {
+		let ref: HTMLTableElement | null | undefined;
+		await render(Table<ChemicalElement>, {
+			rows: chemicalElements,
+			columns: elementColumns,
+			caption: 'Elements',
+			get ref() {
+				return ref;
+			},
+			set ref(element) {
+				ref = element;
+			}
+		});
+
+		expect(ref).toBe(page.getByRole('table').element());
+	});
+});

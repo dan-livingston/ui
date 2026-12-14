@@ -10,6 +10,18 @@ export function textRect(node: Node) {
 	return range.getBoundingClientRect();
 }
 
+/**
+ * The box on screen of the label in `element`, such as a button's: its first text node with
+ * anything but whitespace, without the icons beside it.
+ */
+export function labelTextRect(element: Element) {
+	const label = [...element.childNodes].find(
+		(node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+	);
+	expect(label).toBeDefined();
+	return textRect(label!);
+}
+
 /** The element's box on screen inside its border, where its positioned content sits. */
 export function innerRect(element: Element) {
 	const outer = rect(element);

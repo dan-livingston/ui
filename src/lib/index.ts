@@ -99,6 +99,15 @@ export { default as Slider } from './slider/Slider.svelte';
 export { type SliderOrientation, type SliderProps } from './slider/slider.js';
 export { default as Switch } from './switch/Switch.svelte';
 export { type SwitchProps } from './switch/switch.js';
+export { default as Table } from './table/Table.svelte';
+export {
+	compareValues,
+	type TableAlign,
+	type TableColumn,
+	type TableProps,
+	type TableSort,
+	type TableSortDirection
+} from './table/table.js';
 export { default as Tabs } from './tabs/Tabs.svelte';
 export {
 	type TabsActivation,
