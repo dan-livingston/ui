@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'svelte';
+import { background } from '../fixtures/accent.js';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -207,7 +208,6 @@ describe('Button', () => {
 		const { button } = await setup();
 		await render(Button, { children: textSnippet('Italic'), disabled: true });
 		const disabled = page.getByRole('button', { name: 'Italic' });
-		const background = (element: Element) => getComputedStyle(element).backgroundColor;
 		const [enabledBefore, disabledBefore] = [
 			background(button.element()),
 			background(disabled.element())

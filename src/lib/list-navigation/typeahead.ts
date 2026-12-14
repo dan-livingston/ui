@@ -27,6 +27,13 @@ export function typeaheadIndex(
 	return -1;
 }
 
+/**
+ * The items as the arrow keys and typeahead see them: each by its label, none disabled, so a
+ * keyboard user can find disabled ones too.
+ */
+export const labelsOf = (list: readonly { label: string }[]) =>
+	list.map(({ label }) => ({ label }));
+
 /** Whether `event` is a key that types a character, which typeahead searches with. */
 export function isPrintableKey(event: KeyboardEvent): boolean {
 	return [...event.key].length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -50,6 +57,13 @@ export function typeaheadQuery() {
 		/** Whether a search is under way, so a Space typed now belongs to it. */
 		get typing(): boolean {
 			return typed !== '';
+		},
+		/**
+		 * Whether `event` types into the search: a printable key, except a Space that starts one, which
+		 * the control keeps for itself, so a query such as "Sri Lanka" can still hold one.
+		 */
+		types(event: KeyboardEvent): boolean {
+			return isPrintableKey(event) && (event.key !== ' ' || typed !== '');
 		}
 	};
 }

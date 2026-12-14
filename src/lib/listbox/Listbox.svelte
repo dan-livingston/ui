@@ -22,7 +22,7 @@
 	import { firstSelectedIndex, valuesIn } from '../list-navigation/list-navigation.js';
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
-	import { isPrintableKey, typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
+	import { typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
 	import {
 		allToggledValues,
 		rangeValues,
@@ -130,7 +130,7 @@
 		const commandKey = event.ctrlKey || event.metaKey;
 
 		// Space toggles, except as part of a typeahead query such as "Sri Lanka".
-		if (isPrintableKey(event) && (key !== ' ' || query.typing)) {
+		if (query.types(event)) {
 			event.preventDefault();
 			typeahead(key);
 			return;

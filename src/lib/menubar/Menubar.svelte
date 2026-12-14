@@ -17,9 +17,9 @@
 		nextEnabledIndex,
 		orientedIndex
 	} from '../list-navigation/list-navigation.js';
-	import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
+	import { isPrintableKey, labelsOf, typeaheadIndex } from '../list-navigation/typeahead.js';
 	import Menu from '../menu/Menu.svelte';
-	import { hasSubmenu, heldForBrowser, labelsOf, menuIds, opens } from '../menu/menu.js';
+	import { hasSubmenu, heldForBrowser, menuIds, opens } from '../menu/menu.js';
 	import { createMenuTree, fromMouse } from '../menu/menu-tree.svelte.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import { menubarIndex, onMenubar, type MenubarProps } from './menubar.js';

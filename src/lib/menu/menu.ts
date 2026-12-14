@@ -109,13 +109,6 @@ export const hasSubmenu = <T extends MenuCommand>(item: T): item is T & { items:
 /** Whether `item` opens its submenu when picked. */
 export const opens = (item: MenuCommand) => hasSubmenu(item) && !item.disabled;
 
-/**
- * The items as the arrow keys and typeahead see them: each by its label, none disabled, so a
- * keyboard user can find disabled ones too.
- */
-export const labelsOf = (list: readonly { label: string }[]) =>
-	list.map(({ label }) => ({ label }));
-
 /** The ARIA role of each kind of entry. */
 export const roles = {
 	item: 'menuitem',

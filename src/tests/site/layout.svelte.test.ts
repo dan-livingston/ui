@@ -251,6 +251,7 @@ describe('the landing page', () => {
 						// A context menu's area has no role of its own; its menu waits, closed, inside it.
 						.or(card.getByRole('menu', { includeHidden: true }))
 						.or(card.getByRole('alert'))
+						.or(card.getByRole('tree'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}

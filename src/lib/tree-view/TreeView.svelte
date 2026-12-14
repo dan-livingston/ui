@@ -1,0 +1,264 @@
+<!--
+	A hierarchy of nodes whose parents expand and collapse, following the WAI-ARIA tree view
+	pattern with single selection: https://www.w3.org/WAI/ARIA/apg/patterns/treeview/
+
+	Focus moves between the nodes with a roving tabindex, and selection follows it, as in a file
+	browser's folder tree. Disabled nodes take focus, as the APG's general guidance prefers, so the
+	tree keeps its shape under the keyboard, but can't be selected or toggled. The children of a
+	collapsed parent aren't rendered, so the tree holds only the nodes it shows.
+
+	Each node states its level, set size and position, which browsers would otherwise have to work
+	out through aria-owns, which WebKit's support for is patchy.
+-->
+<script lang="ts">
+	import '../styles/tokens.css';
+	import { composed, type ElementEvent } from '../events/composed.js';
+	import { labelsOf, typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
+	import {
+		isParent,
+		tabStopIndex,
+		togglable,
+		toggledExpanded,
+		treeViewChange,
+		visibleNodes,
+		type TreeViewNode,
+		type TreeViewProps
+	} from './tree-view.js';
+
+	let {
+		label,
+		nodes,
+		value = $bindable(),
+		expanded = $bindable([]),
+		node: nodeSnippet,
+		onchange,
+		class: className,
+		style,
+		ref = $bindable(),
+		onkeydown: consumerOnkeydown,
+		onclick: consumerOnclick,
+		onfocusin: consumerOnfocusin,
+		onfocusout: consumerOnfocusout,
+		...rest
+	}: TreeViewProps = $props();
+
+	const id = $props.id();
+
+	let visible = $derived(visibleNodes(nodes, expanded));
+	// The tab stop follows focus inside the tree, so Tab always leaves it, and returns to the
+	// selected node once focus leaves, so Tab back in lands there.
+	let focused: string | undefined = $state();
+	let tabStop = $derived(visible[tabStopIndex(nodes, visible, focused ?? value)]?.node.value);
+
+	const query = typeaheadQuery();
+
+	const treeItems = (tree: HTMLElement) => [
+		...tree.querySelectorAll<HTMLElement>('[role="treeitem"]')
+	];
+
+	/** The index among the visible nodes of the node `target` sits in, or -1 outside any. */
+	function indexOf(tree: HTMLElement, target: EventTarget | null) {
+		const item = (target as Element | null)?.closest('[role="treeitem"]');
+		return item ? treeItems(tree).indexOf(item as HTMLElement) : -1;
+	}
+
+	function select(node: TreeViewNode) {
+		if (node.disabled || node.value === value) return;
+		value = node.value;
+		onchange?.(value);
+	}
+
+	function focusAt(tree: HTMLElement, index: number) {
+		treeItems(tree)[index].focus();
+		select(visible[index].node);
+	}
+
+	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLUListElement>) {
+		const tree = event.currentTarget;
+		const from = indexOf(tree, event.target);
+		// Modified keys belong to the browser and assistive technology.
+		if (from === -1 || event.altKey || event.ctrlKey || event.metaKey) return;
+		const { key } = event;
+
+		// `*` expands parents rather than searching.
+		if (query.types(event) && key !== '*') {
+			event.preventDefault();
+			const labels = labelsOf(visible.map(({ node }) => node));
+			const to = typeaheadIndex(labels, query.type(key), from);
+			if (to !== -1) focusAt(tree, to);
+			return;
+		}
+
+		if (key === ' ') {
+			event.preventDefault();
+			select(visible[from].node);
+			return;
+		}
+
+		const change = treeViewChange(visible, from, key, expanded, getComputedStyle(tree).direction);
+		if (!change) return;
+		event.preventDefault();
+		if (change.expanded) expanded = change.expanded;
+		if (change.focus !== undefined && change.focus !== from) focusAt(tree, change.focus);
+	}
+
+	function onclick(event: ElementEvent<MouseEvent, HTMLUListElement>) {
+		const tree = event.currentTarget;
+		const index = indexOf(tree, event.target);
+		if (index === -1) return;
+		// Safari on macOS and assistive technology can click without focusing.
+		treeItems(tree)[index].focus();
+		const { node } = visible[index];
+		select(node);
+		if (togglable(node)) expanded = toggledExpanded(expanded, node);
+	}
+
+	function onfocusin(event: ElementEvent<FocusEvent, HTMLUListElement>) {
+		const index = indexOf(event.currentTarget, event.target);
+		if (index !== -1) focused = visible[index].node.value;
+	}
+
+	function onfocusout(event: ElementEvent<FocusEvent, HTMLUListElement>) {
+		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) focused = undefined;
+	}
+</script>
+
+{#snippet branch(level: TreeViewNode[], depth: number, path: string)}
+	{#each level as node, index (node.value)}
+		{@const groupId = `${id}-group${path}-${index}`}
+		{@const open = isParent(node) && expanded.includes(node.value)}
+		{@const hasGroup = open && node.children!.length > 0}
+		<!--
+			The node is its row alone, owning the group of its children beside it, as in the APG's
+			navigation tree view, so the children's labels don't run into its own name.
+		-->
+		<li role="none">
+			<div
+				class="row"
+				style:--tree-view-depth={depth}
+				role="treeitem"
+				aria-expanded={isParent(node) ? open : undefined}
+				aria-selected={node.value === value ? 'true' : node.disabled ? undefined : 'false'}
+				aria-disabled={node.disabled ? 'true' : undefined}
+				aria-owns={hasGroup ? groupId : undefined}
+				aria-level={depth + 1}
+				aria-setsize={level.length}
+				aria-posinset={index + 1}
+				tabindex={node.value === tabStop ? 0 : -1}
+			>
+				{#if isParent(node)}
+					<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
+						<path d="M4 6l4 4 4-4" />
+					</svg>
+				{:else}
+					<span class="chevron"></span>
+				{/if}
+				<span class="content">
+					{#if nodeSnippet}
+						{@render nodeSnippet(node)}
+					{:else}
+						{node.label}
+					{/if}
+				</span>
+			</div>
+			{#if hasGroup}
+				<ul id={groupId} role="group">
+					{@render branch(node.children!, depth + 1, `${path}-${index}`)}
+				</ul>
+			{/if}
+		</li>
+	{/each}
+{/snippet}
+
+<ul
+	{...rest}
+	bind:this={ref}
+	class={['tree-view', className]}
+	{style}
+	role="tree"
+	aria-label={label}
+	onkeydown={composed(consumerOnkeydown, onkeydown)}
+	onclick={composed(consumerOnclick, onclick)}
+	onfocusin={composed(consumerOnfocusin, onfocusin)}
+	onfocusout={composed(consumerOnfocusout, onfocusout)}
+>
+	{@render branch(nodes, 0, '')}
+</ul>
+
+<style>
+	:where(.tree-view) {
+		margin: 0;
+		padding: var(--ui-space-1);
+		color: var(--ui-color-fg);
+		font: inherit;
+		list-style: none;
+	}
+
+	:where([role='group']) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	:where(.row) {
+		display: flex;
+		align-items: center;
+		gap: var(--ui-space-1);
+		padding-block: var(--ui-space-1);
+		padding-inline-start: calc(
+			var(--ui-space-1) + var(--tree-view-depth) * (var(--ui-icon-size) + var(--ui-space-1))
+		);
+		padding-inline-end: var(--ui-space-2);
+		border-radius: var(--ui-radius-sm);
+		cursor: pointer;
+	}
+
+	:where(.row:not([aria-disabled='true']):hover) {
+		background: color-mix(in oklch, var(--ui-color-accent) 10%, transparent);
+	}
+
+	:where(.row[aria-selected='true']) {
+		background: color-mix(in oklch, var(--ui-color-accent) 15%, transparent);
+
+		@media (forced-colors: active) {
+			background: SelectedItem;
+			color: SelectedItemText;
+		}
+	}
+
+	:where(.row:focus-visible) {
+		outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
+		outline-offset: calc(-1 * var(--ui-focus-ring-width));
+	}
+
+	:where(.row[aria-disabled='true']) {
+		opacity: var(--ui-opacity-disabled);
+		cursor: not-allowed;
+	}
+
+	:where(.chevron) {
+		flex: none;
+		inline-size: var(--ui-icon-size);
+		block-size: var(--ui-icon-size);
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		rotate: -90deg;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: rotate 150ms ease-out;
+		}
+
+		&:where(:dir(rtl)) {
+			rotate: 90deg;
+		}
+	}
+
+	:where([aria-expanded='true'] > .chevron) {
+		rotate: 0deg;
+	}
+
+	:where(.content) {
+		min-inline-size: 0;
+	}
+</style>

@@ -1,4 +1,5 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
+import { countries } from '../fixtures/countries.js';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -513,11 +514,7 @@ describe('Select', () => {
 	// Under a full run's load, keys can land further apart than the pause. Space that selects fails
 	// every try.
 	it('takes Space as part of a query being typed, not as a selection', { retry: 2 }, async () => {
-		const options = [
-			{ value: 'sl', label: 'Sri Lanka' },
-			{ value: 'sk', label: 'South Korea' },
-			{ value: 'ss', label: 'South Sudan' }
-		];
+		const options = countries;
 		const onchange = vi.fn();
 		await render(Select, { label: 'Country', options, onchange });
 		const button = page.getByRole('combobox', { name: 'Country' });

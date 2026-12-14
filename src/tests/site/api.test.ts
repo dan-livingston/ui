@@ -49,6 +49,7 @@ describe('readApi', () => {
 			'toast',
 			'toolbar',
 			'tooltip',
+			'tree-view',
 			'window-splitter'
 		]);
 		expect(component('tabs')).toMatchObject({ name: 'Tabs', propsType: 'TabsProps' });
