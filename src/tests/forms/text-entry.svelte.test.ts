@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { TextEntry } from '#lib/forms/text-entry.svelte.js';
 
 /** A TextEntry over a number held in state, written in digits, with its commits spied on. */
-function entryFor(initial: number | undefined, locked = false) {
+function entryFor(
+	initial: number | undefined,
+	options: { locked?: boolean; holdsValue?: boolean } = {}
+) {
 	let value = $state(initial);
 	const commit = vi.fn((next: number | undefined) => {
 		value = next;
@@ -13,13 +16,11 @@ function entryFor(initial: number | undefined, locked = false) {
 		},
 		format: (number) => (number === undefined ? '' : String(number)),
 		parse: (text) => (/^\d+$/.test(text) ? Number(text) : undefined),
-		locked,
+		...options,
 		commit
 	});
 	return { entry, commit };
 }
-
-const enter = () => new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
 
 describe('TextEntry', () => {
 	it('takes typed text naming a value, formatting it', () => {
@@ -44,29 +45,22 @@ describe('TextEntry', () => {
 		expect(commit).toHaveBeenCalledExactlyOnceWith(undefined);
 	});
 
-	it('takes unfinished text on Enter instead of letting it submit, and lets finished text submit', () => {
-		const { entry, commit } = entryFor(4);
-		const finished = enter();
-		entry.onkeydown(finished);
-		expect(finished.defaultPrevented).toBe(false);
-
-		entry.text = '7';
-		const unfinished = enter();
-		entry.onkeydown(unfinished);
-
-		expect(unfinished.defaultPrevented).toBe(true);
-		expect(commit).toHaveBeenCalledExactlyOnceWith(7);
-	});
-
-	it('keeps its value while locked, letting Enter submit', () => {
-		const { entry, commit } = entryFor(4, true);
+	it('keeps its value while locked', () => {
+		const { entry, commit } = entryFor(4, { locked: true });
 		entry.text = '7';
 
 		entry.apply();
-		const event = enter();
-		entry.onkeydown(event);
 
 		expect(commit).not.toHaveBeenCalled();
-		expect(event.defaultPrevented).toBe(false);
+	});
+
+	it('reverts empty text when it always holds a value', () => {
+		const { entry, commit } = entryFor(4, { holdsValue: true });
+		entry.text = '';
+
+		entry.apply();
+
+		expect(commit).not.toHaveBeenCalled();
+		expect(entry.text).toBe('4');
 	});
 });

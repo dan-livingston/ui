@@ -8,6 +8,8 @@ export interface TextEntrySource<T> {
 	format(value: T | undefined): string;
 	/** The value typed text names, as the field takes it, or undefined if it takes none. */
 	parse(text: string): T | undefined;
+	/** Whether the field always holds a value, so empty text reverts rather than clearing it. */
+	readonly holdsValue?: boolean;
 	/** Whether the field keeps its value, as a disabled or read-only one does. */
 	readonly locked?: boolean;
 	/** Sets the field's value, as the user changed it. */
@@ -34,11 +36,11 @@ export class TextEntry<T> {
 		return this.text !== this.#source.format(this.#source.value);
 	}
 
-	/** Takes the text as the value if it names one, clearing it if empty, else reverts it. */
+	/** Takes the text as the value if it names one, clearing it if empty and allowed, else reverts it. */
 	apply = () => {
 		// Untouched text leaves the value alone, even one the field can't show.
 		if (this.#source.locked || !this.unfinished) return;
-		if (this.text.trim() === '') this.#source.commit(undefined);
+		if (this.text.trim() === '' && !this.#source.holdsValue) this.#source.commit(undefined);
 		else {
 			const typed = this.#source.parse(this.text);
 			if (typed !== undefined) this.#source.commit(typed);

@@ -41,6 +41,8 @@ A feature outside the set is allowed as a progressive enhancement, when the expe
 
 A Baseline feature that one engine gets wrong is still used, not worked around. Skip only the affected tests in that engine (`it.skipIf(server.browser === 'firefox')`), with a comment linking the browser's bug, and state the exception in the area file, as the popup's right-to-left subtree tests and [styling.md](styling.md#direction) do.
 
+Locale data that engines write differently isn't an engine bug. Where the same `Intl` call gives different text in different engines, or on the server and in the browser, normalize its output so they all agree, with a comment saying why, as TimeField pads the hour of a 24-hour clock, which Firefox writes `09:15` in `de` and Node `9:15`. Otherwise the server's text changes as the page hydrates.
+
 Where an engine lacks behavior that accessibility depends on, the component supplies it itself, in every engine, with a comment naming the engine. WindowSplitter's panes take a tab stop while their content overflows, which Chrome and Firefox give any such scroller and Safari doesn't, so the keyboard can scroll them everywhere. The same goes for an engine bug that breaks keyboard access, rather than a feature's look or placement: WebKit's Tab skips an open popover when the click that focused its invoker landed on an element inside the invoker, so Sidebar moves Tab from its toggle into the drawer itself. Link the bug where one is filed.
 
 An engine that follows its platform's own convention for a key, rather than getting a feature wrong, has no bug to link: skip the affected test there with a comment saying what the platform does instead, as WindowSplitter's Control+Home test does for WebKit, whose Safari scrolls to the top with Cmd+Up.

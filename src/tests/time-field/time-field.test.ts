@@ -137,11 +137,28 @@ describe('minutesForKey', () => {
 		expect(minutesForKey('ArrowDown', at(10, 7), range)).toBe(at(10));
 	});
 
-	it('stops at the bounds, and at the ends of the day without them', () => {
+	it('stops at the bounds given, and at the end of the day with only one', () => {
 		expect(minutesForKey('PageUp', at(16, 30), range)).toBe(at(17));
 		expect(minutesForKey('ArrowDown', at(9), range)).toBe(at(9));
-		expect(minutesForKey('ArrowUp', at(23, 59), timeRange())).toBe(at(23, 59));
-		expect(minutesForKey('ArrowDown', 0, timeRange())).toBe(0);
+		expect(minutesForKey('ArrowUp', at(23, 59), timeRange('09:00'))).toBe(at(23, 59));
+		expect(minutesForKey('ArrowDown', 0, timeRange(undefined, '17:00'))).toBe(0);
+	});
+
+	it('wraps around midnight without bounds', () => {
+		expect(minutesForKey('ArrowUp', at(23, 59), timeRange())).toBe(0);
+		expect(minutesForKey('ArrowDown', 0, timeRange())).toBe(at(23, 59));
+		expect(minutesForKey('PageUp', at(23, 30), timeRange())).toBe(at(0, 30));
+		expect(minutesForKey('PageDown', at(0, 15), timeRange())).toBe(at(23, 15));
+	});
+
+	it('wraps onto the steps, even where they don’t divide the day', () => {
+		const quarters = timeRange(undefined, undefined, 15);
+		expect(minutesForKey('ArrowUp', at(23, 45), quarters)).toBe(0);
+		expect(minutesForKey('ArrowDown', 0, quarters)).toBe(at(23, 45));
+
+		const sevens = timeRange(undefined, undefined, 7);
+		expect(minutesForKey('ArrowUp', at(23, 55), sevens)).toBe(0);
+		expect(minutesForKey('ArrowDown', 0, sevens)).toBe(at(23, 55));
 	});
 
 	it('starts an empty field at min, or midnight', () => {

@@ -48,9 +48,9 @@ The text the user types takes effect when they leave the field or press Enter. T
 
 ### Range and step
 
-`min` and `max`, each as `HH:MM`, bound the time; without them, it runs from midnight to 23:59. A range can't cross midnight: a `max` before `min` is raised to it. A typed time outside the bounds moves to the nearest one when the user leaves the field. A value you set is shown as it is. While the value is outside the bounds, the field is marked `aria-invalid` and bordered in the danger color, dashed in forced colors mode.
+`min` and `max`, each as `HH:MM`, bound the time. A range can't cross midnight: a `max` before `min` is raised to it. A typed time outside the bounds moves to the nearest one when the user leaves the field. A value you set is shown as it is. While the value is outside the bounds, the field is marked `aria-invalid` and bordered in the danger color, dashed in forced colors mode.
 
-The arrow keys move by `step` minutes, 1 unless you set it, counted from `min`, or from midnight without one; a time off the steps moves to the next one. Page Up and Page Down move by an hour, or the fewest steps that reach one. Given a `step`, a typed time snaps to the nearest step when the user leaves the field, and `max` is lowered to the last step that fits. From an empty field, the first step lands on `min`, or midnight. A bound in another form counts as unset, as does a `step` that isn't a positive whole number.
+The arrow keys move by `step` minutes, 1 unless you set it, counted from `min`, or from midnight without one; a time off the steps moves to the next one. Page Up and Page Down move by an hour, or the fewest steps that reach one. Given a `step`, a typed time snaps to the nearest step when the user leaves the field, and `max` is lowered to the last step that fits. Without `min` or `max`, stepping wraps around midnight, from 23:59 to 00:00 and back, as in a native time input; with either, it stops at the field's ends, the other end being midnight or 23:59. From an empty field, the first step lands on `min`, or midnight. A bound in another form counts as unset, as does a `step` that isn't a positive whole number.
 
 <Example example={range} label="Range and step example" />
 
@@ -80,6 +80,8 @@ In right-to-left text the label, description and time start at the right.
 
 The APG has no pattern for a time field. TimeField follows the [WAI-ARIA spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/), as the APG's date picker spin button example does for each part of a date, but for the whole time in one input. Its input is a text input with the `spinbutton` role. Its value is the minutes after midnight in `aria-valuenow`, and `aria-valuetext` gives the time as the field writes it, such as `2:30 PM`, which screen readers announce in its place. `aria-valuemin` and `aria-valuemax` carry the bounds you set, and there's no `aria-valuenow` while the field is empty. A value outside the bounds marks it `aria-invalid`. Its label names it, and its description and error describe it.
 
+The field corrects what the user types without saying so: text that names no time reverts, and a time outside the bounds or off the steps moves to the nearest one that fits. The corrected time is in the field, and in `aria-valuetext`, when the user comes back to it. Say what the field takes in `description`, such as "Every quarter hour, nine to five", so a screen reader user hears it before typing.
+
 It isn't a native time input, whose segments, picker and keys act differently from one browser to the next and can't be labelled.
 
 | Key                     | Action                                                                                                  |
@@ -92,6 +94,8 @@ It isn't a native time input, whose segments, picker and keys act differently fr
 | End                     | Sets the time to `max`. Without one, moves the caret to the end.                                        |
 | Left Arrow, Right Arrow | Move the caret.                                                                                         |
 | Enter                   | Takes the typed time, settled into range and onto a step, or, once the text shows it, submits the form. |
+
+Without `min` or `max`, the arrows and Page Up and Page Down wrap around midnight.
 
 With Shift, Control, Alt or Command held, the keys keep their text-editing meaning, such as Shift+Home selecting to the start, and the value doesn't change.
 

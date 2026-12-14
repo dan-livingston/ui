@@ -4,9 +4,10 @@
 
 	The input is a text input with the spinbutton role rather than a native time input, whose
 	segments, pickers and keys differ between browsers and can't be labelled. Its value is the
-	minutes after midnight, announced as the time the locale writes. The text the user types takes
-	effect when they leave the field or press Enter: a time moves into range and onto a step, and
-	text that names none reverts. A hidden input submits the time as `HH:MM`.
+	minutes after midnight, announced as the time the locale writes. Without bounds, stepping wraps
+	around midnight, as in a native time input. The text the user types takes effect when they leave
+	the field or press Enter: a time moves into range and onto a step, and text that names none
+	reverts. A hidden input submits the time as `HH:MM`.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';

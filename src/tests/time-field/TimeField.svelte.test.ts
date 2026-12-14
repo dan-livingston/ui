@@ -353,19 +353,25 @@ describe('TimeField', () => {
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
-		it('stops at its bounds, and at the end of the day, without reporting a change', async () => {
-			const { start, onchange, rerender } = await setup({ value: '16:59', max: '17:00' });
+		it('stops at its bounds without reporting a change', async () => {
+			const { start, onchange } = await setup({ value: '16:59', max: '17:00' });
 			await focusByTab(start);
 
 			await userEvent.keyboard('{ArrowUp}{ArrowUp}{PageUp}');
+
 			await expect.element(start).toHaveValue('5:00 PM');
 			expect(onchange).toHaveBeenCalledExactlyOnceWith('17:00');
+		});
 
-			onchange.mockClear();
-			await rerender({ value: '23:59', max: undefined });
-			await userEvent.keyboard('{ArrowUp}{PageUp}');
-			await expect.element(start).toHaveValue('11:59 PM');
-			expect(onchange).not.toHaveBeenCalled();
+		it('wraps around midnight without bounds', async () => {
+			const { start, onchange } = await setup({ value: '23:59' });
+			await focusByTab(start);
+
+			await userEvent.keyboard('{ArrowUp}');
+			await expect.element(start).toHaveValue('12:00 AM');
+			await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+			await expect.element(start).toHaveValue('11:58 PM');
+			expect(onchange.mock.calls).toEqual([['00:00'], ['23:59'], ['23:58']]);
 		});
 
 		it('keeps the page from scrolling on the keys it handles', async () => {

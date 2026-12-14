@@ -114,7 +114,9 @@ export const pageStepOf = ({ step }: TimeRange) => Math.ceil(60 / step) * step;
 
 /**
  * The minutes `key` moves a time field to from `minutes`, or undefined when the key doesn't move it.
- * Home and End move only to a bound the consumer gave; without one they move the caret.
+ * Home and End move only to a bound the consumer gave; without one they move the caret. Without
+ * either bound, the day wraps around midnight, as a native time input's does; with one, the field
+ * stops at its ends.
  */
 export function minutesForKey(
 	key: string,
@@ -123,7 +125,16 @@ export function minutesForKey(
 ): number | undefined {
 	if (key === 'Home') return range.start;
 	if (key === 'End') return range.end;
-	return valueForKey(key, minutes, { range, pageStep: pageStepOf(range) });
+	const pageStep = pageStepOf(range);
+	if (range.start !== undefined || range.end !== undefined) {
+		return valueForKey(key, minutes, { range, pageStep });
+	}
+	const unbounded = numberRange(undefined, undefined, range.snaps ? range.step : undefined);
+	const next = valueForKey(key, minutes, { range: unbounded, pageStep });
+	if (next === undefined) return undefined;
+	// The day's steps repeat every `max + step`, so wrapping lands on a step whatever the step.
+	const day = range.max + range.step;
+	return ((next % day) + day) % day;
 }
 
 /** Lowercased, without spaces, dots or direction marks, so `P.M.`, `pm` and `p m` read alike. */
