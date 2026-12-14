@@ -119,6 +119,8 @@ export {
 	type TooltipSide,
 	type TooltipTrigger
 } from './tooltip/tooltip.js';
+export { default as TreeView } from './tree-view/TreeView.svelte';
+export { type TreeViewNode, type TreeViewProps } from './tree-view/tree-view.js';
 export { default as WindowSplitter } from './window-splitter/WindowSplitter.svelte';
 export {
 	type WindowSplitterOrientation,

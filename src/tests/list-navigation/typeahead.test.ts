@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isPrintableKey, typeaheadIndex, typeaheadQuery } from '#lib/list-navigation/typeahead.js';
+import {
+	isPrintableKey,
+	labelsOf,
+	typeaheadIndex,
+	typeaheadQuery
+} from '#lib/list-navigation/typeahead.js';
+import { press } from '../fixtures/key-press.js';
 import { labelledItem as item } from '../fixtures/labelled-item.js';
 
 describe('typeaheadIndex', () => {
@@ -35,21 +41,28 @@ describe('typeaheadIndex', () => {
 	});
 });
 
-describe('isPrintableKey', () => {
-	const key = (init: KeyboardEventInit) =>
-		({ ctrlKey: false, metaKey: false, altKey: false, ...init }) as KeyboardEvent;
+describe('labelsOf', () => {
+	it('keeps each item’s label and drops disabled, so the keys reach every item', () => {
+		const items = [
+			{ value: 'new', label: 'New' },
+			{ value: 'print', label: 'Print', disabled: true }
+		];
+		expect(labelsOf(items)).toEqual([{ label: 'New' }, { label: 'Print' }]);
+	});
+});
 
+describe('isPrintableKey', () => {
 	it('accepts a key that types one character', () => {
-		expect(isPrintableKey(key({ key: 'a' }))).toBe(true);
-		expect(isPrintableKey(key({ key: ' ' }))).toBe(true);
-		expect(isPrintableKey(key({ key: '😀' }))).toBe(true);
+		expect(isPrintableKey(press('a') as KeyboardEvent)).toBe(true);
+		expect(isPrintableKey(press(' ') as KeyboardEvent)).toBe(true);
+		expect(isPrintableKey(press('😀') as KeyboardEvent)).toBe(true);
 	});
 
 	it('rejects named keys and shortcuts', () => {
-		expect(isPrintableKey(key({ key: 'Enter' }))).toBe(false);
-		expect(isPrintableKey(key({ key: 'a', ctrlKey: true }))).toBe(false);
-		expect(isPrintableKey(key({ key: 'a', metaKey: true }))).toBe(false);
-		expect(isPrintableKey(key({ key: 'a', altKey: true }))).toBe(false);
+		expect(isPrintableKey(press('Enter') as KeyboardEvent)).toBe(false);
+		expect(isPrintableKey(press('a', { ctrlKey: true }) as KeyboardEvent)).toBe(false);
+		expect(isPrintableKey(press('a', { metaKey: true }) as KeyboardEvent)).toBe(false);
+		expect(isPrintableKey(press('a', { altKey: true }) as KeyboardEvent)).toBe(false);
 	});
 });
 
@@ -83,5 +96,17 @@ describe('typeaheadQuery', () => {
 		vi.advanceTimersByTime(1);
 		expect(query.typing).toBe(false);
 		expect(query.type('b')).toBe('b');
+	});
+
+	it('types every printable key into the search, but a Space only once one is under way', () => {
+		const query = typeaheadQuery();
+		expect(query.types(press(' ') as KeyboardEvent)).toBe(false);
+		expect(query.types(press('Enter') as KeyboardEvent)).toBe(false);
+		expect(query.types(press('s', { ctrlKey: true }) as KeyboardEvent)).toBe(false);
+		expect(query.types(press('s') as KeyboardEvent)).toBe(true);
+		query.type('s');
+		expect(query.types(press(' ') as KeyboardEvent)).toBe(true);
+		vi.advanceTimersByTime(500);
+		expect(query.types(press(' ') as KeyboardEvent)).toBe(false);
 	});
 });

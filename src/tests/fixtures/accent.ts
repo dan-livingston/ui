@@ -6,6 +6,9 @@ import { overrideToken } from './tokens.js';
 /** The accent `overrideAccent` sets, distinct from the default so a hard-coded color can't pass. */
 const accent = 'oklch(50% 0.2 140)';
 
+/** The computed background color of `element`. */
+export const background = (element: Element) => getComputedStyle(element).backgroundColor;
+
 /** Overrides `--ui-color-accent` on the page's root until the current test finishes. */
 export function overrideAccent(): void {
 	overrideToken('--ui-color-accent', accent);

@@ -2,12 +2,11 @@ import { flushSync } from 'svelte';
 import type { ElementEvent } from '../events/composed.js';
 import { focusForKey } from '../list-navigation/focus-for-key.js';
 import { arrowSteps, enabledItems, orientedIndex } from '../list-navigation/list-navigation.js';
-import { isPrintableKey, typeaheadIndex } from '../list-navigation/typeahead.js';
+import { isPrintableKey, labelsOf, typeaheadIndex } from '../list-navigation/typeahead.js';
 import {
 	checkedAfter,
 	hasSubmenu,
 	heldForBrowser,
-	labelsOf,
 	openPathTo,
 	opens,
 	parentKey,

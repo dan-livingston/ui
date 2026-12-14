@@ -1,4 +1,5 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
+import { countries } from '../fixtures/countries.js';
 import { describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -613,11 +614,7 @@ describe('Listbox', () => {
 		// Under a full run's load, keys can land further apart than the pause. Space that toggles fails
 		// every try.
 		it('takes Space as part of a query being typed, not as a toggle', { retry: 2 }, async () => {
-			const options = [
-				{ value: 'sl', label: 'Sri Lanka' },
-				{ value: 'sk', label: 'South Korea' },
-				{ value: 'ss', label: 'South Sudan' }
-			];
+			const options = countries;
 			const { onchange } = await setup({ multiple: true, options, label: 'Country' });
 			await focusByTab(page.getByRole('listbox', { name: 'Country' }));
 

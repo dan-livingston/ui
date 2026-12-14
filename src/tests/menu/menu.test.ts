@@ -5,7 +5,6 @@ import {
 	childKey,
 	hasSubmenu,
 	heldForBrowser,
-	labelsOf,
 	menuEntries,
 	menuSections,
 	openPathTo,
@@ -84,16 +83,6 @@ describe('opens', () => {
 		expect(opens({ value: 'recent', label: 'Recent', items: [] })).toBe(true);
 		expect(opens({ value: 'recent', label: 'Recent', items: [], disabled: true })).toBe(false);
 		expect(opens({ value: 'new', label: 'New' })).toBe(false);
-	});
-});
-
-describe('labelsOf', () => {
-	it('keeps each item’s label and drops disabled, so the keys reach every item', () => {
-		const items = [
-			{ value: 'new', label: 'New' },
-			{ value: 'print', label: 'Print', disabled: true }
-		];
-		expect(labelsOf(items)).toEqual([{ label: 'New' }, { label: 'Print' }]);
 	});
 });
 

@@ -18,7 +18,7 @@
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { createPopup } from '../popup/create-popup.js';
-	import { isPrintableKey, typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
+	import { typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
 	import type { SelectOption, SelectProps } from './select.js';
 
 	let {
@@ -106,7 +106,7 @@
 
 	function onkeydown(event: KeyboardEvent) {
 		// Space selects, except as part of a typeahead query such as "Sri Lanka".
-		if (isPrintableKey(event) && (event.key !== ' ' || query.typing)) {
+		if (query.types(event)) {
 			event.preventDefault();
 			typeahead(event.key);
 			return;

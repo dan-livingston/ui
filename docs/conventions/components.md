@@ -33,7 +33,7 @@ A component that holds a value the user edits takes part in native forms. Compon
 
 A button isn't a form control, even a toggle one: like a native toggle button, its pressed state submits nothing. A pressed state that must reach a form belongs in a checkbox or switch.
 
-Nor is a value that picks what's shown rather than holding data the user enters, such as the selected tab in tabs: it's view state, and native forms have nothing like it to submit.
+Nor is a value that picks what's shown rather than holding data the user enters, such as the selected tab in tabs or the selected node in TreeView, whose selection follows focus as a file browser's does: it's view state, and native forms have nothing like it to submit.
 
 Nor are a menu's checkbox and radio items, as in Menubar: like a toggle button's pressed state, they're commands and settings, and a native menu submits nothing. A choice that must reach a form belongs in a checkbox or radio group.
 
