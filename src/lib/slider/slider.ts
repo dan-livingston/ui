@@ -1,5 +1,12 @@
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { clamp, fractionOf, validBounds, validStep } from '../range/range.js';
+import {
+	clamp,
+	fractionOf,
+	lastStepAtOrBelow,
+	nearestStep,
+	validBounds,
+	validStep
+} from '../range/range.js';
 
 export type SliderOrientation = 'horizontal' | 'vertical';
 
@@ -73,21 +80,7 @@ export interface SliderRange {
 export function sliderRange(low: number, high: number, gap: number): SliderRange {
 	const { min, max: top } = validBounds(low, high);
 	const step = validStep(gap, 1);
-	// Rounding the quotient first keeps noise such as 0.3 / 0.1 = 2.9999999999999996 from losing a step.
-	const steps = Math.floor(Number(((top - min) / step).toFixed(9)));
-	return { min, step, max: onStep(min + steps * step, { min, step }) };
-}
-
-/** The decimal places `value` is written with, so sums of steps can drop floating-point noise. */
-function decimals(value: number): number {
-	const [digits, exponent] = String(value).split('e');
-	const places = digits.split('.')[1]?.length ?? 0;
-	return Math.max(0, places - Number(exponent ?? 0));
-}
-
-/** `value` rounded to the decimal places of the range's `min` and `step`. */
-function onStep(value: number, { min, step }: Omit<SliderRange, 'max'>): number {
-	return Number(value.toFixed(Math.min(100, Math.max(decimals(min), decimals(step)))));
+	return { min, step, max: lastStepAtOrBelow(top, { min, step }) };
 }
 
 /**
@@ -95,10 +88,10 @@ function onStep(value: number, { min, step }: Omit<SliderRange, 'max'>): number 
  * as a native range input does. A value that isn't a finite number snaps from halfway along.
  */
 export function snap(value: number, range: SliderRange): number {
-	const { min, max, step } = range;
+	const { min, max } = range;
 	const target = Number.isFinite(value) ? value : min + (max - min) / 2;
 	const clamped = clamp(target, min, max);
-	const snapped = onStep(min + Math.round((clamped - min) / step) * step, range);
+	const snapped = nearestStep(clamped, range);
 	return Math.min(snapped, max);
 }
 

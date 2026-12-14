@@ -27,3 +27,42 @@ export function clamp(value: number, min: number, max: number): number {
 export function validStep(step: number, fallback: number): number {
 	return Number.isFinite(step) && step > 0 ? step : fallback;
 }
+
+/** The decimal places `value` is written with, so sums of steps can drop floating-point noise. */
+function decimals(value: number): number {
+	const [digits, exponent] = String(value).split('e');
+	const places = digits.split('.')[1]?.length ?? 0;
+	return Math.max(0, places - Number(exponent ?? 0));
+}
+
+/** A grid of values `step` apart, counted from `min`. */
+export interface StepGrid {
+	min: number;
+	step: number;
+}
+
+/** `value` rounded to the decimal places of the grid's `min` and `step`. */
+export function onStep(value: number, { min, step }: StepGrid): number {
+	return Number(value.toFixed(Math.min(100, Math.max(decimals(min), decimals(step)))));
+}
+
+/** The value `count` whole steps from the grid's `min`, without floating-point noise. */
+export function stepAt(count: number, grid: StepGrid): number {
+	return onStep(grid.min + count * grid.step, grid);
+}
+
+/**
+ * How many steps `value` is from the grid's `min`, possibly fractional. Rounding the quotient keeps
+ * noise such as 0.3 / 0.1 = 2.9999999999999996 from losing a step to a later `Math.floor`.
+ */
+export function stepsFrom(value: number, { min, step }: StepGrid): number {
+	return Number(((value - min) / step).toFixed(9));
+}
+
+/** The step nearest `value`, rounding a value halfway between two steps up. */
+export const nearestStep = (value: number, grid: StepGrid) =>
+	stepAt(Math.round(stepsFrom(value, grid)), grid);
+
+/** The highest step at or below `value`. */
+export const lastStepAtOrBelow = (value: number, grid: StepGrid) =>
+	stepAt(Math.floor(stepsFrom(value, grid)), grid);

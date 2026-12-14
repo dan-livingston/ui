@@ -241,6 +241,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('meter'))
 						.or(card.getByRole('separator'))
 						.or(card.getByRole('slider'))
+						.or(card.getByRole('spinbutton'))
 						.or(card.getByRole('switch'))
 						.or(card.getByRole('checkbox'))
 						.or(card.getByRole('radiogroup'))
