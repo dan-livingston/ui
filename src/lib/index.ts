@@ -87,6 +87,8 @@ export { default as NumberField } from './number-field/NumberField.svelte';
 export { type NumberFieldProps } from './number-field/number-field.js';
 export { default as Pagination } from './pagination/Pagination.svelte';
 export { type PaginationProps } from './pagination/pagination.js';
+export { default as PasswordField } from './password-field/PasswordField.svelte';
+export { type PasswordFieldProps } from './password-field/password-field.js';
 export { default as Popover } from './popover/Popover.svelte';
 export { type PopoverAlign, type PopoverProps, type PopoverSide } from './popover/popover.js';
 export { default as ProgressBar } from './progress-bar/ProgressBar.svelte';

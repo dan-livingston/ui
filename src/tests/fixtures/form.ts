@@ -64,6 +64,14 @@ export async function expectFieldMessages(
 	else await expect.element(marked).not.toHaveAttribute('aria-invalid');
 }
 
+/** Asserts no attribute of any element in `container` holds `text`, such as a typed password. */
+export function expectNotInAttributes(container: Element, text: string): void {
+	const values = [...container.querySelectorAll('*')].flatMap((element) =>
+		[...element.attributes].map((attribute) => attribute.value)
+	);
+	expect(values.filter((value) => value.includes(text))).toEqual([]);
+}
+
 /** Asserts the elements `parts` locate come in that order in the document. */
 export function expectInDocumentOrder(...parts: Locator[]): void {
 	const elements = parts.map((part) => part.element());
