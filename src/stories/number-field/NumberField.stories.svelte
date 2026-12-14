@@ -52,11 +52,6 @@
 
 <Story name="Focused" args={{ value: 4 }} play={focusField} />
 
-<Story
-	name="Decimal step"
-	args={{ label: 'Weight (kg)', min: 0, max: 50, step: 0.5, value: 12.5 }}
-/>
-
 <Story name="Read-only" args={{ value: 4, readonly: true }} />
 
 <Story name="Disabled" args={{ value: 4, disabled: true }} />
