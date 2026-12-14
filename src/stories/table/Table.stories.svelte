@@ -95,6 +95,11 @@
 
 <Story name="Without a row header" args={{ rowHeader: undefined }} />
 
+<Story
+	name="Without a caption"
+	args={{ caption: undefined, 'aria-label': 'Planets of the solar system' }}
+/>
+
 <Story name="Cell snippet" args={{ cell: radiusBar }} />
 
 <Story name="Empty" args={{ rows: [], empty: noPlanets }} />

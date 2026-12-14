@@ -57,9 +57,14 @@
 		<tr>
 			{#each columns as column (column.key)}
 				{@const direction = directionOf(column)}
-				<th scope="col" class={['header', column.align]} aria-sort={direction}>
+				<th
+					scope="col"
+					class={['header', column.align, column.sortable && 'sortable']}
+					aria-sort={direction}
+				>
 					{#if column.sortable}
 						<button type="button" class="sort" onclick={() => sortBy(column)}>
+							<span class="hit-area" aria-hidden="true"></span>
 							{column.label}
 							<svg class={['sort-icon', direction]} viewBox="0 0 16 16" aria-hidden="true">
 								{#if direction !== 'descending'}
@@ -126,6 +131,20 @@
 		border-block-end-width: calc(2 * var(--ui-border-width));
 		font-weight: var(--ui-font-weight-heading);
 		vertical-align: bottom;
+	}
+
+	/*
+		The sort button's hit area fills its header cell, as in the APG example. The area is positioned
+		against the cell rather than sizing the button, because Firefox doesn't resolve a percentage
+		block size inside a table cell, and a pseudo-element can't keep zero specificity.
+	*/
+	:where(.sortable) {
+		position: relative;
+	}
+
+	:where(.hit-area) {
+		position: absolute;
+		inset: 0;
 	}
 
 	:where(.row-header) {

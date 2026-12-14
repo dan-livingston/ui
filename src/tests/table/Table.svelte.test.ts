@@ -409,8 +409,13 @@ describe('Table', () => {
 		expect(textRect(hydrogen).left - rect(hydrogen).left).toBeCloseTo(12, 0);
 		expect(rect(number).right - textRect(number).right).toBeCloseTo(12, 0);
 		const numberHeader = header('Atomic number').element();
+		expect(rect(numberHeader).right - rect(numberHeader.querySelector('svg')!).right).toBeCloseTo(
+			12,
+			0
+		);
+		const elementHeader = header('Element').element();
 		expect(
-			rect(numberHeader).right - rect(numberHeader.querySelector('button')!).right
+			labelTextRect(elementHeader.querySelector('button')!).left - rect(elementHeader).left
 		).toBeCloseTo(12, 0);
 		expect(getComputedStyle(number).fontVariantNumeric).toBe('tabular-nums');
 	});
@@ -449,10 +454,39 @@ describe('Table', () => {
 		const short = table.getByRole('cell', { name: 'Mu' }).element();
 		expect(textRect(long).height).toBeGreaterThan(textRect(short).height * 1.5);
 		expect(textRect(short).top).toBeCloseTo(textRect(long).top, 0);
-		const wrapped = header('Atomic number').getByRole('button').element();
-		const single = header('Symbol').getByRole('button').element();
-		expect(rect(wrapped).height).toBeGreaterThan(rect(single).height * 1.5);
-		expect(rect(single).bottom).toBeCloseTo(rect(wrapped).bottom, 0);
+		const wrapped = labelTextRect(header('Atomic number').getByRole('button').element());
+		const single = labelTextRect(header('Symbol').getByRole('button').element());
+		expect(wrapped.height).toBeGreaterThan(single.height * 1.5);
+		expect(single.bottom).toBeCloseTo(wrapped.bottom, 0);
+	});
+
+	it('takes a click anywhere in a sortable header cell, even beside a taller header', async () => {
+		const { header, sortButton, onsortchange } = await setup({ style: 'width: 16rem' });
+
+		const cell = header('Symbol').element();
+		const label = labelTextRect(sortButton('Symbol').element());
+		expect(label.top - rect(cell).top).toBeGreaterThan(20);
+		const corners = [
+			[rect(cell).left + 2, rect(cell).top + 2],
+			[rect(cell).right - 2, rect(cell).top + 2],
+			[rect(cell).left + 2, rect(cell).bottom - 3]
+		];
+		for (const [x, y] of corners) {
+			expect(sortButton('Symbol').element().contains(document.elementFromPoint(x, y))).toBe(true);
+		}
+
+		// The cell's top corner, above the label, which a button sized to its label alone would miss.
+		await header('Symbol').click({ position: { x: 2, y: 2 } });
+
+		expect(onsortchange).toHaveBeenCalledExactlyOnceWith(sortedBy('symbol', 'ascending'));
+	});
+
+	it('keeps the hit area of a column that isn’t sortable to itself', async () => {
+		const { header, onsortchange } = await setup({ style: 'width: 16rem' });
+
+		await header('Atomic mass').click({ position: { x: 2, y: 2 } });
+
+		expect(onsortchange).not.toHaveBeenCalled();
 	});
 
 	it('pads cells by the spacing tokens and rules rows with the border token', async () => {

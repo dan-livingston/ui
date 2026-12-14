@@ -37,11 +37,15 @@ import { Table } from '{name}'; // [!eval ="{name}"]
 
 `caption` is shown above the table and names it. Without one, name the table with `aria-label`, or with `aria-labelledby` when a visible heading names it.
 
+Table shows every row it's given. It doesn't paginate, so it sets no `aria-rowcount` or `aria-rowindex`, which only a table missing some of its rows needs.
+
 ### Sorting
 
-A column with `sortable` has a button in its header. Pressing it sorts the rows ascending by that column, and pressing it again turns the sort descending. `sort` is the current sort, `{ column, direction }`, or none while the rows keep the order given. Bind it, or pass `onsortchange`, which gets the new sort each time a header is pressed. A sort on a column that isn't sortable is ignored.
+A column with `sortable` has a button in its header, which takes a click anywhere in the header cell. Pressing it sorts the rows ascending by that column, and pressing it again turns the sort descending. `sort` is the current sort, `{ column, direction }`, or none while the rows keep the order given. Bind it, or pass `onsortchange`, which gets the new sort each time a header is pressed. A sort on a column that isn't sortable is ignored.
 
 Numbers sort by size, dates by time, with `NaN` and invalid dates first, and anything else as text, with the digits in it compared as numbers, so `1.10.0` comes after `1.9.2`. Text sorts the same way in every language, so a page rendered on the server keeps its order once it loads. A column whose values need another order, such as one language's own alphabet, passes `compare`, which orders two rows ascending. `compareValues`, the default, is exported for a `compare` that sorts by a value it works out.
+
+To tell screen reader users the headers sort the table before they reach one, as the APG's sortable table example does, add a sentence in your own words to the table's description and pass its ID as `aria-describedby`.
 
 <Example example={sorting} label="Sorting example" />
 
