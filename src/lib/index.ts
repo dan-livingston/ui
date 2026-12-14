@@ -127,6 +127,8 @@ export {
 	type TabsOrientation,
 	type TabsProps
 } from './tabs/tabs.js';
+export { default as TextArea } from './text-area/TextArea.svelte';
+export { type TextAreaProps } from './text-area/text-area.js';
 export { default as TextField } from './text-field/TextField.svelte';
 export { type TextFieldProps, type TextFieldType } from './text-field/text-field.js';
 export { default as TimeField } from './time-field/TimeField.svelte';
