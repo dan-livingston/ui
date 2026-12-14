@@ -33,6 +33,7 @@ describe('readApi', () => {
 			'dialog',
 			'disclosure',
 			'feed',
+			'grid',
 			'listbox',
 			'menu-button',
 			'menubar',

@@ -65,6 +65,12 @@ export const hasAttribute = (name: string) => (element: ServerElement) =>
 /** Whether an element is a `name` element. */
 export const isTag = (name: string) => (element: ServerElement) => element.name === name;
 
+/** The text of each body row's first cell, row header or not, in a table of `columnCount` columns. */
+export const firstCellsOf = (elements: ServerElement[], columnCount: number) =>
+	texts(elements.filter((element) => isTag('td')(element) || has('scope', 'row')(element))).filter(
+		(_, index) => index % columnCount === 0
+	);
+
 /** Whether an element's `class` lists `name`. */
 export const hasClass = (name: string) => (element: ServerElement) =>
 	String(element.attributes.class).split(' ').includes(name);

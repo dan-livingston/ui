@@ -9,6 +9,7 @@ import {
 	chemicalElements,
 	elementColumns,
 	namesOf,
+	sortedBy,
 	type ChemicalElement
 } from '../fixtures/chemical-elements.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
@@ -16,7 +17,7 @@ import { focusByTab } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { hoverOutside } from '../fixtures/hover.js';
 import { bodyRowsOf, cellsOf, firstColumnOf, textsOf } from '../fixtures/element-texts.js';
-import { labelTextRect, rect, textRect } from '../fixtures/rect.js';
+import { drawnArrows, labelTextRect, rect, textRect } from '../fixtures/rect.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import TableFixture from '../fixtures/TableFixture.svelte';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -41,24 +42,6 @@ async function setup(props: Partial<FixtureProps> = {}) {
 	const shownNames = () => firstColumnOf(table);
 	return { ...result, onsortchange, table, header, sortButton, bodyRows, shownRows, shownNames };
 }
-
-/**
- * The halves of a sort button's arrow icon its drawn paths take up, top first: `up` above its
- * middle, `down` below.
- */
-function drawnArrows(button: Element): string[] {
-	const icon = button.querySelector('svg')!;
-	const middle = (rect(icon).top + rect(icon).bottom) / 2;
-	return [...icon.children]
-		.map(rect)
-		.toSorted((a, b) => a.top - b.top)
-		.map((box) => (box.bottom <= middle ? 'up' : box.top >= middle ? 'down' : 'across'));
-}
-
-const sortedBy = (column: string, direction: TableSort['direction']): TableSort => ({
-	column,
-	direction
-});
 
 describe('Table', () => {
 	it('is a table named by its caption, shown above it', async () => {

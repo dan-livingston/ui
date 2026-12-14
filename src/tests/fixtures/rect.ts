@@ -22,6 +22,19 @@ export function labelTextRect(element: Element) {
 	return textRect(label!);
 }
 
+export /**
+ * The halves of a sort button's arrow icon its drawn paths take up, top first: `up` above its
+ * middle, `down` below.
+ */
+function drawnArrows(button: Element): string[] {
+	const icon = button.querySelector('svg')!;
+	const middle = (rect(icon).top + rect(icon).bottom) / 2;
+	return [...icon.children]
+		.map(rect)
+		.toSorted((a, b) => a.top - b.top)
+		.map((box) => (box.bottom <= middle ? 'up' : box.top >= middle ? 'down' : 'across'));
+}
+
 /** The element's box on screen inside its border, where its positioned content sits. */
 export function innerRect(element: Element) {
 	const outer = rect(element);

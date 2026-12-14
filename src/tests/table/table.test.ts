@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compareValues, type TableColumn } from '#lib';
-import { cellText, nextSort, sortedColumn, sortRows } from '#lib/table/table.js';
+import { cellText, nextSort, sortDirectionOf, sortedColumn, sortRows } from '#lib/table/table.js';
 import {
 	chemicalElements,
 	elementColumns,
@@ -120,6 +120,27 @@ describe('sortedColumn', () => {
 			undefined
 		);
 		expect(sortedColumn(elementColumns, undefined)).toBe(undefined);
+	});
+});
+
+describe('sortDirectionOf', () => {
+	it('gives the direction of the sortable column a sort names', () => {
+		const sort = { column: 'number', direction: 'descending' } as const;
+
+		expect(sortDirectionOf(elementColumns, sort, elementColumns[2])).toBe('descending');
+	});
+
+	it('gives no direction for any other column', () => {
+		const sort = { column: 'number', direction: 'descending' } as const;
+
+		expect(sortDirectionOf(elementColumns, sort, elementColumns[0])).toBe(undefined);
+	});
+
+	it('gives no direction for a column that isn’t sortable, or without a sort', () => {
+		expect(
+			sortDirectionOf(elementColumns, { column: 'mass', direction: 'ascending' }, elementColumns[3])
+		).toBe(undefined);
+		expect(sortDirectionOf(elementColumns, undefined, elementColumns[0])).toBe(undefined);
 	});
 });
 

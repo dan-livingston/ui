@@ -78,6 +78,15 @@ export function sortedColumn<Row extends object>(
 	return columns.find((column) => column.sortable && column.key === sort?.column);
 }
 
+/** The way `sort` orders the rows by `column`, or undefined when it doesn't sort by that column. */
+export function sortDirectionOf<Row extends object>(
+	columns: readonly TableColumn<Row>[],
+	sort: TableSort | undefined,
+	column: TableColumn<Row>
+): TableSortDirection | undefined {
+	return sortedColumn(columns, sort) === column ? sort?.direction : undefined;
+}
+
 /** `rows` in the order `sort` puts them, stable for equal rows; unsorted when it names no sortable column. */
 export function sortRows<Row extends object>(
 	rows: readonly Row[],
