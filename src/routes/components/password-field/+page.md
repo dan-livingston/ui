@@ -42,7 +42,7 @@ Bind `value` to follow the password as the user types, or set it to start the fi
 
 `showLabel` names the button at the end of the field that shows the password as plain text, and hides it again. The button holds only an icon, an eye that's struck through while the password shows, so the label is its accessible name. It keeps that one name and reports whether it's pressed, so write it as the action of pressing it, such as "Show password".
 
-Bind `visible` to follow whether the password shows, or set it to start it shown. Submitting the form hides it again, so the browser sees a password field and offers to save the password; `visible` goes back to `false`.
+Bind `visible` to follow whether the password shows, or set it to start it shown. Submitting the form hides it again, so the browser sees a password field and offers to save the password, and so does resetting the form; either way `visible` goes back to `false`.
 
 <Example example={visible} label="Showing the password example" />
 
@@ -101,7 +101,7 @@ PasswordField takes part in native forms. The field submits its text under `name
 - **`description`** is shown under the label and linked to the field through `aria-describedby`.
 - **`error`** marks the field `aria-invalid`, borders it in the danger color, and shows the message. It doesn't block submission: check the value yourself, as the example does.
 - **Submitting the form** hides a shown password, before your `submit` listener runs.
-- **Resetting the form** restores the value the field had when it mounted, and calls `onchange` if that changed it.
+- **Resetting the form** restores the value the field had when it mounted, calls `onchange` if that changed it, and hides a shown password.
 
 ## Theming
 

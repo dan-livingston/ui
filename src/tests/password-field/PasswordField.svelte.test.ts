@@ -849,6 +849,19 @@ describe('PasswordField in a form', () => {
 		expect(onchange).toHaveBeenCalledExactlyOnceWith('hunter22');
 	});
 
+	it('hides a shown password on reset', async () => {
+		const { password, toggle } = await setupInForm();
+		await password.fill('hunter22');
+		await userEvent.click(toggle);
+		await expect.element(password).toHaveAttribute('type', 'text');
+
+		await clickReset();
+
+		await expect.element(password).toHaveAttribute('type', 'password');
+		await expect.element(toggle).toHaveAttribute('aria-pressed', 'false');
+		await expect.element(password).toHaveValue('');
+	});
+
 	it('keeps a value set by the parent through a reset with nothing changed', async () => {
 		const { password, onchange, entries } = await setupInForm({ value: 'hunter22' });
 

@@ -16,8 +16,8 @@ interface PasswordFieldOwnProps {
 	label: string;
 	value?: string;
 	/**
-	 * Whether the password shows as plain text. The show button toggles it, and submitting the form
-	 * hides it again, so the browser offers to save it as a password.
+	 * Whether the password shows as plain text. The show button toggles it. Submitting the form hides
+	 * it again, so the browser offers to save it as a password, and so does resetting the form.
 	 */
 	visible?: boolean;
 	/**

@@ -10,7 +10,7 @@
 	While the password shows, the input is a text input that the browser doesn't spell-check,
 	capitalize or correct, so the password isn't changed or sent to a spelling service. Submitting
 	the form hides it before the browser reads the form, so a password manager still sees a password
-	field and offers to save it.
+	field and offers to save it. Resetting the form hides it too, along with restoring the value.
 
 	The input submits its own text under `name`, with no hidden input, so text typed before the
 	page hydrates still submits, password managers see the name, and the password never lands in a
@@ -68,6 +68,7 @@
 	const restore = restoreOnReset<HTMLInputElement>((input) => {
 		commit(initialValue);
 		input.value = value;
+		visible = false;
 	});
 
 	// The form's own listeners run after this one, so the input is a password input when they read it.
