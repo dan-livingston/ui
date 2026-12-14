@@ -8,6 +8,8 @@ import {
 	has,
 	hasAttribute,
 	hasClass,
+	isResetAnchor,
+	isSubmittedInput,
 	isTag,
 	one as oneOf,
 	serverElements,
@@ -32,11 +34,9 @@ function renderOnServer(props: Partial<ComponentProps<typeof CalendarFixture>> =
 		date: (date: string) => one(has('data-date', date)),
 		buttons: () => elements.filter(isTag('button')),
 		/** The hidden input that submits under the calendar's name. */
-		submitted: () =>
-			one((element) => has('type', 'hidden')(element) && 'name' in element.attributes),
+		submitted: () => one(isSubmittedInput),
 		/** The hidden input that follows the form for resets, which submits nothing. */
-		resetAnchor: () =>
-			one((element) => has('type', 'hidden')(element) && !('name' in element.attributes)),
+		resetAnchor: () => one(isResetAnchor),
 		required: () => elements.filter(hasAttribute('required'))
 	};
 }

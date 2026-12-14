@@ -9,10 +9,12 @@ import {
 	addFormButtons,
 	afterReset,
 	clickReset,
-	formEntries,
-	formOnPage,
 	expectFieldMessages,
 	expectInDocumentOrder,
+	expectInvalidPrevented,
+	formEntries,
+	formOnPage,
+	hiddenConstraint,
 	requiredMessage
 } from '../fixtures/form.js';
 import { fruits } from '../fixtures/fruits.js';
@@ -1073,17 +1075,8 @@ describe('Select in a form', () => {
 	// The browser's own message would point at the hidden input; no test can see the bubble itself.
 	it('cancels the browser’s own message for the hidden constraint', async () => {
 		const { form } = await setupInForm({ required: true });
-		const prevented: boolean[] = [];
-		form.addEventListener(
-			'invalid',
-			(event) => {
-				queueMicrotask(() => prevented.push(event.defaultPrevented));
-			},
-			true
-		);
 
-		form.reportValidity();
-		await expect.poll(() => prevented).toEqual([true]);
+		await expectInvalidPrevented(form);
 	});
 
 	it('shows its error in place of the browser’s message', async () => {
@@ -1126,7 +1119,7 @@ describe('Select in a form', () => {
 
 	it('passes focus a script gives the required constraint on to the button', async () => {
 		const { button } = await setupInForm({ required: true });
-		const constraint = button.element().parentElement!.querySelector(':invalid') as HTMLElement;
+		const constraint = hiddenConstraint(button);
 
 		constraint.focus();
 
@@ -1135,7 +1128,7 @@ describe('Select in a form', () => {
 
 	it('keeps the required constraint out of sight, the accessibility tree and the tab order', async () => {
 		const { button } = await setupInForm({ required: true });
-		const constraint = button.element().parentElement!.querySelector(':invalid')!;
+		const constraint = hiddenConstraint(button);
 		expect(getComputedStyle(constraint).opacity).toBe('0');
 		await focusByTab(button);
 

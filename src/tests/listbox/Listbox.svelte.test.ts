@@ -12,8 +12,10 @@ import {
 	clickReset,
 	expectFieldMessages,
 	expectInDocumentOrder,
+	expectInvalidPrevented,
 	formEntries,
 	formOnPage,
+	hiddenConstraint,
 	requiredMessage
 } from '../fixtures/form.js';
 import { fruits } from '../fixtures/fruits.js';
@@ -1113,17 +1115,8 @@ describe('Listbox in a form', () => {
 	// The browser's own message would point at the hidden input; no test can see the bubble itself.
 	it('cancels the browser’s own message for the hidden constraint', async () => {
 		const { form } = await setupInForm({ required: true });
-		const prevented: boolean[] = [];
-		form.addEventListener(
-			'invalid',
-			(event) => {
-				queueMicrotask(() => prevented.push(event.defaultPrevented));
-			},
-			true
-		);
 
-		form.reportValidity();
-		await expect.poll(() => prevented).toEqual([true]);
+		await expectInvalidPrevented(form);
 	});
 
 	it('shows its error in place of the browser’s message', async () => {
@@ -1151,7 +1144,7 @@ describe('Listbox in a form', () => {
 
 	it('passes focus a script gives the required constraint on to the list', async () => {
 		const { listbox } = await setupInForm({ required: true });
-		const constraint = listbox.element().parentElement!.querySelector(':invalid') as HTMLElement;
+		const constraint = hiddenConstraint(listbox);
 
 		// No user action reaches the hidden constraint; a script, such as a form library focusing the
 		// first invalid field, can.
@@ -1162,7 +1155,7 @@ describe('Listbox in a form', () => {
 
 	it('keeps the required constraint, which lies over the list, out of sight', async () => {
 		const { listbox } = await setupInForm({ required: true });
-		const constraint = listbox.element().parentElement!.querySelector(':invalid')!;
+		const constraint = hiddenConstraint(listbox);
 
 		expect(getComputedStyle(constraint).opacity).toBe('0');
 	});

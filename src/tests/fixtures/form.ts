@@ -90,3 +90,25 @@ export async function chooseByTyping(
 	await userEvent.tab();
 	onchange.mockClear();
 }
+
+/** The empty, so invalid, hidden input that carries `required` for `control`, beside it. */
+export const hiddenConstraint = (control: Locator) =>
+	control.element().parentElement!.querySelector<HTMLElement>(':invalid')!;
+
+/**
+ * Expects `form.reportValidity()` to find one invalid field and cancel its `invalid` event, so the
+ * browser shows no message of its own, which no test can see.
+ */
+export async function expectInvalidPrevented(form: HTMLFormElement): Promise<void> {
+	const prevented: boolean[] = [];
+	form.addEventListener(
+		'invalid',
+		(event) => {
+			queueMicrotask(() => prevented.push(event.defaultPrevented));
+		},
+		true
+	);
+
+	form.reportValidity();
+	await expect.poll(() => prevented).toEqual([true]);
+}

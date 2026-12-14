@@ -86,6 +86,17 @@ export const shownPanels = (panels: ServerElement[]) =>
 /** The one hidden input among `elements`, through which a form control submits its value. */
 export const hiddenIn = (elements: ServerElement[]) => one(elements, has('type', 'hidden'));
 
+/** Whether `element` is a hidden input that submits under a name, as a form control's value does. */
+export const isSubmittedInput = (element: ServerElement) =>
+	has('type', 'hidden')(element) && 'name' in element.attributes;
+
+/**
+ * Whether `element` is a hidden input with no name, which submits nothing and carries `form` for a
+ * control's reset listener.
+ */
+export const isResetAnchor = (element: ServerElement) =>
+	has('type', 'hidden')(element) && !('name' in element.attributes);
+
 /** The one element in `elements` with the ID `id`, such as an `aria-labelledby` names. */
 export const byId = (elements: ServerElement[], id: string | true | undefined) =>
 	one(elements, has('id', String(id)));
