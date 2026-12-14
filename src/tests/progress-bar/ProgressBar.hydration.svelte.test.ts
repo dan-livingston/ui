@@ -14,6 +14,7 @@ const hydrateFixture = (props: FixtureProps) =>
 const states: Record<string, FixtureProps> = {
 	'with a value': { value: 40, 'aria-label': 'Upload' },
 	'without a value': { 'aria-label': 'Upload' },
+	'with a value that is not a number': { value: NaN, 'aria-label': 'Upload' },
 	'with a custom range and a clamped value': {
 		value: 50,
 		min: 10,

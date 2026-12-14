@@ -38,7 +38,7 @@ Screen readers announce the bare number, often as a percentage. Set `valueText` 
 
 ### Indeterminate
 
-Leave out `value` while you can't tell how far the task has got. The bar then announces no number, and a segment sweeps across it; for a user who asked for reduced motion, the segment holds still in the middle. `valueText` can still say what's happening. Pass a value once one is known, and the bar fills from the start.
+Leave out `value` while you can't tell how far the task has got. A value that isn't a finite number, such as `loaded / total` while `total` is 0, counts as unknown too. The bar then announces no number, and a segment sweeps across it; for a user who asked for reduced motion, the segment holds still in the middle. `valueText` can still say what's happening. Pass a value once one is known, and the bar fills from the start.
 
 <Example example={indeterminate} label="Indeterminate example" />
 

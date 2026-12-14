@@ -25,6 +25,8 @@
 	const generatedId = $props.id();
 	const id = $derived(consumerId ?? generatedId);
 	const labelId = $derived(`${id}-label`);
+	// As with a native <progress>, a value that isn't a number leaves the progress unknown.
+	const determinate = $derived(Number.isFinite(value));
 	const range = $derived(displayRange(value ?? min, min, max));
 	const labelledby = $derived(joinIds(label !== undefined && labelId, consumerLabelledby));
 </script>
@@ -35,7 +37,7 @@
 	{id}
 	class={['progress-bar', className]}
 	role="progressbar"
-	aria-valuenow={value === undefined ? undefined : range.value}
+	aria-valuenow={determinate ? range.value : undefined}
 	aria-valuemin={range.min}
 	aria-valuemax={range.max}
 	aria-valuetext={valueText}
@@ -48,10 +50,10 @@
 		<span class="value">{valueText}</span>
 	{/if}
 	<div class="track">
-		{#if value === undefined}
-			<div class="fill indeterminate"></div>
-		{:else}
+		{#if determinate}
 			<div class="fill" style:inline-size="{range.fraction * 100}%"></div>
+		{:else}
+			<div class="fill indeterminate"></div>
 		{/if}
 	</div>
 </div>

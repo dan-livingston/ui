@@ -12,7 +12,7 @@ type OwnedProgressBarAttribute =
 interface ProgressBarOwnProps {
 	/**
 	 * How far the task has got, clamped to `min` and `max`. Leave it out while that isn't known, and
-	 * the bar shows indeterminate progress.
+	 * the bar shows indeterminate progress, as it does for a value that isn't a finite number.
 	 */
 	value?: number;
 	/** One that isn't a finite number falls back to 0. */

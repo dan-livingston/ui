@@ -55,6 +55,20 @@ describe('ProgressBar', () => {
 		await expect.element(bar).toHaveAttribute('aria-valuemax', '100');
 	});
 
+	it.each([NaN, Infinity, -Infinity])(
+		'is indeterminate for a value of %d, as a native progress element is',
+		async (value) => {
+			await reduceMotion();
+			const { bar, fill, track } = await setup({ value });
+
+			await expect.element(bar).not.toHaveAttribute('aria-valuenow');
+			expect(rect(fill()).left).toBeCloseTo(
+				innerRect(track()).left + innerRect(track()).width * 0.3,
+				0
+			);
+		}
+	);
+
 	it('takes a custom range', async () => {
 		const { bar } = await setup({ value: 15, min: 10, max: 30 });
 

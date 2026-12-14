@@ -41,6 +41,13 @@ describe('ProgressBar on the server', () => {
 		expect(fillIn(elements).attributes).not.toHaveProperty('style');
 	});
 
+	it('renders indeterminate progress for a value that is not a number', () => {
+		const elements = renderElements({ value: NaN });
+
+		expect(barIn(elements).attributes).not.toHaveProperty('aria-valuenow');
+		expect(fillIn(elements).attributes.class).toContain('indeterminate');
+	});
+
 	it('renders a custom range, clamping the value into it', () => {
 		const elements = renderElements({ value: 50, min: 10, max: 30 });
 
