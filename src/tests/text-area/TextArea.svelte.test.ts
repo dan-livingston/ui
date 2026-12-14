@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { TextArea, type TextAreaProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
@@ -170,7 +170,9 @@ describe('TextArea', () => {
 		const { message } = await setup();
 
 		// Firefox computes the logical `block` to the axis it is in horizontal text, `vertical`.
-		expect(['block', 'vertical']).toContain(getComputedStyle(message.element()).resize);
+		expect(getComputedStyle(message.element()).resize).toBe(
+			server.browser === 'firefox' ? 'vertical' : 'block'
+		);
 	});
 
 	it('puts the label above the textarea, both at the start', async () => {

@@ -32,8 +32,6 @@
 
 <Story name="With placeholder" args={{ placeholder: 'What would you like to tell us?' }} />
 
-<Story name="More rows" args={{ rows: 8 }} />
-
 <Story name="Focused" args={{ value: 'Dear Ada,' }} play={focusField} />
 
 <Story name="Disabled" args={{ value: 'Dear Ada,', disabled: true }} />

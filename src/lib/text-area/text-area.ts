@@ -34,6 +34,7 @@ export interface TextAreaProps
 /**
  * The text a server render puts inside `<textarea>` for `value`. The HTML parser drops a line break
  * straight after the start tag, and Svelte adds one back only for a static value, so a value that
- * starts with one gets a second.
+ * starts with one gets a second. Remove this once Svelte does it for a dynamic value too
+ * (https://github.com/sveltejs/svelte/pull/19594): TextArea's server test then sees a third.
  */
 export const serverText = (value: string) => (/^\r?\n/.test(value) ? `\n${value}` : value);
