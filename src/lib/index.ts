@@ -55,6 +55,8 @@ export { default as Disclosure } from './disclosure/Disclosure.svelte';
 export { type DisclosureProps } from './disclosure/disclosure.js';
 export { default as Feed } from './feed/Feed.svelte';
 export { type FeedArticleIds, type FeedItem, type FeedProps } from './feed/feed.js';
+export { default as Grid } from './grid/Grid.svelte';
+export { type GridProps } from './grid/grid.js';
 export { default as Listbox } from './listbox/Listbox.svelte';
 export { type ListboxOption, type ListboxProps } from './listbox/listbox.js';
 export { default as Menubar } from './menubar/Menubar.svelte';

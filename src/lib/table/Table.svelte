@@ -8,7 +8,7 @@
 	import {
 		cellText,
 		nextSort,
-		sortedColumn,
+		sortDirectionOf,
 		sortRows,
 		type TableColumn,
 		type TableProps
@@ -28,7 +28,6 @@
 		...rest
 	}: TableProps<Row> = $props();
 
-	const sorted = $derived(sortedColumn(columns, sort));
 	const shown = $derived(sortRows(rows, columns, sort));
 
 	function sortBy(column: TableColumn<Row>) {
@@ -36,9 +35,6 @@
 		sort = next;
 		onsortchange?.(next);
 	}
-
-	const directionOf = (column: TableColumn<Row>) =>
-		column === sorted ? sort?.direction : undefined;
 </script>
 
 {#snippet content(row: Row, column: TableColumn<Row>)}
@@ -56,7 +52,7 @@
 	<thead>
 		<tr>
 			{#each columns as column (column.key)}
-				{@const direction = directionOf(column)}
+				{@const direction = sortDirectionOf(columns, sort, column)}
 				<th
 					scope="col"
 					class={['header', column.align, column.sortable && 'sortable']}

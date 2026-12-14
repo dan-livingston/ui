@@ -1,4 +1,4 @@
-import type { TableColumn } from '#lib';
+import type { TableColumn, TableSort } from '#lib';
 
 export interface ChemicalElement {
 	name: string;
@@ -37,6 +37,12 @@ export const discoveries: Record<string, Date | null> = {
 	Carbon: null,
 	Helium: new Date(Date.UTC(1868, 7, 18))
 };
+
+/** A sort by the column `column`, in `direction`. */
+export const sortedBy = (column: string, direction: TableSort['direction']): TableSort => ({
+	column,
+	direction
+});
 
 /** The element names, in the order the rows `rows` show. */
 export const namesOf = (rows: readonly ChemicalElement[]) => rows.map(({ name }) => name);

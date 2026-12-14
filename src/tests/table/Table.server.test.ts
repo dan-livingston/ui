@@ -4,26 +4,20 @@ import { describe, expect, it } from 'vitest';
 import { chemicalElements, elementColumns, namesOf } from '../fixtures/chemical-elements.js';
 import TableFixture from '../fixtures/TableFixture.svelte';
 import {
+	firstCellsOf,
 	has,
 	hasAttribute,
 	hasClass,
 	isTag,
 	one,
 	serverElements,
-	texts,
-	type ServerElement
+	texts
 } from '../fixtures/server-html.js';
 
 type FixtureProps = ComponentProps<typeof TableFixture>;
 
 const renderElements = (props: Partial<FixtureProps> = {}) =>
 	serverElements(render(TableFixture, { props: { caption: 'Elements', ...props } }).body);
-
-/** The text of each body row's first cell, in order. */
-const firstCells = (elements: ServerElement[]) => {
-	const body = elements.filter((element) => isTag('td')(element) || has('scope', 'row')(element));
-	return texts(body).filter((_, index) => index % elementColumns.length === 0);
-};
 
 describe('Table on the server', () => {
 	it('renders a captioned table with a header for each column', () => {
@@ -85,7 +79,13 @@ describe('Table on the server', () => {
 	it('renders the rows in the order its sort gives, marking the sorted header', () => {
 		const elements = renderElements({ sort: { column: 'number', direction: 'descending' } });
 
-		expect(firstCells(elements)).toEqual(['Iron', 'Oxygen', 'Carbon', 'Helium', 'Hydrogen']);
+		expect(firstCellsOf(elements, elementColumns.length)).toEqual([
+			'Iron',
+			'Oxygen',
+			'Carbon',
+			'Helium',
+			'Hydrogen'
+		]);
 		const sorted = one(elements, hasAttribute('aria-sort'));
 		expect([sorted.attributes['aria-sort'], sorted.text.trim()]).toEqual([
 			'descending',
@@ -99,7 +99,13 @@ describe('Table on the server', () => {
 			sort: { column: 'symbol', direction: 'ascending' }
 		});
 
-		expect(firstCells(elements)).toEqual(['Oxygen', 'Hydrogen', 'Carbon', 'Iron', 'Helium']);
+		expect(firstCellsOf(elements, elementColumns.length)).toEqual([
+			'Oxygen',
+			'Hydrogen',
+			'Carbon',
+			'Iron',
+			'Helium'
+		]);
 	});
 
 	it('renders a date in ISO 8601 and a missing value as an empty cell', () => {
