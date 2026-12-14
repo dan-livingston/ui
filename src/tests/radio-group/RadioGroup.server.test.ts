@@ -47,13 +47,15 @@ describe('RadioGroup on the server', () => {
 		expect(attributeOf(radios(), 'aria-checked')).toEqual(['false', 'true', 'false', 'false']);
 		expect(attributeOf(radios(), 'tabindex')).toEqual(['-1', '0', undefined, '-1']);
 		expect(submitted().attributes).toMatchObject({ name: 'fruit', value: 'apricot' });
+		expect(submitted().attributes).not.toHaveProperty('disabled');
 	});
 
-	it('checks nothing, puts the tab stop on the first radio, and submits an empty string without a value', () => {
+	it('checks nothing, puts the tab stop on the first radio, and submits nothing without a value', () => {
 		const { radios, submitted } = renderOnServer();
 
 		expect(attributeOf(radios(), 'aria-checked')).toEqual(['false', 'false', 'false', 'false']);
 		expect(attributeOf(radios(), 'tabindex')).toEqual(['0', '-1', undefined, '-1']);
+		expect(submitted().attributes.disabled).toBeDefined();
 		// An input without a value attribute is empty too; what must not render is "undefined".
 		expect(submitted().attributes.value ?? '').toBe('');
 	});
@@ -80,8 +82,8 @@ describe('RadioGroup on the server', () => {
 		expect(new Set(ids).size).toBe(ids.length);
 	});
 
-	it('renders the description and error, linked to the group, and a consumer aria-describedby after them', () => {
-		const { group, one } = renderOnServer({
+	it('renders the description and error, linked to each radio, and a consumer aria-describedby after them', () => {
+		const { group, radios, one } = renderOnServer({
 			description: 'Pick one',
 			error: 'Required',
 			'aria-describedby': 'hint'
@@ -89,9 +91,9 @@ describe('RadioGroup on the server', () => {
 
 		const description = one((element) => element.text === 'Pick one');
 		const error = one((element) => element.text === 'Required');
-		expect(group().attributes['aria-describedby']).toBe(
-			`${String(description.attributes.id)} ${String(error.attributes.id)} hint`
-		);
+		const ids = `${String(description.attributes.id)} ${String(error.attributes.id)} hint`;
+		expect(attributeOf(radios(), 'aria-describedby')).toEqual([ids, ids, ids, ids]);
+		expect(group().attributes).not.toHaveProperty('aria-describedby');
 		expect(group().attributes['aria-invalid']).toBe('true');
 	});
 

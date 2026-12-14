@@ -16,12 +16,11 @@
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
-	import '../forms/hidden-constraint.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import HiddenConstraint from '../forms/HiddenConstraint.svelte';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
-	import { takeInvalid } from '../forms/hidden-constraint.js';
 	import {
 		addMonthsToMonth,
 		calendarFormat,
@@ -131,8 +130,6 @@
 		})
 	);
 
-	let validity: HTMLInputElement | undefined = $state();
-
 	function commit(next: string | undefined) {
 		if (next) constraintMessage = undefined;
 		if (next === value) return;
@@ -189,20 +186,12 @@
 		if (button.disabled) cellFor(tabStop)?.focus();
 	}
 
-	// The browser's own message would point at an input no one sees, so the calendar shows the
-	// message itself.
-	function oninvalid(event: Event & { currentTarget: HTMLInputElement }) {
-		constraintMessage = takeInvalid(event, () => cellFor(tabStop)?.focus());
-	}
-
 	// The grid isn't a form control, so this input, which submits nothing, follows the form for it.
 	const restore = restoreOnReset<HTMLInputElement>(() => {
 		constraintMessage = undefined;
 		focusedDate = undefined;
 		month = initialMonth;
 		commit(initialValue);
-		// The form reset this input to its default, which needn't match the value.
-		if (validity) validity.value = value ?? '';
 	});
 </script>
 
@@ -325,23 +314,12 @@
 		<input type="hidden" {name} {form} value={value ?? ''} {disabled} />
 		<input type="hidden" {form} disabled {@attach restore} />
 		{#if required}
-			<!--
-				A grid can't be required, so this input carries the constraint: the form won't submit
-				while no date is selected. Focus a script gives it, such as to the form's first invalid
-				field, goes on to the grid's tab stop.
-			-->
-			<input
-				bind:this={validity}
-				data-ui-hidden-constraint
-				tabindex="-1"
-				aria-hidden="true"
-				autocomplete="off"
-				required
+			<HiddenConstraint
+				value={value ?? ''}
 				{form}
 				{disabled}
-				value={value ?? ''}
-				onfocus={() => cellFor(tabStop)?.focus()}
-				{oninvalid}
+				focus={() => cellFor(tabStop)?.focus()}
+				onmessage={(message: string) => (constraintMessage = message)}
 			/>
 		{/if}
 	</div>

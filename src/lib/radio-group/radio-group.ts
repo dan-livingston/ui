@@ -54,7 +54,7 @@ interface RadioGroupOwnProps {
 	label: string;
 	/** Option values must be unique. */
 	options: RadioGroupOption[];
-	/** A value that names no option checks no radio, and the form submits `""` for it. */
+	/** A value that names no option checks no radio, and the form submits nothing for it. */
 	value?: string;
 	/** Lays the radios out in a column or a row. The arrow keys move along either way. */
 	orientation?: RadioGroupOrientation;

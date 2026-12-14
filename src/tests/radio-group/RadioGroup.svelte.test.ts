@@ -5,15 +5,17 @@ import { render } from 'vitest-browser-svelte';
 import { RadioGroup, type RadioGroupOption, type RadioGroupProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { focusByTab } from '../fixtures/focus.js';
+import { focusByTab, tabTo } from '../fixtures/focus.js';
 import {
 	addFormButtons,
 	afterReset,
 	clickReset,
 	expectFieldMessages,
 	expectInDocumentOrder,
+	expectInvalidPrevented,
 	formEntries,
 	formOnPage,
+	hiddenConstraint,
 	requiredMessage
 } from '../fixtures/form.js';
 import { describedFruits, fruits } from '../fixtures/fruits.js';
@@ -724,10 +726,28 @@ describe('RadioGroup in a form', () => {
 		],
 		['description only', { description: 'Pick one.' }, 'Pick one.', false],
 		['error only', { error: 'Choose a fruit.' }, 'Choose a fruit.', true]
-	])('links the %s to the group', async (_, props, description, invalid) => {
-		const { group } = await setupInForm(props);
+	])(
+		'links the %s to each radio, marking the group invalid',
+		async (_, props, description, invalid) => {
+			const { group } = await setupInForm(props);
 
-		await expectFieldMessages(group, props, description, invalid);
+			for (const name of ['Apple', 'Banana']) {
+				await expectFieldMessages(radio(name), props, description, invalid, group);
+			}
+			await expect.element(group).not.toHaveAttribute('aria-describedby');
+		}
+	);
+
+	it('describes a radio by its option’s description first, then the field’s', async () => {
+		await setupInForm({
+			options: describedFruits,
+			description: 'Pick one.',
+			error: 'Choose a fruit.'
+		});
+
+		await expect
+			.element(radio('Apricot'))
+			.toHaveAccessibleDescription('Dried or fresh. Pick one. Choose a fruit.');
 	});
 
 	it('adds a consumer aria-describedby after the description and error', async () => {
@@ -740,14 +760,15 @@ describe('RadioGroup in a form', () => {
 		});
 
 		await expect
-			.element(group)
+			.element(radio('Apple'))
 			.toHaveAccessibleDescription('Pick one. Choose a fruit. In season only.');
+		await expect.element(group).not.toHaveAttribute('aria-describedby');
 	});
 
 	it('renders no description or error, and is neither described nor invalid, without them', async () => {
 		const { group } = await setupInForm();
 
-		await expect.element(group).not.toHaveAttribute('aria-describedby');
+		await expect.element(radio('Apple')).not.toHaveAttribute('aria-describedby');
 		await expect.element(group).not.toHaveAttribute('aria-invalid');
 		await expect.element(page.getByRole('paragraph')).not.toBeInTheDocument();
 	});
@@ -780,10 +801,10 @@ describe('RadioGroup in a form', () => {
 	it.each([
 		['nothing is checked', undefined],
 		['its value names no option', 'cherry']
-	])('submits an empty string when %s', async (_, value) => {
+	])('submits nothing, as a native radio group does, when %s', async (_, value) => {
 		const { entries } = await setupInForm({ value });
 
-		expect(entries()).toEqual([['fruit', '']]);
+		expect(entries()).toEqual([]);
 	});
 
 	it('submits nothing when disabled', async () => {
@@ -838,7 +859,7 @@ describe('RadioGroup in a form', () => {
 
 		await expect.element(radio('Apple')).toHaveFocus();
 		await expect.element(page.getByText(message)).toBeInTheDocument();
-		await expect.element(group).toHaveAccessibleDescription(`Pick one. ${message}`);
+		await expect.element(radio('Apple')).toHaveAccessibleDescription(`Pick one. ${message}`);
 		await expect.element(group).toHaveAttribute('aria-invalid', 'true');
 		expect(onsubmit).not.toHaveBeenCalled();
 	});
@@ -867,17 +888,8 @@ describe('RadioGroup in a form', () => {
 	// The browser's own message would point at the hidden input; no test can see the bubble itself.
 	it('cancels the browser’s own message for the hidden constraint', async () => {
 		const { form } = await setupInForm({ required: true });
-		const prevented: boolean[] = [];
-		form.addEventListener(
-			'invalid',
-			(event) => {
-				queueMicrotask(() => prevented.push(event.defaultPrevented));
-			},
-			true
-		);
 
-		form.reportValidity();
-		await expect.poll(() => prevented).toEqual([true]);
+		await expectInvalidPrevented(form);
 	});
 
 	it('shows its error in place of the browser’s message', async () => {
@@ -885,7 +897,8 @@ describe('RadioGroup in a form', () => {
 
 		form.checkValidity();
 
-		await expect.element(group).toHaveAccessibleDescription('Choose a fruit.');
+		await expect.element(radio('Apple')).toHaveAccessibleDescription('Choose a fruit.');
+		await expect.element(group).toHaveAttribute('aria-invalid', 'true');
 	});
 
 	it('leaves focus to an earlier invalid field when a submit is blocked', async () => {
@@ -905,7 +918,7 @@ describe('RadioGroup in a form', () => {
 
 	it('passes focus a script gives the required constraint on to its tab stop', async () => {
 		const { group } = await setupInForm({ required: true });
-		const constraint = group.element().parentElement!.querySelector(':invalid') as HTMLElement;
+		const constraint = hiddenConstraint(group);
 
 		// No user action reaches the hidden constraint; a script, such as a form library focusing the
 		// first invalid field, can.
@@ -917,7 +930,7 @@ describe('RadioGroup in a form', () => {
 	it('passes focus on to the first enabled radio when the first is disabled', async () => {
 		const options = [{ value: 'cherry', label: 'Cherry', disabled: true }, ...fruits];
 		const { group } = await setupInForm({ required: true, options });
-		const constraint = group.element().parentElement!.querySelector(':invalid') as HTMLElement;
+		const constraint = hiddenConstraint(group);
 
 		// No user action reaches the hidden constraint; a script can.
 		constraint.focus();
@@ -927,7 +940,7 @@ describe('RadioGroup in a form', () => {
 
 	it('keeps the required constraint, which lies over the group, out of sight', async () => {
 		const { group } = await setupInForm({ required: true });
-		const constraint = group.element().parentElement!.querySelector(':invalid')!;
+		const constraint = hiddenConstraint(group);
 
 		expect(getComputedStyle(constraint).opacity).toBe('0');
 	});
@@ -967,7 +980,7 @@ describe('RadioGroup in a form', () => {
 
 		await reset();
 
-		await expect.poll(entries).toEqual([['fruit', '']]);
+		await expect.poll(entries).toEqual([]);
 		expect(checkedNames()).toEqual([]);
 		expect(onchange).toHaveBeenCalledExactlyOnceWith(undefined);
 	});
@@ -1011,7 +1024,7 @@ describe('RadioGroup in a form', () => {
 
 		await reset();
 
-		await expect.poll(entries).toEqual([['fruit', '']]);
+		await expect.poll(entries).toEqual([]);
 		expect(checkedNames()).toEqual([]);
 		expect(onchange).toHaveBeenCalledExactlyOnceWith(undefined);
 	});
@@ -1045,12 +1058,61 @@ describe('RadioGroup in a form', () => {
 		expect(onchange).not.toHaveBeenCalled();
 	});
 
-	it('does not submit on Enter', async () => {
+	it('submits the form on Enter, as from a native radio', async () => {
 		const { onsubmit } = await setupInForm({ value: 'apple' });
 		await focusByTab(radio('Apple'));
 
 		await userEvent.keyboard('{Enter}');
 
+		expect(onsubmit).toHaveBeenCalledExactlyOnceWith(expect.any(SubmitEvent));
+	});
+
+	it('blocks the submit Enter starts while required and empty, as a submit button would', async () => {
+		const { onsubmit } = await setupInForm({ required: true });
+		await focusByTab(radio('Apple'));
+
+		await userEvent.keyboard('{Enter}');
+
+		await expect.element(page.getByText(requiredMessage())).toBeInTheDocument();
+		expect(onsubmit).not.toHaveBeenCalled();
+	});
+
+	it('submits to the form named by form on Enter, from outside it', async () => {
+		const { form, onsubmit } = await setupInForm();
+		form.id = 'checkout';
+		const outside = addToBody('<div></div>') as HTMLElement;
+		await render(RadioGroup, {
+			target: outside,
+			props: { label: 'Dessert', options: fruits, form: 'checkout', value: 'apricot' }
+		});
+		const apricot = page
+			.getByRole('radiogroup', { name: 'Dessert' })
+			.getByRole('radio', { name: 'Apricot' });
+		window.focus();
+		await tabTo(apricot);
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(onsubmit).toHaveBeenCalledExactlyOnceWith(expect.any(SubmitEvent));
+	});
+
+	it('leaves Enter on focusable content of an option snippet to that content', async () => {
+		const optionSnippet = createRawSnippet((item: () => RadioGroupOption) => ({
+			render: () => `<span>${item().label} <a href="#info">info</a></span>`
+		}));
+		const { onsubmit } = await setupInForm({ option: optionSnippet });
+		await focusByTab(radio('Apple info'));
+		await userEvent.tab();
+		const link = radio('Apple info').getByRole('link', { name: 'info' });
+		await expect.element(link).toHaveFocus();
+		const followed = vi.fn((event: Event) => {
+			event.preventDefault();
+		});
+		link.element().addEventListener('click', followed);
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(followed).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent));
 		expect(onsubmit).not.toHaveBeenCalled();
 	});
 
@@ -1087,20 +1149,14 @@ describe('RadioGroup in a form', () => {
 				onchange
 			}
 		});
-		expect(entries()).toEqual([
-			['fruit', ''],
-			['dessert', 'apricot']
-		]);
+		expect(entries()).toEqual([['dessert', 'apricot']]);
 		const dessert = page.getByRole('radiogroup', { name: 'Dessert' });
 		await dessert.getByRole('radio', { name: 'Blueberry' }).click();
 		onchange.mockClear();
 
 		await reset();
 
-		await expect.poll(entries).toEqual([
-			['fruit', ''],
-			['dessert', 'apricot']
-		]);
+		await expect.poll(entries).toEqual([['dessert', 'apricot']]);
 		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
 	});
 });

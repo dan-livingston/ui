@@ -14,12 +14,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../popup/surface.css';
-	import '../forms/hidden-constraint.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import HiddenConstraint from '../forms/HiddenConstraint.svelte';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
-	import { takeInvalid } from '../forms/hidden-constraint.js';
 	import { firstSelectedIndex, valuesIn } from '../list-navigation/list-navigation.js';
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
@@ -79,7 +78,6 @@
 	let activeOption = $derived(options[activeIndex] as ListboxOption | undefined);
 	/** The option last selected, which Shift+Space selects on from. */
 	let anchorIndex = -1;
-	let validity: HTMLInputElement | undefined = $state();
 
 	const query = typeaheadQuery();
 
@@ -188,19 +186,11 @@
 		else moveTo(index);
 	}
 
-	// The browser's own message would point at an input no one sees, so the listbox shows the
-	// message itself.
-	function oninvalid(event: Event & { currentTarget: HTMLInputElement }) {
-		constraintMessage = takeInvalid(event, () => ref?.focus());
-	}
-
 	// The list isn't a form control, so this input, which submits nothing, follows the form for it.
 	const restore = restoreOnReset<HTMLInputElement>(() => {
 		constraintMessage = undefined;
 		anchorIndex = -1;
 		commit(valuesIn(options, initialValue, multiple));
-		// The form reset this input to its default, which needn't match the selection.
-		if (validity) validity.value = selected.length > 0 ? 'selected' : '';
 	});
 </script>
 
@@ -269,23 +259,12 @@
 		{/if}
 		<input type="hidden" {form} disabled {@attach restore} />
 		{#if required}
-			<!--
-				A list can't be required, so this input carries the constraint: the form won't submit
-				while nothing is selected. Focus a script gives it, such as to the form's first invalid
-				field, goes on to the list.
-			-->
-			<input
-				bind:this={validity}
-				data-ui-hidden-constraint
-				tabindex="-1"
-				aria-hidden="true"
-				autocomplete="off"
-				required
+			<HiddenConstraint
+				value={selected.length > 0 ? 'selected' : ''}
 				{form}
 				{disabled}
-				value={selected.length > 0 ? 'selected' : ''}
-				onfocus={() => ref?.focus()}
-				{oninvalid}
+				focus={() => ref?.focus()}
+				onmessage={(message: string) => (constraintMessage = message)}
 			/>
 		{/if}
 	</div>

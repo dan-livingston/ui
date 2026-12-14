@@ -18,7 +18,8 @@ interface ToolbarOwnProps {
 	/**
 	 * The toolbar's controls. The arrow keys move between every one that can take focus, except
 	 * those inside a popover. A control that uses the arrow keys itself, such as a text field,
-	 * select, slider or radio button, keeps them, so they can't move on from it: put it last.
+	 * select, slider or radio button, keeps them, so they can't move on from it: put it last. A
+	 * RadioGroup keeps them too, checking the radio they move to.
 	 */
 	children: Snippet;
 	class?: ClassValue;

@@ -81,6 +81,7 @@ RadioGroup follows the [WAI-ARIA radio group pattern](https://www.w3.org/WAI/ARI
 | Down Arrow, Right Arrow | Moves focus to the next radio and checks it, wrapping from the last to the first.     |
 | Up Arrow, Left Arrow    | Moves focus to the previous radio and checks it, wrapping from the first to the last. |
 | Space                   | Checks the focused radio, when it isn't checked already.                              |
+| Enter                   | Submits the form, as from a native radio.                                             |
 
 In right-to-left text, Left Arrow moves to the next radio and Right Arrow to the previous one.
 
@@ -90,15 +91,15 @@ RadioGroup takes part in native forms, through hidden inputs.
 
 <Example example={form} label="Form example" />
 
-- **`name`** submits the checked value under that name, and `""` when nothing is checked.
+- **`name`** submits the checked value under that name, and nothing when no radio is checked, as a native radio group does: `FormData.get()` returns `null` then.
 - **`form`** names the form the group belongs to, when it sits outside it.
 - **`required`** is a native constraint: the form won't submit until a radio is checked, and `checkValidity()` reports it. When a submit is blocked, the group shows the browser's own message as its error, and its tab stop takes focus if it's the first invalid field. It's marked `aria-required` for assistive technology. Calling `checkValidity()` from script shows the message and moves focus the same way.
 - **`disabled`** stops the group changing, and it submits nothing.
-- **`description`** is shown under the label and linked to the group through `aria-describedby`.
+- **`description`** is shown under the label and linked to each radio through `aria-describedby`, after the radio's own option description, so a screen reader reads it as focus lands on a radio. A consumer `aria-describedby` follows it, and so does the error.
 - **`error`** marks the group `aria-invalid` and shows the message, in place of the browser's. It doesn't block submission: check the value yourself, as the example does.
 - **Resetting the form** restores the value the group had when it mounted, and calls `onchange` if that changed it.
 
-Enter doesn't submit the form from a radio group.
+Enter on a radio submits the form, as it does from a native radio.
 
 ## Theming
 

@@ -15,3 +15,14 @@ export function takeInvalid(
 	if (firstInvalid === input) focus();
 	return input.validationMessage;
 }
+
+export interface HiddenConstraintProps {
+	/** What the input holds: the control's value or a stand-in for it, empty while it has none. */
+	value: string;
+	form?: string;
+	disabled?: boolean;
+	/** Moves focus to the control's own focus target. */
+	focus: () => void;
+	/** Receives the browser's message when a submit or a validity check finds the input empty. */
+	onmessage: (message: string) => void;
+}

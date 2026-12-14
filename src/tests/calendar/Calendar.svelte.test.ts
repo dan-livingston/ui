@@ -13,8 +13,10 @@ import {
 	clickReset,
 	expectFieldMessages,
 	expectInDocumentOrder,
+	expectInvalidPrevented,
 	formEntries,
 	formOnPage,
+	hiddenConstraint,
 	requiredMessage
 } from '../fixtures/form.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
@@ -1035,17 +1037,8 @@ describe('Calendar in a form', () => {
 	// The browser's own message would point at the hidden input; no test can see the bubble itself.
 	it('cancels the browser’s own message for the hidden constraint', async () => {
 		const { form } = await setupInForm({ required: true });
-		const prevented: boolean[] = [];
-		form.addEventListener(
-			'invalid',
-			(event) => {
-				queueMicrotask(() => prevented.push(event.defaultPrevented));
-			},
-			true
-		);
 
-		form.reportValidity();
-		await expect.poll(() => prevented).toEqual([true]);
+		await expectInvalidPrevented(form);
 	});
 
 	it('shows its error in place of the browser’s message', async () => {
@@ -1073,7 +1066,7 @@ describe('Calendar in a form', () => {
 
 	it('passes focus a script gives the required constraint on to its tab stop', async () => {
 		const { grid } = await setupInForm({ required: true, min: '2026-03-05' });
-		const constraint = grid.element().parentElement!.querySelector(':invalid') as HTMLElement;
+		const constraint = hiddenConstraint(grid);
 
 		// No user action reaches the hidden constraint; a script, such as a form library focusing the
 		// first invalid field, can.
@@ -1084,7 +1077,7 @@ describe('Calendar in a form', () => {
 
 	it('keeps the required constraint out of sight, the accessibility tree and the tab order', async () => {
 		const { grid } = await setupInForm({ required: true });
-		const constraint = grid.element().parentElement!.querySelector(':invalid')!;
+		const constraint = hiddenConstraint(grid);
 		expect(getComputedStyle(constraint).opacity).toBe('0');
 		await tabTo(date('2026-03-01'));
 

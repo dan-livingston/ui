@@ -3,20 +3,21 @@
 	https://www.w3.org/WAI/ARIA/apg/patterns/radio/
 
 	The radios are elements with the radio role and a roving tabindex, as in the pattern's example,
-	rather than native radio inputs: those group only by a shared `name`, which would also submit,
-	and engines differ on Shift+Tab into a group with nothing checked and on arrows in right-to-left
-	text. The group is one tab stop, at the checked radio or, with none checked, the first enabled
-	one. The arrows check the radio they move to, wrapping around the ends and skipping disabled
-	radios, and Space checks the focused one.
+	rather than native radio inputs: those group only by a shared `name`, which would also submit.
+	The group is one tab stop, at the checked radio or, with none checked, the first enabled one.
+	The arrows check the radio they move to, wrapping around the ends and skipping disabled radios,
+	and Space checks the focused one. Enter submits the form, as from a native radio.
+
+	The field's description and error describe each radio rather than the group, as screen readers
+	don't read a group's description when focus enters one of its radios.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import '../forms/hidden-constraint.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import HiddenConstraint from '../forms/HiddenConstraint.svelte';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
-	import { takeInvalid } from '../forms/hidden-constraint.js';
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import {
@@ -64,9 +65,9 @@
 	let describedBy = $derived(
 		fieldDescribedBy(id, { description, error: shownError }, consumerDescribedBy)
 	);
+	let formAnchor: HTMLInputElement | undefined = $state();
 	let checked = $derived(checkedValue(options, value));
 	let tabStop = $derived(disabled ? -1 : selectedIndex(options, checked));
-	let validity: HTMLInputElement | undefined = $state();
 
 	function commit(next: string | undefined) {
 		if (next !== undefined) constraintMessage = undefined;
@@ -81,6 +82,11 @@
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLDivElement>) {
 		if (disabled) return;
+		if (event.key === 'Enter') {
+			// Only from a radio: Enter on content an option snippet makes focusable belongs to it.
+			if ((event.target as Element).matches(radios)) formAnchor?.form?.requestSubmit();
+			return;
+		}
 		const { direction } = getComputedStyle(event.currentTarget);
 		// Space checks the radio it's pressed on, which keeps focus. On content an option snippet
 		// makes focusable, such as a link, it belongs to that content, as does any key.
@@ -88,12 +94,6 @@
 			key === ' ' ? from : radioIndex(options, from, key, direction)
 		);
 		if (to !== undefined) check(options[to]);
-	}
-
-	// The browser's own message would point at an input no one sees, so the group shows the message
-	// itself.
-	function oninvalid(event: Event & { currentTarget: HTMLInputElement }) {
-		constraintMessage = takeInvalid(event, focusTabStop);
 	}
 
 	function focusTabStop() {
@@ -105,8 +105,6 @@
 		constraintMessage = undefined;
 		// What the group showed at mount: a value that names no option checked nothing.
 		commit(checkedValue(options, initialValue));
-		// The form reset this input to its default, which needn't match the checked radio.
-		if (validity) validity.value = checked === undefined ? '' : 'checked';
 	});
 </script>
 
@@ -124,7 +122,6 @@
 			id={groupId}
 			role="radiogroup"
 			aria-labelledby={labelledBy}
-			aria-describedby={describedBy}
 			aria-orientation={orientation}
 			aria-disabled={disabled ? 'true' : undefined}
 			aria-invalid={shownError ? 'true' : undefined}
@@ -139,7 +136,10 @@
 						role="radio"
 						aria-checked={option.value === checked}
 						aria-disabled={disabled || option.disabled ? 'true' : undefined}
-						aria-describedby={option.description ? optionDescriptionId(index) : undefined}
+						aria-describedby={joinIds(
+							option.description && optionDescriptionId(index),
+							describedBy
+						)}
 						tabindex={index === tabStop ? 0 : option.disabled || disabled ? undefined : -1}
 						onclick={() => check(option)}
 					>
@@ -166,26 +166,22 @@
 			{/each}
 		</div>
 
-		<input type="hidden" {name} {form} value={checked ?? ''} {disabled} />
-		<input type="hidden" {form} disabled {@attach restore} />
+		<!-- Like a native radio group, it submits nothing while no radio is checked. -->
+		<input
+			type="hidden"
+			{name}
+			{form}
+			value={checked ?? ''}
+			disabled={disabled || checked === undefined}
+		/>
+		<input bind:this={formAnchor} type="hidden" {form} disabled {@attach restore} />
 		{#if required}
-			<!--
-				A group can't be required, so this input carries the constraint: the form won't submit
-				while no radio is checked. Focus a script gives it, such as to the form's first invalid
-				field, goes on to the group's tab stop.
-			-->
-			<input
-				bind:this={validity}
-				data-ui-hidden-constraint
-				tabindex="-1"
-				aria-hidden="true"
-				autocomplete="off"
-				required
+			<HiddenConstraint
+				value={checked === undefined ? '' : 'checked'}
 				{form}
 				{disabled}
-				value={checked === undefined ? '' : 'checked'}
-				onfocus={focusTabStop}
-				{oninvalid}
+				focus={focusTabStop}
+				onmessage={(message: string) => (constraintMessage = message)}
 			/>
 		{/if}
 	</div>

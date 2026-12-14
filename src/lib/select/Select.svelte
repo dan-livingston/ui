@@ -9,12 +9,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../popup/surface.css';
-	import '../forms/hidden-constraint.css';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
+	import HiddenConstraint from '../forms/HiddenConstraint.svelte';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
-	import { takeInvalid } from '../forms/hidden-constraint.js';
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
@@ -66,7 +65,6 @@
 	let open = $state(false);
 	let activeIndex = $state(-1);
 	let activeOption = $derived(open ? options[activeIndex] : undefined);
-	let validity: HTMLInputElement | undefined = $state();
 
 	const query = typeaheadQuery();
 
@@ -182,17 +180,9 @@
 		show();
 	}
 
-	// The browser's own message would point at an input no one sees, so the select shows the
-	// message itself.
-	function oninvalid(event: Event & { currentTarget: HTMLInputElement }) {
-		constraintMessage = takeInvalid(event, () => ref?.focus());
-	}
-
 	const restore = restoreOnReset<HTMLButtonElement>(() => {
 		constraintMessage = undefined;
 		commit(initialValue);
-		// The form reset this input to its default, which needn't be the value.
-		if (validity) validity.value = value ?? '';
 	});
 </script>
 
@@ -247,23 +237,12 @@
 		</button>
 		<input type="hidden" {name} {form} value={value ?? ''} {disabled} />
 		{#if required}
-			<!--
-				A button can't be required, so this input carries the constraint: the form won't submit
-				while it's empty. Focus a script gives it, such as to the form's first invalid field, goes
-				on to the button.
-			-->
-			<input
-				bind:this={validity}
-				data-ui-hidden-constraint
-				tabindex="-1"
-				aria-hidden="true"
-				autocomplete="off"
-				required
+			<HiddenConstraint
+				value={value ?? ''}
 				{form}
 				{disabled}
-				value={value ?? ''}
-				onfocus={() => ref?.focus()}
-				{oninvalid}
+				focus={() => ref?.focus()}
+				onmessage={(message: string) => (constraintMessage = message)}
 			/>
 		{/if}
 		<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
