@@ -1,7 +1,7 @@
 import type { Attachment } from 'svelte/attachments';
 
 /** A control whose `form` property names the form it belongs to. */
-export type FormControl = HTMLInputElement | HTMLButtonElement;
+export type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement;
 
 /**
  * Calls `handle` with the control and the event each time `type` fires on the control's form, in

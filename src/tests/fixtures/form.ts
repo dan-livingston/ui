@@ -30,8 +30,10 @@ export function addFormButtons(
 	}
 }
 
-/** The input element `field` locates, for its value, selection and validity. */
-export const inputOf = (field: Locator) => field.element() as HTMLInputElement;
+/** The input or textarea element `field` locates, for its value, selection and validity. */
+export const inputOf = <T extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement>(
+	field: Locator
+) => field.element() as T;
 
 /** The entries `form` would submit, as name and value pairs. */
 export const formEntries = (form: HTMLFormElement) => [...new FormData(form)];

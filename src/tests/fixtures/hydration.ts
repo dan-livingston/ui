@@ -8,8 +8,8 @@ const elementsIn = (form: HTMLFormElement) => [...form.querySelectorAll('*')];
 
 /**
  * What hydration must leave alone: every element's attributes and own text, and each field's
- * value and checked state. Svelte moves an input's `value` and `checked` attributes into their
- * properties, so those are compared through the properties.
+ * value and checked state. Svelte moves an input's `value` and `checked` attributes, and a
+ * textarea's text, into their properties, so those are compared through the properties.
  */
 const snapshot = (form: HTMLFormElement) => ({
 	elements: elementsIn(form).map((element) => ({
@@ -18,7 +18,7 @@ const snapshot = (form: HTMLFormElement) => ({
 			.filter((attribute) => attribute.name !== 'value' && attribute.name !== 'checked')
 			.map((attribute) => `${attribute.name}=${attribute.value}`)
 			.sort(),
-		text: [...element.childNodes]
+		text: (element.localName === 'textarea' ? [] : [...element.childNodes])
 			.filter((node) => node.nodeType === Node.TEXT_NODE)
 			.map((node) => node.textContent)
 			.join('')
