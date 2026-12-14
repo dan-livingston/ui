@@ -22,7 +22,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof ToggleGroupFixture>
 
 	return {
 		elements,
-		group: () => one(elements, has('role', 'group')),
+		group: () => one(elements, has('role', 'toolbar')),
 		buttons: () => elements.filter(isTag('button'))
 	};
 }
@@ -34,7 +34,10 @@ describe('ToggleGroup on the server', () => {
 	it('renders a named group of toggle buttons that do not submit, none pressed', () => {
 		const { group, buttons } = renderOnServer();
 
-		expect(group().attributes['aria-label']).toBe('Planets');
+		expect(group().attributes).toMatchObject({
+			'aria-label': 'Planets',
+			'aria-orientation': 'horizontal'
+		});
 		expect(texts(buttons())).toEqual(planets.map(({ label }) => label));
 		expect(
 			buttons().map(({ attributes }) => [attributes.type, attributes['aria-pressed']])
@@ -84,10 +87,10 @@ describe('ToggleGroup on the server', () => {
 		expect(group().attributes).not.toHaveProperty('aria-label');
 	});
 
-	it('marks a vertical group', () => {
+	it('exposes a vertical orientation', () => {
 		const { group } = renderOnServer({ orientation: 'vertical' });
 
-		expect(group().attributes.class).toMatch(/\bvertical\b/);
+		expect(group().attributes['aria-orientation']).toBe('vertical');
 	});
 
 	it('renders items through the item snippet, named by their labels', () => {
@@ -100,7 +103,7 @@ describe('ToggleGroup on the server', () => {
 	it('gives two instances no ids that could collide', () => {
 		const { elements } = renderOnServer({ copies: 2 });
 
-		expect(elements.filter(has('role', 'group'))).toHaveLength(2);
+		expect(elements.filter(has('role', 'toolbar'))).toHaveLength(2);
 		expect(elements.filter(hasAttribute('id'))).toEqual([]);
 	});
 

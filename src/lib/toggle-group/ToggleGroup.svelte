@@ -5,7 +5,8 @@
 	between its buttons with the arrow keys, as the toolbar pattern does:
 	https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/
 
-	The group carries the group role: it's one control made of related buttons, not a toolbar.
+	The group carries the toolbar role, which tells screen readers that the arrow keys move between
+	its buttons and which way they run. Being a toolbar itself, it doesn't nest in one.
 	The arrows only move focus; Space and Enter press the focused button, as on any native button.
 -->
 <script lang="ts">
@@ -48,9 +49,10 @@
 <div
 	{...rest}
 	bind:this={ref}
-	class={['toggle-group', { vertical: orientation === 'vertical' }, className]}
-	role="group"
+	class={['toggle-group', className]}
+	role="toolbar"
 	aria-label={label}
+	aria-orientation={orientation}
 	onkeydown={composed(consumerOnkeydown, onkeydown)}
 >
 	{#each items as item, index (item.value)}
@@ -84,7 +86,7 @@
 		background: var(--ui-color-bg);
 		color: var(--ui-color-fg);
 
-		&:where(.vertical) {
+		&:where([aria-orientation='vertical']) {
 			flex-direction: column;
 		}
 	}

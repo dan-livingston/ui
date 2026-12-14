@@ -35,7 +35,7 @@ describe('ToggleGroup hydration', () => {
 		async (_, overrides) => {
 			const hydrated = await hydrateFixture(overrides);
 
-			expect(page.getByRole('group').all()).toHaveLength(
+			expect(page.getByRole('toolbar').all()).toHaveLength(
 				(overrides.copies as number | undefined) ?? 1
 			);
 			expectAdopted(hydrated);

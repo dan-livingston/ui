@@ -25,7 +25,8 @@ export function tabStopIndex(
 }
 
 /** Attributes ToggleGroup sets on its group itself; consumers can't override them. */
-type OwnedGroupAttribute = 'role' | 'aria-label' | 'children' | `bind:${string}`;
+type OwnedGroupAttribute =
+	'role' | 'aria-orientation' | 'aria-label' | 'children' | `bind:${string}`;
 
 interface ToggleGroupOwnProps {
 	/**

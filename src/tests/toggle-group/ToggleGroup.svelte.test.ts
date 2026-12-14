@@ -31,7 +31,7 @@ async function setup(
 		target,
 		props: { label: 'Planets', items: planets, onchange, ...props }
 	});
-	const group = page.getByRole('group', { name: 'Planets' });
+	const group = page.getByRole('toolbar', { name: 'Planets' });
 	const button = (name: string) => page.getByRole('button', { name });
 	return { ...result, group, button, onchange };
 }
@@ -61,6 +61,15 @@ describe('ToggleGroup', () => {
 		const context = await setup({ value: ['venus'] });
 
 		await expectPressed(context, 'Venus');
+	});
+
+	it('exposes its orientation, horizontal unless set', async () => {
+		const { group, rerender } = await setup();
+		await expect.element(group).toHaveAttribute('aria-orientation', 'horizontal');
+
+		await rerender({ orientation: 'vertical' });
+
+		await expect.element(group).toHaveAttribute('aria-orientation', 'vertical');
 	});
 
 	describe('single', () => {
@@ -98,6 +107,15 @@ describe('ToggleGroup', () => {
 
 			await expectPressed(context, 'Mars');
 			expect(context.onchange).toHaveBeenCalledExactlyOnceWith(['mars']);
+		});
+
+		it('releases a pressed disabled item when another is pressed', async () => {
+			const context = await setup({ value: ['earth'] });
+
+			await context.button('Mercury').click();
+
+			await expectPressed(context, 'Mercury');
+			expect(context.onchange).toHaveBeenCalledExactlyOnceWith(['mercury']);
 		});
 
 		it('presses only the first item the value names', async () => {
@@ -472,7 +490,7 @@ describe('ToggleGroup attributes', () => {
 		addToBody('<h2 id="style-heading">Formatting</h2>');
 		await setup({ label: undefined, 'aria-labelledby': 'style-heading' });
 
-		const group = page.getByRole('group');
+		const group = page.getByRole('toolbar');
 		await expect.element(group).toHaveAccessibleName('Formatting');
 		await expect.element(group).not.toHaveAttribute('aria-label');
 	});
@@ -514,19 +532,22 @@ describe('ToggleGroup attributes', () => {
 			}
 		});
 
-		expect(ref).toBe(page.getByRole('group', { name: 'Planets' }).element());
+		expect(ref).toBe(page.getByRole('toolbar', { name: 'Planets' }).element());
 	});
 
 	it('keeps the attributes it owns', async () => {
 		const owned: Partial<ToggleGroupProps>[] = [
 			// @ts-expect-error `role` is owned.
-			{ role: 'toolbar' },
+			{ role: 'group' },
+			// @ts-expect-error `aria-orientation` is owned.
+			{ 'aria-orientation': 'vertical' },
 			// @ts-expect-error `aria-label` is owned.
 			{ 'aria-label': 'Other' }
 		];
 		const { group } = await setup(Object.assign({}, ...owned) as Partial<ToggleGroupProps>);
 
-		await expect.element(group).toHaveAttribute('role', 'group');
+		await expect.element(group).toHaveAttribute('role', 'toolbar');
+		await expect.element(group).toHaveAttribute('aria-orientation', 'horizontal');
 		await expect.element(group).toHaveAttribute('aria-label', 'Planets');
 	});
 
