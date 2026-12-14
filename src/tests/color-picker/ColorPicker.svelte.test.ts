@@ -547,6 +547,16 @@ describe('ColorPicker', () => {
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
+		it('reverts empty text when left, since it always holds a color', async () => {
+			const { hex, onchange } = await setup();
+
+			await hex.fill('');
+			await userEvent.tab();
+
+			await expect.element(hex).toHaveValue(blue);
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
 		it('rewrites the same color typed another way without reporting a change', async () => {
 			const { hex, onchange } = await setup();
 

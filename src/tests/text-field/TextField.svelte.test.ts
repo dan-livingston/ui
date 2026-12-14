@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'svelte';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { page, userEvent, type Locator } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { TextField, type TextFieldProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
@@ -14,7 +14,8 @@ import {
 	expectFieldMessages,
 	expectInDocumentOrder,
 	formEntries,
-	formOnPage
+	formOnPage,
+	inputOf
 } from '../fixtures/form.js';
 import { rect, textRect } from '../fixtures/rect.js';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -26,8 +27,6 @@ async function setup(props: Partial<ComponentProps<typeof TextField>> = {}) {
 	const root = () => email.element().closest('.text-field')!;
 	return { ...result, email, onchange, root };
 }
-
-const inputOf = (field: Locator) => field.element() as HTMLInputElement;
 
 describe('TextField', () => {
 	it('is an empty native text input named by its label', async () => {

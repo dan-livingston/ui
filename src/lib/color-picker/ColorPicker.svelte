@@ -17,6 +17,7 @@
 	import { innerBox, isDragging, startDrag } from '../events/pointer-drag.js';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
+	import { TextEntry } from '../forms/text-entry.svelte.js';
 	import { fractionOf } from '../range/range.js';
 	import {
 		defaultPageStep,
@@ -164,27 +165,25 @@
 		move({ ...hsv, hue: next });
 	}
 
-	/** Takes the hex field's text as the color, or puts the color back in it when the text names none. */
-	function applyHex(input: HTMLInputElement) {
-		const typed = parseHex(input.value);
-		if (typed && typed !== current) {
+	const hexEntry = new TextEntry<string>({
+		get value() {
+			return current;
+		},
+		format: (color) => color ?? '',
+		parse: parseHex,
+		holdsValue: true,
+		commit: (typed) => {
+			if (typed === undefined || typed === current) return;
 			held = hsvOf(typed, hsv);
 			commit(typed);
 		}
-		input.value = typed ?? current;
-	}
-
-	function onhexkeydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
-		// Enter submits the form only once the field shows the value.
-		if (event.key !== 'Enter' || event.currentTarget.value === current) return;
-		event.preventDefault();
-		applyHex(event.currentTarget);
-	}
+	});
 
 	const restore = restoreOnReset<HTMLInputElement>((input) => {
 		commit(initialValue);
+		hexEntry.showValue();
 		// The form reset the field to its default text, which needn't match the value.
-		input.value = initialValue;
+		input.value = hexEntry.text;
 	});
 </script>
 
@@ -274,9 +273,10 @@
 				aria-invalid={invalid}
 				{form}
 				{disabled}
-				value={current}
-				onblur={(event) => applyHex(event.currentTarget)}
-				onkeydown={onhexkeydown}
+				value={hexEntry.text}
+				oninput={hexEntry.oninput}
+				onblur={hexEntry.apply}
+				onkeydown={hexEntry.onkeydown}
 				{@attach restore}
 			/>
 		</div>

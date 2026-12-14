@@ -51,6 +51,7 @@ describe('readApi', () => {
 			'table',
 			'tabs',
 			'text-field',
+			'time-field',
 			'toast',
 			'toggle-group',
 			'toolbar',

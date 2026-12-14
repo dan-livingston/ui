@@ -1,4 +1,5 @@
 import { isoDate, parseDate } from '../calendar/calendar.js';
+import { asciiDigits } from '../locale-digits/ascii-digits.js';
 
 /** The date a `YYYY-MM-DD` string names, or undefined if it names none, a month included. */
 export const parseFullDate = (text: string | undefined) =>
@@ -31,10 +32,7 @@ export function dateText(locale: string) {
 			new Intl.NumberFormat(locale, { minimumIntegerDigits: length, useGrouping: false })
 		])
 	) as Record<DateField, Intl.NumberFormat>;
-	const digits = new Map(
-		Array.from({ length: 10 }, (_, digit) => [numbers.day.format(digit).slice(-1), String(digit)])
-	);
-	const toAscii = (text: string) => [...text].map((char) => digits.get(char) ?? char).join('');
+	const toAscii = asciiDigits(locale);
 
 	/** The digit runs `runs`, read as the fields in `fieldOrder`, as a `YYYY-MM-DD` date, or undefined. */
 	function dateFrom(runs: string[], fieldOrder: DateField[]): string | undefined {
