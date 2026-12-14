@@ -20,7 +20,8 @@ import {
 	expectFieldMessages,
 	expectInDocumentOrder,
 	formEntries,
-	formOnPage
+	formOnPage,
+	inputOf
 } from '../fixtures/form.js';
 import { rect, textRect } from '../fixtures/rect.js';
 import { scrolledPage } from '../fixtures/scroll.js';
@@ -45,8 +46,6 @@ function parts(quantity: Locator) {
 	const increment = page.getByRole('button', { name: 'More' });
 	return { root, control, decrement, increment };
 }
-
-const inputOf = (field: Locator) => field.element() as HTMLInputElement;
 
 describe('NumberField', () => {
 	it('is an empty spinbutton named by its label, with no value or bounds', async () => {

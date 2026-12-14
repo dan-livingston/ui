@@ -18,15 +18,11 @@
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { validStep } from '../range/range.js';
+	import { numberRange, outOfRange, settle, stepBy, valueForKey } from '../range/number-range.js';
 	import {
 		formatNumber,
 		inputModeFor,
-		numberRange,
-		outOfRange,
 		parseNumber,
-		settle,
-		stepBy,
-		valueForKey,
 		type NumberFieldProps
 	} from './number-field.js';
 
