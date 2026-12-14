@@ -53,7 +53,7 @@ Nor are a menu's checkbox and radio items, as in Menubar: like a toggle button's
 
 - Inherit direction from the page; never set `dir`.
 - Map horizontal arrow keys through the primary element's computed `direction`, so the key pointing toward the end moves toward the end. Where the keys move through a popup that sits beside the primary element rather than inside it, as MenuButton's menu sits beside its button, read the direction of the element around both instead: the popup takes its layout from there, so a `dir` on the primary element alone can't swap the arrows without mirroring the popup.
-- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is, and so does a media icon such as play, which points along time rather than the line, as the carousel's rotation control does.
+- Mirror an icon that points along the inline axis, such as a submenu arrow, under `:dir(rtl)`. A symmetric one, such as the combobox's down chevron, stays as it is, and so does a media icon such as play, which points along time rather than the line, as the carousel's rotation control does. Nor does an icon that is uneven but points nowhere along the line, such as SearchField's magnifier, whose handle is part of the symbol rather than a direction.
 
 The layout side is in [styling.md](styling.md#direction).
 

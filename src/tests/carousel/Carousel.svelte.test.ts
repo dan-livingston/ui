@@ -12,7 +12,7 @@ import { wait } from '../fixtures/wait.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { labelPanel } from '../fixtures/labelled-snippets.js';
 import { createRawSnippet } from 'svelte';
-import { rect } from '../fixtures/rect.js';
+import { expectMinimumTarget, rect } from '../fixtures/rect.js';
 import { unscrolledPage } from '../fixtures/scroll.js';
 import { slides } from '../fixtures/slides.js';
 import { fakeTimers } from '../fixtures/timers.js';
@@ -416,8 +416,7 @@ describe('Carousel', () => {
 		it('gives each tab a target of at least 24 pixels', async () => {
 			const context = await setup(picker);
 
-			const { width, height } = rect(context.tab('Lakes').element());
-			expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+			expectMinimumTarget(context.tab('Lakes').element());
 		});
 	});
 

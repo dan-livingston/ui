@@ -15,7 +15,7 @@ import { expectFocus, focusByTab } from '../fixtures/focus.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
-import { rect } from '../fixtures/rect.js';
+import { expectMinimumTarget, rect } from '../fixtures/rect.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -627,9 +627,7 @@ describe('Toast', () => {
 	it('gives the dismiss button a target at least 24px square', async () => {
 		const { dismissButtons } = await setup({ toasts: [saved] });
 
-		const button = rect(dismissButtons()[0].element());
-		expect(button.width).toBeGreaterThanOrEqual(24);
-		expect(button.height).toBeGreaterThanOrEqual(24);
+		expectMinimumTarget(dismissButtons()[0].element());
 	});
 
 	it('wraps a long unbroken message inside the toast, beside its dismiss button', async () => {

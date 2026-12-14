@@ -7,7 +7,7 @@ import { addToBody, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab, tabTo } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
-import { rect } from '../fixtures/rect.js';
+import { expectMinimumTarget, rect } from '../fixtures/rect.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -548,11 +548,7 @@ describe('Pagination', () => {
 
 			const controls = nav.getByRole(role).all();
 			expect(controls).toHaveLength(7);
-			for (const control of controls) {
-				const box = rect(control.element());
-				expect(box.width).toBeGreaterThanOrEqual(24);
-				expect(box.height).toBeGreaterThanOrEqual(24);
-			}
+			for (const control of controls) expectMinimumTarget(control.element());
 		});
 
 		it('fades a disabled previous or next control', async () => {
