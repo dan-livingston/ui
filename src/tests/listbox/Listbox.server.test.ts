@@ -8,6 +8,8 @@ import {
 	has,
 	hasAttribute,
 	hasClass,
+	isResetAnchor,
+	isSubmittedInput,
 	one as oneOf,
 	serverElements,
 	type ServerElement
@@ -28,11 +30,9 @@ function renderOnServer(props: Partial<ComponentProps<typeof ListboxFixture>> = 
 		listbox: () => one(has('role', 'listbox')),
 		options: () => elements.filter(has('role', 'option')),
 		/** The hidden inputs that submit under the listbox's name. */
-		submitted: () =>
-			elements.filter((element) => has('type', 'hidden')(element) && 'name' in element.attributes),
+		submitted: () => elements.filter(isSubmittedInput),
 		/** The hidden input that follows the form for resets, which submits nothing. */
-		resetAnchor: () =>
-			one((element) => has('type', 'hidden')(element) && !('name' in element.attributes)),
+		resetAnchor: () => one(isResetAnchor),
 		required: () => elements.filter(hasAttribute('required'))
 	};
 }
