@@ -252,6 +252,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('menu', { includeHidden: true }))
 						.or(card.getByRole('alert'))
 						.or(card.getByRole('tree'))
+						.or(card.getByRole('table'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}

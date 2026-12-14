@@ -18,7 +18,7 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { manyOptions } from '../fixtures/many-options.js';
-import { rect, textRect } from '../fixtures/rect.js';
+import { labelTextRect, rect } from '../fixtures/rect.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -676,10 +676,7 @@ describe('MenuButton', () => {
 
 		it('puts the chevron after the label, mirrored in right-to-left text', async () => {
 			const context = await setup();
-			const text = [...context.button.element().childNodes].find((node) =>
-				node.textContent?.includes('Actions')
-			)!;
-			const label = () => textRect(text);
+			const label = () => labelTextRect(context.button.element());
 			const chevron = () => rect(context.button.element().querySelector('svg')!);
 			expect(chevron().left).toBeGreaterThanOrEqual(label().right);
 
