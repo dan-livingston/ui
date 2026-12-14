@@ -2,7 +2,7 @@ import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
 import {
 	navigatedIndex,
-	toggledValue,
+	toggledSelection,
 	type LabelledItem
 } from '../list-navigation/list-navigation.js';
 
@@ -49,8 +49,7 @@ export function toggled(
 	collapsible: boolean
 ): string[] | undefined {
 	if (item.disabled || isLocked(item, expanded, multiple, collapsible)) return undefined;
-	if (!multiple && !expanded.includes(item.value)) return [item.value];
-	return toggledValue(items, expanded, item);
+	return toggledSelection(items, expanded, item, multiple);
 }
 
 /** Attributes Accordion sets on its root itself; consumers can't override them. */

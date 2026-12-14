@@ -28,3 +28,12 @@ export async function tabTo(target: Locator, maxTabs = 10): Promise<void> {
 	}
 	await expect.element(target).toHaveFocus();
 }
+
+/**
+ * Tabs once from the page, failing unless focus then lands inside `container`, for a composite
+ * widget whose tab stop is one of its items.
+ */
+export async function tabInto(container: Locator): Promise<void> {
+	await userEvent.tab();
+	expect(container.element().contains(document.activeElement)).toBe(true);
+}
