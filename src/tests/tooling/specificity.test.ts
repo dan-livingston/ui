@@ -17,14 +17,15 @@ const components = globSync('src/lib/**/*.svelte');
 const stylesheets = globSync('src/lib/**/*.css');
 
 /**
- * A `::backdrop` can't go inside `:where()`, so its (0,0,1) is allowed on an otherwise zero
- * selector: a consumer's rule for it names the dialog too, and so outweighs it.
+ * A pseudo-element can't go inside `:where()`, so a `::backdrop` or Edge's `::-ms-reveal` is allowed
+ * its (0,0,1) on an otherwise zero selector: a consumer's rule for it names their element too, and
+ * so outweighs it.
  */
-const withoutBackdrop = (selector: string) => selector.replace(/::backdrop$/, '');
+const withoutAllowedPseudo = (selector: string) => selector.replace(/::(backdrop|-ms-reveal)$/, '');
 
 const specificOnes = (css: string) =>
 	selectorsOf(css).filter((selector) =>
-		Specificity.calculate(withoutBackdrop(selector)).some(
+		Specificity.calculate(withoutAllowedPseudo(selector)).some(
 			(specificity) => specificity.toString() !== '(0,0,0)'
 		)
 	);
@@ -56,10 +57,12 @@ describe('library styles', () => {
 		}
 	);
 
-	it('allows ::backdrop on a zero-specificity selector, and nothing else with it', () => {
+	it('allows ::backdrop and ::-ms-reveal on a zero-specificity selector, and nothing else with them', () => {
 		expect(
-			specificOnes(':where(.dialog)::backdrop {} .dialog::backdrop {} :where(a)::before {}')
-		).toEqual(['.dialog::backdrop', ':where(a)::before']);
+			specificOnes(
+				':where(.dialog)::backdrop {} .dialog::backdrop {} :where(input)::-ms-reveal {} input::-ms-reveal {} :where(a)::before {}'
+			)
+		).toEqual(['.dialog::backdrop', 'input::-ms-reveal', ':where(a)::before']);
 	});
 
 	it('checks selectors inside at-rules such as @layer', () => {

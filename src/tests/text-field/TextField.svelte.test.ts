@@ -13,6 +13,7 @@ import {
 	clickReset,
 	expectFieldMessages,
 	expectInDocumentOrder,
+	expectNotInAttributes,
 	formEntries,
 	formOnPage,
 	inputOf
@@ -487,10 +488,7 @@ describe('TextField in a form', () => {
 		await password.fill('hunter22');
 
 		expect(formEntries(form)).toEqual([['password', 'hunter22']]);
-		const attributes = [...form.querySelectorAll('*')].flatMap((element) =>
-			[...element.attributes].map((attribute) => attribute.value)
-		);
-		expect(attributes.filter((value) => value.includes('hunter22'))).toEqual([]);
+		expectNotInAttributes(form, 'hunter22');
 	});
 
 	it('keeps a password out of every attribute once shown as text', async () => {
@@ -506,10 +504,7 @@ describe('TextField in a form', () => {
 		const shown = page.getByRole('textbox', { name: 'Password' });
 		await expect.element(shown).toHaveValue('hunter22');
 		expect(formEntries(form)).toEqual([['password', 'hunter22']]);
-		const attributes = [...form.querySelectorAll('*')].flatMap((element) =>
-			[...element.attributes].map((attribute) => attribute.value)
-		);
-		expect(attributes.filter((value) => value.includes('hunter22'))).toEqual([]);
+		expectNotInAttributes(form, 'hunter22');
 	});
 
 	it('restores a password on reset', async () => {

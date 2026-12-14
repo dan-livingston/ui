@@ -1,15 +1,13 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { restoreOnReset } from '#lib/forms/form-reset.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import { attachUntilTestEnds } from '../fixtures/attachment.js';
 import { afterReset, clickReset } from '../fixtures/form.js';
 
 function attach(control: HTMLButtonElement) {
 	const restore = vi.fn();
-	const detach = restoreOnReset(restore)(control);
-	onTestFinished(() => {
-		if (typeof detach === 'function') detach();
-	});
+	const detach = attachUntilTestEnds(restoreOnReset<HTMLButtonElement>(restore), control);
 	return { restore, detach };
 }
 
@@ -28,10 +26,7 @@ describe('restoreOnReset', () => {
 		field.defaultValue = 'initial';
 		field.value = 'edited';
 		const restore = vi.fn(() => field.value);
-		const detach = restoreOnReset(restore)(button);
-		onTestFinished(() => {
-			if (typeof detach === 'function') detach();
-		});
+		attachUntilTestEnds(restoreOnReset(restore), button);
 
 		// Reset from script, so nothing runs between it and the check that restore waits.
 		form.reset();
@@ -83,7 +78,7 @@ describe('restoreOnReset', () => {
 	it('stops listening once detached', async () => {
 		const { button } = formWithButton();
 		const { restore, detach } = attach(button);
-		if (typeof detach === 'function') detach();
+		detach();
 
 		await clickReset();
 		await afterReset();
