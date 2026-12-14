@@ -85,6 +85,8 @@ export { default as NumberField } from './number-field/NumberField.svelte';
 export { type NumberFieldProps } from './number-field/number-field.js';
 export { default as Pagination } from './pagination/Pagination.svelte';
 export { type PaginationProps } from './pagination/pagination.js';
+export { default as Popover } from './popover/Popover.svelte';
+export { type PopoverAlign, type PopoverProps, type PopoverSide } from './popover/popover.js';
 export { default as RadioGroup } from './radio-group/RadioGroup.svelte';
 export {
 	type RadioGroupOption,
