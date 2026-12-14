@@ -3,6 +3,13 @@ import { expect } from 'vitest';
 /** The element's box on screen. */
 export const rect = (element: Element) => element.getBoundingClientRect();
 
+/** Expects `element` to be a pointer target at least 24 by 24 CSS pixels, as WCAG 2.5.8 asks. */
+export function expectMinimumTarget(element: Element): void {
+	const { width, height } = rect(element);
+	expect(width).toBeGreaterThanOrEqual(24);
+	expect(height).toBeGreaterThanOrEqual(24);
+}
+
 /** The box on screen of the text in `node`, rather than its element's own box. */
 export function textRect(node: Node) {
 	const range = document.createRange();

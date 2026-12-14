@@ -43,6 +43,7 @@ describe('readApi', () => {
 			'popover',
 			'progress-bar',
 			'radio-group',
+			'search-field',
 			'select',
 			'separator',
 			'sidebar',

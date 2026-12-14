@@ -97,6 +97,8 @@ export {
 	type RadioGroupOrientation,
 	type RadioGroupProps
 } from './radio-group/radio-group.js';
+export { default as SearchField } from './search-field/SearchField.svelte';
+export { type SearchFieldProps } from './search-field/search-field.js';
 export { default as Select } from './select/Select.svelte';
 export { type SelectOption, type SelectProps } from './select/select.js';
 export { default as Separator } from './separator/Separator.svelte';
