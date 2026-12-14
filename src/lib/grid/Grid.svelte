@@ -81,7 +81,9 @@
 		focusableElements(gridCell).filter((element) => element !== gridCell);
 
 	// Widgets that use the arrow keys themselves: native fields, and ARIA widgets that move or change
-	// their value with them, such as a slider or a select's combobox button.
+	// their value with them, such as a slider or a select's combobox button. A native radio button
+	// counts, though the APG lists it among widgets a cell passes focus to: one in a named group moves
+	// through its group with the arrows.
 	const arrowKeyWidget = [
 		keyHandlingField,
 		...[
