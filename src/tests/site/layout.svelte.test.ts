@@ -239,6 +239,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('tab'))
 						.or(card.getByRole('feed'))
 						.or(card.getByRole('meter'))
+						.or(card.getByRole('progressbar'))
 						.or(card.getByRole('separator'))
 						.or(card.getByRole('slider'))
 						.or(card.getByRole('spinbutton'))

@@ -89,6 +89,8 @@ export { default as Pagination } from './pagination/Pagination.svelte';
 export { type PaginationProps } from './pagination/pagination.js';
 export { default as Popover } from './popover/Popover.svelte';
 export { type PopoverAlign, type PopoverProps, type PopoverSide } from './popover/popover.js';
+export { default as ProgressBar } from './progress-bar/ProgressBar.svelte';
+export { type ProgressBarProps } from './progress-bar/progress-bar.js';
 export { default as RadioGroup } from './radio-group/RadioGroup.svelte';
 export {
 	type RadioGroupOption,

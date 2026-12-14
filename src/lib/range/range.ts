@@ -23,6 +23,24 @@ export function clamp(value: number, min: number, max: number): number {
 	return Math.min(Math.max(value, min), max);
 }
 
+export interface DisplayRange extends Bounds {
+	value: number;
+	/** How far `value` is from `min` toward `max`, from 0 to 1. */
+	fraction: number;
+}
+
+/**
+ * The range a display such as a meter or progress bar shows, made valid as the native `<meter>`
+ * makes it: the bounds as `validBounds` makes them, and `value` clamped between them, falling back
+ * to `min` when it isn't a finite number.
+ */
+export function displayRange(value: number, low: number, high: number): DisplayRange {
+	const bounds = validBounds(low, high);
+	const { min, max } = bounds;
+	const clamped = Number.isFinite(value) ? clamp(value, min, max) : min;
+	return { value: clamped, min, max, fraction: fractionOf(clamped, bounds) };
+}
+
 /** `step` when it's a positive number, otherwise `fallback`. */
 export function validStep(step: number, fallback: number): number {
 	return Number.isFinite(step) && step > 0 ? step : fallback;

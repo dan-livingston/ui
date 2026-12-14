@@ -1,5 +1,4 @@
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import { clamp, fractionOf, validBounds } from '../range/range.js';
 
 /** Attributes Meter sets on its element itself; consumers can't override them. */
 type OwnedMeterAttribute =
@@ -33,23 +32,3 @@ export interface MeterProps
 	extends
 		MeterOwnProps,
 		Omit<HTMLAttributes<HTMLDivElement>, OwnedMeterAttribute | keyof MeterOwnProps> {}
-
-interface MeterRange {
-	value: number;
-	min: number;
-	max: number;
-	/** How far `value` is from `min` toward `max`, from 0 to 1. */
-	fraction: number;
-}
-
-/**
- * The range a meter shows, made valid as the native `<meter>` makes it: a bound that isn't a
- * finite number falls back to its default, `max` is raised to `min`, and `value` is clamped
- * between them, falling back to `min` when it isn't a finite number.
- */
-export function meterRange(value: number, low: number, high: number): MeterRange {
-	const bounds = validBounds(low, high);
-	const { min, max } = bounds;
-	const clamped = Number.isFinite(value) ? clamp(value, min, max) : min;
-	return { value: clamped, min, max, fraction: fractionOf(clamped, bounds) };
-}

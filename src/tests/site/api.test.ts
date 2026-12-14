@@ -41,6 +41,7 @@ describe('readApi', () => {
 			'number-field',
 			'pagination',
 			'popover',
+			'progress-bar',
 			'radio-group',
 			'select',
 			'separator',

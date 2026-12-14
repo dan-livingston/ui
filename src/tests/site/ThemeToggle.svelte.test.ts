@@ -18,8 +18,8 @@ const shownScheme = () =>
 
 /** Emulates a dark OS until the test finishes, waiting until the page sees it. */
 async function darkSystem() {
-	await commands.emulateColorScheme('dark');
-	onTestFinished(() => commands.emulateColorScheme('light'));
+	await commands.emulateMedia({ colorScheme: 'dark' });
+	onTestFinished(() => commands.emulateMedia({ colorScheme: 'light' }));
 	await expect.poll(() => matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
 }
 

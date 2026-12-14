@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	clamp,
+	displayRange,
 	fractionOf,
 	lastStepAtOrBelow,
 	nearestStep,
@@ -102,5 +103,42 @@ describe('lastStepAtOrBelow', () => {
 	it('finds the highest step at or below a value, without losing one to floating-point noise', () => {
 		expect(lastStepAtOrBelow(10, { min: 0, step: 3 })).toBe(9);
 		expect(lastStepAtOrBelow(0.3, { min: 0, step: 0.1 })).toBe(0.3);
+	});
+});
+
+describe('displayRange', () => {
+	it('keeps a value within the range and measures how far along it is', () => {
+		expect(displayRange(40, 0, 100)).toEqual({ value: 40, min: 0, max: 100, fraction: 0.4 });
+	});
+
+	it('measures from a min other than zero', () => {
+		expect(displayRange(15, 10, 30)).toEqual({ value: 15, min: 10, max: 30, fraction: 0.25 });
+	});
+
+	it.each([
+		[-5, 0, 0],
+		[120, 100, 1]
+	])('clamps %d to %d', (value, clamped, fraction) => {
+		expect(displayRange(value, 0, 100)).toEqual({ value: clamped, min: 0, max: 100, fraction });
+	});
+
+	it.each([NaN, Infinity, -Infinity])('falls back to min for %d', (value) => {
+		expect(displayRange(value, 10, 20)).toEqual({ value: 10, min: 10, max: 20, fraction: 0 });
+	});
+
+	it.each([NaN, Infinity, -Infinity])('falls back to a min of 0 for %d', (min) => {
+		expect(displayRange(40, min, 100)).toEqual({ value: 40, min: 0, max: 100, fraction: 0.4 });
+	});
+
+	it.each([NaN, Infinity, -Infinity])('falls back to a max of 100 for %d', (max) => {
+		expect(displayRange(40, 0, max)).toEqual({ value: 40, min: 0, max: 100, fraction: 0.4 });
+	});
+
+	it('raises a max below min to min, leaving the bar empty', () => {
+		expect(displayRange(5, 10, 0)).toEqual({ value: 10, min: 10, max: 10, fraction: 0 });
+	});
+
+	it('leaves the bar empty when min and max are equal', () => {
+		expect(displayRange(10, 10, 10)).toEqual({ value: 10, min: 10, max: 10, fraction: 0 });
 	});
 });
