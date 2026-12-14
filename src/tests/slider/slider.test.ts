@@ -52,6 +52,10 @@ describe('snap', () => {
 		expect(snap(value, range)).toBe(snapped);
 	});
 
+	it('rounds a value halfway between decimal steps up, despite floating-point noise', () => {
+		expect(snap(0.35, sliderRange(0, 10, 0.1))).toBe(0.4);
+	});
+
 	it('counts steps from min', () => {
 		expect(snap(12, sliderRange(1, 21, 5))).toBe(11);
 	});

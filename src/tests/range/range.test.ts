@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, fractionOf, validBounds, validStep } from '#lib/range/range.js';
+import {
+	clamp,
+	fractionOf,
+	lastStepAtOrBelow,
+	nearestStep,
+	onStep,
+	stepAt,
+	stepsFrom,
+	validBounds,
+	validStep
+} from '#lib/range/range.js';
 
 describe('validBounds', () => {
 	it('keeps valid bounds as they are', () => {
@@ -49,5 +59,48 @@ describe('validStep', () => {
 		expect(validStep(-1, 5)).toBe(5);
 		expect(validStep(NaN, 5)).toBe(5);
 		expect(validStep(Infinity, 5)).toBe(5);
+	});
+});
+
+describe('onStep', () => {
+	it('drops floating-point noise past the decimal places of min and step', () => {
+		expect(onStep(0.1 + 0.2, { min: 0, step: 0.1 })).toBe(0.3);
+		expect(onStep(1.005 + 0.1, { min: 0.005, step: 1 })).toBe(1.105);
+	});
+
+	it('reads the decimal places of a number written with an exponent', () => {
+		expect(onStep(3e-7 + 1e-7, { min: 0, step: 1e-7 })).toBe(4e-7);
+	});
+});
+
+describe('stepsFrom', () => {
+	it('counts the steps from min, fractional ones included', () => {
+		expect(stepsFrom(25, { min: 10, step: 10 })).toBe(1.5);
+	});
+
+	it('keeps floating-point noise from losing a step', () => {
+		expect(Math.floor(stepsFrom(0.3, { min: 0, step: 0.1 }))).toBe(3);
+	});
+});
+
+describe('stepAt', () => {
+	it('finds the value a whole number of steps from min, without floating-point noise', () => {
+		expect(stepAt(3, { min: 0.1, step: 0.1 })).toBe(0.4);
+		expect(stepAt(-2, { min: 10, step: 5 })).toBe(0);
+	});
+});
+
+describe('nearestStep', () => {
+	it('snaps to the nearest step from min, rounding halfway up despite floating-point noise', () => {
+		expect(nearestStep(12, { min: 1, step: 5 })).toBe(11);
+		expect(nearestStep(13.5, { min: 1, step: 5 })).toBe(16);
+		expect(nearestStep(0.35, { min: 0, step: 0.1 })).toBe(0.4);
+	});
+});
+
+describe('lastStepAtOrBelow', () => {
+	it('finds the highest step at or below a value, without losing one to floating-point noise', () => {
+		expect(lastStepAtOrBelow(10, { min: 0, step: 3 })).toBe(9);
+		expect(lastStepAtOrBelow(0.3, { min: 0, step: 0.1 })).toBe(0.3);
 	});
 });
