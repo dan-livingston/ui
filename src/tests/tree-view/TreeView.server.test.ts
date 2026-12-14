@@ -67,6 +67,21 @@ describe('TreeView on the server', () => {
 		expect(item('Photos').attributes).not.toHaveProperty('aria-owns');
 	});
 
+	it('states each node’s level, and its position among its siblings', () => {
+		const { item } = renderOnServer({ expanded: ['documents', 'reports'] });
+
+		expect(item('Reports').attributes).toMatchObject({
+			'aria-level': '2',
+			'aria-posinset': '1',
+			'aria-setsize': '2'
+		});
+		expect(item('Q2.pdf').attributes).toMatchObject({
+			'aria-level': '3',
+			'aria-posinset': '2',
+			'aria-setsize': '2'
+		});
+	});
+
 	it('marks only the selected node, and puts it alone in the tab order', () => {
 		const { items, item } = renderOnServer({ value: 'readme' });
 

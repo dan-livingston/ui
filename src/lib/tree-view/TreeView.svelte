@@ -6,6 +6,9 @@
 	browser's folder tree. Disabled nodes take focus, as the APG's general guidance prefers, so the
 	tree keeps its shape under the keyboard, but can't be selected or toggled. The children of a
 	collapsed parent aren't rendered, so the tree holds only the nodes it shows.
+
+	Each node states its level, set size and position, which browsers would otherwise have to work
+	out through aria-owns, which WebKit's support for is patchy.
 -->
 <script lang="ts">
 	import '../styles/tokens.css';
@@ -138,6 +141,9 @@
 				aria-selected={node.value === value ? 'true' : node.disabled ? undefined : 'false'}
 				aria-disabled={node.disabled ? 'true' : undefined}
 				aria-owns={hasGroup ? groupId : undefined}
+				aria-level={depth + 1}
+				aria-setsize={level.length}
+				aria-posinset={index + 1}
 				tabindex={node.value === tabStop ? 0 : -1}
 			>
 				{#if isParent(node)}

@@ -86,6 +86,22 @@ describe('TreeView', () => {
 		await expect.element(group).toContainElement(item('Notes.txt').element());
 	});
 
+	it('states each node’s level, and its position among its siblings', async () => {
+		const { item } = await setup({ expanded: ['documents', 'reports'] });
+
+		const placement = (name: string) =>
+			['aria-level', 'aria-posinset', 'aria-setsize'].map((attribute) =>
+				item(name).element().getAttribute(attribute)
+			);
+		expect(placement('Documents')).toEqual(['1', '1', '4']);
+		expect(placement('Notes.txt')).toEqual(['2', '2', '2']);
+		expect(placement('Q1.pdf')).toEqual(['3', '1', '2']);
+		expect(placement('README.md')).toEqual(['1', '4', '4']);
+		await expect
+			.element(page.getByRole('treeitem', { name: 'Q2.pdf', level: 3 }))
+			.toBeInTheDocument();
+	});
+
 	it('names each node by its own label alone, not its children', async () => {
 		const { item } = await setup({ expanded: ['documents'] });
 
