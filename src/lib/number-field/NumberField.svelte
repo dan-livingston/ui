@@ -248,6 +248,7 @@
 		}
 	}
 
+	/* Segments of the control's frame, not freestanding icon buttons: icon-button.css would be mostly overridden. */
 	:where(button) {
 		display: grid;
 		place-items: center;

@@ -351,7 +351,10 @@
 		cursor: pointer;
 	}
 
-	/* Every hue once round, from 0 degrees at the inline start to 360 at the end. */
+	/*
+		Every hue once round, from 0 degrees at the inline start to 360 at the end. It interpolates in
+		HSL, not OKLCH, so its hues line up with the HSV degrees the slider sets.
+	*/
 	:where(.hue-track) {
 		position: relative;
 		block-size: var(--ui-space-3);

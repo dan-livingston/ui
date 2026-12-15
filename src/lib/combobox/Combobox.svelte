@@ -281,6 +281,10 @@
 			cursor: not-allowed;
 		}
 
+		/*
+			Forced colors drop this border color, but the error message always shows with it, so the
+			state stays visible.
+		*/
 		&:where([aria-invalid='true']) {
 			border-color: var(--ui-color-danger);
 		}

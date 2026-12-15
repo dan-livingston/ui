@@ -1,6 +1,6 @@
 # Docs site
 
-The docs site is for people who use the library: installing it, using each component, theming it, and its API. It lives in `src/routes`, built with SvelteKit, mdsvex and `adapter-static`, and is deployed to GitHub Pages on every push to `main`. Storybook stays an internal workbench and test harness: the site never embeds or imports stories. Contributor docs, like this file, stay in `docs/`.
+The docs site is for the library's users. It lives in `src/routes` (SvelteKit, mdsvex, `adapter-static`) and deploys to GitHub Pages on every push to `main`. It never embeds or imports stories: Storybook stays an internal workbench. Contributor docs, like this file, stay in `docs/`.
 
 ```
 src/routes/components/tabs/+page.md               the component's page
@@ -12,9 +12,9 @@ src/tests/site/                                    their tests
 
 ## Pages
 
-- Each page is a `+page.md` file. It appears in the sidebar just by existing: there is no nav manifest. Its title is its `#` heading, and its frontmatter gives its `section` (`Getting started`, `Guides` or `Components`) and, optionally, an `order`. Pages with an `order` come first in their section; the rest are listed alphabetically. A page with no section fails the build. The one exception is the landing page, `src/routes/+page.md`, which has no section and isn't in the sidebar: the site name links to it.
-- Link to another page by its file, relative to yours: `[the API](../tabs/+page.md#api)`. mdsvex turns it into the route and adds the base path, so never write `/ui`. A link to a page or heading that doesn't exist fails the build.
-- Write the package name, in install commands and imports, from `package.json`, never by hand: import `name` from it in the page's script, and mark the fence's `{name}` live with `[!eval ="{name}"]`.
+- Each page is a `+page.md`, listed in the sidebar just by existing (no nav manifest), titled by its `#` heading. Its frontmatter gives its `section` (`Getting started`, `Guides` or `Components`) and an optional `order`; ordered pages come first, the rest alphabetically. A page with no section fails the build, except the landing page, `src/routes/+page.md`: it has no section, stays out of the sidebar, and the site name links to it.
+- Link to another page by its file, relative to yours: `[the API](../tabs/+page.md#api)`. mdsvex adds the route and base path, so never write `/ui`. A link to a missing page or heading fails the build.
+- Take the package name, in install commands and imports, from `package.json`: import `name` in the page's script and make the fence's `{name}` live with `[!eval ="{name}"]`.
 
 ````md
 ```js
@@ -24,22 +24,25 @@ import { Tabs } from '{name}'; // [!eval ="{name}"]
 
 ### Component pages
 
-A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses the component template. Its sections, in this order:
+A component's page is `src/routes/components/<kebab-name>/+page.md`, uses the component template, and has these sections, in order:
 
-1. **Title and summary**: the `#` heading is the component's name, and the paragraph under it says what it is in one line.
-2. **Hero example**: the most common use, live, in `examples/Basic.svelte`. The landing page shows it on the component's card. It shows the component alone: its markup is nothing but library components, with no wrapper or text around them, such as a readout of the value. A component that opens from a trigger, such as Dialog, has its trigger Button beside it. `src/tests/tooling/docs-pages.test.ts` enforces this.
-3. **Import**: the `import` line for the component.
-4. **Usage**: one example for each customization point: each optional snippet, the states, theming a subtree, and right to left where the component's layout has start and end sides. Text that lines up with the start side, as every component's does, doesn't count: Command, whose padding is the same on both sides and which has nothing at one end, has no right-to-left example. A required snippet, such as Tabs' `panel`, is in every example, so the hero shows it; it gets its own example only when its content can be more than text, such as an icon that must stay out of the accessible name, as Disclosure's `summary` does. A customization point the hero already shows, such as Dialog's `open`, which no dialog can be shown without, or Command's groups, needs no second example: its subsection describes it and leans on the hero. A customization point that can't be shown live without failing the page's own accessibility check, such as Sidebar's `landmark="complementary"`, whose `<aside>` mustn't sit inside the page's `main`, gets a code block in its subsection instead.
-5. **Accessibility**: the WAI-ARIA APG pattern it implements, linked, and a table of its keyboard interactions. Where the APG has no pattern for the component, say so and link the closest one it follows, as Toast's page does, and Pagination's with the landmarks pattern. Where no pattern is even close, link the WAI-ARIA role the component implements, as Separator's page does.
-6. **Forms**: only for [form controls](components.md#form-controls). Covers `name`, `form`, `required`, `disabled`, `description`, `error` and reset.
+1. **Title and summary**: the component's name as the `#` heading, and a one-line summary.
+2. **Hero example**: the most common use, live, in `examples/Basic.svelte`; the landing page shows it on the component's card. Its markup is library components only, with no wrapper or surrounding text such as a value readout; a component opened from a trigger, such as Dialog, has its trigger Button beside it. `src/tests/tooling/docs-pages.test.ts` enforces this.
+3. **Import**: the component's `import` line.
+4. **Usage**: one example per customization point: each optional snippet, the states, theming a subtree, and right to left when the layout differs between start and end sides, such as uneven inline padding or something at one end (text aligning to the start side doesn't count).
+   - A required snippet, such as Tabs' `panel`, appears in every example; it gets its own example only when its content can be more than text, such as Disclosure's `summary` holding an icon that must stay out of the accessible name.
+   - A point the hero already shows, such as Dialog's `open`, gets a subsection that leans on the hero, not a second example.
+   - A point that can't be shown live without failing the page's accessibility check, such as Sidebar's `landmark="complementary"` (an `<aside>` mustn't sit inside `main`), gets a code block instead.
+5. **Accessibility**: a link to the WAI-ARIA APG pattern it implements, and a table of its keyboard interactions. With no APG pattern, say so and link the closest one, as Toast's page does; with none close, link the WAI-ARIA role, as Separator's does.
+6. **Forms**: [form controls](components.md#form-controls) only. Covers `name`, `form`, `required`, `disabled`, `description`, `error` and reset.
 7. **Theming**: the tokens it uses, with `<UsedTokens module="<folder>" />`, and how to override them.
 8. **API**: `<Api module="<folder>" />`.
 
 ## Examples
 
-- Each example is its own `.svelte` file in the page's `examples/` folder. SvelteKit ignores files that don't start with `+`.
-- Import the library only by its published name, `@dan-livingston/ui`: the package entry, never `#lib`, `$lib`, a relative path or a subpath, so the code a reader copies works in their app. `vite.config.ts` and `tsconfig.json` alias the name to `src/lib`.
-- Show an example with `<Example>`, which puts it in Preview and Code tabs. Import it with the `?example` query, which gives the component, its source, and the source highlighted at build time, so a page ships no highlighter:
+- Each example is its own `.svelte` file in the page's `examples/` folder (SvelteKit ignores files not starting with `+`).
+- Import the library only as `@dan-livingston/ui`, the package entry: never `#lib`, `$lib`, a relative path or a subpath, so copied code works in a reader's app. `vite.config.ts` and `tsconfig.json` alias the name to `src/lib`.
+- Show an example with `<Example>` (Preview and Code tabs), importing it with the `?example` query, which highlights the source at build time, so a page ships no highlighter:
 
 ```svelte
 <script>
@@ -50,27 +53,27 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, and uses th
 <Example example={basic} label="Basic example" />
 ```
 
-- Examples are type-checked and linted like any other source file, and follow [styling.md](styling.md): tokens, `oklch()` and logical properties.
-- The site's styles in `src/site/site.css` stop at an example's own markup, inside an `@scope` that ends at the children of `.example-preview` and `.component-card-demo`, so an example looks as it would in a reader's app. Only the inherited text styles on `:root` reach it. Put any new site rule inside that `@scope`.
+- Examples are type-checked, linted, and follow [styling.md](styling.md).
+- Site styles in `src/site/site.css` live inside an `@scope` that stops at the children of `.example-preview` and `.component-card-demo`, so an example looks as it would in a reader's app; only inherited text styles on `:root` reach it. Put every new site rule inside that `@scope`.
 
 ## Site chrome
 
-- Use the library's own components where they fit, such as Tabs for an example's Preview and Code, a Tooltip on an icon-only button, a Disclosure for the sidebar's menu and a page's narrow-screen contents, and a Select for the theme toggle. Build anything else from native elements styled with tokens.
-- Never add a library component for the site's own needs. A gap the site shows becomes its own component change.
-- Site chrome may restyle a component's internal elements in `src/site/site.css` to fit its layout, as the header does to set the theme toggle's label beside its control. That's a layout choice for one place, not a gap; a test of the chrome's layout, such as the theme toggle's, catches a component change that breaks it.
-- Style the site with `--ui-*` tokens alone for color, space, radius and borders, in `src/site/site.css`, so the site doubles as a demo of the default theme. Review checks that; the style checks in `src/tests/tooling/` (`oklch()` colors, logical properties, motion) cover `src/site` and `src/routes` too, but not which values are tokens.
+- Use the library's own components where they fit (Tabs for Preview and Code, a Tooltip on an icon-only button, a Select for the theme toggle); build the rest from native elements styled with tokens.
+- Never add a library component for the site's own needs: a gap the site shows becomes its own component change.
+- `src/site/site.css` may restyle a component's internals to fit one place in the layout, as the header does with the theme toggle's label. That's a layout choice, not a component gap; a layout test of the chrome, such as the theme toggle's, catches a component change that breaks it.
+- Style the site with `--ui-*` tokens alone for color, space, radius and borders, so it doubles as a demo of the default theme. Review checks the token use; the style checks in `src/tests/tooling/` (`oklch()`, logical properties, motion) also cover `src/site` and `src/routes`, but not which values are tokens.
 
 ## Generated references
 
-Nothing generated is committed. Two virtual modules read the library at dev and build time, and the dev server regenerates them when their sources change:
+Nothing generated is committed; two virtual modules read the library at dev and build time:
 
-- **`virtual:docs/api`** reads `src/lib/index.ts` with the TypeScript compiler. For each component it lists the props its `<Name>Props` interface declares itself, with their types, the defaults and `$bindable()` from the component's `$props()`, and their `/** */` comments, then names the element that takes every other attribute and the ones it leaves out. Every other export is documented on the page of the folder that defines it. So write the props interface and its comments as [components.md](components.md#api) says, and the reference follows.
-- **`virtual:docs/tokens`** parses `src/lib/styles/tokens.css` for the [Tokens](../../src/routes/tokens/+page.md) page, grouped by kind. Color swatches are painted with the token itself under a forced `color-scheme`.
+- **`virtual:docs/api`** reads `src/lib/index.ts`. For each component it lists the props its `<Name>Props` interface declares itself, with types, `$props()` defaults, `$bindable()` and `/** */` comments, then the element that takes every other attribute and the ones it leaves out. Other exports appear on the page of the folder that defines them. Write the props interface and its comments as [components.md](components.md#api) says and the reference follows.
+- **`virtual:docs/tokens`** parses `src/lib/styles/tokens.css` for the [Tokens](../../src/routes/tokens/+page.md) page, grouped by kind; color swatches are painted with the token itself under a forced `color-scheme`.
 
 ## Accessibility
 
-The site meets the bar the stories set. [`src/tests/site/routes.svelte.test.ts`](../../src/tests/site/routes.svelte.test.ts) renders every page in its layout, with the OS color scheme emulated as light and as dark, in Chromium, Firefox and WebKit, and fails on any axe violation. Axe checks only what's rendered, so a state no page shows, such as an example's Code tab, isn't checked.
+The site meets the stories' bar. [`src/tests/site/routes.svelte.test.ts`](../../src/tests/site/routes.svelte.test.ts) renders every page in its layout, in light and dark OS schemes, in Chromium, Firefox and WebKit, and fails on any axe violation. Axe checks only what's rendered, so a state no page shows, such as an example's Code tab, goes unchecked.
 
 ## Done
 
-A component counts as done only once it has a page. [`src/tests/tooling/docs-pages.test.ts`](../../src/tests/tooling/docs-pages.test.ts) fails when a component exported from `src/lib/index.ts` has no page, and when an export appears on no page's API reference.
+A component is done only once it has a page. [`src/tests/tooling/docs-pages.test.ts`](../../src/tests/tooling/docs-pages.test.ts) fails when a component exported from `src/lib/index.ts` has no page, or an export appears in no page's API reference.

@@ -16,6 +16,8 @@ section: Components
 	import * as disabled from './examples/Disabled.svelte?example';
 	import * as inDialog from './examples/InDialog.svelte?example';
 	import * as themed from './examples/Themed.svelte?example';
+	// No right-to-left example: Command's padding is even and nothing sits at one end, so only
+	// its text alignment flips, which doesn't count as a start/end layout.
 </script>
 
 # Command

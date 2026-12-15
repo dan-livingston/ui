@@ -47,6 +47,8 @@
 			: entry
 	);
 
+	// No "Right to left" story: Command's padding is even on both sides and nothing sits at
+	// one end, so only its text alignment flips, which doesn't count as a start/end layout.
 	const { Story } = preview.meta({
 		title: 'Components/Command',
 		component: Command,

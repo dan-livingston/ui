@@ -43,6 +43,7 @@
 	let navigable = $derived(enabledItems(slides.length));
 
 	// Stopped by the user, through the rotation control or by moving keyboard focus to anything in it.
+	// Internal, not bindable: the carousel pattern gives this state to the rotation control.
 	let stopped = $state(false);
 	// Paused while the pointer is over the carousel, resuming once it leaves.
 	let hovered = $state(false);
