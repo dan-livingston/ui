@@ -1,6 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
 import type { LabelledItem } from '../list-navigation/list-navigation.js';
+import type { ViewportPoint } from '../geometry/point.js';
 import { clamp } from '../range/range.js';
 
 /**
@@ -40,12 +41,6 @@ export type ContextMenuEntry =
 /** An item a user can focus and pick, as the `item` snippet receives it. */
 export type ContextMenuLabelledItem = ContextMenuItem | ContextMenuCheckbox | ContextMenuRadio;
 
-/** A point in the viewport, as `clientX` and `clientY` give it. */
-export interface ViewportPoint {
-	x: number;
-	y: number;
-}
-
 /**
  * The offsets from the viewport's block-start and inline-start edges, in pixels, that put an
  * element at `point`: in right-to-left text the inline start is the right edge, `viewportWidth`
@@ -74,12 +69,6 @@ export function cornerOf(
 		y: clamp(rect.bottom, 0, viewport.height)
 	};
 }
-
-/** Whether `point` lies on `rect`, edges included. */
-export const pointIn = (
-	point: ViewportPoint,
-	rect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
-) => point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom;
 
 /**
  * Whether `event` asks for a context menu from the keyboard: the Menu key, or Shift+F10, as on

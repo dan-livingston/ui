@@ -155,7 +155,8 @@
 			{@attach dialog.modal.attach}
 			onclose={dialog.modal.onclose}
 			onkeydown={dialog.modal.onkeydown}
-			onclick={dialog.ondialogclick}
+			onpointerdown={dialog.backdrop.onpointerdown}
+			onclick={dialog.backdrop.onclick}
 		>
 			{#if dialog.open}
 				<div class="panel">

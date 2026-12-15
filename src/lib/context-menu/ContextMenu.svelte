@@ -19,13 +19,12 @@
 	import { menuIds } from '../menu/menu.js';
 	import { createMenuTree } from '../menu/menu-tree.svelte.js';
 	import { createPopup } from '../popup/create-popup.js';
+	import { pointIn, type ViewportPoint } from '../geometry/point.js';
 	import {
 		cornerOf,
 		opensFromKeyboard,
-		pointIn,
 		pointInsets,
-		type ContextMenuProps,
-		type ViewportPoint
+		type ContextMenuProps
 	} from './context-menu.js';
 
 	let {

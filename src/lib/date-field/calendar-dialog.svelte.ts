@@ -1,11 +1,12 @@
 import { tick } from 'svelte';
 import { monthOf } from '../calendar/calendar.js';
 import type { ElementEvent } from '../events/composed.js';
+import { dismissOnBackdrop } from '../modal/backdrop.js';
 import { createModal } from '../modal/modal.svelte.js';
 
 /**
  * The modal dialog a date field opens a Calendar in, from a button beside the field. Attach
- * `modal.attach` to the dialog with `modal`'s handlers and `ondialogclick`, render the calendar
+ * `modal.attach` to the dialog with `modal`'s and `backdrop`'s handlers, render the calendar
  * while `open`, binding its `ref` to `grid`, showing `month`, and with `ongridclick` and
  * `ongridkeydown` as its handlers. Create it while the component initializes.
  *
@@ -66,8 +67,6 @@ export class CalendarDialog {
 		if (date && this.#choose(date)) event.preventDefault();
 	};
 
-	// A click on the dialog itself, rather than inside its panel, lands on its backdrop.
-	ondialogclick = (event: MouseEvent) => {
-		if (event.target === event.currentTarget) this.close();
-	};
+	/** Closes the dialog on a click on its backdrop. */
+	readonly backdrop = dismissOnBackdrop(() => this.close());
 }
