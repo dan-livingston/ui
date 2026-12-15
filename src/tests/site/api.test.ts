@@ -40,6 +40,7 @@ describe('readApi', () => {
 			'menubar',
 			'meter',
 			'number-field',
+			'otp-field',
 			'pagination',
 			'password-field',
 			'popover',
