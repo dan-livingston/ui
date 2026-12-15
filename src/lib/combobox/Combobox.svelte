@@ -209,6 +209,7 @@
 				<li
 					id={optionId(index)}
 					role="option"
+					data-ui-option
 					aria-selected={index === activeIndex}
 					aria-disabled={option.disabled}
 					data-ui-highlighted={index === activeIndex ? '' : undefined}
@@ -314,17 +315,6 @@
 		/* 100% is the space beside the input that the popup's position leaves it. */
 		max-block-size: min(var(--combobox-max-block-size, var(--ui-listbox-max-block-size)), 100%);
 		list-style: none;
-	}
-
-	:where(li) {
-		padding: var(--ui-space-2);
-		border-radius: var(--ui-radius-sm);
-		cursor: pointer;
-
-		&:where([aria-disabled='true']) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
 	}
 
 	:where(.empty) {

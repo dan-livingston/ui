@@ -31,6 +31,15 @@ export {
 	type ComboboxOption,
 	type ComboboxProps
 } from './combobox/combobox.js';
+export { default as Command } from './command/Command.svelte';
+export {
+	labelOrKeywordContains,
+	type CommandEntry,
+	type CommandFilter,
+	type CommandGroup,
+	type CommandItem,
+	type CommandProps
+} from './command/command.js';
 export { default as ContextMenu } from './context-menu/ContextMenu.svelte';
 export {
 	type ContextMenuCheckbox,

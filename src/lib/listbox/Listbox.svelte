@@ -229,6 +229,7 @@
 				<li
 					id={optionId(index)}
 					role="option"
+					data-ui-option
 					aria-selected={selected.includes(option.value)}
 					aria-disabled={option.disabled ? 'true' : undefined}
 					data-ui-highlighted={index === activeIndex ? '' : undefined}
@@ -319,14 +320,6 @@
 		grid-template-columns: var(--ui-icon-size) 1fr;
 		align-items: center;
 		gap: var(--ui-space-2);
-		padding: var(--ui-space-2);
-		border-radius: var(--ui-radius-sm);
-		cursor: pointer;
-
-		&:where([aria-disabled='true']) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
 	}
 
 	:where(ul[aria-disabled='true'] li) {
