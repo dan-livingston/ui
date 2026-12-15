@@ -95,11 +95,14 @@ describe('docs pages', () => {
 	});
 
 	it.each(components)(
-		'$name’s Accessibility section links its APG pattern and lists its keys',
+		'$name’s Accessibility section links its APG pattern, or its WAI-ARIA role, and lists its keys',
 		({ from }) => {
 			const page = readFileSync(pageOf(folderOf(from)), 'utf8');
 			const section = page.split(/^## /m).find((part) => part.startsWith('Accessibility'));
-			expect(section).toMatch(/\(https:\/\/www\.w3\.org\/WAI\/ARIA\/apg\/patterns\/[\w-]+\/\)/);
+			// A component with no APG pattern even close links its role instead (components.md).
+			expect(section).toMatch(
+				/\(https:\/\/www\.w3\.org\/(WAI\/ARIA\/apg\/patterns\/[\w-]+\/|TR\/wai-aria-1\.2\/#[\w-]+)\)/
+			);
 			expect(section).toMatch(/^\| Key\s+\| Action\s+\|$/m);
 		}
 	);

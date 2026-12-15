@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<rect width="64" height="64" fill="oklch(62% 0.09 230)" />
+	<circle cx="32" cy="26" r="12" fill="oklch(85% 0.05 60)" />
+	<path d="M10 64c0-14 10-22 22-22s22 8 22 22z" fill="oklch(40% 0.08 280)" />
+</svg>

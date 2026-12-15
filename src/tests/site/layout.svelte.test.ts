@@ -256,6 +256,7 @@ describe('the landing page', () => {
 						.or(card.getByRole('alert'))
 						.or(card.getByRole('tree'))
 						.or(card.getByRole('table'))
+						.or(card.getByRole('img'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}
