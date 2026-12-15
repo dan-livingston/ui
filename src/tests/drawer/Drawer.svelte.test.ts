@@ -361,7 +361,7 @@ describe('Drawer', () => {
 			const element = drawer.element();
 
 			const box = element.getBoundingClientRect();
-			// Firefox lays the bottom edge out a fraction of a pixel off.
+			// A fixed bottom edge can land on a fractional pixel, as Firefox lays it out.
 			expect(gap(box)).toBeCloseTo(0, 3);
 			expect(box.left).toBe(0);
 			expect(box.width).toBe(document.documentElement.clientWidth);
