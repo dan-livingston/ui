@@ -47,6 +47,9 @@
 		oninput: consumerOninput,
 		onclick: consumerOnclick,
 		onpointerdown: consumerOnpointerdown,
+		onmousedown: consumerOnmousedown,
+		onpointermove: consumerOnpointermove,
+		onlostpointercapture: consumerOnlostpointercapture,
 		onselectionchange: consumerOnselectionchange,
 		onfocus: consumerOnfocus,
 		onblur: consumerOnblur,
@@ -64,7 +67,8 @@
 	let selection = $state({ start: 0, end: 0 });
 	let active = $derived(focused ? activeSlots(selection.start, selection.end, length) : undefined);
 	let slots: HTMLElement | undefined = $state();
-	let pressX: number | undefined;
+	/** The pointer press under way: where it began, and whether a mouse made it. */
+	let press: { x: number; mouse: boolean; dragging: boolean } | undefined;
 
 	function commit(next: string) {
 		if (next === value) return;
@@ -89,43 +93,74 @@
 		if (value !== previous && value.length === length) oncomplete?.(value);
 	}
 
-	function onpointerdown(event: PointerEvent) {
-		pressX = event.clientX;
-	}
-
-	// Clicking a box puts the caret where the box's character goes, or selects the character it
-	// holds so typing replaces it, and dragging across boxes selects their characters: the
-	// invisible input's own text doesn't line up with the boxes.
-	function onclick(event: ElementEvent<MouseEvent, HTMLInputElement>) {
-		const input = event.currentTarget;
-		const from = pressX;
-		pressX = undefined;
-		// A click with no pointer, from the keyboard or assistive technology, lands at the input's
-		// centre rather than on a box the user chose, so it leaves the caret where the browser put it.
-		if (event.detail === 0 || from === undefined || !slots) return;
-		// A double click selects the code, the one word in the field, wherever it lands.
-		if (event.detail > 1) {
-			input.select();
-			readSelection(input);
-			return;
-		}
-		const edges = [...slots.children].map((slot) => slot.getBoundingClientRect());
-		const { start, end } = clickSelection(
-			slotAt(from, edges),
-			slotAt(event.clientX, edges),
-			input.value.length
+	const slotUnder = (x: number, boxes: HTMLElement) =>
+		slotAt(
+			x,
+			[...boxes.children].map((slot) => slot.getBoundingClientRect())
 		);
+
+	function selectSlots(input: HTMLInputElement, from: number, to: number) {
+		const { start, end } = clickSelection(from, to, input.value.length);
 		input.setSelectionRange(start, end);
 		readSelection(input);
+	}
+
+	function selectCode(input: HTMLInputElement) {
+		input.select();
+		readSelection(input);
+	}
+
+	// Pressing a box puts the caret where the box's character goes, or selects the character it
+	// holds so typing replaces it, and dragging across boxes selects their characters: the
+	// invisible input's own text doesn't line up with the boxes, so the browser's own caret would
+	// land on the wrong one.
+	function onpointerdown(event: ElementEvent<PointerEvent, HTMLInputElement>) {
+		if (!event.isPrimary || event.button !== 0) return;
+		const mouse = event.pointerType === 'mouse';
+		press = { x: event.clientX, mouse, dragging: false };
+		// Capture keeps a drag selecting past the field's edge, and ends it wherever it's released.
+		if (mouse) event.currentTarget.setPointerCapture(event.pointerId);
+	}
+
+	// A mouse press selects at once, rather than once the click lands, so the ring never shows the
+	// box the browser's caret would have taken first. Touch keeps the browser's own press, for its
+	// long-press menu, and selects on the click.
+	function onmousedown(event: ElementEvent<MouseEvent, HTMLInputElement>) {
+		if (!press?.mouse || !slots) return;
+		const input = event.currentTarget;
+		event.preventDefault();
+		input.focus();
+		// A double click selects the code, the one word in the field, wherever it lands.
+		if (event.detail > 1) return selectCode(input);
+		press.dragging = true;
+		const slot = slotUnder(press.x, slots);
+		selectSlots(input, slot, slot);
+	}
+
+	function onpointermove(event: ElementEvent<PointerEvent, HTMLInputElement>) {
+		if (!press?.dragging || !slots) return;
+		selectSlots(event.currentTarget, slotUnder(press.x, slots), slotUnder(event.clientX, slots));
+	}
+
+	function onlostpointercapture() {
+		if (press?.mouse) press = undefined;
+	}
+
+	function onclick(event: ElementEvent<MouseEvent, HTMLInputElement>) {
+		const from = press;
+		press = undefined;
+		// A click with no pointer, from the keyboard or assistive technology, lands at the input's
+		// centre rather than on a box the user chose, so it leaves the caret where the browser put it.
+		if (event.detail === 0 || !from || from.mouse || !slots) return;
+		const input = event.currentTarget;
+		if (event.detail > 1) return selectCode(input);
+		selectSlots(input, slotUnder(from.x, slots), slotUnder(event.clientX, slots));
 	}
 
 	function onfocus(event: ElementEvent<FocusEvent, HTMLInputElement>) {
 		const input = event.currentTarget;
 		focused = true;
 		readSelection(input);
-		// WebKit places the caret for a press that focuses the field only after `focus`, and fires no
-		// `selectionchange` for it, so read the selection again once the press has placed it.
-		setTimeout(() => readSelection(input));
 	}
 
 	function onblur() {
@@ -178,6 +213,9 @@
 			aria-invalid={error ? 'true' : undefined}
 			oninput={composed(consumerOninput, oninput)}
 			onpointerdown={composed(consumerOnpointerdown, onpointerdown)}
+			onmousedown={composed(consumerOnmousedown, onmousedown)}
+			onpointermove={composed(consumerOnpointermove, onpointermove)}
+			onlostpointercapture={composed(consumerOnlostpointercapture, onlostpointercapture)}
 			onclick={composed(consumerOnclick, onclick)}
 			onselectionchange={composed(consumerOnselectionchange, (event) =>
 				readSelection(event.currentTarget)

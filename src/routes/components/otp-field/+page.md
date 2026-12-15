@@ -74,7 +74,7 @@ The WAI-ARIA APG has no pattern for a code field. OtpField is one native text in
 - A screen reader announces one field, by its label, and reads the code as a whole. The boxes are hidden from it.
 - `autocomplete="one-time-code"` lets a phone offer a code it just received, and password managers fill it in.
 - Pasting, selecting, deleting and moving the caret work as in any field. While the field has focus, a ring marks the box the next character goes in, or the boxes a selection covers, and an empty box shows a caret. Once the code is full the ring marks the caret's box, but typing is refused there, as in a field with a `maxlength`: select a character, or delete one, to change it.
-- Clicking a box selects its character, so typing replaces it, and clicking an empty box puts the caret after the code.
+- Pressing a box selects its character, so typing replaces it, and pressing an empty box puts the caret after the code. The ring moves there as soon as the mouse button goes down, and dragging across boxes selects their characters as it goes.
 
 Its label names it, and its description and error describe it.
 

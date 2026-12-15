@@ -53,6 +53,21 @@ function slotPosition(code: Locator, index: number) {
 const dragSlots = (code: Locator, from: number, to: number) =>
 	commands.dragPointer([centerOf(slotsOf(code)[from]), centerOf(slotsOf(code)[to])]);
 
+/** A finger's press on box `index`, dispatched as the browser sends it. */
+function touchPress(code: Locator, index: number) {
+	const { x, y } = centerOf(slotsOf(code)[index]);
+	code.element().dispatchEvent(
+		new PointerEvent('pointerdown', {
+			bubbles: true,
+			isPrimary: true,
+			pointerType: 'touch',
+			button: 0,
+			clientX: x,
+			clientY: y
+		})
+	);
+}
+
 /** Clicks the input at the centre of box `index`. */
 const clickSlot = (code: Locator, index: number) =>
 	userEvent.click(code, { position: slotPosition(code, index) });
@@ -412,6 +427,31 @@ describe('OtpField', () => {
 			expect(onchange).toHaveBeenCalledExactlyOnceWith('487913');
 		});
 
+		it('rings only the pressed box, never the box the browser’s own caret would land on', async () => {
+			const { code } = await setup({ value: '482' });
+			const rings: number[][] = [];
+			// Records every ring the boxes show, however briefly, as each render lands.
+			const observer = new MutationObserver(() => rings.push(ringed(code)));
+			observer.observe(code.element().parentElement!, { attributes: true, subtree: true });
+
+			await clickSlot(code, 1);
+			observer.disconnect();
+
+			expect(rings.filter((ring) => ring.length > 0)).toEqual([[1]]);
+		});
+
+		it('rings the pressed box while the button is still down, and the boxes a drag crosses as it goes', async () => {
+			const { code } = await setup({ value: '482913' });
+			const rings: number[][] = [];
+			const observer = new MutationObserver(() => rings.push(ringed(code)));
+			observer.observe(code.element().parentElement!, { attributes: true, subtree: true });
+
+			await dragSlots(code, 1, 3);
+			observer.disconnect();
+
+			expect(rings.filter((ring) => ring.length > 0)).toEqual([[1], [1, 2], [1, 2, 3]]);
+		});
+
 		it('puts the caret after the code for an empty box past it', async () => {
 			const { code } = await setup({ value: '48' });
 
@@ -453,21 +493,35 @@ describe('OtpField', () => {
 
 		it('leaves the caret where the browser put it for a click with no pointer, as from assistive technology', async () => {
 			const { code } = await setup({ value: '482913' });
-			addToBody('<div style="block-size: 10rem"></div>');
-			// A press on a box released off the field gets no click, so the next click finds it left over.
-			const { x, y } = centerOf(slotsOf(code)[2]);
-			await commands.dragPointer([
-				{ x, y },
-				{ x, y: y + 120 }
-			]);
-			await expect.element(code).toHaveFocus();
+			await focusByTab(code);
 			await userEvent.keyboard('{End}');
+			// A finger that touches a box and then scrolls away gets no click, so the next click finds
+			// its press left over. Playwright has no touch press that works in all three engines.
+			touchPress(code, 2);
 
 			// Assistive technology activates the field with a click that has no press of its own.
 			inputOf(code).click();
 
+			await expect.poll(() => ringed(code)).toEqual([5]);
 			expect([inputOf(code).selectionStart, inputOf(code).selectionEnd]).toEqual([6, 6]);
-			expect(ringed(code)).toEqual([5]);
+		});
+
+		it('selects the character of a tapped box once the tap’s click lands', async () => {
+			const { code } = await setup({ value: '482913' });
+			await focusByTab(code);
+			const { x, y } = centerOf(slotsOf(code)[2]);
+
+			// A tap ends in a click where the finger was. Playwright has no touch tap that works in all
+			// three engines, so both are dispatched as the browser sends them.
+			touchPress(code, 2);
+			code
+				.element()
+				.dispatchEvent(
+					new MouseEvent('click', { bubbles: true, detail: 1, clientX: x, clientY: y })
+				);
+
+			expect([inputOf(code).selectionStart, inputOf(code).selectionEnd]).toEqual([2, 3]);
+			await expect.poll(() => ringed(code)).toEqual([2]);
 		});
 
 		it('lands on the input, which covers every box', async () => {
@@ -684,16 +738,38 @@ describe('OtpField attributes', () => {
 		expect(oninput.mock.invocationCallOrder[0]).toBeLessThan(onchange.mock.invocationCallOrder[0]);
 	});
 
-	it('calls a consumer onclick, and leaves the caret where the browser put it if prevented', async () => {
-		const onclick = vi.fn((event: MouseEvent) => {
-			event.preventDefault();
-		});
+	it('calls a consumer onclick', async () => {
+		const onclick = vi.fn();
 		const { code } = await setup({ value: '482913', onclick });
 
 		await clickSlot(code, 2);
 
 		expect(onclick).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent));
+		expect(ringed(code)).toEqual([2]);
+	});
+
+	it('calls a consumer onmousedown, and leaves the caret where the browser put it if prevented', async () => {
+		const onmousedown = vi.fn((event: MouseEvent) => {
+			event.preventDefault();
+		});
+		const { code } = await setup({ value: '482913', onmousedown });
+
+		await clickSlot(code, 2);
+
+		expect(onmousedown).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent));
 		expect(inputOf(code).selectionEnd).toBe(inputOf(code).selectionStart);
+	});
+
+	it('calls a consumer onpointermove and onlostpointercapture, still selecting as a drag goes', async () => {
+		const onpointermove = vi.fn();
+		const onlostpointercapture = vi.fn();
+		const { code } = await setup({ value: '482913', onpointermove, onlostpointercapture });
+
+		await dragSlots(code, 1, 3);
+
+		expect(onpointermove).toHaveBeenCalledWith(expect.objectContaining({ type: 'pointermove' }));
+		expect(onlostpointercapture).toHaveBeenCalledExactlyOnceWith(expect.any(PointerEvent));
+		expect(ringed(code)).toEqual([1, 2, 3]);
 	});
 
 	it('calls a consumer onpointerdown, and leaves the caret where the browser put it if prevented', async () => {
