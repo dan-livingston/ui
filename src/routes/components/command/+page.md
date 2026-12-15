@@ -66,7 +66,7 @@ The `item` snippet renders each item in place of its label, such as with its key
 
 ### Empty state
 
-The `empty` snippet is shown when the query matches no items. It receives the query, and is announced by screen readers.
+The `empty` snippet is shown when the query matches no items. It receives the query, and is announced by screen readers. It's how screen reader users learn that nothing matched: without it, the list just hides, so pass one.
 
 <Example example={empty} label="Empty state example" />
 
@@ -100,7 +100,7 @@ The WAI-ARIA APG has no pattern for a command palette. Command follows the [comb
 | Escape                 | Empties the input. In an empty input it does nothing, so a dialog around Command still closes. |
 | Left, Right, Home, End | Move the caret in the text.                                                                    |
 
-Command runs commands rather than holding a value, so, like a menu, it submits nothing to a form.
+Command runs commands rather than holding a value, so, like a menu, it submits nothing to a form, and it takes no `name`, `form` or `disabled`.
 
 ## Theming
 

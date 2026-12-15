@@ -372,8 +372,7 @@ describe('Command', () => {
 		await userEvent.keyboard('{ArrowUp}');
 		await expect.poll(() => listbox.scrollTop).toBeGreaterThan(0);
 		// The pointer makes the last move, so the keys must scroll on their own account, not the arrow's.
-		const { left, top } = option('Option 48').element().getBoundingClientRect();
-		await browserCommands.movePointer([{ x: left + 8, y: top + 8 }]);
+		await userEvent.hover(option('Option 48'));
 		await expectActive('Option 48');
 
 		await userEvent.keyboard(keys);
@@ -557,7 +556,13 @@ describe('Command attributes', () => {
 			// @ts-expect-error `aria-controls` is owned.
 			{ 'aria-controls': 'elsewhere' },
 			// @ts-expect-error `aria-activedescendant` is owned.
-			{ 'aria-activedescendant': 'elsewhere' }
+			{ 'aria-activedescendant': 'elsewhere' },
+			// @ts-expect-error `name` is owned: the palette submits nothing.
+			{ name: 'query' },
+			// @ts-expect-error `form` is owned.
+			{ form: 'elsewhere' },
+			// @ts-expect-error `disabled` is owned: the palette has no disabled state.
+			{ disabled: true }
 		];
 		const { input } = await setup(Object.assign({}, ...owned) as Partial<CommandProps>);
 
@@ -567,6 +572,9 @@ describe('Command attributes', () => {
 		await expect.element(input).toHaveAttribute('aria-autocomplete', 'list');
 		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
 		await expect.element(input).toHaveValue('');
+		await expect.element(input).not.toHaveAttribute('name');
+		await expect.element(input).not.toHaveAttribute('form');
+		await expect.element(input).toBeEnabled();
 		await expectActive('New file');
 		const listbox = page.getByRole('listbox');
 		await expect.element(input).toHaveAttribute('aria-controls', listbox.element().id);

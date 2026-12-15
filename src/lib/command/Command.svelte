@@ -148,6 +148,9 @@
 		aria-controls={listboxId}
 		aria-activedescendant={activeItem ? itemId(activeIndex) : undefined}
 		{placeholder}
+		name={undefined}
+		form={undefined}
+		disabled={undefined}
 		value={query}
 		oninput={composed(consumerOninput, oninput)}
 		onkeydown={composed(consumerOnkeydown, onkeydown)}

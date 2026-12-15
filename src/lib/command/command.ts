@@ -69,9 +69,15 @@ export function visibleSections(
 	return sections;
 }
 
-/** Attributes Command sets on its input itself; consumers can't override them. */
+/**
+ * Attributes Command sets on its input itself; consumers can't override them. A command palette
+ * submits nothing and has no disabled state, so `name`, `form` and `disabled` are owned too.
+ */
 type OwnedInputAttribute =
 	| 'type'
+	| 'name'
+	| 'form'
+	| 'disabled'
 	| 'role'
 	| 'autocomplete'
 	| 'value'
