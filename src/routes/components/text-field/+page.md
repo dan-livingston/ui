@@ -38,7 +38,7 @@ Bind `value` to follow the text, or set it to start the field filled in; it's em
 
 ### Types
 
-`type` picks the kind of text: `text`, the default, `email`, `password`, `search`, `tel` or `url`. For a search with a clear button and Escape to clear it, use [SearchField](../search-field/+page.md). For a password with a button that shows it, use [PasswordField](../password-field/+page.md). For several lines, use [TextArea](../text-area/+page.md). Each is the native input of that type, so phones show the matching keyboard, a password is masked, and an `email` or `url` field checks its format when the form submits. Other input attributes, such as `placeholder`, `autocomplete`, `maxlength` or `pattern`, go to the input as they are. Give `autocomplete` where the field asks for something the browser may know, such as `email` or `name`, so it can fill it in.
+`type` picks the kind of text: `text`, the default, `email`, `password`, `search`, `tel` or `url`. For a search with a clear button and Escape to clear it, use [SearchField](../search-field/+page.md). For a password with a button that shows it, use [PasswordField](../password-field/+page.md). For several lines, use [TextArea](../text-area/+page.md). For a one-time code, such as one sent by text message, use [OtpField](../otp-field/+page.md). Each is the native input of that type, so phones show the matching keyboard, a password is masked, and an `email` or `url` field checks its format when the form submits. Other input attributes, such as `placeholder`, `autocomplete`, `maxlength` or `pattern`, go to the input as they are. Give `autocomplete` where the field asks for something the browser may know, such as `email` or `name`, so it can fill it in.
 
 <Example example={types} label="Types example" />
 
