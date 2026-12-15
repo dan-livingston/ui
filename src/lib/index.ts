@@ -53,6 +53,8 @@ export { default as Dialog } from './dialog/Dialog.svelte';
 export { type DialogProps } from './dialog/dialog.js';
 export { default as Disclosure } from './disclosure/Disclosure.svelte';
 export { type DisclosureProps } from './disclosure/disclosure.js';
+export { default as Drawer } from './drawer/Drawer.svelte';
+export { type DrawerProps, type DrawerSide } from './drawer/drawer.js';
 export { default as Feed } from './feed/Feed.svelte';
 export { type FeedArticleIds, type FeedItem, type FeedProps } from './feed/feed.js';
 export { default as Grid } from './grid/Grid.svelte';

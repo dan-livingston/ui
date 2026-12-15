@@ -32,6 +32,7 @@ describe('readApi', () => {
 			'date-range-picker',
 			'dialog',
 			'disclosure',
+			'drawer',
 			'feed',
 			'grid',
 			'listbox',

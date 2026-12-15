@@ -505,6 +505,47 @@ describe('DatePicker', () => {
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
+		it('stays open when a press inside it is released outside it', async () => {
+			const { onchange } = await setup({ value: '2026-03-12' });
+			await openCalendar();
+			const heading = rect(page.getByText('March 2026').element());
+			const { right, top } = rect(dialog().element());
+
+			await commands.dragPointer([
+				{ x: heading.left + 4, y: heading.top + heading.height / 2 },
+				{ x: right + 40, y: top + 20 }
+			]);
+
+			await expect.element(dialog()).toBeVisible();
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
+		it('stays open when a press outside it is released inside it', async () => {
+			const { onchange } = await setup({ value: '2026-03-12' });
+			await openCalendar();
+			const heading = rect(page.getByText('March 2026').element());
+			const { right, top } = rect(dialog().element());
+
+			await commands.dragPointer([
+				{ x: right + 40, y: top + 20 },
+				{ x: heading.left + 4, y: heading.top + heading.height / 2 }
+			]);
+
+			await expect.element(dialog()).toBeVisible();
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
+		it('stays open on a click on it with no pointer press, as from assistive technology', async () => {
+			const { onchange } = await setup({ value: '2026-03-12' });
+			await openCalendar();
+
+			// Assistive technology clicks without pressing a pointer, which userEvent can't produce.
+			(dialog().element() as HTMLDialogElement).click();
+
+			await expect.element(dialog()).toBeVisible();
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
 		it('stays open on a click inside it that misses the dates', async () => {
 			await setup({ value: '2026-03-12' });
 			await openCalendar();
