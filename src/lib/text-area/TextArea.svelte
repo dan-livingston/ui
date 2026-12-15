@@ -7,7 +7,8 @@
 	native textarea, so it never submits the form.
 
 	The textarea submits its own text under `name`, with no hidden input, so text typed before the
-	page hydrates still submits and autofill sees the name.
+	page hydrates still submits and autofill sees the name; with `wrap="hard"` it submits the text
+	wrapped, as a native textarea does.
 -->
 <script lang="ts">
 	import { BROWSER } from 'esm-env';

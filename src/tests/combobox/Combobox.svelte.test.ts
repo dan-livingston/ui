@@ -19,7 +19,7 @@ import { isOnTop } from '../fixtures/on-top.js';
 import { fruits } from '../fixtures/fruits.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
-import { overrideToken } from '../fixtures/tokens.js';
+import { expectOptionLook, overrideToken } from '../fixtures/tokens.js';
 import { wait } from '../fixtures/wait.js';
 
 async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
@@ -36,6 +36,16 @@ const optionNames = () =>
 		.map((option) => option.element().textContent.trim());
 
 describe('Combobox', () => {
+	it('pads, rounds and fades its options as every listbox does', async () => {
+		const { input } = await setup();
+		await input.click();
+
+		expectOptionLook(
+			page.getByRole('option', { name: 'Apple' }).element(),
+			page.getByRole('option', { name: 'Banana' }).element()
+		);
+	});
+
 	it('starts collapsed and shows the selected label', async () => {
 		const { input } = await setup({ value: 'apricot' });
 

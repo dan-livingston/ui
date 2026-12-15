@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { page, userEvent, type Locator } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { SearchField, type SearchFieldProps } from '#lib';
 import SearchFieldFixture from '../fixtures/SearchFieldFixture.svelte';
@@ -10,6 +10,7 @@ import {
 	overrideAccent
 } from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import { pressWhileComposing } from '../fixtures/composition.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
@@ -42,21 +43,6 @@ async function setup(props: Partial<ComponentProps<typeof SearchField>> = {}) {
 	const root = () => search.element().closest('.search-field')!;
 	const icon = () => root().querySelector('svg.search-icon')!;
 	return { ...result, search, clearButton, onchange, onsearch, root, icon };
-}
-
-/**
- * Presses `key` on `field` during an input method's composition, returning the event. No user
- * action Playwright can produce composes text, so the keydown is dispatched.
- */
-function pressWhileComposing(field: Locator, key: string): KeyboardEvent {
-	const event = new KeyboardEvent('keydown', {
-		key,
-		isComposing: true,
-		bubbles: true,
-		cancelable: true
-	});
-	field.element().dispatchEvent(event);
-	return event;
 }
 
 describe('SearchField', () => {

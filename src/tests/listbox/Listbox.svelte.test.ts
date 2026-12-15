@@ -25,7 +25,7 @@ import { manyOptions } from '../fixtures/many-options.js';
 import { expectScrolledIntoView, rect } from '../fixtures/rect.js';
 import { scrolledPage } from '../fixtures/scroll.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
-import { overrideToken } from '../fixtures/tokens.js';
+import { expectOptionLook, overrideToken } from '../fixtures/tokens.js';
 import { typeaheadPause } from '../fixtures/wait.js';
 
 async function setup(props: Partial<ComponentProps<typeof Listbox>> = {}) {
@@ -61,6 +61,15 @@ const selectedNames = () =>
 const moreFruits: ListboxOption[] = [...fruits, { value: 'cherry', label: 'Cherry' }];
 
 describe('Listbox', () => {
+	it('pads, rounds and fades its options as every listbox does', async () => {
+		await setup();
+
+		expectOptionLook(
+			page.getByRole('option', { name: 'Apple' }).element(),
+			page.getByRole('option', { name: 'Banana' }).element()
+		);
+	});
+
 	it('shows its options in a listbox named by its label, marking which are selected', async () => {
 		const { listbox } = await setup({ value: ['apricot'] });
 

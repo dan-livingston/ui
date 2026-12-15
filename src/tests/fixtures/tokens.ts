@@ -26,3 +26,23 @@ export function expectHeadingTokens(heading: Element): void {
 	expect(style().fontWeight).toBe('700');
 	expect(style().lineHeight).toBe('30px');
 }
+
+/**
+ * Expects `enabled` and `disabled`, a listbox's options, to take the look surface.css gives every
+ * option: padding and corners from the tokens, and a disabled one faded and refusing the pointer.
+ */
+export function expectOptionLook(enabled: Element, disabled: Element): void {
+	overrideToken('--ui-space-2', '11px');
+	overrideToken('--ui-radius-sm', '7px');
+	overrideToken('--ui-opacity-disabled', '0.3');
+
+	const style = getComputedStyle(enabled);
+	expect([style.paddingBlockStart, style.paddingInlineEnd, style.borderStartStartRadius]).toEqual([
+		'11px',
+		'11px',
+		'7px'
+	]);
+	expect(style.cursor).toBe('pointer');
+	const faded = getComputedStyle(disabled);
+	expect([faded.opacity, faded.cursor]).toEqual(['0.3', 'not-allowed']);
+}

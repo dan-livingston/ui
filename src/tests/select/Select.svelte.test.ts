@@ -25,7 +25,7 @@ import { focusByTab } from '../fixtures/focus.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { pickOption } from '../fixtures/pick-option.js';
 import { expectScrolledIntoView } from '../fixtures/rect.js';
-import { overrideToken } from '../fixtures/tokens.js';
+import { expectOptionLook, overrideToken } from '../fixtures/tokens.js';
 import { typeaheadPause, wait } from '../fixtures/wait.js';
 
 async function setup(props: Partial<ComponentProps<typeof Select>> = {}) {
@@ -49,6 +49,16 @@ const active = (name: string) =>
 		.toHaveAttribute('aria-selected', 'true');
 
 describe('Select', () => {
+	it('pads, rounds and fades its options as every listbox does', async () => {
+		const { button } = await setup();
+		await button.click();
+
+		expectOptionLook(
+			page.getByRole('option', { name: 'Apple' }).element(),
+			page.getByRole('option', { name: 'Banana' }).element()
+		);
+	});
+
 	it('starts collapsed and shows the selected label', async () => {
 		const { button } = await setup({ value: 'apricot' });
 

@@ -16,7 +16,10 @@ import { createModal } from '../modal/modal.svelte.js';
  */
 export class CalendarDialog {
 	open = $state(false);
-	/** The month the calendar opens on, set as it opens. */
+	/**
+	 * The month the calendar opens on, set as it opens. Internal, not bindable: it resets on each
+	 * opening, so a binding would have nothing lasting to report.
+	 */
 	month: string | undefined = $state();
 	grid: HTMLTableElement | null | undefined = $state();
 

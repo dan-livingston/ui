@@ -27,6 +27,7 @@ describe('readApi', () => {
 			'checkbox',
 			'color-picker',
 			'combobox',
+			'command',
 			'context-menu',
 			'date-picker',
 			'date-range-picker',

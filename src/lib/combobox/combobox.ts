@@ -1,13 +1,13 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLInputAttributes } from 'svelte/elements';
 import type { LabelledItem } from '../list-navigation/list-navigation.js';
+import { textContains } from '../list-navigation/text-match.js';
 
 export interface ComboboxOption extends LabelledItem {}
 
 export type ComboboxFilter = (option: ComboboxOption, query: string) => boolean;
 
-export const labelContains: ComboboxFilter = (option, query) =>
-	option.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+export const labelContains: ComboboxFilter = (option, query) => textContains(option.label, query);
 
 /** Attributes Combobox sets on its input itself; consumers can't override them. */
 type OwnedInputAttribute =
