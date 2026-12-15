@@ -1,4 +1,5 @@
 import type { ClassValue, HTMLInputAttributes } from 'svelte/elements';
+import { asciiDigit, isDigit } from '../locale-digits/ascii-digits.js';
 
 /** The characters a code may hold: digits only, or ASCII letters and digits. */
 export type OtpFieldCharacters = 'numeric' | 'alphanumeric';
@@ -54,19 +55,6 @@ export interface OtpFieldProps
 	extends
 		OtpFieldOwnProps,
 		Omit<HTMLInputAttributes, OwnedInputAttribute | keyof OtpFieldOwnProps> {}
-
-const isDigit = (char: string) => /^\p{Nd}$/u.test(char);
-
-/**
- * The ASCII digit for `char`, a decimal digit in any script. Unicode keeps each script's digits in
- * runs of ten, zero first, with adjacent runs only ever whole, so the distance from the start of
- * the block of digits gives the value.
- */
-function asciiDigit(char: string): string {
-	let start = char.codePointAt(0)!;
-	while (isDigit(String.fromCodePoint(start - 1))) start--;
-	return String((char.codePointAt(0)! - start) % 10);
-}
 
 /** `char` as the field holds it, or `undefined` when the field doesn't take it. */
 function codeCharacter(char: string, characters: OtpFieldCharacters): string | undefined {

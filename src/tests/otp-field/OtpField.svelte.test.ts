@@ -881,6 +881,15 @@ describe('OtpField in a form', () => {
 		expect(form.checkValidity()).toBe(true);
 	});
 
+	it('submits a code shorter than its length while required, leaving that check to the consumer', async () => {
+		const { form, code, entries } = await setupInForm({ required: true });
+
+		await code.fill('482');
+
+		expect(form.checkValidity()).toBe(true);
+		expect(entries()).toEqual([['code', '482']]);
+	});
+
 	it('links and marks an error that arrives after mount, and unlinks it once cleared', async () => {
 		const { code, rerender } = await setupInForm();
 
