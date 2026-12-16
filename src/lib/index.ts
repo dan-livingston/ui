@@ -131,6 +131,8 @@ export { default as Sidebar } from './sidebar/Sidebar.svelte';
 export { type SidebarLandmark, type SidebarProps } from './sidebar/sidebar.js';
 export { default as Slider } from './slider/Slider.svelte';
 export { type SliderOrientation, type SliderProps } from './slider/slider.js';
+export { default as Spinner } from './spinner/Spinner.svelte';
+export { type SpinnerProps } from './spinner/spinner.js';
 export { default as Switch } from './switch/Switch.svelte';
 export { type SwitchProps } from './switch/switch.js';
 export { default as Table } from './table/Table.svelte';
