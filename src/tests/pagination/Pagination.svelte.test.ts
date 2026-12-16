@@ -10,6 +10,7 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { expectMinimumTarget, rect } from '../fixtures/rect.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
+import { restoreUrl } from '../fixtures/url.js';
 
 type Props = Partial<ComponentProps<typeof Pagination>>;
 
@@ -471,6 +472,7 @@ describe('Pagination', () => {
 		});
 
 		it('leaves the page to the URL when a link is followed', async () => {
+			restoreUrl();
 			const { onchange } = await setup({ href });
 
 			await pageLink('3').click();
@@ -478,7 +480,6 @@ describe('Pagination', () => {
 			expect(location.hash).toBe('#page-3');
 			expect(onchange).not.toHaveBeenCalled();
 			expect(currentPages()).toEqual([['1', 'page']]);
-			history.replaceState(null, '', location.pathname + location.search);
 		});
 
 		it('looks like the buttons', async () => {

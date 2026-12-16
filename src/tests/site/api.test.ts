@@ -41,6 +41,7 @@ describe('readApi', () => {
 			'menu-button',
 			'menubar',
 			'meter',
+			'navigation-menu',
 			'number-field',
 			'otp-field',
 			'pagination',

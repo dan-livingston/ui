@@ -96,6 +96,13 @@ export {
 } from './menu-button/menu-button.js';
 export { default as Meter } from './meter/Meter.svelte';
 export { type MeterProps } from './meter/meter.js';
+export { default as NavigationMenu } from './navigation-menu/NavigationMenu.svelte';
+export {
+	type NavigationMenuItem,
+	type NavigationMenuLink,
+	type NavigationMenuProps,
+	type NavigationMenuSection
+} from './navigation-menu/navigation-menu.js';
 export { default as NumberField } from './number-field/NumberField.svelte';
 export { type NumberFieldProps } from './number-field/number-field.js';
 export { default as OtpField } from './otp-field/OtpField.svelte';
