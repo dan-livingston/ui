@@ -35,9 +35,47 @@ describe('validDates', () => {
 
 describe('rangeToShow', () => {
 	it('shows the first date chosen alone, over the value', () => {
-		expect(rangeToShow({ start: '2026-03-12', end: '2026-03-15' }, '2026-04-01')).toEqual({
+		expect(
+			rangeToShow({ start: '2026-03-12', end: '2026-03-15' }, { anchor: '2026-04-01' })
+		).toEqual({
 			start: '2026-04-01',
 			end: '2026-04-01'
+		});
+	});
+
+	it('runs from the first date chosen to the one pointed at, in order', () => {
+		const march = { start: '2026-03-12', end: '2026-03-15' };
+		expect(rangeToShow(march, { anchor: '2026-03-20', pointed: '2026-03-24' })).toEqual({
+			start: '2026-03-20',
+			end: '2026-03-24'
+		});
+		expect(rangeToShow(march, { anchor: '2026-03-20', pointed: '2026-03-02' })).toEqual({
+			start: '2026-03-02',
+			end: '2026-03-20'
+		});
+	});
+
+	it('stops the date pointed at within min and max', () => {
+		expect(
+			rangeToShow(undefined, { anchor: '2026-03-20', pointed: '2026-03-02', min: '2026-03-10' })
+		).toEqual({
+			start: '2026-03-10',
+			end: '2026-03-20'
+		});
+		expect(
+			rangeToShow(undefined, { anchor: '2026-03-20', pointed: '2026-03-31', max: '2026-03-25' })
+		).toEqual({
+			start: '2026-03-20',
+			end: '2026-03-25'
+		});
+	});
+
+	it('ignores a date pointed at while no date is chosen', () => {
+		expect(
+			rangeToShow({ start: '2026-03-12', end: '2026-03-15' }, { pointed: '2026-03-20' })
+		).toEqual({
+			start: '2026-03-12',
+			end: '2026-03-15'
 		});
 	});
 

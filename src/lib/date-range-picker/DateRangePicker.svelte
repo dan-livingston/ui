@@ -99,7 +99,7 @@
 
 	// While only the first date is chosen, it is the start, whichever end it turns out to be.
 	showRangeInCalendars(() => ({
-		range: rangeToShow(value, anchor),
+		range: rangeToShow(value, { anchor }),
 		startLabel,
 		endLabel: anchor === undefined ? endLabel : undefined
 	}));

@@ -1,5 +1,5 @@
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import type { CalendarRange, CalendarWeekday } from '../calendar/calendar.js';
+import { clampDate, type CalendarRange, type CalendarWeekday } from '../calendar/calendar.js';
 import { parseFullDate } from '../date-field/date-text.js';
 
 /** A range of dates, each as `YYYY-MM-DD`, either of which may be missing while the user enters it. */
@@ -23,18 +23,26 @@ export const validDates = (range: DateRange | undefined): DateRange => ({
 });
 
 /**
- * The dates the calendar shows selected: from `anchor` to itself while the user has chosen only
- * the first date, else the range's dates that name one, in order, or the one alone.
+ * The dates the calendar shows selected: while the user has chosen only the first date, `anchor`,
+ * from it to `pointed`, the date hovered or focused, kept within `min` and `max`, or to itself
+ * without one; else the range's dates that name one, in order, or the one alone.
  */
 export function rangeToShow(
 	value: DateRange | undefined,
-	anchor?: string
+	{ anchor, pointed, min, max }: RangeInProgress = {}
 ): CalendarRange | undefined {
-	if (anchor) return { start: anchor, end: anchor };
+	if (anchor) return ordered(anchor, clampDate(pointed ?? anchor, min, max));
 	const { start, end } = validDates(value);
 	if (start && end) return ordered(start, end);
 	const only = start ?? end;
 	return only ? { start: only, end: only } : undefined;
+}
+
+interface RangeInProgress {
+	anchor?: string;
+	pointed?: string;
+	min?: string;
+	max?: string;
 }
 
 /** Attributes DateRangePicker sets on its group itself; consumers can't override them. */

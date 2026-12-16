@@ -13,6 +13,8 @@
 	screen readers don't announce every other date as not selected. Inside a component that asks it
 	to show a range, such as DateRangePicker, every date in the range is selected instead, and the
 	range's ends are described by the text it gives them, which tells them from the dates between.
+	Such a component, like RangeCalendar, may also take the dates the user chooses, and draw a
+	preview of a range in place of it, which no screen reader announces as selected.
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
@@ -87,7 +89,9 @@
 	let gridId = $derived(idProp ?? `${id}-grid`);
 	/** The browser's message for a failed `required`, set when a submit or check finds it. */
 	let constraintMessage: string | undefined = $state();
-	let shownError = $derived(error || constraintMessage);
+	// A value set by the parent, as by a component that takes the chosen dates, also meets `required`,
+	// hiding the message only while set; a date selected here clears it for good.
+	let shownError = $derived(error || (value ? undefined : constraintMessage));
 	let labelledBy = $derived(joinIds(labelId, monthId, consumerLabelledby));
 	let describedBy = $derived(
 		fieldDescribedBy(id, { description, error: shownError }, consumerDescribedBy)
@@ -110,10 +114,11 @@
 	const rangeShown = shownRange();
 	let shown = $derived(rangeShown?.());
 	let range = $derived(shown?.range);
+	let drawn = $derived(shown?.preview ?? range);
 	const rangeEndIds = { start: `${id}-range-start`, end: `${id}-range-end` };
 	const rangeEndsDescribedBy = (date: string) =>
 		joinIds(
-			...rangeEndsAt(date, range).map(
+			...rangeEndsAt(date, drawn).map(
 				(end) => (end === 'start' ? shown?.startLabel : shown?.endLabel) && rangeEndIds[end]
 			)
 		);
@@ -139,7 +144,8 @@
 
 	function select(date: string) {
 		if (disabled || !inRange(date, min, max)) return;
-		commit(date);
+		if (shown?.choose) shown.choose(date);
+		else commit(date);
 	}
 
 	const cellFor = (date: string | undefined) =>
@@ -283,7 +289,10 @@
 									role="gridcell"
 									tabindex={disabled ? undefined : date === tabStop ? 0 : -1}
 									aria-label={format.date(date)}
-									class={{ between: isBetweenEnds(date, range) }}
+									class={{
+										between: isBetweenEnds(date, drawn),
+										end: rangeEndsAt(date, drawn).length > 0
+									}}
 									aria-selected={isSelected(date, value, range) ? 'true' : undefined}
 									aria-describedby={rangeEndsDescribedBy(date)}
 									aria-disabled={enabled ? undefined : 'true'}
@@ -446,7 +455,8 @@
 			font-weight: var(--ui-font-weight-heading);
 		}
 
-		&:where([aria-selected='true']) {
+		/* A range's ends, even of a preview not yet selected, take the selected look. */
+		&:where([aria-selected='true'], .end) {
 			background: var(--ui-color-accent);
 			color: var(--ui-color-bg);
 
