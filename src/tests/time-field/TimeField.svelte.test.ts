@@ -6,6 +6,7 @@ import { TimeField, type TimeFieldProps } from '#lib';
 import { expectAccentFocusRing, overrideAccent } from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
@@ -36,6 +37,14 @@ async function setup(props: Partial<ComponentProps<typeof TimeField>> = {}) {
 const minutes = (hours: number, minute = 0) => String(hours * 60 + minute);
 
 describe('TimeField', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { start, root } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(root());
+		expectFieldFrame(start.element());
+	});
+
 	it('is an empty spinbutton named by its label, with no value or bounds', async () => {
 		const { start } = await setup();
 
@@ -533,21 +542,6 @@ describe('TimeField', () => {
 		expect(getComputedStyle(start.element()).direction).toBe('rtl');
 	});
 
-	it('draws the field bordered in the border color on the background', async () => {
-		const { start } = await setup();
-		overrideToken('--ui-color-border', 'oklch(60% 0.1 30)');
-		overrideToken('--ui-color-bg', 'oklch(98% 0.01 90)');
-		overrideToken('--ui-radius-md', '9px');
-		overrideToken('--ui-border-width', '3px');
-
-		const style = getComputedStyle(start.element());
-		expect(style.borderTopStyle).toBe('solid');
-		expect(style.borderTopWidth).toBe('3px');
-		expect(style.borderTopColor).toBe('oklch(0.6 0.1 30)');
-		expect(style.backgroundColor).toBe('oklch(0.98 0.01 90)');
-		expect(style.borderTopLeftRadius).toBe('9px');
-	});
-
 	it('rings the field in the accent color while it has focus', async () => {
 		const { start } = await setup();
 		overrideAccent();
@@ -592,14 +586,6 @@ describe('TimeField', () => {
 		expect(getComputedStyle(root()).rowGap).toBe('7px');
 		expect(getComputedStyle(page.getByText('Start').element()).color).toBe('oklch(0.4 0.1 300)');
 		expect(input.color).toBe('oklch(0.4 0.1 300)');
-	});
-
-	it('is at least the field width', async () => {
-		const { root, start } = await setup();
-		overrideToken('--ui-field-min-inline-size', '30rem');
-
-		expect(rect(root()).width).toBe(480);
-		expect(rect(start.element()).width).toBe(480);
 	});
 });
 

@@ -14,6 +14,7 @@ import {
 } from '../fixtures/calendar-dates.js';
 import { expectClosed } from '../fixtures/calendar-dialog.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
 	addFormButtons,
 	afterReset,
@@ -62,6 +63,20 @@ async function openCalendar() {
 }
 
 describe('DateRangePicker', () => {
+	it('lays out and frames its control as every field does', async () => {
+		const { start, end } = await setup();
+
+		expectFieldLayout(start.element().closest('.date-range-picker')!);
+		expectFieldFrame(start.element());
+		expectFieldFrame(end.element());
+	});
+
+	it('draws the focus ring every field does for keyboard focus', async () => {
+		const { start } = await setup();
+
+		await expectFieldFocusRing(start);
+	});
+
 	it('groups a field for each date under its label', async () => {
 		await setup();
 

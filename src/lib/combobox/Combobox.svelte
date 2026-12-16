@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../popup/surface.css';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
@@ -157,7 +158,7 @@
 	});
 </script>
 
-<div class={['combobox', className]} {style}>
+<div class={['combobox', className]} {style} data-ui-field>
 	<label for={inputId}>{label}</label>
 
 	{#if description}
@@ -167,6 +168,7 @@
 	<div class="control" {...popup.anchor}>
 		<input
 			{...rest}
+			data-ui-field-input
 			bind:this={ref}
 			id={inputId}
 			type="text"
@@ -249,11 +251,6 @@
 <style>
 	:where(.combobox) {
 		position: relative;
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
 	}
 
 	:where(.control) {
@@ -261,33 +258,7 @@
 	}
 
 	:where(input) {
-		box-sizing: border-box;
-		inline-size: 100%;
-		padding-block: var(--ui-space-2);
 		padding-inline: var(--ui-space-3) var(--ui-space-8);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
-		&:where(:disabled) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-
-		/*
-			Forced colors drop this border color, but the error message always shows with it, so the
-			state stays visible.
-		*/
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
-		}
 	}
 
 	:where(.description, .error) {

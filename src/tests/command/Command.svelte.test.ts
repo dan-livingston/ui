@@ -9,6 +9,7 @@ import { addToBody } from '../fixtures/add-to-body.js';
 import { commands, startsWith } from '../fixtures/commands.js';
 import { pressWhileComposing } from '../fixtures/composition.js';
 import { textsOf } from '../fixtures/element-texts.js';
+import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import { formOnPage, inputOf } from '../fixtures/form.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { expectScrolledIntoView } from '../fixtures/rect.js';
@@ -44,6 +45,20 @@ async function expectActive(name: string) {
 }
 
 describe('Command', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { input } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(input.element().closest('.command')!);
+		expectFieldFrame(input.element());
+	});
+
+	it('draws the focus ring every field does for keyboard focus', async () => {
+		const { input } = await setup();
+
+		await expectFieldFocusRing(input);
+	});
+
 	it('pads, rounds and fades its items as every listbox does', async () => {
 		await setup();
 
@@ -452,14 +467,6 @@ describe('Command', () => {
 		const style = getComputedStyle(active);
 		expect([style.backgroundColor, style.color]).toEqual(highlight);
 		expect(getComputedStyle(inactive).backgroundColor).not.toBe(highlight[0]);
-	});
-
-	it('takes its minimum width from --ui-field-min-inline-size', async () => {
-		const { input } = await setup();
-		overrideToken('--ui-field-min-inline-size', '24rem');
-
-		const root = input.element().closest('.command')!;
-		expect(root.getBoundingClientRect().width).toBeGreaterThanOrEqual(384);
 	});
 
 	it('caps the list at --ui-listbox-max-block-size', async () => {

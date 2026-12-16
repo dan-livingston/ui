@@ -14,6 +14,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import Button from '../button/Button.svelte';
 	import { calendarFormat, earlierDate, laterDate, openingDate } from '../calendar/calendar.js';
@@ -139,7 +140,7 @@
 	});
 </script>
 
-<div class={['date-range-picker', className]} {style}>
+<div class={['date-range-picker', className]} {style} data-ui-field>
 	<div id={labelId} class="label">{label}</div>
 
 	{#if description}
@@ -157,6 +158,7 @@
 		<div class="field">
 			<label for={startId}>{startLabel}</label>
 			<input
+				data-ui-field-input
 				bind:this={startInput}
 				id={startId}
 				type="text"
@@ -176,6 +178,7 @@
 		<div class="field">
 			<label for={endId}>{endLabel}</label>
 			<input
+				data-ui-field-input
 				bind:this={endInput}
 				id={endId}
 				type="text"
@@ -254,14 +257,6 @@
 </div>
 
 <style>
-	:where(.date-range-picker) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
 	/* Two rows, labels then fields, which each field's own grid shares, so the button lines up with the inputs. */
 	:where(.control) {
 		display: grid;
@@ -282,30 +277,7 @@
 	}
 
 	:where(input) {
-		box-sizing: border-box;
-		inline-size: 100%;
 		min-inline-size: 0;
-		padding-block: var(--ui-space-2);
-		padding-inline: var(--ui-space-3);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
-		&:where(:disabled) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
-		}
 	}
 
 	:where(.trigger) {

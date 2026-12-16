@@ -6,6 +6,7 @@ import { ColorPicker, type ColorPickerProps } from '#lib';
 import { hexOf, oklchOf, pureHue } from '#lib/color-picker/color-picker.js';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { focusByTab } from '../fixtures/focus.js';
 import {
@@ -138,6 +139,13 @@ async function expectArea(area: Locator, saturation: number, brightness: number)
 }
 
 describe('ColorPicker', () => {
+	it('lays out and frames its control as every field does', async () => {
+		const { hex } = await setup();
+
+		expectFieldLayout(hex.element().closest('.color-picker')!);
+		expectFieldFrame(hex.element());
+	});
+
 	it('is a group named by its label, around the area, the hue slider and the hex field', async () => {
 		const { group, area, hue, hex } = await setup();
 
@@ -786,11 +794,15 @@ describe('ColorPicker', () => {
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
-		it('fades out', async () => {
-			const { group } = await setup({ disabled: true });
+		it('fades out once, the hex field with the rest', async () => {
+			const { group, area, hue, hex } = await setup({ disabled: true });
 			overrideToken('--ui-opacity-disabled', '0.3');
 
 			expect(getComputedStyle(group.element()).opacity).toBe('0.3');
+			for (const part of [area, hue, hex])
+				expect(group.element().contains(part.element())).toBe(true);
+			expect(getComputedStyle(hex.element()).opacity).toBe('1');
+			expect(getComputedStyle(hex.element()).cursor).toBe('not-allowed');
 		});
 	});
 

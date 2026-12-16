@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
 	addFormButtons,
 	afterReset,
@@ -36,6 +37,20 @@ const optionNames = () =>
 		.map((option) => option.element().textContent.trim());
 
 describe('Combobox', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { input } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(input.element().closest('.combobox')!);
+		expectFieldFrame(input.element());
+	});
+
+	it('draws the focus ring every field does for keyboard focus', async () => {
+		const { input } = await setup();
+
+		await expectFieldFocusRing(input);
+	});
+
 	it('pads, rounds and fades its options as every listbox does', async () => {
 		const { input } = await setup();
 		await input.click();
@@ -103,10 +118,13 @@ describe('Combobox', () => {
 		expect(bound).toBe('apricot');
 	});
 
-	it('can be disabled', async () => {
+	it('can be disabled, faded with a not-allowed cursor', async () => {
 		const { input } = await setup({ disabled: true });
+		overrideToken('--ui-opacity-disabled', '0.3');
 
 		await expect.element(input).toBeDisabled();
+		const style = getComputedStyle(input.element());
+		expect([style.opacity, style.cursor]).toEqual(['0.3', 'not-allowed']);
 	});
 
 	it('moves the active option with the arrow keys, skipping disabled ones', async () => {
@@ -523,14 +541,6 @@ describe('Combobox', () => {
 		const listbox = page.getByRole('listbox').element().getBoundingClientRect();
 		expect([listbox.left, listbox.right]).toEqual([field.left, field.right]);
 		expect(listbox.top).toBeGreaterThanOrEqual(field.bottom);
-	});
-
-	it('takes its minimum width from --ui-field-min-inline-size', async () => {
-		const { input } = await setup();
-		overrideToken('--ui-field-min-inline-size', '24rem');
-
-		const root = input.element().closest('.combobox')!;
-		expect(root.getBoundingClientRect().width).toBeGreaterThanOrEqual(384);
 	});
 
 	it('caps the list at --ui-listbox-max-block-size', async () => {

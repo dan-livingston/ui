@@ -14,6 +14,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../popup/surface.css';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import HiddenConstraint from '../forms/HiddenConstraint.svelte';
@@ -194,7 +195,7 @@
 	});
 </script>
 
-<div class={['listbox', className]} {style}>
+<div class={['listbox', className]} {style} data-ui-field>
 	<div id={labelId} class="label">{label}</div>
 
 	{#if description}
@@ -204,6 +205,7 @@
 	<div class="control">
 		<ul
 			{...rest}
+			data-ui-field-input
 			bind:this={ref}
 			id={listId}
 			role="listbox"
@@ -276,43 +278,16 @@
 </div>
 
 <style>
-	:where(.listbox) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
 	:where(.control) {
 		position: relative;
 		display: grid;
 	}
 
 	:where(ul) {
-		box-sizing: border-box;
 		max-block-size: var(--listbox-max-block-size, var(--ui-listbox-max-block-size));
 		overflow: auto;
-		margin: 0;
 		padding: var(--ui-space-1);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
 		list-style: none;
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
-		}
-
-		&:where([aria-disabled='true']) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
 	}
 
 	:where(li) {

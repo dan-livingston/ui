@@ -10,6 +10,7 @@ import {
 } from '../fixtures/accent.js';
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldLayout } from '../fixtures/field.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
@@ -48,6 +49,12 @@ function parts(quantity: Locator) {
 }
 
 describe('NumberField', () => {
+	it('lays out its parts as every field does', async () => {
+		const { root } = await setup();
+
+		expectFieldLayout(root());
+	});
+
 	it('is an empty spinbutton named by its label, with no value or bounds', async () => {
 		const { quantity } = await setup();
 
@@ -821,13 +828,6 @@ describe('NumberField', () => {
 		expect(getComputedStyle(page.getByText('Quantity').element()).color).toBe('oklch(0.4 0.1 300)');
 		expect(input.color).toBe('oklch(0.4 0.1 300)');
 		expect(getComputedStyle(increment.element()).color).toBe('oklch(0.4 0.1 300)');
-	});
-
-	it('is at least the field width', async () => {
-		const { root } = await setup();
-		overrideToken('--ui-field-min-inline-size', '30rem');
-
-		expect(rect(root()).width).toBe(480);
 	});
 });
 

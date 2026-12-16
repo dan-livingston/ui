@@ -1,0 +1,50 @@
+/*
+	The look shared by form fields. A component opts in with data-ui-field on its root, for the
+	label, control and messages stacked in a column of at least the field's minimum width, and with
+	data-ui-field-input on the element that draws the control's frame, such as TextField's input or
+	Listbox's list. A component whose frame wraps several elements, such as NumberField's input and
+	buttons, draws it with its own rules. Every selector is wrapped in :where(), and the rules sit in
+	a layer, so a component's own rules and a consumer's win whatever the load order: a component
+	that fades the whole control, not only the framed element, sets the element's opacity back.
+*/
+@layer ui-field {
+	:where([data-ui-field]) {
+		display: inline-grid;
+		gap: var(--ui-space-1);
+		min-inline-size: var(--ui-field-min-inline-size);
+		color: var(--ui-color-fg);
+		font: inherit;
+	}
+
+	:where([data-ui-field-input]) {
+		box-sizing: border-box;
+		inline-size: 100%;
+		margin: 0;
+		padding-block: var(--ui-space-2);
+		padding-inline: var(--ui-space-3);
+		border: var(--ui-border-width) solid var(--ui-color-border);
+		border-radius: var(--ui-radius-md);
+		background: var(--ui-color-bg);
+		color: inherit;
+		font: inherit;
+
+		&:where(:focus-visible) {
+			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
+			outline-offset: var(--ui-border-width);
+		}
+
+		/* aria-disabled for a framed element that isn't a form control, such as Listbox's list. */
+		&:where(:disabled, [aria-disabled='true']) {
+			opacity: var(--ui-opacity-disabled);
+			cursor: not-allowed;
+		}
+
+		/*
+			Forced colors drop this border color; a field shows its error message beside it, and one that
+			can be invalid with no message restates the state itself, as TimeField does.
+		*/
+		&:where([aria-invalid='true']) {
+			border-color: var(--ui-color-danger);
+		}
+	}
+}

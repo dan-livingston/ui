@@ -11,6 +11,7 @@
 -->
 <script lang="ts">
 	import '../popup/surface.css';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { nextEnabledIndex, selectedIndex } from '../list-navigation/list-navigation.js';
@@ -133,11 +134,12 @@
 	{/each}
 {/snippet}
 
-<div class={['command', className]} {style}>
+<div class={['command', className]} {style} data-ui-field>
 	<label for={inputId}>{label}</label>
 
 	<input
 		{...rest}
+		data-ui-field-input
 		bind:this={ref}
 		id={inputId}
 		type="text"
@@ -192,31 +194,6 @@
 </div>
 
 <style>
-	:where(.command) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
-	:where(input) {
-		box-sizing: border-box;
-		inline-size: 100%;
-		padding-block: var(--ui-space-2);
-		padding-inline: var(--ui-space-3);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-	}
-
 	:where(ul) {
 		margin: 0;
 		padding: 0;

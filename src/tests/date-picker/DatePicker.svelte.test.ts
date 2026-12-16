@@ -7,6 +7,7 @@ import { addToBody } from '../fixtures/add-to-body.js';
 import { date, today } from '../fixtures/calendar-dates.js';
 import { expectClosed } from '../fixtures/calendar-dialog.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
 	addFormButtons,
 	afterReset,
@@ -48,6 +49,20 @@ async function openCalendar() {
 }
 
 describe('DatePicker', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { input } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(input.element().closest('.date-picker')!);
+		expectFieldFrame(input.element());
+	});
+
+	it('draws the focus ring every field does for keyboard focus', async () => {
+		const { input } = await setup();
+
+		await expectFieldFocusRing(input);
+	});
+
 	it('shows its value in the input, as the locale writes dates', async () => {
 		const { input } = await setup({ value: '2026-03-12' });
 

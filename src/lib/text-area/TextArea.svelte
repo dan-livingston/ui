@@ -13,6 +13,7 @@
 <script lang="ts">
 	import { BROWSER } from 'esm-env';
 	import { untrack } from 'svelte';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
@@ -63,7 +64,7 @@
 	});
 </script>
 
-<div class={['text-area', className]} {style}>
+<div class={['text-area', className]} {style} data-ui-field>
 	<label for={textareaId}>{label}</label>
 
 	{#if description}
@@ -72,6 +73,7 @@
 
 	<textarea
 		{...rest}
+		data-ui-field-input
 		bind:this={ref}
 		id={textareaId}
 		role={undefined}
@@ -91,41 +93,12 @@
 </div>
 
 <style>
-	:where(.text-area) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
 	:where(textarea) {
-		box-sizing: border-box;
-		inline-size: 100%;
-		margin: 0;
-		padding-block: var(--ui-space-2);
-		padding-inline: var(--ui-space-3);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
 		/* Only along the block axis: a wider box would overflow the field's own column. */
 		resize: block;
 
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
 		&:where(:disabled) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
 			resize: none;
-		}
-
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
 		}
 	}
 
