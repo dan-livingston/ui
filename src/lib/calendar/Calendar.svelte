@@ -14,7 +14,8 @@
 	to show a range, such as DateRangePicker, every date in the range is selected instead, and the
 	range's ends are described by the text it gives them, which tells them from the dates between.
 	Such a component, like RangeCalendar, may also take the dates the user chooses, and draw a
-	preview of a range in place of it, which no screen reader announces as selected.
+	preview of a range in place of it, which no screen reader announces as selected. A component
+	that opens the calendar in a dialog, like DatePicker, may also learn when a date is chosen.
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
@@ -40,7 +41,7 @@
 		today as localToday,
 		type CalendarProps
 	} from './calendar.js';
-	import { shownRange } from './range-context.js';
+	import { getCalendarContext } from './calendar-context.js';
 
 	let {
 		label,
@@ -111,8 +112,8 @@
 		today = localToday();
 	});
 
-	const rangeShown = shownRange();
-	let shown = $derived(rangeShown?.());
+	const context = getCalendarContext();
+	let shown = $derived(context?.());
 	let range = $derived(shown?.range);
 	let drawn = $derived(shown?.preview ?? range);
 	const rangeEndIds = { start: `${id}-range-start`, end: `${id}-range-end` };
@@ -146,6 +147,7 @@
 		if (disabled || !inRange(date, min, max)) return;
 		if (shown?.choose) shown.choose(date);
 		else commit(date);
+		shown?.afterChoose?.();
 	}
 
 	const cellFor = (date: string | undefined) =>
@@ -197,7 +199,9 @@
 		constraintMessage = undefined;
 		focusedDate = undefined;
 		month = initialMonth;
-		commit(initialValue);
+		// With `choose`, the component around the calendar owns the value and restores it itself;
+		// this one, from when the calendar mounted, may be stale, as in a picker's dialog.
+		if (!shown?.choose) commit(initialValue);
 	});
 </script>
 

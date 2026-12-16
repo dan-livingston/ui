@@ -60,6 +60,7 @@ Before writing a helper, use what `src/lib`, `src/tests/fixtures` or a dependenc
 - Extract script logic when it appears a second time.
 - A component's markup and styles may repeat another's, so each can change on its own, as Select's listbox repeats Combobox's. Extract them once a third component in `src/lib` needs the same, as `surface.css` was when Menubar's menus joined the two listboxes.
 - [`icon-button.css`](../../src/lib/icon-button/icon-button.css), opted into with `data-ui-icon-button`, styles freestanding icon buttons and leaves their placement, and any room a field keeps for one, to the component. A button that forms a segment of a control's frame, such as NumberField's increment and decrement buttons, keeps its own scoped styles.
+- [`field.css`](../../src/lib/forms/field.css) lays out a form field's root, opted into with `data-ui-field`, and draws the frame (border, padding, focus ring, disabled and invalid looks) of the element opted in with `data-ui-field-input`. The component keeps any padding it changes for an icon or button inside the frame. A frame drawn around several elements, such as NumberField's input and buttons, stays in the component's scoped styles.
 
 A repeat may stay, past either threshold, when extracting it would only move code to the call site, when a helper would share only a line or two of setup, or when the copies are meant to diverge:
 

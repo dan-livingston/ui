@@ -36,7 +36,7 @@ import { DateRangePicker } from '{name}'; // [!eval ="{name}"]
 
 ### Choosing a range
 
-The calendar opens on the range's first date, or else today, with every date in the range selected. The first date the user chooses starts a new range, shown selected alone, and the second ends it, closing the calendar. The two can come in either order, and the same date twice makes a range of one day. Closing the calendar after only one date leaves the range as it was. Give `endPrompt` to show and announce text asking for the second date once the first is chosen, such as "Now choose the check-out date", as the [calendar buttons example](#calendar-buttons) does.
+The calendar, a [RangeCalendar](../range-calendar/+page.md), opens on the range's first date, or else today, with every date in the range selected. The first date the user chooses starts a new range, shown selected alone, and the second ends it, closing the calendar. The two can come in either order, and the same date twice makes a range of one day. Between the two, the dates from the first to the one hovered or focused show as the range the second would make, and Escape drops the first, showing the range again. Closing the calendar after only one date leaves the range as it was. Give `endPrompt` to show and announce text asking for the second date once the first is chosen, such as "Now choose the check-out date", as the [calendar buttons example](#calendar-buttons) does.
 
 ### Typing a range
 
@@ -80,20 +80,20 @@ The fields run from right to left, the first date's on the right, with the butto
 
 ## Accessibility
 
-The WAI-ARIA Authoring Practices have no pattern for a date range. DateRangePicker follows the [date picker dialog example](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) of the [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), choosing two dates where it chooses one. The two fields are plain text inputs, each named by its own label, in a `group` named by the label. The description and error describe both fields. The button beside them is marked `aria-haspopup="dialog"`, named after the range with `changeButtonLabel`, and opens a modal dialog, named by the label too, which holds a [Calendar](../calendar/+page.md) and makes the rest of the page inert until it closes. The dialog opens below the fields, or above them where there's no room below.
+The WAI-ARIA Authoring Practices have no pattern for a date range. DateRangePicker follows the [date picker dialog example](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/) of the [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), choosing two dates where it chooses one. The two fields are plain text inputs, each named by its own label, in a `group` named by the label. The description and error describe both fields. The button beside them is marked `aria-haspopup="dialog"`, named after the range with `changeButtonLabel`, and opens a modal dialog, named by the label too, which holds a [RangeCalendar](../range-calendar/+page.md) and makes the rest of the page inert until it closes. The dialog opens below the fields, or above them where there's no room below.
 
-In the calendar, every date in the range is marked `aria-selected`, so a screen reader announces each as selected. The range's first date is described by `startLabel` and its last by `endLabel`, so a screen reader tells the ends from the dates between, which are a lighter shade than the ends, or only outlined in forced colors mode. Once the first date is chosen, it is described as the start alone, and `endPrompt`, if given, is announced through a polite live region. On opening, focus moves to the range's first date, or else today, or else the first date that can be selected. The keys work as in [Calendar](../calendar/+page.md#accessibility), and choosing the second date closes the dialog:
+In the calendar, every date in the range is marked `aria-selected`, so a screen reader announces each as selected. The range's first date is described by `startLabel` and its last by `endLabel`, so a screen reader tells the ends from the dates between, which are a lighter shade than the ends, or only outlined in forced colors mode. Once the first date is chosen, it alone is selected, the ends of the range it would make with the date hovered or focused are described by the same labels, and `endPrompt`, if given, is announced through a polite live region. On opening, focus moves to the range's first date, or else today, or else the first date that can be selected. The keys work as in [Calendar](../calendar/+page.md#accessibility), and choosing the second date closes the dialog:
 
-| Key                                | Action                                                                                                |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Enter (in a field)                 | Takes the typed date, without submitting the form if the text changed.                                |
-| Enter, Space (on a date)           | Starts the range at the date, or ends it there, closing the dialog and returning focus to the button. |
-| Escape                             | Closes the dialog without a change, returning focus to the button.                                    |
-| Tab, Shift + Tab                   | Moves focus among the dialog's buttons and dates, staying within it.                                  |
-| Arrow keys                         | Moves focus a day or a week.                                                                          |
-| Home, End                          | Moves focus to the first or last day of the week.                                                     |
-| Page Down, Page Up                 | Moves focus to the same day of the next or previous month.                                            |
-| Shift + Page Down, Shift + Page Up | Moves focus to the same day of the next or previous year.                                             |
+| Key                                | Action                                                                                                                       |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Enter (in a field)                 | Takes the typed date, without submitting the form if the text changed.                                                       |
+| Enter, Space (on a date)           | Starts the range at the date, or ends it there, closing the dialog and returning focus to the button.                        |
+| Escape                             | Drops the first date chosen, before the second; otherwise closes the dialog without a change, returning focus to the button. |
+| Tab, Shift + Tab                   | Moves focus among the dialog's buttons and dates, staying within it.                                                         |
+| Arrow keys                         | Moves focus a day or a week.                                                                                                 |
+| Home, End                          | Moves focus to the first or last day of the week.                                                                            |
+| Page Down, Page Up                 | Moves focus to the same day of the next or previous month.                                                                   |
+| Shift + Page Down, Shift + Page Up | Moves focus to the same day of the next or previous year.                                                                    |
 
 A click on a date chooses it too, and a click outside the dialog closes it without a change.
 
@@ -115,7 +115,7 @@ Enter in a field submits the form only once the field shows its date, so a date 
 
 ## Theming
 
-The fields, button and dialog use `--ui-radius-md`, the range `--ui-color-accent`, and an error `--ui-color-danger`. DateRangePicker reads these tokens, and the calendar inside it those of [Calendar](../calendar/+page.md#theming):
+The fields, button and dialog use `--ui-radius-md`, the range `--ui-color-accent`, and an error `--ui-color-danger`. DateRangePicker reads these tokens, and the calendar inside it those of [RangeCalendar](../range-calendar/+page.md#theming) and [Calendar](../calendar/+page.md#theming):
 
 <UsedTokens module="date-range-picker" />
 

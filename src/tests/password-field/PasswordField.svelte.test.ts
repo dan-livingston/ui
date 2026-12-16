@@ -10,6 +10,7 @@ import {
 } from '../fixtures/accent.js';
 import { addToBody, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import {
@@ -48,6 +49,14 @@ async function setup(props: Partial<ComponentProps<typeof PasswordField>> = {}) 
 }
 
 describe('PasswordField', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { password, root } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(root());
+		expectFieldFrame(password.element());
+	});
+
 	it('is an empty password input named by its label', async () => {
 		const { password } = await setup();
 
@@ -369,25 +378,11 @@ describe('PasswordField', () => {
 			const control = password.element().parentElement!;
 
 			expect(getComputedStyle(control).opacity).toBe('0.3');
+			expect(getComputedStyle(password.element()).opacity).toBe('1');
 			expect(control.contains(toggle.element())).toBe(true);
 			expect(getComputedStyle(password.element()).cursor).toBe('not-allowed');
 			expect(getComputedStyle(toggle.element()).cursor).toBe('not-allowed');
 		});
-	});
-
-	it('draws the input bordered in the border color on the background', async () => {
-		const { password } = await setup();
-		overrideToken('--ui-color-border', 'oklch(60% 0.1 30)');
-		overrideToken('--ui-color-bg', 'oklch(98% 0.01 90)');
-		overrideToken('--ui-radius-md', '9px');
-		overrideToken('--ui-border-width', '3px');
-
-		const style = getComputedStyle(password.element());
-		expect(style.borderTopStyle).toBe('solid');
-		expect(style.borderTopWidth).toBe('3px');
-		expect(style.borderTopColor).toBe('oklch(0.6 0.1 30)');
-		expect(style.backgroundColor).toBe('oklch(0.98 0.01 90)');
-		expect(style.borderTopLeftRadius).toBe('9px');
 	});
 
 	it('shows a focus ring in the accent color when focused', async () => {
@@ -429,13 +424,6 @@ describe('PasswordField', () => {
 		expect(getComputedStyle(root()).rowGap).toBe('7px');
 		expect(getComputedStyle(labelText().element()).color).toBe('oklch(0.4 0.1 300)');
 		expect(input.color).toBe('oklch(0.4 0.1 300)');
-	});
-
-	it('is at least the field width', async () => {
-		const { root } = await setup();
-		overrideToken('--ui-field-min-inline-size', '30rem');
-
-		expect(rect(root()).width).toBe(480);
 	});
 });
 

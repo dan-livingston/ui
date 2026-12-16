@@ -6,6 +6,7 @@ import { render } from 'vitest-browser-svelte';
 import { Listbox, type ListboxOption, type ListboxProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import { focusByTab } from '../fixtures/focus.js';
 import {
 	addFormButtons,
@@ -61,6 +62,14 @@ const selectedNames = () =>
 const moreFruits: ListboxOption[] = [...fruits, { value: 'cherry', label: 'Cherry' }];
 
 describe('Listbox', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { listbox } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(listbox.element().closest('.listbox')!);
+		expectFieldFrame(listbox.element());
+	});
+
 	it('pads, rounds and fades its options as every listbox does', async () => {
 		await setup();
 
@@ -693,6 +702,18 @@ describe('Listbox', () => {
 	});
 
 	describe('styles', () => {
+		it('pads the list with --ui-space-1, closer than a text field', async () => {
+			const { listbox } = await setup();
+			overrideToken('--ui-space-1', '5px');
+
+			const style = getComputedStyle(listbox.element());
+			expect([style.paddingBlockStart, style.paddingInlineStart, style.paddingInlineEnd]).toEqual([
+				'5px',
+				'5px',
+				'5px'
+			]);
+		});
+
 		it('draws the border with --ui-color-danger given an error', async () => {
 			const { listbox } = await setup({ error: 'Choose a fruit.' });
 			const border = () => getComputedStyle(listbox.element()).borderTopColor;
@@ -720,13 +741,6 @@ describe('Listbox', () => {
 			overrideToken('--ui-radius-md', '12px');
 
 			expect(radius()).toBe('12px');
-		});
-
-		it('takes its minimum width from --ui-field-min-inline-size', async () => {
-			const { listbox } = await setup();
-			overrideToken('--ui-field-min-inline-size', '24rem');
-
-			expect(rect(listbox.element().closest('.listbox')!).width).toBeGreaterThanOrEqual(384);
 		});
 
 		it('caps the list at --ui-listbox-max-block-size, scrolling the rest', async () => {

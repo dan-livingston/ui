@@ -1,6 +1,7 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
 import {
+	arrowSteps,
 	navigatedIndex,
 	toggledSelection,
 	type LabelledItem
@@ -9,11 +10,6 @@ import {
 export interface AccordionItem extends LabelledItem {}
 
 export type AccordionHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-
-const steps: ReadonlyMap<string, 1 | -1> = new Map([
-	['ArrowDown', 1],
-	['ArrowUp', -1]
-]);
 
 /**
  * The index of the header `key` moves focus to from the header at `from`, skipping disabled
@@ -24,7 +20,7 @@ export function indexForKey(
 	from: number,
 	key: string
 ): number | undefined {
-	return navigatedIndex(items, from, key, steps);
+	return navigatedIndex(items, from, key, arrowSteps('vertical'));
 }
 
 /** Whether the expanded `item`'s header can't collapse it, because one panel must stay open. */

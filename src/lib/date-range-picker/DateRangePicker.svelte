@@ -5,36 +5,28 @@
 	The two inputs form a group, as the WAI-ARIA group role describes for related fields:
 	https://www.w3.org/TR/wai-aria-1.2/#group
 
-	The dialog opens with focus on the range's first date, or else today. The first date chosen, by
-	click, Enter or Space, starts the range and the second ends it, in either order, which closes
-	the dialog and returns focus to the button. Every date in the range is marked selected. Escape,
-	a click outside and the close button close it without a change. Each input takes a date typed in
-	the locale's numeric form; text that names no date it allows, one past the other input's date
-	included, reverts when the input loses focus.
+	The dialog opens with focus on the range's first date, or else today, in a RangeCalendar: the
+	first date chosen, by click, Enter or Space, starts the range and the second ends it, in either
+	order, which closes the dialog and returns focus to the button. Between the two, Escape drops the
+	first date. Otherwise Escape, a click outside and the close button close it without a change.
+	Each input takes a date typed in the locale's numeric form; text that names no date it allows,
+	one past the other input's date included, reverts when the input loses focus.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import Button from '../button/Button.svelte';
-	import Calendar from '../calendar/Calendar.svelte';
-	import {
-		calendarFormat,
-		earlierDate,
-		inRange,
-		laterDate,
-		openingDate
-	} from '../calendar/calendar.js';
-	import { showRangeInCalendars } from '../calendar/range-context.js';
+	import { calendarFormat, earlierDate, laterDate, openingDate } from '../calendar/calendar.js';
+	import { setCalendarContext } from '../calendar/calendar-context.js';
 	import { CalendarDialog } from '../date-field/calendar-dialog.svelte.js';
 	import { DateEntry } from '../date-field/date-entry.svelte.js';
 	import { dateText } from '../date-field/date-text.js';
-	import type { ElementEvent } from '../events/composed.js';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { createPopup } from '../popup/create-popup.js';
+	import RangeCalendar from '../range-calendar/RangeCalendar.svelte';
 	import {
-		ordered,
-		rangeToShow,
 		sameRange,
 		validDates,
 		type DateRange,
@@ -92,17 +84,8 @@
 		return changeButtonLabel(format.date(shown.start), format.date(shown.end));
 	});
 
-	/** The first date chosen in the calendar, which starts the range until the second ends it. */
-	let anchor: string | undefined = $state();
 	let startInput: HTMLInputElement | undefined = $state();
 	let endInput: HTMLInputElement | undefined = $state();
-
-	// While only the first date is chosen, it is the start, whichever end it turns out to be.
-	showRangeInCalendars(() => ({
-		range: rangeToShow(value, { anchor }),
-		startLabel,
-		endLabel: anchor === undefined ? endLabel : undefined
-	}));
 
 	function commit(next: DateRange | undefined) {
 		if (sameRange(next, value)) return;
@@ -143,22 +126,9 @@
 		commit: (end) => commit({ ...value, end })
 	});
 
-	const dialog = new CalendarDialog((date) => {
-		if (!inRange(date, min, max)) return false;
-		if (anchor === undefined) {
-			anchor = date;
-			return true;
-		}
-		commit(ordered(anchor, date));
-		anchor = undefined;
-		dialog.close();
-		return true;
-	});
-
-	function show(event: ElementEvent<MouseEvent, HTMLButtonElement>) {
-		anchor = undefined;
-		void dialog.show(event, openingDate(shown.start ?? shown.end, min, max));
-	}
+	const dialog = new CalendarDialog();
+	// Choosing the range again closes the dialog too, though nothing changes.
+	setCalendarContext(() => ({ afterChoose: dialog.close }));
 
 	const restore = restoreOnReset<HTMLInputElement>(() => {
 		commit(initialValue);
@@ -170,7 +140,7 @@
 	});
 </script>
 
-<div class={['date-range-picker', className]} {style}>
+<div class={['date-range-picker', className]} {style} data-ui-field>
 	<div id={labelId} class="label">{label}</div>
 
 	{#if description}
@@ -188,6 +158,7 @@
 		<div class="field">
 			<label for={startId}>{startLabel}</label>
 			<input
+				data-ui-field-input
 				bind:this={startInput}
 				id={startId}
 				type="text"
@@ -207,6 +178,7 @@
 		<div class="field">
 			<label for={endId}>{endLabel}</label>
 			<input
+				data-ui-field-input
 				bind:this={endInput}
 				id={endId}
 				type="text"
@@ -228,7 +200,7 @@
 			aria-label={triggerLabel}
 			aria-haspopup="dialog"
 			{disabled}
-			onclick={show}
+			onclick={(event) => dialog.show(event, openingDate(shown.start ?? shown.end, min, max))}
 		>
 			<svg viewBox="0 0 16 16" aria-hidden="true">
 				<rect x="2.5" y="3.5" width="11" height="10" rx="1.5" />
@@ -251,27 +223,24 @@
 		>
 			{#if dialog.open}
 				<div class="panel">
-					<Calendar
+					<RangeCalendar
 						bind:ref={dialog.grid}
 						{label}
+						{startLabel}
+						{endLabel}
 						{previousMonthLabel}
 						{nextMonthLabel}
 						{previousYearLabel}
 						{nextYearLabel}
+						{endPrompt}
+						{value}
 						month={dialog.month}
 						{min}
 						{max}
 						{locale}
 						{firstDayOfWeek}
-						onclick={dialog.ongridclick}
-						onkeydown={dialog.ongridkeydown}
+						onchange={commit}
 					/>
-					{#if endPrompt}
-						<!-- Rendered empty until it's needed, so screen readers announce the text as it appears. -->
-						<p class={['prompt', { idle: anchor === undefined }]} aria-live="polite">
-							{anchor === undefined ? '' : endPrompt}
-						</p>
-					{/if}
 					{#if closeLabel}
 						<div class="actions">
 							<Button onclick={dialog.close}>{closeLabel}</Button>
@@ -288,14 +257,6 @@
 </div>
 
 <style>
-	:where(.date-range-picker) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
 	/* Two rows, labels then fields, which each field's own grid shares, so the button lines up with the inputs. */
 	:where(.control) {
 		display: grid;
@@ -316,30 +277,7 @@
 	}
 
 	:where(input) {
-		box-sizing: border-box;
-		inline-size: 100%;
 		min-inline-size: 0;
-		padding-block: var(--ui-space-2);
-		padding-inline: var(--ui-space-3);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
-		&:where(:disabled) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
-		}
 	}
 
 	:where(.trigger) {
@@ -396,19 +334,9 @@
 	}
 
 	:where(.panel) {
-		position: relative;
 		display: grid;
 		gap: var(--ui-space-2);
 		padding: var(--ui-space-3);
-	}
-
-	:where(.prompt) {
-		margin: 0;
-
-		/* Out of the panel's grid while empty, so it adds no gap, yet still a live region. */
-		&:where(.idle) {
-			position: absolute;
-		}
 	}
 
 	:where(.actions) {

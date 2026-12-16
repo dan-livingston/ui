@@ -35,8 +35,7 @@ export function radioIndex(
 	key: string,
 	direction: string
 ): number | undefined {
-	const step =
-		arrowSteps('vertical', direction).get(key) ?? arrowSteps('horizontal', direction).get(key);
+	const step = arrowSteps('both', direction).get(key);
 	return step === undefined ? undefined : nextEnabledIndex(options, from, step);
 }
 

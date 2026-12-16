@@ -1,4 +1,4 @@
-import { arrowSteps } from '../list-navigation/list-navigation.js';
+import { arrowSteps, enabledItems, navigatedIndex } from '../list-navigation/list-navigation.js';
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
 
@@ -20,40 +20,26 @@ export type NavigationMenuItem = NavigationMenuLink | NavigationMenuSection;
 export const isSection = (item: NavigationMenuItem): item is NavigationMenuSection =>
 	'links' in item;
 
-/** Where a key moves focus along a row of top-level items, or down a section's links. */
-export type NavigationMove = 'next' | 'previous' | 'first' | 'last';
+/**
+ * The arrows that move focus, as the APG's example has it: Down Arrow and the arrow pointing toward
+ * the end of the line go to the next item, Up Arrow and the other one to the previous, whichever way
+ * the items run. `direction`, a computed `direction`, swaps Left and Right in right-to-left text.
+ */
+export const navigationSteps = (direction: string) => arrowSteps('both', direction);
 
 /**
- * The move `key` makes, as the APG's example has it: Down Arrow and the arrow pointing toward the
- * end of the line go to the next item, Up Arrow and the other one to the previous, whichever way the
- * items run, and Home and End to either end. `direction`, a computed `direction`, swaps Left and
- * Right in right-to-left text. Undefined for any other key.
+ * The index `key` moves focus to from `from` among `count` items, along a row of top-level items or
+ * down a section's links: the arrows `navigationSteps` names step, stopping at either end rather
+ * than wrapping, as the APG's example does, and Home and End go to either end. Undefined for any
+ * other key.
  */
-export function navigationMove(key: string, direction: string): NavigationMove | undefined {
-	if (key === 'Home') return 'first';
-	if (key === 'End') return 'last';
-	const step =
-		arrowSteps('vertical', direction).get(key) ?? arrowSteps('horizontal', direction).get(key);
-	if (step === undefined) return undefined;
-	return step === 1 ? 'next' : 'previous';
-}
-
-/**
- * The index `move` goes to from `from` among `count` items. It stops at either end rather than
- * wrapping, as the APG's example does.
- */
-export function movedIndex(count: number, from: number, move: NavigationMove): number {
-	switch (move) {
-		case 'next':
-			return Math.min(from + 1, count - 1);
-		case 'previous':
-			return Math.max(from - 1, 0);
-		case 'first':
-			return 0;
-		case 'last':
-			return count - 1;
-	}
-}
+export const navigationIndex = (
+	count: number,
+	from: number,
+	key: string,
+	direction: string
+): number | undefined =>
+	navigatedIndex(enabledItems(count), from, key, navigationSteps(direction), { wrap: false });
 
 /**
  * `svelte/elements` has no type of its own for `nav`, which takes the global attributes. The name

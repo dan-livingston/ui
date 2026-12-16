@@ -6,6 +6,7 @@ import { render } from 'vitest-browser-svelte';
 import { Select, type SelectOption, type SelectProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
 	addFormButtons,
 	afterReset,
@@ -49,6 +50,20 @@ const active = (name: string) =>
 		.toHaveAttribute('aria-selected', 'true');
 
 describe('Select', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { button } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(button.element().closest('.select')!);
+		expectFieldFrame(button.element());
+	});
+
+	it('draws the focus ring every field does for keyboard focus', async () => {
+		const { button } = await setup();
+
+		await expectFieldFocusRing(button);
+	});
+
 	it('pads, rounds and fades its options as every listbox does', async () => {
 		const { button } = await setup();
 		await button.click();
@@ -168,10 +183,13 @@ describe('Select', () => {
 		expect(bound).toBe('apricot');
 	});
 
-	it('can be disabled, so clicking it does not open the list', async () => {
+	it('can be disabled, faded with a not-allowed cursor, so clicking it does not open the list', async () => {
 		const { button } = await setup({ disabled: true });
+		overrideToken('--ui-opacity-disabled', '0.3');
 
 		await expect.element(button).toBeDisabled();
+		const style = getComputedStyle(button.element());
+		expect([style.opacity, style.cursor]).toEqual(['0.3', 'not-allowed']);
 		await button.click({ force: true });
 		await expect.element(button).toHaveAttribute('aria-expanded', 'false');
 	});
@@ -689,14 +707,6 @@ describe('Select', () => {
 		const text = button.element().firstElementChild!.getBoundingClientRect();
 		const gap = side === 'left' ? text.left - field.left : field.right - text.right;
 		expect(gap).toBeCloseTo(13, 0);
-	});
-
-	it('takes its minimum width from --ui-field-min-inline-size', async () => {
-		const { button } = await setup();
-		overrideToken('--ui-field-min-inline-size', '24rem');
-
-		const root = button.element().closest('.select')!;
-		expect(root.getBoundingClientRect().width).toBeGreaterThanOrEqual(384);
 	});
 
 	it('caps the list at --ui-listbox-max-block-size', async () => {

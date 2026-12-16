@@ -10,10 +10,12 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import Calendar from '../calendar/Calendar.svelte';
 	import Button from '../button/Button.svelte';
-	import { calendarFormat, inRange, openingDate } from '../calendar/calendar.js';
+	import { calendarFormat, openingDate } from '../calendar/calendar.js';
+	import { setCalendarContext } from '../calendar/calendar-context.js';
 	import { CalendarDialog } from '../date-field/calendar-dialog.svelte.js';
 	import { DateEntry } from '../date-field/date-entry.svelte.js';
 	import { dateText, parseFullDate } from '../date-field/date-text.js';
@@ -92,13 +94,11 @@
 		commit
 	});
 
-	// Choosing the selected date again closes the dialog too, though nothing changes.
-	const dialog = new CalendarDialog((date) => {
-		if (!inRange(date, min, max)) return false;
-		commit(date);
-		dialog.close();
-		return true;
-	});
+	const dialog = new CalendarDialog();
+	// Choosing the selected date again closes the dialog too, though nothing changes. The calendar
+	// hands over the date in place of reporting a change, so its own form-reset handler, which
+	// restores the value from when the dialog opened, never reaches the picker's value.
+	setCalendarContext(() => ({ choose: commit, afterChoose: dialog.close }));
 
 	const restore = restoreOnReset<HTMLInputElement>((input) => {
 		commit(initialValue);
@@ -107,7 +107,7 @@
 	});
 </script>
 
-<div class={['date-picker', className]} {style}>
+<div class={['date-picker', className]} {style} data-ui-field>
 	<label for={inputId}>{label}</label>
 
 	{#if description}
@@ -117,6 +117,7 @@
 	<div class="control" {...popup.anchor}>
 		<input
 			{...rest}
+			data-ui-field-input
 			bind:this={ref}
 			id={inputId}
 			type="text"
@@ -173,8 +174,6 @@
 						{max}
 						{locale}
 						{firstDayOfWeek}
-						onclick={dialog.ongridclick}
-						onkeydown={dialog.ongridkeydown}
 					/>
 					{#if closeLabel}
 						<div class="actions">
@@ -192,42 +191,12 @@
 </div>
 
 <style>
-	:where(.date-picker) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
 	:where(.control) {
 		position: relative;
 	}
 
 	:where(input) {
-		box-sizing: border-box;
-		inline-size: 100%;
-		padding-block: var(--ui-space-2);
 		padding-inline: var(--ui-space-3) var(--ui-space-8);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
-		&:where(:disabled) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
-		}
 	}
 
 	:where(.trigger) {

@@ -7,6 +7,7 @@ import { addToBody } from '../fixtures/add-to-body.js';
 import { date, today } from '../fixtures/calendar-dates.js';
 import { expectClosed } from '../fixtures/calendar-dialog.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
 	addFormButtons,
 	afterReset,
@@ -48,6 +49,20 @@ async function openCalendar() {
 }
 
 describe('DatePicker', () => {
+	it('lays out and frames its control as every field does, whatever a consumer passes', async () => {
+		// A consumer's attribute can't take the frame away.
+		const { input } = await setup({ 'data-ui-field-input': null });
+
+		expectFieldLayout(input.element().closest('.date-picker')!);
+		expectFieldFrame(input.element());
+	});
+
+	it('draws the focus ring every field does for keyboard focus', async () => {
+		const { input } = await setup();
+
+		await expectFieldFocusRing(input);
+	});
+
 	it('shows its value in the input, as the locale writes dates', async () => {
 		const { input } = await setup({ value: '2026-03-12' });
 
@@ -461,6 +476,7 @@ describe('DatePicker', () => {
 
 			// Playwright waits for a disabled cell to be enabled before clicking.
 			await date('2026-03-09').click({ force: true });
+			await expect.element(dialog()).toBeVisible();
 			await userEvent.keyboard('{Enter}');
 
 			await expect.element(dialog()).toBeVisible();
@@ -956,6 +972,21 @@ describe('DatePicker in a form', () => {
 
 		await expect.element(input).toHaveValue('03/12/2026');
 		await expect.poll(entries).toEqual([['due', '2026-03-12']]);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('2026-03-12');
+	});
+
+	it('restores the initial value on a reset while the calendar is open', async () => {
+		const { form, input, onchange, entries } = await setupInForm({ value: '2026-03-12' });
+		await chooseByTyping(input, '4/1/2026', onchange);
+		await openCalendar();
+
+		form.reset();
+		await afterReset();
+
+		await expect.element(input).toHaveValue('03/12/2026');
+		// The calendar still shows April, the month it opened on, where nothing is selected now.
+		await expect.element(date('2026-04-01')).not.toHaveAttribute('aria-selected');
+		expect(entries()).toEqual([['due', '2026-03-12']]);
 		expect(onchange).toHaveBeenCalledExactlyOnceWith('2026-03-12');
 	});
 

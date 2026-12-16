@@ -23,7 +23,6 @@
 		nextEnabledIndex
 	} from '../list-navigation/list-navigation.js';
 	import { isPrintableKey } from '../list-navigation/typeahead.js';
-	import { clamp } from '../range/range.js';
 	import {
 		cellText,
 		nextSort,
@@ -185,9 +184,7 @@
 		if (event.altKey || event.ctrlKey || event.metaKey) return undefined;
 		if (event.key === 'Tab') return event.shiftKey ? -1 : 1;
 		if (count < 2 || widget.matches(arrowKeyWidget)) return undefined;
-		if (event.key === 'ArrowDown') return 1;
-		if (event.key === 'ArrowUp') return -1;
-		return arrowSteps('horizontal', getComputedStyle(grid).direction).get(event.key);
+		return arrowSteps('both', getComputedStyle(grid).direction).get(event.key);
 	}
 
 	/** Moves focus among the widgets of a cell focus was moved into. */
@@ -205,10 +202,9 @@
 		const step = widgetStep(event, widget, widgets.length, event.currentTarget);
 		if (step === undefined) return;
 		const from = widgets.findIndex((candidate) => candidate.contains(widget));
-		const to =
-			event.key === 'Tab'
-				? nextEnabledIndex(enabledItems(widgets.length), from, step)
-				: clamp(from + step, 0, widgets.length - 1);
+		const to = nextEnabledIndex(enabledItems(widgets.length), from, step, {
+			wrap: event.key === 'Tab'
+		});
 		event.preventDefault();
 		widgets[to].focus();
 	}

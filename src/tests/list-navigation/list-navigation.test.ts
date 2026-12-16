@@ -47,6 +47,26 @@ describe('nextEnabledIndex', () => {
 		expect(nextEnabledIndex([item(true)], -1, 1)).toBe(-1);
 		expect(nextEnabledIndex([], -1, 1)).toBe(-1);
 	});
+
+	describe('without wrapping', () => {
+		const ends = [item(true), item(), item(), item(true)];
+
+		it('skips disabled items as it steps', () => {
+			expect(nextEnabledIndex(items, 0, 1, { wrap: false })).toBe(2);
+			expect(nextEnabledIndex(items, 2, -1, { wrap: false })).toBe(0);
+		});
+
+		it('stays put when no enabled item lies past it that way', () => {
+			expect(nextEnabledIndex(ends, 2, 1, { wrap: false })).toBe(2);
+			expect(nextEnabledIndex(ends, 1, -1, { wrap: false })).toBe(1);
+		});
+
+		it('starts from either edge when nothing is active', () => {
+			expect(nextEnabledIndex(ends, -1, 1, { wrap: false })).toBe(1);
+			expect(nextEnabledIndex(ends, -1, -1, { wrap: false })).toBe(2);
+			expect(nextEnabledIndex([item(true)], -1, 1, { wrap: false })).toBe(-1);
+		});
+	});
 });
 
 describe('valuesIn', () => {
@@ -157,6 +177,13 @@ describe('navigatedIndex', () => {
 		expect(navigatedIndex(items, 1, 'End', steps)).toBe(4);
 	});
 
+	it('stops at the last enabled item either way without wrapping', () => {
+		expect(navigatedIndex(items, 4, 'ArrowDown', steps, { wrap: false })).toBe(4);
+		expect(navigatedIndex(items, 1, 'ArrowUp', steps, { wrap: false })).toBe(1);
+		expect(navigatedIndex(items, 1, 'ArrowDown', steps, { wrap: false })).toBe(3);
+		expect(navigatedIndex(items, 4, 'Home', steps, { wrap: false })).toBe(1);
+	});
+
 	it('ignores keys with no step', () => {
 		expect(navigatedIndex(items, 1, 'ArrowRight', steps)).toBeUndefined();
 		expect(navigatedIndex(items, 1, 'Enter', steps)).toBeUndefined();
@@ -178,12 +205,27 @@ describe('arrowSteps', () => {
 	});
 
 	it('steps with the down and up arrows down a vertical list, whatever the direction', () => {
-		for (const direction of ['ltr', 'rtl']) {
-			const steps = arrowSteps('vertical', direction);
+		for (const steps of [arrowSteps('vertical'), arrowSteps('vertical', 'rtl')]) {
 			expect(steps.get('ArrowDown')).toBe(1);
 			expect(steps.get('ArrowUp')).toBe(-1);
 			expect(steps.get('ArrowRight')).toBeUndefined();
 		}
+	});
+
+	it('steps with the arrows of either axis for both', () => {
+		const steps = arrowSteps('both', 'ltr');
+		expect(steps.get('ArrowDown')).toBe(1);
+		expect(steps.get('ArrowRight')).toBe(1);
+		expect(steps.get('ArrowUp')).toBe(-1);
+		expect(steps.get('ArrowLeft')).toBe(-1);
+	});
+
+	it('swaps only the left and right arrows for both in right-to-left text', () => {
+		const steps = arrowSteps('both', 'rtl');
+		expect(steps.get('ArrowDown')).toBe(1);
+		expect(steps.get('ArrowLeft')).toBe(1);
+		expect(steps.get('ArrowUp')).toBe(-1);
+		expect(steps.get('ArrowRight')).toBe(-1);
 	});
 });
 

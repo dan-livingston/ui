@@ -4,9 +4,17 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { DateRangePicker, type DateRangePickerProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
-import { date, dateNames, selectedDates, today } from '../fixtures/calendar-dates.js';
+import {
+	date,
+	dateNames,
+	drawnDates,
+	namesFrom,
+	selectedDates,
+	today
+} from '../fixtures/calendar-dates.js';
 import { expectClosed } from '../fixtures/calendar-dialog.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
 	addFormButtons,
 	afterReset,
@@ -48,12 +56,27 @@ const end = () => page.getByRole('textbox', { name: 'Check-out' });
 const button = () => page.getByRole('button', { name: 'Choose dates' });
 const dialog = () => page.getByRole('dialog', { name: 'Stay' });
 const grid = () => page.getByRole('grid');
+const cancel = () => page.getByRole('button', { name: 'Cancel' });
 async function openCalendar() {
 	await userEvent.click(button());
 	await expect.element(dialog()).toBeVisible();
 }
 
 describe('DateRangePicker', () => {
+	it('lays out and frames its control as every field does', async () => {
+		const { start, end } = await setup();
+
+		expectFieldLayout(start.element().closest('.date-range-picker')!);
+		expectFieldFrame(start.element());
+		expectFieldFrame(end.element());
+	});
+
+	it('draws the focus ring every field does for keyboard focus', async () => {
+		const { start } = await setup();
+
+		await expectFieldFocusRing(start);
+	});
+
 	it('groups a field for each date under its label', async () => {
 		await setup();
 
@@ -591,11 +614,26 @@ describe('DateRangePicker', () => {
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
-		it('drops a range left unfinished, showing the value when it opens again', async () => {
-			const { onchange } = await setup({ value: march });
+		it('drops the first date chosen on Escape, staying open until a second Escape', async () => {
+			const { button, onchange } = await setup({ value: march });
 			await openCalendar();
 			await userEvent.click(date('2026-03-20'));
+
 			await userEvent.keyboard('{Escape}');
+
+			await expect.element(dialog()).toBeVisible();
+			expect(selectedDates()).toEqual(namesFrom('2026-03-12', '2026-03-15'));
+			await userEvent.keyboard('{Escape}');
+			await expectClosed();
+			await expect.element(button).toHaveFocus();
+			expect(onchange).not.toHaveBeenCalled();
+		});
+
+		it('drops a range left unfinished, showing the value when it opens again', async () => {
+			const { onchange } = await setup({ value: march, closeLabel: 'Cancel' });
+			await openCalendar();
+			await userEvent.click(date('2026-03-20'));
+			await userEvent.click(cancel());
 			await expectClosed();
 
 			await openCalendar();
@@ -603,7 +641,7 @@ describe('DateRangePicker', () => {
 
 			expect(selectedDates()).toEqual(dateNames('2026-03-02'));
 			expect(onchange).not.toHaveBeenCalled();
-			await userEvent.keyboard('{Escape}');
+			await userEvent.click(cancel());
 			await openCalendar();
 			expect(selectedDates()).toEqual(
 				dateNames('2026-03-12', '2026-03-13', '2026-03-14', '2026-03-15')
@@ -631,14 +669,28 @@ describe('DateRangePicker', () => {
 			await expect.element(date('2026-03-12')).toHaveAccessibleDescription('Check-in Check-out');
 		});
 
-		it('describes the first date chosen as the start alone', async () => {
+		it('previews the range to the date hovered after the first is chosen, describing its ends', async () => {
+			await setup({ value: march });
+			await openCalendar();
+			await userEvent.click(date('2026-03-20'));
+
+			await userEvent.hover(date('2026-03-24'));
+
+			expect(drawnDates()).toEqual(namesFrom('2026-03-20', '2026-03-24'));
+			expect(selectedDates()).toEqual(dateNames('2026-03-20'));
+			await expect.element(date('2026-03-20')).toHaveAccessibleDescription('Check-in');
+			await expect.element(date('2026-03-24')).toHaveAccessibleDescription('Check-out');
+			await expect.element(date('2026-03-12')).not.toHaveAttribute('aria-describedby');
+		});
+
+		it('previews the range to the date focused after the first is chosen', async () => {
 			await setup({ value: march });
 			await openCalendar();
 
-			await userEvent.click(date('2026-03-20'));
+			await userEvent.keyboard('{Enter}{ArrowDown}');
 
-			await expect.element(date('2026-03-20')).toHaveAccessibleDescription('Check-in');
-			await expect.element(date('2026-03-12')).not.toHaveAttribute('aria-describedby');
+			expect(drawnDates()).toEqual(namesFrom('2026-03-12', '2026-03-19'));
+			expect(selectedDates()).toEqual(dateNames('2026-03-12'));
 		});
 
 		it('shows and announces endPrompt once the first date is chosen', async () => {
@@ -654,11 +706,28 @@ describe('DateRangePicker', () => {
 			expect(prompt).toHaveTextContent('Now choose the check-out date');
 		});
 
-		it('clears endPrompt when it opens again', async () => {
+		it('clears endPrompt on Escape', async () => {
 			await setup({ value: march, endPrompt: 'Now choose the check-out date' });
 			await openCalendar();
 			await userEvent.click(date('2026-03-20'));
+
 			await userEvent.keyboard('{Escape}');
+
+			await expect.element(dialog()).toBeVisible();
+			await expect
+				.element(dialog().getByText('Now choose the check-out date'))
+				.not.toBeInTheDocument();
+		});
+
+		it('clears endPrompt when it opens again', async () => {
+			await setup({
+				value: march,
+				endPrompt: 'Now choose the check-out date',
+				closeLabel: 'Cancel'
+			});
+			await openCalendar();
+			await userEvent.click(date('2026-03-20'));
+			await userEvent.click(cancel());
 			await expectClosed();
 
 			await openCalendar();
@@ -696,7 +765,7 @@ describe('DateRangePicker', () => {
 			const { button, onchange } = await setup({ value: march });
 			await openCalendar();
 
-			await userEvent.keyboard('{ArrowRight}{Enter}{Escape}');
+			await userEvent.keyboard('{ArrowRight}{Escape}');
 
 			await expectClosed();
 			await expect.element(button).toHaveFocus();
@@ -769,7 +838,7 @@ describe('DateRangePicker', () => {
 		it('closes from a close button, given its text', async () => {
 			const { button, onchange } = await setup({ value: march, closeLabel: 'Cancel' });
 			await openCalendar();
-			const close = page.getByRole('button', { name: 'Cancel' });
+			const close = cancel();
 			await expect.element(close).toHaveAttribute('type', 'button');
 
 			await userEvent.click(date('2026-03-20'));
@@ -797,7 +866,7 @@ describe('DateRangePicker', () => {
 			await openCalendar();
 
 			await userEvent.tab();
-			await expect.element(page.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+			await expect.element(cancel()).toHaveFocus();
 			await userEvent.tab();
 
 			await expect.element(page.getByRole('button', { name: 'Previous month' })).toHaveFocus();
@@ -1161,6 +1230,41 @@ describe('DateRangePicker in a form', () => {
 			['check-out', '2026-03-15']
 		]);
 		expect(onchange).toHaveBeenCalledExactlyOnceWith(march);
+	});
+
+	it('restores the initial value on a reset while the calendar is open', async () => {
+		const { form, start, end, onchange, entries } = await setupInForm({ value: march });
+		await chooseByTyping(end, '3/20/2026', onchange);
+		await openCalendar();
+
+		form.reset();
+		await afterReset();
+
+		await expect.element(start).toHaveValue('03/12/2026');
+		await expect.element(end).toHaveValue('03/15/2026');
+		expect(entries()).toEqual([
+			['check-in', '2026-03-12'],
+			['check-out', '2026-03-15']
+		]);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(march);
+	});
+
+	it('drops the first date chosen on a reset while the calendar is open', async () => {
+		const { form, onchange } = await setupInForm({
+			value: march,
+			endPrompt: 'Now choose the check-out date'
+		});
+		await openCalendar();
+		await userEvent.click(date('2026-03-20'));
+
+		form.reset();
+		await afterReset();
+
+		expect(selectedDates()).toEqual(namesFrom('2026-03-12', '2026-03-15'));
+		await expect
+			.element(dialog().getByText('Now choose the check-out date'))
+			.not.toBeInTheDocument();
+		expect(onchange).not.toHaveBeenCalled();
 	});
 
 	it('restores an empty value on reset', async () => {

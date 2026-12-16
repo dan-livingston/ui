@@ -20,8 +20,8 @@
 	import { createPopup } from '../popup/create-popup.js';
 	import {
 		isSection,
-		movedIndex,
-		navigationMove,
+		navigationIndex,
+		navigationSteps,
 		type NavigationMenuItem,
 		type NavigationMenuProps,
 		type NavigationMenuSection
@@ -101,10 +101,7 @@
 			focusForKey(
 				event,
 				() => elements,
-				(from, key) => {
-					const move = navigationMove(key, direction);
-					return move && movedIndex(elements.length, from, move);
-				}
+				(from, key) => navigationIndex(elements.length, from, key, direction)
 			);
 
 		const list = lists.find((candidate) => candidate?.contains(target));
@@ -115,7 +112,7 @@
 		// Down Arrow, or the arrow toward the end of the line, enters a button's open list.
 		const button = buttons[openIndex];
 		const first = lists[openIndex]?.querySelector<HTMLElement>('.link');
-		if (target === button && first && navigationMove(event.key, direction) === 'next') {
+		if (target === button && first && navigationSteps(direction).get(event.key) === 1) {
 			if (
 				focusForKey(
 					event,

@@ -13,6 +13,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
@@ -130,7 +131,7 @@
 	const keepFocus = (event: MouseEvent) => event.preventDefault();
 </script>
 
-<div class={['number-field', className]} {style}>
+<div class={['number-field', className]} {style} data-ui-field>
 	<label for={inputId}>{label}</label>
 
 	{#if description}
@@ -195,14 +196,6 @@
 </div>
 
 <style>
-	:where(.number-field) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
 	:where(.control) {
 		display: flex;
 		border: var(--ui-border-width) solid var(--ui-color-border);

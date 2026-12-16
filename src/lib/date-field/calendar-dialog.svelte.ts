@@ -5,14 +5,14 @@ import { dismissOnBackdrop } from '../modal/backdrop.js';
 import { createModal } from '../modal/modal.svelte.js';
 
 /**
- * The modal dialog a date field opens a Calendar in, from a button beside the field. Attach
- * `modal.attach` to the dialog with `modal`'s and `backdrop`'s handlers, render the calendar
- * while `open`, binding its `ref` to `grid`, showing `month`, and with `ongridclick` and
- * `ongridkeydown` as its handlers. Create it while the component initializes.
+ * The modal dialog a date field opens a calendar in, from a button beside the field. Attach
+ * `modal.attach` to the dialog with `modal`'s and `backdrop`'s handlers, and render the calendar
+ * while `open`, binding its `ref` to `grid` and showing `month`. The field learns a date was
+ * chosen, to `close` the dialog, through the calendar's context: `afterChoose` in
+ * `setCalendarContext`. Create it while the component initializes.
  *
- * Calendar selects on click, Enter and Space too, but only reports a change of its own value: the
- * field decides in `choose` what a date chosen these ways does, returning whether it could be
- * chosen.
+ * The dialog's markup and styles repeat in DatePicker and DateRangePicker rather than living in a
+ * component, which a third field to share them would warrant.
  */
 export class CalendarDialog {
 	open = $state(false);
@@ -25,10 +25,7 @@ export class CalendarDialog {
 
 	readonly modal: ReturnType<typeof createModal>;
 
-	readonly #choose: (date: string) => boolean;
-
-	constructor(choose: (date: string) => boolean) {
-		this.#choose = choose;
+	constructor() {
 		const isOpen = () => this.open;
 		const setOpen = (next: boolean) => {
 			this.open = next;
@@ -56,18 +53,6 @@ export class CalendarDialog {
 		this.open = true;
 		await tick();
 		this.grid?.querySelector<HTMLElement>(`[data-date="${focusDate}"]`)?.focus();
-	};
-
-	ongridclick = (event: MouseEvent) => {
-		const date = (event.target as HTMLElement).closest<HTMLElement>('[data-date]')?.dataset.date;
-		if (date) this.#choose(date);
-	};
-
-	ongridkeydown = (event: KeyboardEvent) => {
-		if (event.altKey || event.ctrlKey || event.metaKey) return;
-		if (event.key !== 'Enter' && event.key !== ' ') return;
-		const date = (event.target as HTMLElement).dataset.date;
-		if (date && this.#choose(date)) event.preventDefault();
 	};
 
 	/** Closes the dialog on a click on its backdrop. */

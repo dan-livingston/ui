@@ -9,6 +9,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../popup/surface.css';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
 	import HiddenConstraint from '../forms/HiddenConstraint.svelte';
@@ -186,7 +187,7 @@
 	});
 </script>
 
-<div class={['select', className]} {style}>
+<div class={['select', className]} {style} data-ui-field>
 	<!--
 		A label click would click the button, toggling the list; a native select only takes focus.
 		Preventing mousedown keeps focus on an open list, so it doesn't pick an option on the way.
@@ -212,6 +213,7 @@
 	<div class="control" {...popup.anchor}>
 		<button
 			{...rest}
+			data-ui-field-input
 			bind:this={ref}
 			id={buttonId}
 			type="button"
@@ -289,11 +291,6 @@
 <style>
 	:where(.select) {
 		position: relative;
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
 	}
 
 	:where(.control) {
@@ -301,32 +298,9 @@
 	}
 
 	:where(button) {
-		box-sizing: border-box;
 		display: block;
-		inline-size: 100%;
-		margin: 0;
-		padding-block: var(--ui-space-2);
 		padding-inline: var(--ui-space-3) var(--ui-space-8);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
 		text-align: start;
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
-		&:where(:disabled) {
-			opacity: var(--ui-opacity-disabled);
-			cursor: not-allowed;
-		}
-
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
-		}
 	}
 
 	:where(.value) {

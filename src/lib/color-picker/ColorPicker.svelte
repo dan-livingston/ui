@@ -13,6 +13,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import { innerBox, isDragging, startDrag } from '../events/pointer-drag.js';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
@@ -187,7 +188,7 @@
 	});
 </script>
 
-<div class={['color-picker', className]} {style}>
+<div class={['color-picker', className]} {style} data-ui-field>
 	<div id={labelId} class="label">{label}</div>
 
 	{#if description}
@@ -265,6 +266,7 @@
 			<div class="swatch" style:background-color={oklchOf(current)}></div>
 			<label for={hexId}>{hexLabel}</label>
 			<input
+				data-ui-field-input
 				id={hexId}
 				type="text"
 				autocomplete="off"
@@ -289,14 +291,6 @@
 </div>
 
 <style>
-	:where(.color-picker) {
-		display: inline-grid;
-		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
-		color: var(--ui-color-fg);
-		font: inherit;
-	}
-
 	:where(.description, .error) {
 		margin: 0;
 	}
@@ -422,29 +416,12 @@
 	}
 
 	:where(input:not([type='hidden'])) {
-		box-sizing: border-box;
-		inline-size: 100%;
 		min-inline-size: 0;
-		padding-block: var(--ui-space-2);
-		padding-inline: var(--ui-space-3);
-		border: var(--ui-border-width) solid var(--ui-color-border);
-		border-radius: var(--ui-radius-md);
-		background: var(--ui-color-bg);
-		color: inherit;
-		font: inherit;
 		font-variant-numeric: tabular-nums;
 
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: var(--ui-border-width);
-		}
-
+		/* The whole control fades, so the input doesn't fade again inside it. */
 		&:where(:disabled) {
-			cursor: not-allowed;
-		}
-
-		&:where([aria-invalid='true']) {
-			border-color: var(--ui-color-danger);
+			opacity: 1;
 		}
 	}
 
