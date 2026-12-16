@@ -13,7 +13,8 @@
 	import '../styles/tokens.css';
 	import Calendar from '../calendar/Calendar.svelte';
 	import Button from '../button/Button.svelte';
-	import { calendarFormat, inRange, openingDate } from '../calendar/calendar.js';
+	import { calendarFormat, openingDate } from '../calendar/calendar.js';
+	import { setCalendarContext } from '../calendar/calendar-context.js';
 	import { CalendarDialog } from '../date-field/calendar-dialog.svelte.js';
 	import { DateEntry } from '../date-field/date-entry.svelte.js';
 	import { dateText, parseFullDate } from '../date-field/date-text.js';
@@ -92,13 +93,11 @@
 		commit
 	});
 
-	// Choosing the selected date again closes the dialog too, though nothing changes.
-	const dialog = new CalendarDialog((date) => {
-		if (!inRange(date, min, max)) return false;
-		commit(date);
-		dialog.close();
-		return true;
-	});
+	const dialog = new CalendarDialog();
+	// Choosing the selected date again closes the dialog too, though nothing changes. The calendar
+	// hands over the date in place of reporting a change, so its own form-reset handler, which
+	// restores the value from when the dialog opened, never reaches the picker's value.
+	setCalendarContext(() => ({ choose: commit, afterChoose: dialog.close }));
 
 	const restore = restoreOnReset<HTMLInputElement>((input) => {
 		commit(initialValue);
@@ -173,8 +172,6 @@
 						{max}
 						{locale}
 						{firstDayOfWeek}
-						onclick={dialog.ongridclick}
-						onkeydown={dialog.ongridkeydown}
 					/>
 					{#if closeLabel}
 						<div class="actions">

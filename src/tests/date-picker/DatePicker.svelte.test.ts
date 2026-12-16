@@ -461,6 +461,7 @@ describe('DatePicker', () => {
 
 			// Playwright waits for a disabled cell to be enabled before clicking.
 			await date('2026-03-09').click({ force: true });
+			await expect.element(dialog()).toBeVisible();
 			await userEvent.keyboard('{Enter}');
 
 			await expect.element(dialog()).toBeVisible();
@@ -956,6 +957,21 @@ describe('DatePicker in a form', () => {
 
 		await expect.element(input).toHaveValue('03/12/2026');
 		await expect.poll(entries).toEqual([['due', '2026-03-12']]);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('2026-03-12');
+	});
+
+	it('restores the initial value on a reset while the calendar is open', async () => {
+		const { form, input, onchange, entries } = await setupInForm({ value: '2026-03-12' });
+		await chooseByTyping(input, '4/1/2026', onchange);
+		await openCalendar();
+
+		form.reset();
+		await afterReset();
+
+		await expect.element(input).toHaveValue('03/12/2026');
+		// The calendar still shows April, the month it opened on, where nothing is selected now.
+		await expect.element(date('2026-04-01')).not.toHaveAttribute('aria-selected');
+		expect(entries()).toEqual([['due', '2026-03-12']]);
 		expect(onchange).toHaveBeenCalledExactlyOnceWith('2026-03-12');
 	});
 

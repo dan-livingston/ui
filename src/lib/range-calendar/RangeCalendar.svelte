@@ -14,7 +14,7 @@
 	import '../styles/tokens.css';
 	import Calendar from '../calendar/Calendar.svelte';
 	import { monthOf, parseDate } from '../calendar/calendar.js';
-	import { showRangeInCalendars } from '../calendar/range-context.js';
+	import { getCalendarContext, setCalendarContext } from '../calendar/calendar-context.js';
 	// The range helpers and the public DateRange type stay in DateRangePicker's module: exported
 	// types show on their folder's docs page, so a folder with no page could hold none of them.
 	import {
@@ -81,7 +81,9 @@
 		return start !== undefined && end !== undefined;
 	});
 
-	showRangeInCalendars(() => ({
+	// Read before setting its own, which its Calendar sees in place of it.
+	const outer = getCalendarContext();
+	setCalendarContext(() => ({
 		range: rangeToShow(value, { anchor }),
 		// Drawn, not marked selected, so assistive technology hears only the dates actually chosen.
 		preview: anchor === undefined ? undefined : rangeToShow(value, { anchor, pointed, min, max }),
@@ -104,6 +106,7 @@
 		}
 		commit(ordered(anchor, date));
 		anchor = undefined;
+		outer?.().afterChoose?.();
 	}
 
 	const dateOf = (target: EventTarget | null) =>
@@ -131,6 +134,8 @@
 
 	const restore = restoreOnReset<HTMLInputElement>(() => {
 		anchor = undefined;
+		// Inside a picker, this value is the one from when its dialog opened, not the form's.
+		if (outer?.().afterChoose) return;
 		commit(initialValue);
 	});
 </script>
@@ -167,8 +172,13 @@
 			{anchor === undefined ? '' : endPrompt}
 		</p>
 	{/if}
-	<input type="hidden" name={startName} {form} value={value?.start ?? ''} {disabled} />
-	<input type="hidden" name={endName} {form} value={value?.end ?? ''} {disabled} />
+	<!-- Left out without names, as inside DateRangePicker, whose own fields submit the range. -->
+	{#if startName}
+		<input type="hidden" name={startName} {form} value={value?.start ?? ''} {disabled} />
+	{/if}
+	{#if endName}
+		<input type="hidden" name={endName} {form} value={value?.end ?? ''} {disabled} />
+	{/if}
 	<input type="hidden" {form} disabled {@attach restore} />
 </div>
 
