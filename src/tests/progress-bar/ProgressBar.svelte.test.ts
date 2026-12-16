@@ -4,6 +4,7 @@ import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { ProgressBar, type ProgressBarProps } from '#lib';
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
+import { holdAnimation } from '../fixtures/animation.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
@@ -23,16 +24,6 @@ async function setup(
 	const fill = () => bar.element().querySelector<HTMLElement>('.fill')!;
 	const track = () => fill().parentElement!;
 	return { ...result, bar, fill, track };
-}
-
-/**
- * Holds the indeterminate sweep at `share` of its run, so a test can measure where it is. It
- * repeats, so a `share` of 1 is the start of the next run.
- */
-function holdSweep(fill: HTMLElement, share: number) {
-	const [sweep] = fill.getAnimations();
-	sweep.pause();
-	sweep.currentTime = Number(sweep.effect!.getComputedTiming().duration) * share;
 }
 
 describe('ProgressBar', () => {
@@ -186,14 +177,14 @@ describe('ProgressBar', () => {
 		const { fill, track } = await setup({ value: undefined, style: 'width: 402px' });
 		const inner = innerRect(track());
 
-		holdSweep(fill(), 0);
+		holdAnimation(fill(), 0);
 		expect(rect(fill()).right).toBeCloseTo(inner.left, 0);
 
-		holdSweep(fill(), 0.5);
+		holdAnimation(fill(), 0.5);
 		expect(rect(fill()).left).toBeCloseTo(inner.left + inner.width * 0.3, 0);
 		expect(rect(fill()).width).toBeCloseTo(inner.width * 0.4, 0);
 
-		holdSweep(fill(), 0.999);
+		holdAnimation(fill(), 0.999);
 		expect(rect(fill()).left).toBeCloseTo(inner.right, 0);
 	});
 
@@ -275,10 +266,10 @@ describe('ProgressBar', () => {
 		const { fill, track } = await setup({ value: undefined, style: 'width: 402px' });
 		const inner = innerRect(track());
 
-		holdSweep(fill(), 0);
+		holdAnimation(fill(), 0);
 		expect(rect(fill()).left).toBeCloseTo(inner.right, 0);
 
-		holdSweep(fill(), 0.999);
+		holdAnimation(fill(), 0.999);
 		expect(rect(fill()).right).toBeCloseTo(inner.left, 0);
 	});
 
