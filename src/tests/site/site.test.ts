@@ -21,17 +21,23 @@ describe('basePath', () => {
 
 describe('componentOfPage', () => {
 	it('names the component a page documents, on any platform', () => {
-		expect(componentOfPage('/repo/src/routes/components/tabs/+page.md')).toBe('tabs');
-		expect(componentOfPage('D:\\repo\\src\\routes\\components\\tabs\\+page.md')).toBe('tabs');
-		expect(componentOfPage('/repo/src/routes/components/tabs/+page.md?data')).toBe('tabs');
+		expect(componentOfPage('/repo/src/routes/(docs)/components/tabs/+page.md')).toBe('tabs');
+		expect(componentOfPage('D:\\repo\\src\\routes\\(docs)\\components\\tabs\\+page.md')).toBe(
+			'tabs'
+		);
+		expect(componentOfPage('/repo/src/routes/(docs)/components/tabs/+page.md?data')).toBe('tabs');
 		expect(
-			componentOfPage('https://github.com/me/ui/edit/main/src/routes/components/tabs/+page.md')
+			componentOfPage(
+				'https://github.com/me/ui/edit/main/src/routes/(docs)/components/tabs/+page.md'
+			)
 		).toBe('tabs');
 	});
 
 	it('is undefined for any other page', () => {
-		expect(componentOfPage('/repo/src/routes/theming/+page.md')).toBeUndefined();
-		expect(componentOfPage('/repo/src/routes/components/tabs/more/+page.md')).toBeUndefined();
+		expect(componentOfPage('/repo/src/routes/(docs)/theming/+page.md')).toBeUndefined();
+		expect(
+			componentOfPage('/repo/src/routes/(docs)/components/tabs/more/+page.md')
+		).toBeUndefined();
 	});
 });
 

@@ -55,6 +55,25 @@ export default defineConfig(
 		}
 	},
 	{
+		// Demos are read as apps, so they import the library as an app does.
+		files: ['src/demos/**'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							regex: String.raw`^(#lib|\$lib|.*/lib(/|$)|@dan-livingston/ui/)`,
+							message: "Import the library from '@dan-livingston/ui' in demos."
+						}
+					]
+				}
+			],
+			// A demo builds its links from its route's path, which the route resolves and passes in.
+			'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }]
+		}
+	},
+	{
 		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
 		languageOptions: {
 			parserOptions: {

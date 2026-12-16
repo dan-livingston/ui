@@ -11,6 +11,6 @@
 
 <ul class="token-list">
 	{#each tokens as token (token)}
-		<li><a href="{resolve('/tokens')}#{token.slice(2)}"><code>{token}</code></a></li>
+		<li><a href="{resolve('/(docs)/tokens')}#{token.slice(2)}"><code>{token}</code></a></li>
 	{/each}
 </ul>

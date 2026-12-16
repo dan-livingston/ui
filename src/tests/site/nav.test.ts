@@ -11,6 +11,11 @@ describe('routeOf', () => {
 		expect(routeOf('/src/routes/components/tabs/+page.md')).toBe('/components/tabs');
 		expect(routeOf('/src/routes/+page.md')).toBe('/');
 	});
+
+	it('leaves route groups out of the route, as SvelteKit does', () => {
+		expect(routeOf('/src/routes/(docs)/components/tabs/+page.md')).toBe('/components/tabs');
+		expect(routeOf('/src/routes/(docs)/+page.md')).toBe('/');
+	});
 });
 
 describe('buildNav', () => {

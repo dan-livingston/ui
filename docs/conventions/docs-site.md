@@ -3,16 +3,20 @@
 The docs site is for the library's users. It lives in `src/routes` (SvelteKit, mdsvex, `adapter-static`) and deploys to GitHub Pages on every push to `main`. It never embeds or imports stories: Storybook stays an internal workbench. Contributor docs, like this file, stay in `docs/`.
 
 ```
-src/routes/components/tabs/+page.md               the component's page
-src/routes/components/tabs/examples/Basic.svelte  one example
-src/site/                                          layout pieces, page templates, Example, Api
-src/site/vite/                                     the ?example plugin and the generated references
-src/tests/site/                                    their tests
+src/routes/(docs)/+layout.svelte                         the docs' chrome: header, sidebar, main
+src/routes/(docs)/components/tabs/+page.md               the component's page
+src/routes/(docs)/components/tabs/examples/Basic.svelte  one example
+src/routes/(demos)/                                      full-screen demo apps (see demos.md)
+src/site/                                                layout pieces, page templates, Example, Api
+src/site/vite/                                           the ?example plugin and the generated references
+src/tests/site/                                          their tests
 ```
+
+Every docs page lives in the `(docs)` route group, whose layout is the chrome; the root has no layout of its own, so a [demo](demos.md) in `(demos)` gets none of it. A group isn't part of a URL, and `resolve()` takes a route's ID with its group: `resolve('/(docs)/tokens')`.
 
 ## Pages
 
-- Each page is a `+page.md`, listed in the sidebar just by existing (no nav manifest), titled by its `#` heading. Its frontmatter gives its `section` (`Getting started`, `Guides` or `Components`) and an optional `order`; ordered pages come first, the rest alphabetically. A page with no section fails the build, except the landing page, `src/routes/+page.md`: it has no section, stays out of the sidebar, and the site name links to it.
+- Each page is a `+page.md`, listed in the sidebar just by existing (no nav manifest), titled by its `#` heading. Its frontmatter gives its `section` (`Getting started`, `Guides`, `Components` or `Demos`) and an optional `order`; ordered pages come first, the rest alphabetically. A page with no section fails the build, except the landing page, `src/routes/(docs)/+page.md`: it has no section, stays out of the sidebar, and the site name links to it.
 - Link to another page by its file, relative to yours: `[the API](../tabs/+page.md#api)`. mdsvex adds the route and base path, so never write `/ui`. A link to a missing page or heading fails the build.
 - Take the package name, in install commands and imports, from `package.json`: import `name` in the page's script and make the fence's `{name}` live with `[!eval ="{name}"]`.
 
@@ -24,7 +28,7 @@ import { Tabs } from '{name}'; // [!eval ="{name}"]
 
 ### Component pages
 
-A component's page is `src/routes/components/<kebab-name>/+page.md`, uses the component template, and has these sections, in order:
+A component's page is `src/routes/(docs)/components/<kebab-name>/+page.md`, uses the component template, and has these sections, in order:
 
 1. **Title and summary**: the component's name as the `#` heading, and a one-line summary.
 2. **Hero example**: the most common use, live, in `examples/Basic.svelte`; the landing page shows it on the component's card. Its markup is library components only, with no wrapper or surrounding text such as a value readout; a component opened from a trigger, such as Dialog, has its trigger Button beside it. `src/tests/tooling/docs-pages.test.ts` enforces this.
@@ -48,7 +52,7 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, uses the co
 
 ```svelte
 <script>
-	import Example from '../../../site/Example.svelte';
+	import Example from '../../../../site/Example.svelte';
 	import * as basic from './examples/Basic.svelte?example';
 </script>
 
@@ -63,14 +67,14 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, uses the co
 - Use the library's own components where they fit (Tabs for Preview and Code, a Tooltip on an icon-only button, a Select for the theme toggle); build the rest from native elements styled with tokens.
 - Never add a library component for the site's own needs: a gap the site shows becomes its own component change.
 - `src/site/site.css` may restyle a component's internals to fit one place in the layout, as the header does with the theme toggle's label. That's a layout choice, not a component gap; a layout test of the chrome, such as the theme toggle's, catches a component change that breaks it.
-- Style the site with `--ui-*` tokens alone for color, space, radius and borders, so it doubles as a demo of the default theme. Review checks the token use; the style checks in `src/tests/tooling/` (`oklch()`, logical properties, motion) also cover `src/site` and `src/routes`, but not which values are tokens.
+- Style the site with `--ui-*` tokens alone for color, space, radius and borders, so it doubles as a demo of the default theme. Review checks the token use; the style checks in `src/tests/tooling/` (`oklch()`, logical properties, motion) also cover `src/site`, `src/routes` and `src/demos`, but not which values are tokens.
 
 ## Generated references
 
 Nothing generated is committed; two virtual modules read the library at dev and build time:
 
 - **`virtual:docs/api`** reads `src/lib/index.ts`. For each component it lists the props its `<Name>Props` interface declares itself, with types, `$props()` defaults, `$bindable()` and `/** */` comments, then the element that takes every other attribute and the ones it leaves out. Other exports appear on the page of the folder that defines them. Write the props interface and its comments as [components.md](components.md#api) says and the reference follows.
-- **`virtual:docs/tokens`** parses `src/lib/styles/tokens.css` for the [Tokens](../../src/routes/tokens/+page.md) page, grouped by kind; color swatches are painted with the token itself under a forced `color-scheme`.
+- **`virtual:docs/tokens`** parses `src/lib/styles/tokens.css` for the [Tokens](<../../src/routes/(docs)/tokens/+page.md>) page, grouped by kind; color swatches are painted with the token itself under a forced `color-scheme`.
 
 ## Accessibility
 
