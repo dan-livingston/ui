@@ -20,7 +20,7 @@ section: Components
 
 # Calendar
 
-A month of dates, always on show, to select one from.
+A month of dates, always on show, to select one from. To select a range, use [RangeCalendar](../range-calendar/+page.md).
 
 <Example example={basic} label="Basic example" />
 

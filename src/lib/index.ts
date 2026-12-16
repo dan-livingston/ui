@@ -121,6 +121,8 @@ export {
 	type RadioGroupOrientation,
 	type RadioGroupProps
 } from './radio-group/radio-group.js';
+export { default as RangeCalendar } from './range-calendar/RangeCalendar.svelte';
+export { type RangeCalendarProps } from './range-calendar/range-calendar.js';
 export { default as SearchField } from './search-field/SearchField.svelte';
 export { type SearchFieldProps } from './search-field/search-field.js';
 export { default as Select } from './select/Select.svelte';

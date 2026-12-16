@@ -1,4 +1,6 @@
+import { expect } from 'vitest';
 import { page } from 'vitest/browser';
+import { addDays } from '#lib/calendar/calendar.js';
 import { setClock } from './clock.js';
 
 const english = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'UTC' });
@@ -22,3 +24,31 @@ export const selectedDates = () =>
 		.getByRole('gridcell', { selected: true })
 		.all()
 		.map((cell) => cell.element().getAttribute('aria-label'));
+
+/** The calendar's cells that hold a date, without the blank ones either side of the month. */
+export const dateCells = () =>
+	page
+		.getByRole('gridcell')
+		.elements()
+		.filter((cell) => cell.ariaLabel);
+
+/** The calendar's cells in the tab order, of which there should be one. */
+export const tabStopCells = () =>
+	page
+		.getByRole('gridcell')
+		.elements()
+		.filter((cell) => cell.tabIndex === 0);
+
+/** Whether every date is marked invalid, or none is, failing if they differ. */
+export function datesInvalid(): boolean {
+	const marks = dateCells().map((cell) => cell.getAttribute('aria-invalid'));
+	expect(new Set(marks).size).toBe(1);
+	return marks[0] === 'true';
+}
+
+/** The full English names of the dates from `start` to `end`, both `YYYY-MM-DD` and included. */
+export function namesFrom(start: string, end: string): string[] {
+	const isos: string[] = [];
+	for (let day = start; day <= end; day = addDays(day, 1)) isos.push(day);
+	return dateNames(...isos);
+}

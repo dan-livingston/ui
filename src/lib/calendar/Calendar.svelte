@@ -13,6 +13,7 @@
 	screen readers don't announce every other date as not selected. Inside a component that asks it
 	to show a range, such as DateRangePicker, every date in the range is selected instead, and the
 	range's ends are described by the text it gives them, which tells them from the dates between.
+	Such a component, like RangeCalendar, may also take the dates the user chooses.
 -->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
@@ -87,7 +88,9 @@
 	let gridId = $derived(idProp ?? `${id}-grid`);
 	/** The browser's message for a failed `required`, set when a submit or check finds it. */
 	let constraintMessage: string | undefined = $state();
-	let shownError = $derived(error || constraintMessage);
+	// A value set by the parent, as by a component that takes the chosen dates, also meets `required`,
+	// hiding the message only while set; a date selected here clears it for good.
+	let shownError = $derived(error || (value ? undefined : constraintMessage));
 	let labelledBy = $derived(joinIds(labelId, monthId, consumerLabelledby));
 	let describedBy = $derived(
 		fieldDescribedBy(id, { description, error: shownError }, consumerDescribedBy)
@@ -139,7 +142,8 @@
 
 	function select(date: string) {
 		if (disabled || !inRange(date, min, max)) return;
-		commit(date);
+		if (shown?.choose) shown.choose(date);
+		else commit(date);
 	}
 
 	const cellFor = (date: string | undefined) =>

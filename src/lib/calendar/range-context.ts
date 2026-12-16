@@ -8,6 +8,11 @@ export interface ShownRange {
 	startLabel?: string;
 	/** Describes the range's last date, such as "Check-out". Without it, nothing does. */
 	endLabel?: string;
+	/**
+	 * Takes a date the user chooses, by click, Enter or Space, in place of the calendar's value,
+	 * which then changes only with its prop. Without it, choosing a date selects it.
+	 */
+	choose?: (date: string) => void;
 }
 
 const key = Symbol('calendar range');

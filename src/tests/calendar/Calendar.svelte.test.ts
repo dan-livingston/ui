@@ -4,7 +4,15 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Calendar, type CalendarProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
-import { date, dateNames, selectedDates, today } from '../fixtures/calendar-dates.js';
+import {
+	date,
+	dateCells,
+	dateNames,
+	datesInvalid,
+	selectedDates,
+	tabStopCells,
+	today
+} from '../fixtures/calendar-dates.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab, tabTo } from '../fixtures/focus.js';
 import {
@@ -237,10 +245,7 @@ describe('Calendar', () => {
 			await userEvent.tab();
 
 			await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus();
-			const tabStops = page
-				.getByRole('gridcell')
-				.elements()
-				.filter((cell) => cell.tabIndex === 0);
+			const tabStops = tabStopCells();
 			expect(tabStops).toEqual([date('2026-03-12').element()]);
 		});
 
@@ -860,26 +865,15 @@ describe('Calendar in a form', () => {
 	async function setupInForm(props: Props = {}) {
 		const { form, onsubmit } = formOnPage();
 		const onchange = vi.fn();
-		const { unmount } = await render(Calendar, {
+		const { unmount, rerender } = await render(Calendar, {
 			target: form,
 			props: { ...required, month: '2026-03', name: 'due', onchange, ...props }
 		});
 		addFormButtons(form, 'reset', 'submit');
 		const grid = page.getByRole('grid');
 		const entries = () => formEntries(form);
-		return { form, grid, onchange, onsubmit, entries, reset: clickReset, unmount };
+		return { form, grid, onchange, onsubmit, entries, reset: clickReset, unmount, rerender };
 	}
-
-	/** Whether every date is marked invalid, or none is. */
-	const datesInvalid = () => {
-		const marks = page
-			.getByRole('gridcell')
-			.elements()
-			.filter((cell) => cell.getAttribute('aria-label'))
-			.map((cell) => cell.getAttribute('aria-invalid'));
-		expect(new Set(marks).size).toBe(1);
-		return marks[0] === 'true';
-	};
 
 	it.each<[string, { description?: string; error?: string }, string, boolean]>([
 		[
@@ -962,10 +956,7 @@ describe('Calendar in a form', () => {
 	it('marks every date required when required, as the grid can carry no aria-required', async () => {
 		await setupInForm({ required: true });
 
-		const dates = page
-			.getByRole('gridcell')
-			.elements()
-			.filter((cell) => cell.ariaLabel);
+		const dates = dateCells();
 		expect(dates).toHaveLength(31);
 		for (const cell of dates) expect(cell).toHaveAttribute('aria-required', 'true');
 		await expect.element(page.getByRole('grid')).not.toHaveAttribute('aria-required');
@@ -1022,6 +1013,28 @@ describe('Calendar in a form', () => {
 
 		await expect.element(page.getByText(requiredMessage())).not.toBeInTheDocument();
 		expect(datesInvalid()).toBe(false);
+	});
+
+	it('keeps the browser’s message cleared after a selected date is cleared by the parent', async () => {
+		const { form, rerender } = await setupInForm({ required: true });
+		form.checkValidity();
+		await date('2026-03-12').click();
+		await expect.element(page.getByText(requiredMessage())).not.toBeInTheDocument();
+
+		await rerender({ value: undefined });
+
+		await expect.element(page.getByText(requiredMessage())).not.toBeInTheDocument();
+	});
+
+	it('hides the browser’s message only while the parent sets a date', async () => {
+		const { form, rerender } = await setupInForm({ required: true });
+		form.checkValidity();
+
+		await rerender({ value: '2026-03-12' });
+		await expect.element(page.getByText(requiredMessage())).not.toBeInTheDocument();
+		await rerender({ value: undefined });
+
+		await expect.element(page.getByText(requiredMessage())).toBeInTheDocument();
 	});
 
 	it('clears the browser’s message on reset', async () => {
@@ -1114,10 +1127,7 @@ describe('Calendar in a form', () => {
 		await reset();
 		await afterReset();
 
-		const tabStops = page
-			.getByRole('gridcell')
-			.elements()
-			.filter((cell) => cell.tabIndex === 0);
+		const tabStops = tabStopCells();
 		expect(tabStops).toEqual([date('2026-03-12').element()]);
 	});
 
