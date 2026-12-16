@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { Avatar } from '#lib';
 	import preview from '../../../.storybook/preview';
-	import { brokenPortrait, portrait } from './portraits';
+	import { portrait } from './portraits';
 
 	const { Story } = preview.meta({
 		title: 'Components/Avatar',
@@ -22,8 +22,6 @@
 
 <Story name="Initials" args={{ src: undefined }} />
 
-<Story name="Picture that fails to load" args={{ src: brokenPortrait }} />
-
 <Story
 	name="Custom initials"
 	args={{ name: 'Rear Admiral Grace Hopper', initials: 'GH', src: undefined }}
@@ -38,10 +36,7 @@
 	{/snippet}
 </Story>
 
-<Story
-	name="Large with wide initials"
-	args={{ name: 'Wilhelmina Wainwright', src: undefined, style: 'inline-size: 8rem' }}
-/>
+<Story name="Wide initials" args={{ name: 'Wilhelmina Wainwright', src: undefined }} />
 
 <Story name="Themed" args={{ src: undefined }}>
 	{#snippet template(args)}
