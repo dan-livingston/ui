@@ -42,6 +42,17 @@ export function focusedIn(container: Element): HTMLElement | undefined {
 }
 
 /**
+ * Whether a `focusout` or `blur` takes focus out of `container`: to an element outside it, or out of
+ * the page. Focus that has no related target yet stays inside is the window losing focus, as on
+ * switching apps, which comes back to the same place, so it hasn't left. Focus moving within the
+ * page has already left by the time the event fires.
+ */
+export function focusLeft(event: FocusEvent, container: Element): boolean {
+	if (container.contains(event.relatedTarget as Node | null)) return false;
+	return focusedIn(container) === undefined;
+}
+
+/**
  * Fields that use navigation keys themselves, as the browser handles them, to move a caret or change
  * the value: arrows in every one, and Home, End and the Page keys in most. A composite widget
  * around one leaves its own navigation keys to the field.

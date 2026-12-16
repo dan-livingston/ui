@@ -13,7 +13,7 @@ import { addToBody, betweenButtons, shadowTarget } from '../fixtures/add-to-body
 import { consumerHandler } from '../fixtures/consumer-handler.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { fileActions } from '../fixtures/file-actions.js';
-import { focusByTab } from '../fixtures/focus.js';
+import { focusByTab, loseWindowFocus } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
@@ -266,6 +266,16 @@ describe('MenuButton', () => {
 
 			await expectClosed(context);
 			await expect.element(page.getByRole('button', { name: 'Before' })).toHaveFocus();
+		});
+
+		it('stays open when the window loses focus', async () => {
+			const context = await setup();
+			await context.button.click();
+
+			await loseWindowFocus();
+
+			await expect.element(context.menu()).toBeVisible();
+			await expect.element(context.button).toHaveAttribute('aria-expanded', 'true');
 		});
 
 		it('closes on a click on a blank spot of the page, which takes no focus', async () => {

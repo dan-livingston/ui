@@ -12,7 +12,7 @@
 	import '../styles/tokens.css';
 	import '../icon-button/icon-button.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
-	import { focusableElements, focusedIn } from '../focus/focusable.js';
+	import { focusableElements, focusedIn, focusLeft } from '../focus/focusable.js';
 	import { childIndexOf } from '../list-navigation/focus-for-key.js';
 	import { toastTimers, type ToastItem, type ToastProps } from './toast.js';
 
@@ -128,7 +128,7 @@
 	}
 
 	function onfocusout(event: ElementEvent<FocusEvent, HTMLDivElement>) {
-		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) focusWithin = false;
+		if (focusLeft(event, event.currentTarget)) focusWithin = false;
 	}
 </script>
 

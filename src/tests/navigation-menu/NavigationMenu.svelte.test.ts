@@ -11,7 +11,7 @@ import {
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { focusByTab } from '../fixtures/focus.js';
+import { focusByTab, loseWindowFocus } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { strongLabel } from '../fixtures/labelled-snippets.js';
@@ -350,12 +350,7 @@ describe('NavigationMenu', () => {
 			await openAboutByKeyboard(context);
 			await userEvent.tab();
 
-			// A test can't switch apps: the focusout the window's losing focus fires has no related
-			// target, while the page's focus stays on the link.
-			context
-				.link('Overview')
-				.element()
-				.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+			await loseWindowFocus();
 
 			await expectOpen(context, 'About');
 		});

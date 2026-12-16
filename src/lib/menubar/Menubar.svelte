@@ -11,6 +11,7 @@
 	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import { focusLeft } from '../focus/focusable.js';
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
 	import {
 		enabledItems,
@@ -148,7 +149,7 @@
 	{style}
 	style:--menu-max-block-size="var(--menubar-max-block-size, var(--ui-listbox-max-block-size))"
 	onfocusout={(event) => {
-		if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+		if (!focusLeft(event, event.currentTarget)) return;
 		tree.openPath = [];
 		focused = undefined;
 	}}

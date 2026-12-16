@@ -50,7 +50,7 @@ The library targets [Baseline newly available](https://web.dev/baseline): the cu
 Build every popup anchored to an element (listbox, menu, tooltip) with [`src/lib/popup`](../../src/lib/popup): spread `anchor` on the element it belongs to and `target(...)` on the popup. It opens in the top layer, so no ancestor clips it, and CSS anchor positioning places it, flipping when it doesn't fit. The component keeps its own look and open state.
 
 - A modal popup, which `showModal()` already puts in the top layer, spreads `placement(...)` in place of `target(...)`: the same position without the popover. DatePicker's calendar dialog does this.
-- A popup that lists items, such as a listbox or menu, takes its panel and highlighted item from [`surface.css`](../../src/lib/popup/surface.css) with `data-ui-popup-surface` and `data-ui-highlighted`. Every listbox's options, popup or not, take their padding, corners and disabled look from the same file with `data-ui-option`.
+- A popup that lists items with a highlight the keyboard or pointer moves, such as a listbox or menu, takes its panel and highlighted item from [`surface.css`](../../src/lib/popup/surface.css) with `data-ui-popup-surface` and `data-ui-highlighted`. Every listbox's options, popup or not, take their padding, corners and disabled look from the same file with `data-ui-option`.
 - A top-layer surface pinned to the viewport rather than an element, such as Toast's region, has nothing to anchor or flip: it manages its own `popover` and places itself with `position: fixed`.
 
 ## Reuse

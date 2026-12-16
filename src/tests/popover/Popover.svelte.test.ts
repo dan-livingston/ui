@@ -12,7 +12,7 @@ import {
 import { addToBody, betweenButtons, roomyTarget, shadowTarget } from '../fixtures/add-to-body.js';
 import { consumerHandler } from '../fixtures/consumer-handler.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { focusByTab } from '../fixtures/focus.js';
+import { focusByTab, loseWindowFocus } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { rect } from '../fixtures/rect.js';
@@ -283,11 +283,7 @@ describe('Popover', () => {
 			await context.button.click();
 			await expect.element(context.email).toHaveFocus();
 
-			// A test can't send its own window to the background. Losing window focus fires focusout
-			// with no related target and leaves the active element in place, as this does.
-			context.email
-				.element()
-				.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+			await loseWindowFocus();
 
 			await expectOpen(context);
 			await expect.element(context.email).toHaveFocus();

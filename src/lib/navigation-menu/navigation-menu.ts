@@ -75,7 +75,11 @@ interface NavigationMenuOwnProps {
 	 * navigation. Not shown.
 	 */
 	label: string;
-	/** The `href` of the page being shown. The link to it is marked as the current page. */
+	/**
+	 * The `href` of the page being shown, matched exactly. The link to it is marked as the current
+	 * page. The menu doesn't move the mark when a link is followed, since only the router knows
+	 * whether the navigation happened.
+	 */
 	current?: string;
 	/** Renders the content of a link or section button in place of its label. */
 	item?: Snippet<[NavigationMenuItem]>;

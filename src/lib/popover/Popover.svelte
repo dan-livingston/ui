@@ -13,7 +13,7 @@
 	import '../icon-button/icon-button.css';
 	import Button from '../button/Button.svelte';
 	import { composed } from '../events/composed.js';
-	import { focusedIn } from '../focus/focusable.js';
+	import { focusedIn, focusLeft } from '../focus/focusable.js';
 	import { tabStops } from '../focus/tab-stops.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import type { PopoverProps } from './popover.js';
@@ -106,11 +106,7 @@
 	}
 
 	function onfocusout(event: FocusEvent) {
-		if (!root || root.contains(event.relatedTarget as Node | null)) return;
-		// Focus moving within the page has already left by now. Focus that's still inside is the
-		// window losing focus, as on switching apps, which comes back to the same place.
-		if (focusedIn(root)) return;
-		close();
+		if (root && focusLeft(event, root)) close();
 	}
 
 	// Focus that never entered, as when `open` is set from outside, has no focusout to close it.

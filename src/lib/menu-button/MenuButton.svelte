@@ -13,6 +13,7 @@
 	import '../styles/tokens.css';
 	import Button from '../button/Button.svelte';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import { focusLeft } from '../focus/focusable.js';
 	import Menu from '../menu/Menu.svelte';
 	import { heldForBrowser, menuIds } from '../menu/menu.js';
 	import { createMenuTree } from '../menu/menu-tree.svelte.js';
@@ -117,7 +118,7 @@
 	{style}
 	style:--menu-max-block-size="var(--menu-button-max-block-size, var(--ui-listbox-max-block-size))"
 	onfocusout={(event) => {
-		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(false);
+		if (focusLeft(event, event.currentTarget)) close(false);
 	}}
 >
 	<Button

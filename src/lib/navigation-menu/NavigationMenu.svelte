@@ -15,7 +15,7 @@
 	import '../popup/surface.css';
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
-	import { focusedIn } from '../focus/focusable.js';
+	import { focusedIn, focusLeft } from '../focus/focusable.js';
 	import { focusForKey } from '../list-navigation/focus-for-key.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import {
@@ -44,7 +44,8 @@
 	const popupFor = (index: number) => createPopup(listId(index));
 
 	/**
-	 * The section whose list is shown; one at a time is. Held by the section itself, not its index,
+	 * The section whose list is shown; one at a time is. Internal, as MenuButton's open state is:
+	 * focus leaving or a followed link closes it, so a bound value would only echo that. Held by the section itself, not its index,
 	 * so new `items` without it close the list rather than open whatever takes its place.
 	 */
 	let openSection: NavigationMenuSection | undefined = $state.raw();
@@ -128,11 +129,7 @@
 	}
 
 	function onfocusout(event: ElementEvent<FocusEvent, HTMLElement>) {
-		if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-		// Focus moving within the page has already left by now. Focus that's still inside is the
-		// window losing focus, as on switching apps, which comes back to the same place.
-		if (focusedIn(event.currentTarget)) return;
-		if (openSection) close();
+		if (openSection && focusLeft(event, event.currentTarget)) close();
 	}
 </script>
 
@@ -292,7 +289,10 @@
 		rotate: 180deg;
 	}
 
-	/* popup.css and surface.css set the list's margin and padding. */
+	/*
+		popup.css and surface.css set the list's margin and padding. The list takes only the surface's
+		panel, not its highlighted item: its links take Tab as page links do, with no highlight to move.
+	*/
 	:where(.links) {
 		list-style: none;
 		min-inline-size: var(--ui-menu-min-inline-size);

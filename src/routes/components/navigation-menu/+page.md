@@ -35,7 +35,7 @@ import { NavigationMenu } from '{name}'; // [!eval ="{name}"]
 
 ### Current page
 
-`current` takes the `href` of the page being shown, as the [hero example](#navigationmenu) does. The link to it is marked with `aria-current="page"` and drawn underlined in the accent color.
+`current` takes the `href` of the page being shown, as the [hero example](#navigationmenu) does. The link to it is marked with `aria-current="page"` and drawn underlined in the accent color. It must match that link's `href` exactly, so pass it in the same form as the items' hrefs, such as SvelteKit's `page.url.pathname`. The menu doesn't move the mark itself when a link is followed: only your router knows whether the navigation happened, so update `current` as the page changes.
 
 ### Item content
 

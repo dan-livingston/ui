@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Tabs, type TabsProps } from '#lib';
-import { tabInto } from '../fixtures/focus.js';
+import { loseWindowFocus, tabInto } from '../fixtures/focus.js';
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
@@ -196,6 +196,17 @@ describe('Tabs', () => {
 			await expect.element(context.tab('Mercury')).toHaveAttribute('aria-selected', 'true');
 			await expect.element(context.tabpanel('Mercury')).toBeVisible();
 			expect(context.onchange).not.toHaveBeenCalled();
+		});
+
+		it('keeps the tab stop on the focused tab when the window loses focus', async () => {
+			const context = await setup({ activation: 'manual' });
+			await tabInto(context.tablist);
+			await userEvent.keyboard('{ArrowRight}');
+
+			await loseWindowFocus();
+
+			await expect.element(context.tab('Venus')).toHaveAttribute('tabindex', '0');
+			await expect.element(context.tab('Mercury')).toHaveAttribute('tabindex', '-1');
 		});
 
 		it('leaves the tablist with Tab from a focused tab before the selected one', async () => {
