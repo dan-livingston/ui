@@ -66,7 +66,8 @@ describe('readApi', () => {
 			'toolbar',
 			'tooltip',
 			'tree-view',
-			'window-splitter'
+			'window-splitter',
+			'wizard'
 		]);
 		expect(component('tabs')).toMatchObject({ name: 'Tabs', propsType: 'TabsProps' });
 	});

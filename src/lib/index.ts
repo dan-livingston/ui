@@ -181,3 +181,5 @@ export {
 	type WindowSplitterOrientation,
 	type WindowSplitterProps
 } from './window-splitter/window-splitter.js';
+export { default as Wizard } from './wizard/Wizard.svelte';
+export { type WizardHeadingLevel, type WizardProps, type WizardStep } from './wizard/wizard.js';
