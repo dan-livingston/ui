@@ -44,6 +44,18 @@ function stopClicks() {
 	onTestFinished(() => window.removeEventListener('click', stop));
 }
 
+/**
+ * Runs axe in a light and then a dark OS scheme: an overlay draws its own surfaces and borders,
+ * where a contrast problem can show in one scheme only.
+ */
+async function expectNoViolationsInEitherScheme() {
+	for (const scheme of ['light', 'dark'] as const) {
+		await emulateColorScheme(scheme);
+		expect(shownScheme()).toBe(scheme);
+		await expectNoViolations();
+	}
+}
+
 afterEach(() => {
 	localStorage.removeItem('color-scheme');
 	document.documentElement.style.colorScheme = '';
@@ -55,7 +67,7 @@ describe('issue tracker', () => {
 		expect(titles(list)).toHaveLength(10);
 		expect(titles(list)[0]).toBe('Add app demos built from the components');
 		await expect.element(page.getByRole('navigation', { name: 'Pages' })).toBeVisible();
-		await expectNoViolations();
+		await expectNoViolationsInEitherScheme();
 	});
 
 	describe('an issue’s details', () => {
@@ -79,7 +91,7 @@ describe('issue tracker', () => {
 			await expect
 				.element(detail().getByRole('combobox', { name: 'Status' }))
 				.toHaveTextContent('In progress');
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 		});
 
 		it('return focus to the issue’s link when they close', async () => {
@@ -98,7 +110,7 @@ describe('issue tracker', () => {
 			const drawer = page.getByRole('dialog', { name: 'TL-2 CI takes eleven minutes' });
 			await expect.element(drawer).toBeVisible();
 			await expect.element(page.getByRole('separator', { name: 'Issues' })).not.toBeInTheDocument();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 
 			await drawer.getByRole('button', { name: 'Close' }).click();
 			expect(onnavigate.mock.calls).toEqual([
@@ -142,7 +154,7 @@ describe('issue tracker', () => {
 				.getByRole('button', { name: /^Change the due date/ })
 				.click();
 			await expect.element(page.getByRole('dialog', { name: 'Due date' })).toBeVisible();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 
 			await date('2026-03-25').click();
 			await detail().getByRole('tab', { name: 'Activity' }).click();
@@ -165,7 +177,7 @@ describe('issue tracker', () => {
 				await setup('?issue=CMP-7');
 				await detail().getByRole('button', { name: 'Labels' }).click();
 				await expect.element(page.getByRole('menu')).toBeVisible();
-				await expectNoViolations();
+				await expectNoViolationsInEitherScheme();
 			}
 		);
 
@@ -237,12 +249,12 @@ describe('issue tracker', () => {
 			await setup();
 			await page.getByRole('combobox', { name: 'Status' }).click();
 			await expect.element(page.getByRole('listbox')).toBeVisible();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 			await userEvent.keyboard('{Escape}');
 
 			await userEvent.type(page.getByRole('combobox', { name: 'Assignee' }), 'a');
 			await expect.element(page.getByRole('listbox')).toBeVisible();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 		});
 
 		it('clears every filter at once, keeping the project', async () => {
@@ -365,7 +377,7 @@ describe('issue tracker', () => {
 			await expect.element(nav).not.toBeInTheDocument();
 			await page.getByRole('button', { name: 'Projects' }).click();
 			await expect.element(nav).toBeVisible();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 
 			await nav.getByRole('link', { name: /Tooling/ }).click();
 			expect(onnavigate).toHaveBeenCalledExactlyOnceWith('?project=tooling', false);
@@ -379,7 +391,7 @@ describe('issue tracker', () => {
 			await page.getByRole('button', { name: 'New issue' }).click();
 			const dialog = page.getByRole('dialog', { name: 'New issue' });
 			await expect.element(dialog).toBeVisible();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 
 			await dialog.getByRole('button', { name: 'Create issue' }).click();
 			const title = dialog.getByRole('textbox', { name: 'Title' });
@@ -482,7 +494,7 @@ describe('issue tracker', () => {
 					.click();
 				const alert = page.getByRole('alertdialog', { name: 'Delete TL-2?' });
 				await expect.element(alert).toBeVisible();
-				await expectNoViolations();
+				await expectNoViolationsInEitherScheme();
 
 				await alert.getByRole('button', { name: 'Cancel' }).click();
 				await expect.element(alert).not.toBeInTheDocument();
@@ -562,7 +574,7 @@ describe('issue tracker', () => {
 			await userEvent.keyboard('{Control>}k{/Control}');
 			const palette = page.getByRole('dialog', { name: 'Commands' });
 			await expect.element(palette).toBeVisible();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 
 			await userEvent.type(palette.getByRole('combobox'), 'CMP-5');
 			await userEvent.keyboard('{Enter}');
@@ -635,7 +647,7 @@ describe('issue tracker', () => {
 			await setup();
 			await page.getByRole('button', { name: 'Maya Okafor' }).click();
 			await expect.element(page.getByRole('menu')).toBeVisible();
-			await expectNoViolations();
+			await expectNoViolationsInEitherScheme();
 		});
 
 		it('lays the page out right to left, until the app unmounts', async () => {

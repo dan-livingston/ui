@@ -32,7 +32,7 @@
 	{#each cards as card (card.folder)}
 		<section class="component-card" aria-labelledby="card-{card.folder}">
 			<h3 id="card-{card.folder}">
-				<a href={resolve(`/components/${card.folder}` as '/(docs)')}>{card.title}</a>
+				<a href={resolve(`/(docs)/components/${card.folder}` as '/(docs)')}>{card.title}</a>
 			</h3>
 			<div class="component-card-demo"><card.hero /></div>
 		</section>

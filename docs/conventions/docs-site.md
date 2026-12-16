@@ -12,7 +12,7 @@ src/site/vite/                                           the ?example plugin and
 src/tests/site/                                          their tests
 ```
 
-Every docs page lives in the `(docs)` route group, whose layout is the chrome; the root has no layout of its own, so a [demo](demos.md) in `(demos)` gets none of it. A group isn't part of a URL, and `resolve()` takes a route's ID with its group: `resolve('/(docs)/tokens')`.
+Every docs page lives in the `(docs)` route group, whose layout is the chrome; the root has no layout of its own, so a [demo](demos.md) in `(demos)` gets none of it. A group isn't part of a URL, and `resolve()` takes a route's ID with its group: `resolve('/(docs)/tokens')`. A URL built at runtime from a page's file, as the sidebar's links are, has no group already, and goes to `resolve()` as it is.
 
 ## Pages
 

@@ -244,7 +244,7 @@
 		color: var(--ui-color-accent);
 
 		&[aria-current='true'] {
-			font-weight: 600;
+			font-weight: var(--ui-font-weight-heading);
 		}
 	}
 

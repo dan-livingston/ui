@@ -19,7 +19,8 @@
 	let menuOpen = $state(false);
 	afterNavigate(() => (menuOpen = false));
 
-	// Routes come from the file system, so they aren't typed as SvelteKit's route IDs.
+	// URLs built from the pages' files, with no group, so they aren't typed as SvelteKit's route
+	// IDs; resolve() takes them as they are.
 	const href = (route: string) => resolve(route as '/(docs)');
 </script>
 

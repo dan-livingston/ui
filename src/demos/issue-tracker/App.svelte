@@ -452,7 +452,7 @@
 		padding-inline: var(--ui-space-2);
 		color: var(--ui-color-fg-muted);
 		font-size: 0.75rem;
-		font-weight: 600;
+		font-weight: var(--ui-font-weight-heading);
 		letter-spacing: 0.05em;
 		text-transform: uppercase;
 	}
@@ -480,7 +480,7 @@
 			&[aria-current='page'] {
 				background: color-mix(in oklch, var(--ui-color-accent) 15%, var(--ui-color-bg));
 				/* The weight shows the current view in forced colors too, where the background goes. */
-				font-weight: 600;
+				font-weight: var(--ui-font-weight-heading);
 			}
 		}
 	}
@@ -512,7 +512,7 @@
 
 		& h2 {
 			margin: 0;
-			font-size: 1.25rem;
+			font-size: var(--ui-font-size-heading);
 		}
 	}
 

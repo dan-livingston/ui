@@ -33,10 +33,10 @@
 
 	const store = getIssueStore();
 
-	// Edited apart from the issue, so a half-written description or comment isn't saved as it's typed.
-	// The parent keys this component by the issue, so a draft never carries over to another one.
-	// svelte-ignore state_referenced_locally
-	let description = $state(issue.description);
+	// Edited apart from the issue, so a half-written description isn't saved as it's typed; saving
+	// it sets it again from the issue. The parent keys this component by the issue, so a draft never
+	// carries over to another one.
+	let description = $derived(issue.description);
 	let comment = $state('');
 
 	let tab = $state('comments');
@@ -220,7 +220,7 @@
 
 	.comment-meta {
 		margin: 0;
-		font-weight: 600;
+		font-weight: var(--ui-font-weight-heading);
 
 		& time {
 			color: var(--ui-color-fg-muted);

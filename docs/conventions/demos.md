@@ -12,7 +12,7 @@ src/tests/demos/issue-tracker/                          its tests
 ## Routes
 
 - The app's route lives in the `(demos)` group, which has no layout, so the app owns the whole screen and its own landmarks. The route stays thin: it resolves the app's path, reads the URL, and passes the app a way to navigate.
-- Each demo has a docs page in the `Demos` section, which says what the app does, lists the components it uses with links to their pages, and links to the app and its source. No screenshot: nothing would catch it going stale.
+- Each demo has a docs page in the `Demos` section, which says what the app does, lists the components it uses with links to their pages, links to the app and its source, and lists the gaps it found, each linking its `demo-gap` issue. No screenshot: nothing would catch it going stale.
 - Links between a demo and the docs take `data-sveltekit-reload`: a page load, not client navigation, since the docs' styles and the app's don't apply to each other's pages.
 
 ## Code
@@ -30,7 +30,7 @@ When a demo needs something no component offers, file an issue labeled `demo-gap
 
 - Keep the data in memory, in a store class with `$state` fields that the app creates and passes down through `createContext`, so each app, and each test, has its own. A reload starts over.
 - Write fixtures by hand, with timestamps set against a fixed `now` that the app also uses for new data, so relative times read the same on every visit and in every test.
-- Put everything the view shows that a link could point to (filters, sort, page, the open item) in the URL's query, so links, reloads and the back button keep it. Typing into a search field replaces the history entry rather than adding one. A prerendered route has no query on the server, so the app reads it once mounted.
+- Put everything the view shows that a link could point to (filters, sort, page, the open item) in the URL's query, but not a view inside the open item, such as its tab, so links, reloads and the back button keep it. Typing into a search field replaces the history entry rather than adding one. A prerendered route has no query on the server, so the app reads it once mounted.
 
 ## Controls
 

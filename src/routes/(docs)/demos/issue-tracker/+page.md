@@ -40,9 +40,9 @@ The issues live in memory, so a reload starts them over. Everything the list sho
 
 ## Gaps it found
 
-Building the demo turned up what the components can't do yet. Each is to be fixed in the component, and the demo simplified with it:
+Building the demo turned up what the components can't do yet. Each is an issue, to be fixed in the component, and the demo simplified with it:
 
-- **Table** has no row selection, and its column headers take only text, so the "select this page" checkbox sits in a toolbar above the table rather than in its header.
-- **Table** doesn't scroll sideways when it's wider than its container, so the demo wraps it in a focusable region that a keyboard can scroll on narrow screens.
-- **Combobox** picks one value, so an issue's labels are checkbox items in a MenuButton.
-- **Checkbox** always shows its label, so each row's checkbox is labelled with the issue's id, which then doubles as the id column.
+- **Table** has no row selection, and its column headers take only text, so the "select this page" checkbox sits in a toolbar above the table rather than in its header ([#57](https://github.com/dan-livingston/ui/issues/57)).
+- **Table** doesn't scroll sideways when it's wider than its container, so the demo wraps it in a focusable region that a keyboard can scroll on narrow screens ([#58](https://github.com/dan-livingston/ui/issues/58)).
+- **Combobox** picks one value, so an issue's labels are checkbox items in a MenuButton ([#59](https://github.com/dan-livingston/ui/issues/59)).
+- **Checkbox** always shows its label, so each row's checkbox is labelled with the issue's id, which then doubles as the id column ([#60](https://github.com/dan-livingston/ui/issues/60)).
