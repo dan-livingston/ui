@@ -25,6 +25,15 @@ export const selectedDates = () =>
 		.all()
 		.map((cell) => cell.element().getAttribute('aria-label'));
 
+/**
+ * The accessible names of the dates the calendar draws as a range, in order: those selected, and
+ * those of a preview it draws without selecting them, which no role query can see.
+ */
+export const drawnDates = () =>
+	dateCells()
+		.filter((cell) => cell.ariaSelected === 'true' || cell.matches('.between, .end'))
+		.map((cell) => cell.getAttribute('aria-label'));
+
 /** The calendar's cells that hold a date, without the blank ones either side of the month. */
 export const dateCells = () =>
 	page

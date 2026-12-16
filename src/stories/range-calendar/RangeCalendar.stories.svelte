@@ -4,11 +4,13 @@
 	import { Button, RangeCalendar } from '#lib';
 	import preview from '../../../.storybook/preview';
 
-	/** Chooses a first date and hovers a later one, so the range the second would make shows selected. */
+	/** Chooses a first date and hovers a later one, so the range the second would make is drawn. */
 	async function previewRange({ canvas, userEvent }: StoryContext) {
 		await userEvent.click(canvas.getByRole('gridcell', { name: 'Friday, March 20, 2026' }));
 		await userEvent.hover(canvas.getByRole('gridcell', { name: 'Tuesday, March 24, 2026' }));
-		await expect(canvas.getAllByRole('gridcell', { selected: true })).toHaveLength(5);
+		// Only the first date is selected; the rest of the range is drawn, not marked.
+		await expect(canvas.getAllByRole('gridcell', { selected: true })).toHaveLength(1);
+		await expect(canvas.getByText('Now choose the check-out date')).toBeVisible();
 	}
 
 	/** Tabs past the month buttons onto the grid's tab stop, so the focused date shows its ring. */

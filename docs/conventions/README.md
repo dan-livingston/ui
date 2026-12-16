@@ -79,7 +79,7 @@ Outside `src/lib`, repeats follow their own rules:
 ## Imports
 
 - Inside `src/lib`, use relative paths with a `.js` extension (`./combobox.js`). The `#lib` alias exists only in this repo, not in the published package.
-- In tests and stories, import through `#lib`. Prefer the public entry; reach for a deep path (`#lib/combobox/combobox.js`) only to test internals. Keep the `.js` extension: TypeScript can't resolve `#lib/*` without it.
+- In tests and stories, import through `#lib`. Prefer the public entry; reach for a deep path (`#lib/combobox/combobox.js`) only to test internals, or in a fixture to reuse a library helper rather than rewrite it (`addDays` in `calendar-dates.ts`). Keep the `.js` extension: TypeScript can't resolve `#lib/*` without it.
 - In the docs site, import the library by its published name, `@dan-livingston/ui`, as an app would. Examples import the package entry only, no subpaths: components load their own stylesheet (see [docs-site.md](docs-site.md#examples)).
 
 ## Types passed to components

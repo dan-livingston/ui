@@ -5,8 +5,9 @@
 
 	It is a Calendar that shows a range: the first date chosen, by click, Enter or Space, starts the
 	range and the second ends it, in either order. Until then, the dates from the first to the one
-	hovered or focused show as the range the second would make, and Escape drops the first. Every
-	date in the range is marked selected, and its ends are described by `startLabel` and `endLabel`.
+	hovered or focused show as the range the second would make, its ends described by `startLabel`
+	and `endLabel`, with only the first marked selected; Escape drops it. Once both are chosen, every
+	date in the range is marked selected.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -14,6 +15,8 @@
 	import Calendar from '../calendar/Calendar.svelte';
 	import { monthOf, parseDate } from '../calendar/calendar.js';
 	import { showRangeInCalendars } from '../calendar/range-context.js';
+	// The range helpers and the public DateRange type stay in DateRangePicker's module: exported
+	// types show on their folder's docs page, so a folder with no page could hold none of them.
 	import {
 		ordered,
 		rangeToShow,
@@ -79,7 +82,9 @@
 	});
 
 	showRangeInCalendars(() => ({
-		range: rangeToShow(value, { anchor, pointed, min, max }),
+		range: rangeToShow(value, { anchor }),
+		// Drawn, not marked selected, so assistive technology hears only the dates actually chosen.
+		preview: anchor === undefined ? undefined : rangeToShow(value, { anchor, pointed, min, max }),
 		startLabel,
 		endLabel,
 		choose

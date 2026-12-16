@@ -3,7 +3,13 @@ import type { CalendarRange } from './calendar.js';
 
 /** A range for calendars to show, with the text that describes its ends to assistive technology. */
 export interface ShownRange {
+	/** The dates marked selected. */
 	range?: CalendarRange;
+	/**
+	 * Dates drawn and described as a range in place of `range`, without being marked selected, such
+	 * as the range a second date would make while the user chooses it.
+	 */
+	preview?: CalendarRange;
 	/** Describes the range's first date, such as "Check-in". Without it, nothing does. */
 	startLabel?: string;
 	/** Describes the range's last date, such as "Check-out". Without it, nothing does. */

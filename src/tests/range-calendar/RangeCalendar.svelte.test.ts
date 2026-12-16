@@ -9,10 +9,12 @@ import {
 	dateCells,
 	dateNames,
 	datesInvalid,
+	drawnDates,
 	namesFrom,
 	selectedDates,
 	tabStopCells
 } from '../fixtures/calendar-dates.js';
+import { rightToLeftPage } from '../fixtures/direction.js';
 import { tabTo } from '../fixtures/focus.js';
 import {
 	addFormButtons,
@@ -27,6 +29,7 @@ import {
 import { hoverOutside } from '../fixtures/hover.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { rect } from '../fixtures/rect.js';
+import { overrideToken } from '../fixtures/tokens.js';
 
 type Props = Partial<ComponentProps<typeof RangeCalendar>>;
 
@@ -128,6 +131,17 @@ describe('RangeCalendar', () => {
 		await expect.element(page.getByRole('button', { name: 'Next year' })).toBeVisible();
 	});
 
+	it('mirrors its layout in right-to-left text, the week running from the right', async () => {
+		rightToLeftPage();
+		await setup();
+
+		const previous = rect(page.getByRole('button', { name: 'Previous month' }).element());
+		expect(previous.left).toBeGreaterThan(rect(nextButton().element()).left);
+		expect(rect(date('2026-03-01').element()).left).toBeGreaterThan(
+			rect(date('2026-03-02').element()).left
+		);
+	});
+
 	describe('choosing', () => {
 		it('starts a new range at the first date chosen, without a change', async () => {
 			const { onchange } = await setup({ value: march });
@@ -210,6 +224,17 @@ describe('RangeCalendar', () => {
 			expect(selectedDates()).toEqual(namesFrom('2026-03-12', '2026-03-15'));
 		});
 
+		it('keeps the first date chosen when the parent sets a value before the second', async () => {
+			const { rerender, onchange } = await setup({ value: march });
+			await userEvent.click(date('2026-03-20'));
+
+			await rerender({ value: { start: '2026-03-02', end: '2026-03-03' } });
+			expect(drawnDates()).toEqual(dateNames('2026-03-20'));
+			await userEvent.click(date('2026-03-24'));
+
+			expect(onchange).toHaveBeenCalledExactlyOnceWith({ start: '2026-03-20', end: '2026-03-24' });
+		});
+
 		it('shows a value set by the parent', async () => {
 			const { rerender } = await setup({ value: march });
 
@@ -249,10 +274,33 @@ describe('RangeCalendar', () => {
 			await userEvent.click(date('2026-03-20'));
 
 			await userEvent.hover(date('2026-03-24'));
-			expect(selectedDates()).toEqual(namesFrom('2026-03-20', '2026-03-24'));
+			expect(drawnDates()).toEqual(namesFrom('2026-03-20', '2026-03-24'));
 
 			await userEvent.hover(date('2026-03-17'));
-			expect(selectedDates()).toEqual(namesFrom('2026-03-17', '2026-03-20'));
+			expect(drawnDates()).toEqual(namesFrom('2026-03-17', '2026-03-20'));
+		});
+
+		it('marks only the first date selected, describing the ends of the range it draws', async () => {
+			await setup({ value: march });
+			await userEvent.click(date('2026-03-20'));
+
+			await userEvent.hover(date('2026-03-24'));
+
+			expect(selectedDates()).toEqual(dateNames('2026-03-20'));
+			await expect.element(date('2026-03-20')).toHaveAccessibleDescription('Check-in');
+			await expect.element(date('2026-03-24')).toHaveAccessibleDescription('Check-out');
+		});
+
+		it('draws the range it previews as a selected one: its ends in the accent, the dates between in a tint of it', async () => {
+			overrideToken('--ui-color-accent', 'oklch(50% 0.2 140)');
+			await setup({ value: { start: '2026-03-20', end: '2026-03-24' } });
+			const background = (iso: string) => getComputedStyle(date(iso).element()).backgroundColor;
+			const selected = ['2026-03-20', '2026-03-22', '2026-03-24'].map(background);
+			await userEvent.click(date('2026-03-02'));
+
+			await userEvent.hover(date('2026-03-06'));
+
+			expect(['2026-03-02', '2026-03-04', '2026-03-06'].map(background)).toEqual(selected);
 		});
 
 		it('shows the range to the date focused after the first is chosen', async () => {
@@ -261,7 +309,7 @@ describe('RangeCalendar', () => {
 
 			await userEvent.keyboard('{ArrowRight}{Enter}{ArrowDown}');
 
-			expect(selectedDates()).toEqual(namesFrom('2026-03-02', '2026-03-09'));
+			expect(drawnDates()).toEqual(namesFrom('2026-03-02', '2026-03-09'));
 		});
 
 		it('shows the date chosen by keyboard alone, though the pointer rests on another', async () => {
@@ -271,7 +319,7 @@ describe('RangeCalendar', () => {
 
 			await userEvent.keyboard('{Enter}');
 
-			expect(selectedDates()).toEqual(dateNames('2026-03-12'));
+			expect(drawnDates()).toEqual(dateNames('2026-03-12'));
 		});
 
 		it('keeps the range to the last date hovered while the pointer crosses the headers', async () => {
@@ -281,7 +329,17 @@ describe('RangeCalendar', () => {
 
 			await userEvent.hover(page.getByRole('columnheader').first());
 
-			expect(selectedDates()).toEqual(namesFrom('2026-03-20', '2026-03-24'));
+			expect(drawnDates()).toEqual(namesFrom('2026-03-20', '2026-03-24'));
+		});
+
+		it('runs on to later dates with Left Arrow in right-to-left text', async () => {
+			rightToLeftPage();
+			await setup();
+			await tabTo(date('2026-03-01'));
+
+			await userEvent.keyboard('{Enter}{ArrowLeft}{ArrowLeft}');
+
+			expect(drawnDates()).toEqual(namesFrom('2026-03-01', '2026-03-03'));
 		});
 
 		it('goes back to the focused date when the pointer leaves the grid', async () => {
@@ -289,11 +347,11 @@ describe('RangeCalendar', () => {
 			await tabTo(date('2026-03-01'));
 			await userEvent.keyboard('{Enter}{ArrowRight}');
 			await userEvent.hover(date('2026-03-20'));
-			expect(selectedDates()).toEqual(namesFrom('2026-03-01', '2026-03-20'));
+			expect(drawnDates()).toEqual(namesFrom('2026-03-01', '2026-03-20'));
 
 			await hoverOutside();
 
-			expect(selectedDates()).toEqual(namesFrom('2026-03-01', '2026-03-02'));
+			expect(drawnDates()).toEqual(namesFrom('2026-03-01', '2026-03-02'));
 		});
 
 		it('stops at min and max', async () => {
@@ -302,7 +360,7 @@ describe('RangeCalendar', () => {
 
 			await userEvent.hover(date('2026-03-05'));
 
-			expect(selectedDates()).toEqual(namesFrom('2026-03-10', '2026-03-12'));
+			expect(drawnDates()).toEqual(namesFrom('2026-03-10', '2026-03-12'));
 		});
 
 		it('shows nothing but the value on hover before the first date is chosen', async () => {
@@ -475,11 +533,11 @@ describe('RangeCalendar attributes', () => {
 		await userEvent.click(date('2026-03-20'));
 
 		await userEvent.keyboard('{ArrowRight}');
-		expect(selectedDates()).toEqual(namesFrom('2026-03-20', '2026-03-21'));
+		expect(drawnDates()).toEqual(namesFrom('2026-03-20', '2026-03-21'));
 		await userEvent.hover(date('2026-03-25'));
-		expect(selectedDates()).toEqual(namesFrom('2026-03-20', '2026-03-25'));
+		expect(drawnDates()).toEqual(namesFrom('2026-03-20', '2026-03-25'));
 		await hoverOutside();
-		expect(selectedDates()).toEqual(namesFrom('2026-03-20', '2026-03-21'));
+		expect(drawnDates()).toEqual(namesFrom('2026-03-20', '2026-03-21'));
 		await userEvent.keyboard('{Escape}');
 
 		expect(selectedDates()).toEqual([]);
@@ -503,7 +561,7 @@ describe('RangeCalendar attributes', () => {
 		await userEvent.hover(date('2026-03-22'));
 		await userEvent.keyboard('{Escape}');
 
-		expect(selectedDates()).toEqual(dateNames('2026-03-20'));
+		expect(drawnDates()).toEqual(dateNames('2026-03-20'));
 	});
 });
 
