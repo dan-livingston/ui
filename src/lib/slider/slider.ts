@@ -1,4 +1,5 @@
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
+import { arrowSteps } from '../list-navigation/list-navigation.js';
 import {
 	clamp,
 	fractionOf,
@@ -126,16 +127,12 @@ export function valueForKey(
 	value: number,
 	{ range, pageStep, orientation, direction }: KeyContext
 ): number | undefined {
-	const swapped = orientation === 'horizontal' && direction === 'rtl';
-	const forward = swapped ? 'ArrowLeft' : 'ArrowRight';
-	const backward = swapped ? 'ArrowRight' : 'ArrowLeft';
+	// Up increases a slider, where Down steps forward through a list, so only the horizontal
+	// arrows come from `arrowSteps`.
+	const along = arrowSteps('horizontal', orientation === 'horizontal' ? direction : 'ltr');
+	const step = key === 'ArrowUp' ? 1 : key === 'ArrowDown' ? -1 : along.get(key);
+	if (step !== undefined) return snap(value + step * range.step, range);
 	switch (key) {
-		case 'ArrowUp':
-		case forward:
-			return snap(value + range.step, range);
-		case 'ArrowDown':
-		case backward:
-			return snap(value - range.step, range);
 		case 'PageUp':
 			return snap(value + pageStep, range);
 		case 'PageDown':

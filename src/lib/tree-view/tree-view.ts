@@ -1,6 +1,11 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
-import type { LabelledItem } from '../list-navigation/list-navigation.js';
+import {
+	arrowSteps,
+	enabledItems,
+	navigatedIndex,
+	type LabelledItem
+} from '../list-navigation/list-navigation.js';
 
 export interface TreeViewNode extends LabelledItem {
 	/** The node's children. A node with `children`, even none, is a parent the user can expand. */
@@ -94,29 +99,30 @@ export function treeViewChange(
 	expanded: readonly string[],
 	direction: string
 ): TreeViewChange | undefined {
+	// Every visible node counts as enabled: disabled nodes take focus too, as the APG's general
+	// guidance prefers.
+	const focus = navigatedIndex(enabledItems(visible.length), from, key, arrowSteps('vertical'), {
+		wrap: false
+	});
+	if (focus !== undefined) return { focus };
+
 	const { node, parent } = visible[from];
 	const toggles = togglable(node);
 	const open = expanded.includes(node.value);
-	const [inward, outward] =
-		direction === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+	const inward = arrowSteps('horizontal', direction).get(key);
+
+	if (inward === 1) {
+		if (toggles && !open) return { expanded: toggledExpanded(expanded, node) };
+		// While a node is open, its first child is the next visible node.
+		if (open && visible[from + 1]?.parent === from) return { focus: from + 1 };
+		return {};
+	}
+	if (inward === -1) {
+		if (toggles && open) return { expanded: toggledExpanded(expanded, node) };
+		return parent === -1 ? {} : { focus: parent };
+	}
 
 	switch (key) {
-		case 'ArrowDown':
-			return { focus: Math.min(from + 1, visible.length - 1) };
-		case 'ArrowUp':
-			return { focus: Math.max(from - 1, 0) };
-		case 'Home':
-			return { focus: 0 };
-		case 'End':
-			return { focus: visible.length - 1 };
-		case inward:
-			if (toggles && !open) return { expanded: toggledExpanded(expanded, node) };
-			// While a node is open, its first child is the next visible node.
-			if (open && visible[from + 1]?.parent === from) return { focus: from + 1 };
-			return {};
-		case outward:
-			if (toggles && open) return { expanded: toggledExpanded(expanded, node) };
-			return parent === -1 ? {} : { focus: parent };
 		case 'Enter':
 			return toggles ? { expanded: toggledExpanded(expanded, node) } : undefined;
 		case '*': {

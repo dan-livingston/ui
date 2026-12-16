@@ -17,22 +17,35 @@ export interface LabelledItem extends ValuedItem {
 	label: string;
 }
 
+/** How stepping past the last item, or before the first, behaves. */
+export interface StepOptions {
+	/**
+	 * Whether a step past either end continues from the other. When false it stops at the last
+	 * enabled item that way. Defaults to true.
+	 */
+	wrap?: boolean;
+}
+
 /**
- * Returns the index of the next enabled item after `from` in the direction of `step`,
- * wrapping around the ends, or -1 if every item is disabled.
- * Pass `from` = -1 to start from the edge that `step` points away from.
+ * Returns the index of the next enabled item after `from` in the direction of `step`, wrapping
+ * around the ends unless `wrap` is false, or -1 if every item is disabled. When `wrap` is false,
+ * returns `from` if no enabled item lies past it that way. Pass `from` = -1 to start from the edge
+ * that `step` points away from.
  */
 export function nextEnabledIndex(
 	items: readonly NavigableItem[],
 	from: number,
-	step: 1 | -1
+	step: 1 | -1,
+	{ wrap = true }: StepOptions = {}
 ): number {
 	const count = items.length;
 	const start = from === -1 && step === -1 ? count : from;
 
 	for (let offset = 1; offset <= count; offset++) {
-		const index = (((start + step * offset) % count) + count) % count;
-		if (!items[index].disabled) return index;
+		const index = start + step * offset;
+		if (!wrap && (index < 0 || index >= count)) return from;
+		const wrapped = ((index % count) + count) % count;
+		if (!items[wrapped].disabled) return wrapped;
 	}
 
 	return -1;
@@ -101,50 +114,60 @@ export function selectedIndex(items: readonly ValuedItem[], value: string | unde
 /**
  * The index of the item `key` moves focus to from the item at `from`: Home and End go to the first
  * and last enabled item, and a key `steps` maps to a step moves that way, skipping disabled items
- * and wrapping around the ends. Undefined when the key doesn't move focus; -1 when every item is
- * disabled.
+ * and wrapping around the ends unless `wrap` is false. Undefined when the key doesn't move focus;
+ * -1 when every item is disabled.
  */
 export function navigatedIndex(
 	items: readonly NavigableItem[],
 	from: number,
 	key: string,
-	steps: ReadonlyMap<string, 1 | -1>
+	steps: ReadonlyMap<string, 1 | -1>,
+	options?: StepOptions
 ): number | undefined {
 	if (key === 'Home') return nextEnabledIndex(items, -1, 1);
 	if (key === 'End') return nextEnabledIndex(items, -1, -1);
 	const step = steps.get(key);
-	return step === undefined ? undefined : nextEnabledIndex(items, from, step);
+	return step === undefined ? undefined : nextEnabledIndex(items, from, step, options);
 }
 
 /** The axis a list of items runs along. */
 export type Orientation = 'horizontal' | 'vertical';
 
-const orientedSteps: Record<Orientation | 'horizontal-rtl', ReadonlyMap<string, 1 | -1>> = {
-	horizontal: new Map([
-		['ArrowRight', 1],
-		['ArrowLeft', -1]
-	]),
-	'horizontal-rtl': new Map([
-		['ArrowLeft', 1],
-		['ArrowRight', -1]
-	]),
-	vertical: new Map([
-		['ArrowDown', 1],
-		['ArrowUp', -1]
-	])
+type Steps = ReadonlyMap<string, 1 | -1>;
+
+const vertical: Steps = new Map([
+	['ArrowDown', 1],
+	['ArrowUp', -1]
+]);
+const horizontal: Steps = new Map([
+	['ArrowRight', 1],
+	['ArrowLeft', -1]
+]);
+const horizontalRtl: Steps = new Map([
+	['ArrowLeft', 1],
+	['ArrowRight', -1]
+]);
+
+const orientedSteps: Record<`${Orientation | 'both'}-${'ltr' | 'rtl'}`, Steps> = {
+	'horizontal-ltr': horizontal,
+	'horizontal-rtl': horizontalRtl,
+	'vertical-ltr': vertical,
+	'vertical-rtl': vertical,
+	'both-ltr': new Map([...vertical, ...horizontal]),
+	'both-rtl': new Map([...vertical, ...horizontalRtl])
 };
 
 /**
  * The arrow keys that step forward and back along a list laid out in `orientation`, for
- * `navigatedIndex`. Along a horizontal line the arrow pointing toward its end steps forward, so
- * `direction`, a computed `direction`, swaps them in right-to-left text.
+ * `navigatedIndex`. Down steps forward and Up back. Along a horizontal line the arrow pointing
+ * toward its end steps forward, so `direction`, a computed `direction`, swaps Left and Right in
+ * right-to-left text; a vertical list, which has no line to mirror, needs none. `both` takes the
+ * arrows of either axis, for a list whose keys don't depend on how it's laid out.
  */
-export function arrowSteps(
-	orientation: Orientation,
-	direction: string
-): ReadonlyMap<string, 1 | -1> {
-	const mirrored = orientation === 'horizontal' && direction === 'rtl';
-	return orientedSteps[mirrored ? 'horizontal-rtl' : orientation];
+export function arrowSteps(orientation: 'vertical'): Steps;
+export function arrowSteps(orientation: Orientation | 'both', direction: string): Steps;
+export function arrowSteps(orientation: Orientation | 'both', direction = 'ltr'): Steps {
+	return orientedSteps[`${orientation}-${direction === 'rtl' ? 'rtl' : 'ltr'}`];
 }
 
 /**
