@@ -32,6 +32,7 @@ A component's page is `src/routes/components/<kebab-name>/+page.md`, uses the co
 4. **Usage**: one example per customization point: each optional snippet, the states, theming a subtree, and right to left when the layout differs between start and end sides, such as uneven inline padding or something at one end (text aligning to the start side doesn't count).
    - A required snippet, such as Tabs' `panel`, appears in every example; it gets its own example only when its content can be more than text, such as Disclosure's `summary` holding an icon that must stay out of the accessible name.
    - A point the hero already shows, such as Dialog's `open`, gets a subsection that leans on the hero, not a second example.
+   - A point with no visible effect, such as Wizard's `headingLevel`, gets a subsection with no example: a live one would look just like the hero.
    - A point that can't be shown live without failing the page's accessibility check, such as Sidebar's `landmark="complementary"` (an `<aside>` mustn't sit inside `main`), gets a code block instead.
 5. **Accessibility**: a link to the WAI-ARIA APG pattern it implements, and a table of its keyboard interactions. With no APG pattern, say so and link the closest one, as Toast's page does; with none close, link the WAI-ARIA role, as Separator's does.
 6. **Forms**: [form controls](components.md#form-controls) only. Covers `name`, `form`, `required`, `disabled`, `description`, `error` and reset.

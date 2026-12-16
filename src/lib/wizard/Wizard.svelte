@@ -89,6 +89,9 @@
 <div {...rest} bind:this={ref} class={['wizard', className]}>
 	<ol class="steps">
 		{#each steps as step, index (step.value)}
+			<!-- Completed means before the current step, not valid: validity is browser state the first
+				render can't know, and Finish checks every step anyway. Going back makes later steps
+				upcoming again, so Next checks each one on the way forward. -->
 			<li
 				class={['step', { completed: index < current }]}
 				aria-current={index === current ? 'step' : undefined}
