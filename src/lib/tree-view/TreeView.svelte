@@ -13,6 +13,7 @@
 <script lang="ts">
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
+	import { focusLeft } from '../focus/focusable.js';
 	import { labelsOf, typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
 	import {
 		isParent,
@@ -119,7 +120,7 @@
 	}
 
 	function onfocusout(event: ElementEvent<FocusEvent, HTMLUListElement>) {
-		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) focused = undefined;
+		if (focusLeft(event, event.currentTarget)) focused = undefined;
 	}
 </script>
 

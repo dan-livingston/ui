@@ -6,7 +6,7 @@ import { Menubar, type MenubarProps } from '#lib';
 import { addToBody, betweenButtons, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { editorMenus } from '../fixtures/editor-menus.js';
-import { focusByTab } from '../fixtures/focus.js';
+import { focusByTab, loseWindowFocus } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
@@ -639,6 +639,15 @@ describe('Menubar', () => {
 			await userEvent.hover(context.item('Open recent'));
 			await expect.element(context.item('Open recent')).toHaveFocus();
 			await expectClosed(context, 'Open recent');
+		});
+
+		it('keeps its menu open when the window loses focus', async () => {
+			const context = await setup();
+			await openFile(context);
+
+			await loseWindowFocus();
+
+			await expectOpen(context, 'File');
 		});
 
 		it('leaves the menubar with Tab from a menu, closing it', async () => {

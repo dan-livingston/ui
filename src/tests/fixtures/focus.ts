@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { expect } from 'vitest';
 import { userEvent, type Locator } from 'vitest/browser';
 
@@ -36,4 +37,16 @@ export async function tabTo(target: Locator, maxTabs = 10): Promise<void> {
 export async function tabInto(container: Locator): Promise<void> {
 	await userEvent.tab();
 	expect(container.element().contains(document.activeElement)).toBe(true);
+}
+
+/**
+ * Fires what the window losing focus fires, as on switching apps, which a test can't do: `blur` and
+ * `focusout` with no related target on the focused element, which keeps the page's focus. Waits for
+ * the component to update, so state it should keep can't pass by not having changed yet.
+ */
+export async function loseWindowFocus(): Promise<void> {
+	const focused = document.activeElement!;
+	focused.dispatchEvent(new FocusEvent('blur', { relatedTarget: null }));
+	focused.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+	await tick();
 }

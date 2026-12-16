@@ -4,7 +4,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { TreeView, type TreeViewProps } from '#lib';
 import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
-import { focusByTab } from '../fixtures/focus.js';
+import { focusByTab, loseWindowFocus } from '../fixtures/focus.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { countries } from '../fixtures/countries.js';
 import { files } from '../fixtures/files.js';
@@ -306,6 +306,18 @@ describe('TreeView', () => {
 			await expect.element(context.item('Music')).toHaveAttribute('aria-expanded', 'false');
 			await expectSelected(context, 'Documents');
 			expect(context.onchange).not.toHaveBeenCalled();
+		});
+
+		it('keeps the tab stop on a focused disabled node when the window loses focus', async () => {
+			const context = await setup({ value: 'documents' });
+			await focusTree(context, 'Documents');
+			await userEvent.keyboard('{ArrowDown}');
+			await expect.element(context.item('Music')).toHaveFocus();
+
+			await loseWindowFocus();
+
+			const stops = context.tree.element().querySelectorAll('[tabindex="0"]');
+			expect([...stops]).toEqual([context.item('Music').element()]);
 		});
 
 		it('selects the focused node with Space, without scrolling the page', async () => {

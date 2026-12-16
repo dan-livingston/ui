@@ -15,6 +15,7 @@ Put logic that doesn't touch the DOM (filtering, index math, parsing, formatting
   | A value only displayed (Meter's)                                                                                                                                                                       | Plain prop                                                         |
   | Other lasting state: secondary (Checkbox's `indeterminate`), view (Calendar's month), a filter (Command's `query`)                                                                                     | `$bindable`, no callback                                           |
   | State reset each time a popup opens (the month DatePicker's calendar opens on), or a play state the APG pattern gives to an inner control the user starts and stops (whether Carousel's rotation runs) | Internal                                                           |
+  | Whether a popup is open, where focus leaving it or picking in it closes it (MenuButton's menu); a standalone disclosure's open state (Popover's) is lasting state                                      | Internal                                                           |
 
 - Customize rendering with snippet props (`option`, `empty`).
 - Take every piece of user-facing text from props or snippets, so the consumer controls language. A part with no text supplied isn't rendered.

@@ -11,7 +11,7 @@ import {
 } from '../fixtures/accent.js';
 import { addToBody, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
-import { expectFocus, focusByTab } from '../fixtures/focus.js';
+import { expectFocus, focusByTab, loseWindowFocus } from '../fixtures/focus.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
@@ -206,6 +206,16 @@ describe('Toast', () => {
 
 		await userEvent.click(elsewhere);
 		await expect.poll(items).toHaveLength(1);
+	});
+
+	it('keeps the time stopped when the window loses focus', async () => {
+		const { items, dismissButtons } = await setup({ duration: 300 });
+		await focusByTab(dismissButtons()[0]);
+
+		await loseWindowFocus();
+		await wait(500);
+
+		expect(items()).toHaveLength(1);
 	});
 
 	it('stops the time while the page is hidden, and carries on once it shows', async () => {
