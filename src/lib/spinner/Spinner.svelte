@@ -3,6 +3,10 @@
 	is an indeterminate WAI-ARIA progressbar, for which the APG has no pattern:
 	https://www.w3.org/TR/wai-aria-1.2/#progressbar. It otherwise follows the closest one, the meter
 	pattern: https://www.w3.org/WAI/ARIA/apg/patterns/meter/
+
+	Not a status live region: that would announce every spinner as it appears, noisily where
+	several show at once, and stop exposing it as progress. As with ProgressBar, the consumer marks
+	the loading region aria-busy and announces the outcome.
 -->
 <script lang="ts">
 	import '../styles/tokens.css';
