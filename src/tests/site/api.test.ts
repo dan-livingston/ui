@@ -20,6 +20,7 @@ describe('readApi', () => {
 			'accordion',
 			'alert',
 			'alert-dialog',
+			'avatar',
 			'breadcrumb',
 			'button',
 			'calendar',

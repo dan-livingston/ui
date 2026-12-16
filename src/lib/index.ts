@@ -8,6 +8,8 @@ export { default as Alert } from './alert/Alert.svelte';
 export { type AlertProps } from './alert/alert.js';
 export { default as AlertDialog } from './alert-dialog/AlertDialog.svelte';
 export { type AlertDialogProps } from './alert-dialog/alert-dialog.js';
+export { default as Avatar } from './avatar/Avatar.svelte';
+export { type AvatarProps } from './avatar/avatar.js';
 export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
 export { type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb/breadcrumb.js';
 export { default as Button } from './button/Button.svelte';

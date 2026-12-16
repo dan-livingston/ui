@@ -39,15 +39,18 @@ export function warmUpServerRender(modulePath: string, props: Props = {}): void 
 /**
  * Renders `component`, found at the URL path `modulePath`, on the server, puts its HTML in a form
  * on the page and hydrates it, running the effects hydration schedules, and spying on the console
- * for Svelte's hydration warnings. `props` must be serializable.
+ * for Svelte's hydration warnings. `props` must be serializable. `beforeHydrate` runs between, for
+ * what happens on the page before JavaScript loads, such as an image loading.
  */
 export async function hydrateFromServer<P extends Props>(
 	component: Component<P>,
 	modulePath: string,
-	props: P
+	props: P,
+	beforeHydrate?: (form: HTMLFormElement) => Promise<void>
 ) {
 	const form = document.body.appendChild(document.createElement('form'));
 	form.innerHTML = await commands.renderOnServer(modulePath, props);
+	await beforeHydrate?.(form);
 	const elements = elementsIn(form);
 	const served = snapshot(form);
 
