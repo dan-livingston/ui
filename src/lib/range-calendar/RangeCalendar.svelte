@@ -172,13 +172,8 @@
 			{anchor === undefined ? '' : endPrompt}
 		</p>
 	{/if}
-	<!-- Left out without names, as inside DateRangePicker, whose own fields submit the range. -->
-	{#if startName}
-		<input type="hidden" name={startName} {form} value={value?.start ?? ''} {disabled} />
-	{/if}
-	{#if endName}
-		<input type="hidden" name={endName} {form} value={value?.end ?? ''} {disabled} />
-	{/if}
+	<input type="hidden" name={startName} {form} value={value?.start ?? ''} {disabled} />
+	<input type="hidden" name={endName} {form} value={value?.end ?? ''} {disabled} />
 	<input type="hidden" {form} disabled {@attach restore} />
 </div>
 

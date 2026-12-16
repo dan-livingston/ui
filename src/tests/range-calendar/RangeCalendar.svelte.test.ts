@@ -636,15 +636,6 @@ describe('RangeCalendar in a form', () => {
 		]);
 	});
 
-	it('renders no inputs for its dates without names', async () => {
-		await render(RangeCalendar, { ...required, month: '2026-03', value: march });
-
-		// Its own inputs, beside the grid; the one disabled input submits nothing, following resets.
-		expect(root().querySelectorAll(':scope > input[type="hidden"]:not([disabled])')).toHaveLength(
-			0
-		);
-	});
-
 	it('submits empty strings without a value', async () => {
 		const { entries } = await setupInForm();
 
