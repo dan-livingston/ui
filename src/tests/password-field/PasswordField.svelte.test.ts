@@ -25,6 +25,7 @@ import {
 } from '../fixtures/form.js';
 import { isOnTopWithin } from '../fixtures/on-top.js';
 import { expectMinimumTarget, rect, textRect } from '../fixtures/rect.js';
+import { strokeLength } from '../fixtures/svg.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
 // A password input has no ARIA role, so it's found by its label.
@@ -219,17 +220,12 @@ describe('PasswordField', () => {
 
 		it('draws an eye, struck through while the password shows, hidden from assistive technology', async () => {
 			const { toggle, icon } = await setup();
-			/** How far the icon's strokes run in all, which a strike through the eye lengthens. */
-			const strokeLength = () =>
-				[...icon().querySelectorAll<SVGGeometryElement>('path, line, polyline')].reduce(
-					(total, shape) => total + shape.getTotalLength(),
-					0
-				);
-			const hidden = { markup: icon().innerHTML, length: strokeLength() };
+			// A strike through the eye lengthens the icon's strokes.
+			const hidden = { markup: icon().innerHTML, length: strokeLength(icon()) };
 
 			await userEvent.click(toggle);
 			expect(icon().innerHTML).not.toBe(hidden.markup);
-			expect(strokeLength()).toBeGreaterThan(hidden.length);
+			expect(strokeLength(icon())).toBeGreaterThan(hidden.length);
 
 			await userEvent.click(toggle);
 			expect(icon().innerHTML).toBe(hidden.markup);
