@@ -1,6 +1,7 @@
 import { mdsvex } from 'mdsvex';
 import path from 'node:path';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-static';
@@ -17,7 +18,16 @@ import { componentOfPage } from './src/site/pages.ts';
 import { basePath, packageAliases } from './src/site/vite/site.ts';
 import packageJson from './package.json' with { type: 'json' };
 
-export default defineConfig(({ command }) => ({
+/**
+ * `VITEST_MAX_WORKERS` from an untracked `.env`, so a slow machine can run fewer workers without
+ * setting the variable for every project on it. Vitest reads only `process.env`, not `.env` files.
+ */
+function maxWorkers(mode: string): number | string {
+	const { VITEST_MAX_WORKERS } = loadEnv(mode, import.meta.dirname, 'VITEST_');
+	return VITEST_MAX_WORKERS ? Number(VITEST_MAX_WORKERS) : '50%';
+}
+
+export default defineConfig(({ command, mode }) => ({
 	resolve: {
 		// The docs site imports the library by its published name, as an app would. tsconfig.json
 		// maps the same names for TypeScript.
@@ -55,7 +65,7 @@ export default defineConfig(({ command }) => ({
 		expect: { requireAssertions: true },
 		// Also the budget of headless pages shared by every browser instance. The default, one per
 		// core but one, pinned the CPU, and tests timed out waiting on clicks and server renders.
-		maxWorkers: '50%',
+		maxWorkers: maxWorkers(mode),
 		projects: [
 			{
 				extends: './vite.config.ts',

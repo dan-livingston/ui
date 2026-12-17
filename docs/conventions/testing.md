@@ -4,6 +4,8 @@
 
 Playwright's WebKit needs Ubuntu's library versions, and its Windows build acts like Safari on macOS (a click doesn't focus a button, Tab skips links), so `pnpm test` leaves WebKit out on Windows. There, and on a Linux other than Ubuntu, where WebKit fails to launch, run `pnpm run test:webkit`: it runs the WebKit tests in Playwright's Ubuntu image through Docker and takes `vitest`'s arguments.
 
+Vitest runs half as many workers as the machine has cores. Where that still overloads it and tests time out, set fewer in an untracked `.env` (`VITEST_MAX_WORKERS=4`), which `vite.config.ts` reads.
+
 - Name each test after a behavior ("reverts unfinished text on blur").
 - Fix every bug with a test that reproduces it.
 
