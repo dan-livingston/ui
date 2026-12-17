@@ -204,7 +204,15 @@
 
 	.issue-list :global(:is(.filters, .bulk)) {
 		flex-wrap: wrap;
+	}
+
+	/* The filters' controls sit under their labels, so they line up along their bottom edges. */
+	.issue-list :global(.filters) {
 		align-items: end;
+	}
+
+	.issue-list :global(.bulk) {
+		align-items: center;
 	}
 
 	.selected-count {

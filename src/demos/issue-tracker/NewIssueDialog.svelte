@@ -61,7 +61,7 @@
 	}
 </script>
 
-<Dialog bind:open closeLabel="Close">
+<Dialog bind:open closeLabel="Close" class="new-issue">
 	{#snippet heading()}New issue{/snippet}
 	<form class="form" novalidate {onsubmit}>
 		<TextField
@@ -113,15 +113,19 @@
 </Dialog>
 
 <style>
+	/* Room for two columns of fields, which won't shrink to fit a narrower one (#70). */
+	:global(.new-issue) {
+		inline-size: 40rem;
+	}
+
 	.form {
 		display: grid;
 		gap: var(--ui-space-4);
-		min-inline-size: min(32rem, 80vw);
 	}
 
 	.row {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(var(--ui-field-min-inline-size), 1fr));
 		gap: var(--ui-space-4);
 	}
 
