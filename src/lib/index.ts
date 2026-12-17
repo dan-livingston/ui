@@ -143,6 +143,7 @@ export {
 	type TableAlign,
 	type TableColumn,
 	type TableProps,
+	type TableSelectionValue,
 	type TableSort,
 	type TableSortDirection
 } from './table/table.js';

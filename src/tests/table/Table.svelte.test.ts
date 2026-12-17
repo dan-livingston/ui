@@ -1,10 +1,10 @@
-import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
+import { createRawSnippet, flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { Table, type TableSort } from '#lib';
-import { expectAccentFocusRing, overrideAccent } from '../fixtures/accent.js';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { Table, type TableColumn, type TableSort } from '#lib';
+import { background, expectAccentFocusRing, overrideAccent } from '../fixtures/accent.js';
+import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import {
 	chemicalElements,
 	elementColumns,
@@ -18,9 +18,11 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { hoverOutside } from '../fixtures/hover.js';
 import { bodyRowsOf, cellsOf, firstColumnOf, textsOf } from '../fixtures/element-texts.js';
 import { drawnArrows, labelTextRect, rect, textRect } from '../fixtures/rect.js';
-import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { expectForcedFocusRing, forceColors, systemColors } from '../fixtures/system-colors.js';
 import TableFixture from '../fixtures/TableFixture.svelte';
 import { overrideToken } from '../fixtures/tokens.js';
+import { resizeViewport } from '../fixtures/viewport.js';
+import { frames } from '../fixtures/wait.js';
 
 type FixtureProps = ComponentProps<typeof TableFixture>;
 
@@ -549,8 +551,7 @@ describe('Table', () => {
 		const unsorted = sortButton('Symbol').element().querySelector('svg')!;
 		expect(getComputedStyle(unsorted).stroke).toBe(buttonText);
 		expect(drawnArrows(sortButton('Element').element())).toEqual(['down']);
-		const focused = getComputedStyle(sortButton('Element').element());
-		expect([focused.outlineStyle, focused.outlineWidth]).toEqual(['solid', '2px']);
+		expectForcedFocusRing(sortButton('Element').element());
 		const cell = getComputedStyle(table.getByRole('cell', { name: 'O', exact: true }).element());
 		expect([cell.borderBottomStyle, cell.borderBottomWidth]).toEqual(['solid', '1px']);
 		const headerStyle = getComputedStyle(header('Element').element());
@@ -593,13 +594,338 @@ describe('Table', () => {
 	});
 });
 
+/** Widens the viewport past any of the fixture's tables, so none overflows its scroller. */
+const roomForTheTable = () => resizeViewport(1280, 896);
+
+async function setupSelection(props: Partial<FixtureProps> = {}) {
+	const onselectionchange = vi.fn();
+	const result = await setup({ selectable: true, onselectionchange, ...props });
+	const checkbox = (name: string) => result.table.getByRole('checkbox', { name, exact: true });
+	const selectAll = checkbox('Select all');
+	/** The box drawn under a checkbox's invisible input. */
+	const box = (name: string) => checkbox(name).element().nextElementSibling!;
+	return { ...result, onselectionchange, checkbox, selectAll, box };
+}
+
+describe('Table selection', () => {
+	it('puts a checkbox named by selectRowLabel before each row’s cells', async () => {
+		const { bodyRows, checkbox } = await setupSelection();
+
+		for (const [index, row] of bodyRows().entries()) {
+			const name = chemicalElements[index].name;
+			expect(row.element().firstElementChild).toBe(
+				checkbox(`Select ${name}`).element().closest('td')
+			);
+		}
+		await expect.element(checkbox('Select Oxygen')).not.toBeChecked();
+	});
+
+	it('heads the selection column with a checkbox named by selectAllLabel', async () => {
+		const { table, selectAll } = await setupSelection();
+
+		const first = table.getByRole('columnheader').first().element();
+		expect(first.contains(selectAll.element())).toBe(true);
+		await expect.element(selectAll).not.toBeChecked();
+	});
+
+	it('checks the rows its selection holds, whatever their order, without calling onselectionchange', async () => {
+		const { checkbox, selectAll, onselectionchange } = await setupSelection({
+			selection: ['Fe', 'H'],
+			sort: sortedBy('name', 'ascending')
+		});
+
+		await expect.element(checkbox('Select Hydrogen')).toBeChecked();
+		await expect.element(checkbox('Select Iron')).toBeChecked();
+		await expect.element(checkbox('Select Oxygen')).not.toBeChecked();
+		await expect.element(selectAll).toBePartiallyChecked();
+		expect(onselectionchange).not.toHaveBeenCalled();
+	});
+
+	it('selects a row when its checkbox is checked, and clears it when unchecked', async () => {
+		const { checkbox, onselectionchange } = await setupSelection({ selection: ['O'] });
+
+		await checkbox('Select Iron').click();
+
+		await expect.element(checkbox('Select Iron')).toBeChecked();
+		await checkbox('Select Oxygen').click();
+
+		await expect.element(checkbox('Select Oxygen')).not.toBeChecked();
+		expect(onselectionchange.mock.calls).toEqual([[['O', 'Fe']], [['Fe']]]);
+	});
+
+	it('takes a click anywhere in a row’s selection cell', async () => {
+		const { checkbox, onselectionchange } = await setupSelection({ style: 'width: 16rem' });
+		const cell = checkbox('Select Oxygen').element().closest('td')!;
+		const box = rect(checkbox('Select Oxygen').element().nextElementSibling!);
+		expect(rect(cell).bottom - box.bottom).toBeGreaterThan(4);
+
+		await userEvent.click(cell, { position: { x: 2, y: rect(cell).height - 2 } });
+
+		expect(onselectionchange).toHaveBeenCalledExactlyOnceWith(['O']);
+	});
+
+	it('selects every row from the header, keeping values selected outside the table', async () => {
+		const { checkbox, selectAll, onselectionchange } = await setupSelection({
+			selection: ['Ne', 'H']
+		});
+
+		await selectAll.click();
+
+		await expect.element(selectAll).toBeChecked();
+		for (const { name } of chemicalElements) {
+			await expect.element(checkbox(`Select ${name}`)).toBeChecked();
+		}
+		expect(onselectionchange).toHaveBeenCalledExactlyOnceWith(['Ne', 'O', 'H', 'Fe', 'C', 'He']);
+	});
+
+	it('clears every row from the header once all are selected, keeping values selected outside the table', async () => {
+		const { checkbox, selectAll, onselectionchange } = await setupSelection({
+			selection: ['O', 'Ne', 'H', 'Fe', 'C', 'He']
+		});
+		await expect.element(selectAll).toBeChecked();
+
+		await selectAll.click();
+
+		await expect.element(selectAll).not.toBeChecked();
+		await expect.element(checkbox('Select Helium')).not.toBeChecked();
+		expect(onselectionchange).toHaveBeenCalledExactlyOnceWith(['Ne']);
+	});
+
+	it('shows the header mixed while only some rows are selected, and checked once all are', async () => {
+		const { checkbox, selectAll } = await setupSelection();
+
+		await checkbox('Select Carbon').click();
+
+		await expect.element(selectAll).toBePartiallyChecked();
+		for (const name of ['Oxygen', 'Hydrogen', 'Iron', 'Helium']) {
+			await checkbox(`Select ${name}`).click();
+		}
+		await expect.element(selectAll).toBeChecked();
+		await expect.element(selectAll).not.toBePartiallyChecked();
+	});
+
+	it('disables the header checkbox while there are no rows, and spans the selection column with the empty snippet', async () => {
+		overrideToken('--ui-opacity-disabled', '0.3');
+		const { selectAll, box, bodyRows } = await setupSelection({ rows: [], withEmpty: true });
+
+		await expect.element(selectAll).toBeDisabled();
+		expect(getComputedStyle(box('Select all')).opacity).toBe('0.3');
+		await expect.element(bodyRows()[0].getByRole('cell')).toHaveAttribute('colspan', '5');
+	});
+
+	it('toggles a checkbox with Space, and reaches each with Tab after the sort buttons in its row', async () => {
+		await roomForTheTable();
+		const { checkbox, selectAll, sortButton, onselectionchange } = await setupSelection();
+
+		await focusByTab(selectAll);
+		await userEvent.tab();
+		await expect.element(sortButton('Element')).toHaveFocus();
+		await userEvent.tab();
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect.element(checkbox('Select Oxygen')).toHaveFocus();
+		await userEvent.keyboard(' ');
+
+		expect(onselectionchange).toHaveBeenCalledExactlyOnceWith(['O']);
+	});
+
+	it('follows a new selection from the parent', async () => {
+		const { checkbox, rerender } = await setupSelection({ selection: ['O'] });
+
+		await rerender({ selection: ['C'] });
+
+		await expect.element(checkbox('Select Oxygen')).not.toBeChecked();
+		await expect.element(checkbox('Select Carbon')).toBeChecked();
+	});
+
+	it('writes the selection to a bound selection', async () => {
+		let selection: string[] = ['Ne'];
+		await render(Table<ChemicalElement>, {
+			rows: chemicalElements,
+			columns: elementColumns,
+			caption: 'Elements',
+			selectionKey: 'symbol',
+			selectRowLabel: (row: ChemicalElement) => row.name,
+			get selection() {
+				return selection;
+			},
+			set selection(next) {
+				selection = next;
+			}
+		});
+
+		await page.getByRole('checkbox', { name: 'Helium' }).click();
+
+		expect(selection).toEqual(['Ne', 'He']);
+	});
+
+	it('renders no selection column without selectRowLabel', async () => {
+		const { table } = await setup({ selectionKey: 'symbol', selectAllLabel: 'Select all' });
+
+		expect(table.getByRole('checkbox').elements()).toEqual([]);
+		expect(textsOf(table.getByRole('columnheader').elements())).toEqual(
+			elementColumns.map((column) => column.label)
+		);
+		expect(bodyRowsOf(table)[0].element().children).toHaveLength(4);
+	});
+
+	it('renders no selection column without selectionKey, though both labels are given', async () => {
+		const { table } = await setup({ selectable: true, withoutSelectionKey: true });
+
+		expect(table.getByRole('checkbox').elements()).toEqual([]);
+		const [headerRow, firstRow] = table.getByRole('row').elements();
+		expect([headerRow.children.length, firstRow.children.length]).toEqual([4, 4]);
+	});
+
+	it('leaves the selection column’s header an empty cell without selectAllLabel', async () => {
+		const { table, checkbox } = await setupSelection({ withoutSelectAll: true });
+
+		const first = table.getByRole('row').first().element().firstElementChild!;
+		expect([first.localName, first.childElementCount]).toEqual(['td', 0]);
+		expect(textsOf(table.getByRole('columnheader').elements())).toEqual(
+			elementColumns.map((column) => column.label)
+		);
+		await expect.element(checkbox('Select Oxygen')).toBeVisible();
+	});
+
+	it('draws a checked box in the accent color, with a check mark, and a mixed one with a dash', async () => {
+		overrideAccent();
+		const { box } = await setupSelection({ selection: ['O'] });
+
+		expect(background(box('Select Oxygen'))).toBe('oklch(0.5 0.2 140)');
+		expect(background(box('Select Hydrogen'))).not.toBe('oklch(0.5 0.2 140)');
+		expect(background(box('Select all'))).toBe('oklch(0.5 0.2 140)');
+		const visible = (element: Element, mark: string) =>
+			getComputedStyle(element.querySelector(`.${mark}`)!).display !== 'none';
+		expect([visible(box('Select Oxygen'), 'check'), visible(box('Select Oxygen'), 'dash')]).toEqual(
+			[true, false]
+		);
+		expect([visible(box('Select all'), 'check'), visible(box('Select all'), 'dash')]).toEqual([
+			false,
+			true
+		]);
+		expect(box('Select Oxygen').querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('draws a focus ring in the accent color around the focused checkbox’s box', async () => {
+		overrideAccent();
+		await roomForTheTable();
+		const { selectAll, box } = await setupSelection();
+
+		await focusByTab(selectAll);
+
+		expectAccentFocusRing(box('Select all'));
+	});
+
+	it('centers the box on the first line of its row', async () => {
+		const { checkbox, box } = await setupSelection();
+
+		const row = checkbox('Select Oxygen').element().closest('tr')!;
+		const text = textRect(row.querySelector('th')!);
+		const drawn = rect(box('Select Oxygen'));
+		const offset = (drawn.top + drawn.bottom) / 2 - (text.top + text.bottom) / 2;
+		expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+	});
+
+	it('puts the selection column at the right in right-to-left text', async () => {
+		rightToLeftPage();
+		await roomForTheTable();
+		const { table, checkbox, header } = await setupSelection();
+		// Wider than its content, which a style on the scroller around it wouldn't make it.
+		table.element().style.inlineSize = '40rem';
+
+		const cell = rect(checkbox('Select Oxygen').element().closest('td')!);
+		expect(cell.right).toBeCloseTo(rect(table.element()).right, 0);
+		// As narrow as its box and padding, though the table has room to spare.
+		expect(cell.width).toBeCloseTo(16 + 2 * 12, 0);
+		expect(rect(header('Element').element()).right).toBeLessThanOrEqual(cell.left + 1);
+	});
+
+	it.each([
+		['checked', 'Select Oxygen'],
+		['mixed', 'Select all']
+	])('draws a %s box in the selected item colors in forced colors mode', async (_, name) => {
+		await forceColors();
+		const { box } = await setupSelection({ selection: ['O'] });
+		const [selected, selectedText] = systemColors('SelectedItem', 'SelectedItemText');
+
+		expect(background(box(name))).toBe(selected);
+		expect(getComputedStyle(box(name)).borderTopColor).toBe(selected);
+		expect(getComputedStyle(box(name)).color).toBe(selectedText);
+	});
+
+	it('keeps an unchecked box’s border and a focused box’s ring in forced colors mode', async () => {
+		await forceColors();
+		await roomForTheTable();
+		const { checkbox, box } = await setupSelection();
+
+		await focusByTab(checkbox('Select all'));
+
+		const unchecked = getComputedStyle(box('Select Oxygen'));
+		expect([unchecked.borderTopStyle, unchecked.borderTopWidth]).toEqual(['solid', '1px']);
+		expectForcedFocusRing(box('Select all'));
+	});
+
+	// Safari has no forced colors mode, so WebKit matches the media query but forces no colors.
+	it.skipIf(server.browser === 'webkit')(
+		'draws an unchecked box’s border in the forced text color',
+		async () => {
+			await forceColors();
+			const { box } = await setupSelection();
+
+			const [canvasText] = systemColors('CanvasText');
+			expect(getComputedStyle(box('Select Oxygen')).borderTopColor).toBe(canvasText);
+		}
+	);
+});
+
+describe('Table header snippet', () => {
+	it('renders each column’s header through the snippet, inside a sortable column’s button', async () => {
+		const { header, sortButton } = await setup({ withHeader: true });
+
+		for (const { label, sortable } of elementColumns) {
+			const em = header(label).element().querySelector('em');
+			expect(em?.textContent).toBe(label);
+			expect(sortable ? sortButton(label).element().contains(em) : true).toBe(true);
+		}
+		await expect.element(sortButton('Element')).toHaveAccessibleName('Element');
+	});
+
+	it('takes a control in the header of a column that isn’t sortable', async () => {
+		const onclick = vi.fn();
+		// A control only where the column isn't sortable: a sort button can't hold one.
+		const header = createRawSnippet((column: () => TableColumn<ChemicalElement>) => ({
+			render: () =>
+				column().sortable
+					? `<span>${column().label}</span>`
+					: `<button type="button">${column().label} help</button>`,
+			setup: (element) => {
+				element.addEventListener('click', onclick);
+			}
+		}));
+		const { table } = await setup({ header });
+		const massHeader = table.getByRole('columnheader', { name: 'Atomic mass help' });
+
+		await massHeader.getByRole('button').click();
+
+		expect(onclick).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent));
+		expect(massHeader.getByRole('button').elements()).toHaveLength(1);
+		await expect.element(massHeader.getByRole('button')).toHaveAccessibleName('Atomic mass help');
+	});
+});
+
 describe('Table attributes', () => {
-	it('merges a consumer class with its own and passes style through', async () => {
+	it('merges a consumer class with its own on its root, and sizes the root by style', async () => {
+		await roomForTheTable();
 		const { table } = await setup({ class: ['wide', { hidden: false }], style: 'width: 40rem' });
 
-		await expect.element(table).toHaveClass('table', 'wide');
-		await expect.element(table).not.toHaveClass('hidden');
-		expect(rect(table.element()).width).toBe(640);
+		const root = table.element().parentElement!;
+		expect(root.classList).toContain('table');
+		expect(root.classList).toContain('wide');
+		expect(root.classList).not.toContain('hidden');
+		expect(root.style.width).toBe('40rem');
+		expect(table.element().classList).not.toContain('wide');
+		expect(rect(root).width).toBe(640);
 	});
 
 	it('lets a consumer class override its styles', async () => {
@@ -631,5 +957,186 @@ describe('Table attributes', () => {
 		});
 
 		expect(ref).toBe(page.getByRole('table').element());
+	});
+});
+
+describe('Table overflow', () => {
+	/** Renders the table into a container `width` wide, between buttons named Before and After. */
+	async function setupIn(width: string, props: Partial<FixtureProps> = {}) {
+		const container = betweenButtons();
+		container.style.cssText = `width: ${width}`;
+		const result = await render(TableFixture, {
+			target: container,
+			props: { caption: 'Elements', ...props }
+		});
+		const table = page.getByRole('table');
+		const scroller = table.element().parentElement!;
+		return { ...result, container, table, scroller };
+	}
+
+	const before = () => page.getByRole('button', { name: 'Before' });
+
+	it('fills its container, with the table at its own width, and takes no tab stop or role where it fits', async () => {
+		const { table, scroller } = await setupIn('60rem');
+
+		expect(rect(scroller).width).toBe(960);
+		expect(rect(table.element()).width).toBeLessThan(960);
+		expect(scroller.hasAttribute('tabindex')).toBe(false);
+		expect(scroller.hasAttribute('role')).toBe(false);
+		expect(scroller.hasAttribute('aria-labelledby')).toBe(false);
+
+		await before().click();
+		await userEvent.tab();
+		await expect.element(table.getByRole('button', { name: 'Element' })).toHaveFocus();
+	});
+
+	it('scrolls sideways inside its container when wider, leaving the page unscrolled', async () => {
+		// A grid track sizes to its items' min-content contributions, which a scroller mustn't pass on.
+		const { scroller } = await setupIn('12rem; display: grid', { withDiscovery: true });
+
+		expect(rect(scroller).width).toBe(192);
+		expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+		expect(document.documentElement.scrollWidth).toBe(document.documentElement.clientWidth);
+	});
+
+	it('is a tab stop and a region named by the caption while it overflows, so the keyboard can scroll it', async () => {
+		const { scroller } = await setupIn('12rem');
+
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+		const region = page.getByRole('region', { name: 'Elements' });
+		expect(region.element()).toBe(scroller);
+		await before().click();
+		await userEvent.tab();
+		await expect.element(region).toHaveFocus();
+		await userEvent.keyboard('{ArrowRight}');
+
+		await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
+	});
+
+	it('names the region from the table’s aria-label without a caption', async () => {
+		await setupIn('12rem', { caption: undefined, 'aria-label': 'Elements list' });
+
+		await expect.element(page.getByRole('region', { name: 'Elements list' })).toBeInTheDocument();
+	});
+
+	it('names the region from the table’s aria-label, over its caption', async () => {
+		await setupIn('12rem', { 'aria-label': 'Elements list' });
+
+		await expect.element(page.getByRole('region', { name: 'Elements list' })).toBeInTheDocument();
+		expect(page.getByRole('region').elements()).toHaveLength(1);
+	});
+
+	it('renames the region when the table’s name changes after mount', async () => {
+		const { scroller, rerender } = await setupIn('12rem', {
+			caption: undefined,
+			'aria-label': 'Elements list'
+		});
+		await expect.poll(() => scroller.getAttribute('role')).toBe('region');
+
+		await rerender({ 'aria-label': 'Light elements' });
+		await expect.element(page.getByRole('region', { name: 'Light elements' })).toBeInTheDocument();
+
+		await rerender({ 'aria-label': undefined, caption: 'Elements' });
+		await expect.element(page.getByRole('region', { name: 'Elements' })).toBeInTheDocument();
+	});
+
+	it('names the region from the table’s aria-labelledby, over its caption', async () => {
+		addToBody('<h2 id="heading">The light elements</h2>');
+		await setupIn('12rem', { 'aria-labelledby': 'heading' });
+
+		await expect
+			.element(page.getByRole('region', { name: 'The light elements' }))
+			.toBeInTheDocument();
+	});
+
+	it('follows a container that narrows or widens after mount', async () => {
+		const { container, scroller } = await setupIn('60rem');
+
+		container.style.width = '12rem';
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+		expect(scroller.getAttribute('role')).toBe('region');
+
+		container.style.width = '60rem';
+		await expect.poll(() => scroller.hasAttribute('tabindex')).toBe(false);
+		expect(scroller.hasAttribute('role')).toBe(false);
+		await before().click();
+		await userEvent.tab();
+		await expect.element(page.getByRole('button', { name: 'Element' })).toHaveFocus();
+	});
+
+	it('follows a table that grows past its width after mount', async () => {
+		await roomForTheTable();
+		const { table, scroller } = await setupIn('30rem');
+		await expect.poll(() => scroller.hasAttribute('tabindex')).toBe(false);
+		// The scroller's own box mustn't change, or watching it alone would catch the change: classic
+		// scrollbars would take room as the table starts to overflow (overlay ones, as on macOS, take
+		// none), and the table grows shorter as its text unwraps.
+		scroller.style.scrollbarWidth = 'none';
+		scroller.style.blockSize = `${scroller.clientHeight}px`;
+		// Past the observers' first report, which would see the change whatever they watch.
+		await frames();
+
+		// Not through props, which would rebuild the attachment: only watching the table catches it.
+		table.element().style.minInlineSize = '60rem';
+
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+	});
+
+	it('shows a focus ring in the accent color on the focused scroller', async () => {
+		overrideAccent();
+		const { scroller } = await setupIn('12rem');
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+
+		await before().click();
+		await userEvent.tab();
+
+		expectAccentFocusRing(scroller);
+		// Inside the scroller, so an ancestor that clips its overflow, such as a pane, keeps it.
+		expect(getComputedStyle(scroller).outlineOffset).toBe('-2px');
+	});
+
+	it('keeps the scroller’s focus ring in forced colors mode', async () => {
+		await forceColors();
+		const { scroller } = await setupIn('12rem');
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+
+		await before().click();
+		await userEvent.tab();
+
+		expectForcedFocusRing(scroller);
+	});
+
+	// Safari has no forced colors mode, so WebKit's emulation leaves an author's colors as they are.
+	it.skipIf(server.browser === 'webkit')(
+		'draws the scroller’s focus ring in a forced color, not the accent',
+		async () => {
+			await forceColors();
+			overrideAccent();
+			const { scroller } = await setupIn('12rem');
+			await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+
+			await before().click();
+			await userEvent.tab();
+
+			expect(systemColors('CanvasText', 'Highlight')).toContain(
+				getComputedStyle(scroller).outlineColor
+			);
+		}
+	);
+
+	it('is a tab stop but no region while it overflows with nothing to name the table', async () => {
+		const { scroller } = await setupIn('12rem', { caption: undefined });
+
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+		expect(scroller.hasAttribute('role')).toBe(false);
+		expect(page.getByRole('region').elements()).toEqual([]);
+	});
+
+	it('puts the table at the scroller’s right in right-to-left text', async () => {
+		rightToLeftPage();
+		const { table, scroller } = await setupIn('60rem');
+
+		expect(rect(table.element()).width).toBeLessThan(rect(scroller).width);
+		expect(rect(table.element()).right).toBeCloseTo(rect(scroller).right, 0);
 	});
 });

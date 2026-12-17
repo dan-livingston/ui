@@ -50,7 +50,7 @@ describe('docs pages', () => {
 	});
 
 	// A component counts as done only once it has a docs page.
-	it.each(components)('$name has a page under src/routes/components', ({ from }) => {
+	it.each(components)('$name has a page under src/routes/(docs)/components', ({ from }) => {
 		expect(existsSync(pageOf(folderOf(from)))).toBe(true);
 	});
 

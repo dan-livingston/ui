@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import * as basic from '../../routes/components/button/examples/Basic.svelte?example';
+import * as basic from '../../routes/(docs)/components/button/examples/Basic.svelte?example';
 import '#lib/styles/tokens.css';
 import '../../site/site.css';
 import Example from '../../site/Example.svelte';

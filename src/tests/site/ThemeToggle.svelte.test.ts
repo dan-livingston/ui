@@ -1,27 +1,15 @@
-import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
-import { commands, page } from 'vitest/browser';
+import { afterEach, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import appHtml from '../../app.html?raw';
 // The site's stylesheet follows the OS on :root until a choice overrides it.
 import '../../site/site.css';
 import ThemeToggle from '../../site/ThemeToggle.svelte';
+import { emulateColorScheme, shownScheme } from '../fixtures/color-scheme.js';
 import { pickOption } from '../fixtures/pick-option.js';
 import { resolvedColor, resolvedLength } from '../fixtures/system-colors.js';
 
 const root = document.documentElement;
-
-/** The scheme the page shows: which half of a `light-dark()` color it resolves to. */
-const shownScheme = () =>
-	resolvedColor('light-dark(rgb(255, 255, 255), rgb(0, 0, 0))') === 'rgb(0, 0, 0)'
-		? 'dark'
-		: 'light';
-
-/** Emulates a dark OS until the test finishes, waiting until the page sees it. */
-async function darkSystem() {
-	await commands.emulateMedia({ colorScheme: 'dark' });
-	onTestFinished(() => commands.emulateMedia({ colorScheme: 'light' }));
-	await expect.poll(() => matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
-}
 
 afterEach(() => {
 	localStorage.clear();
@@ -62,7 +50,7 @@ describe('ThemeToggle', () => {
 
 	it('follows the system with light dark, and forgets the saved choice', async () => {
 		localStorage.setItem('color-scheme', 'light');
-		await darkSystem();
+		await emulateColorScheme('dark');
 		await render(ThemeToggle);
 		await pick('System');
 		expect(root.style.colorScheme).toBe('light dark');
@@ -113,7 +101,7 @@ describe('the script in app.html', () => {
 	});
 
 	it('leaves :root alone with no saved choice or an unknown one, so the site follows the system', async () => {
-		await darkSystem();
+		await emulateColorScheme('dark');
 		runAppHtmlScript();
 		expect(root.style.colorScheme).toBe('');
 		expect(shownScheme()).toBe('dark');

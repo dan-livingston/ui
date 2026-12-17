@@ -50,6 +50,14 @@
 		radius: 100 + index * 37
 	}));
 
+	/** Selects planets by name, with some of them selected, so the header's checkbox shows mixed. */
+	const selectable = {
+		selectionKey: 'name' as const,
+		selection: ['Earth', 'Jupiter'],
+		selectRowLabel: (planet: Planet) => `Select ${planet.name}`,
+		selectAllLabel: 'Select all planets'
+	};
+
 	const { Story } = preview.meta({
 		title: 'Components/Table',
 		component: Table<Planet>,
@@ -59,13 +67,18 @@
 			columns,
 			caption: 'Planets of the solar system',
 			rowHeader: 'name',
-			onsortchange: fn()
+			onsortchange: fn(),
+			onselectionchange: fn()
 		},
 		argTypes: {
 			rows: { control: false },
 			columns: { control: false },
 			sort: { control: false },
 			onsortchange: { control: false },
+			selection: { control: false },
+			onselectionchange: { control: false },
+			selectRowLabel: { control: false },
+			header: { control: false },
 			cell: { control: false },
 			empty: { control: false },
 			ref: { control: false },
@@ -82,6 +95,15 @@
 		</span>
 	{:else}
 		{row[column.key]}
+	{/if}
+{/snippet}
+
+{#snippet unitHeader(column: TableColumn<Planet>)}
+	{#if column.key === 'radius'}
+		Radius <small class="unit">(km)</small>
+		<button type="button" class="help" aria-label="About the radius">?</button>
+	{:else}
+		{column.label}
 	{/if}
 {/snippet}
 
@@ -102,12 +124,25 @@
 
 <Story name="Cell snippet" args={{ cell: radiusBar }} />
 
+<Story name="Selection" args={selectable} />
+
+<Story
+	name="Every row selected"
+	args={{ ...selectable, selection: planets.map((planet) => planet.name) }}
+/>
+
+<Story name="Header snippet" args={{ header: unitHeader }} />
+
 <Story name="Empty" args={{ rows: [], empty: noPlanets }} />
+
+<Story name="Empty with selection" args={{ ...selectable, rows: [], empty: noPlanets }} />
 
 <Story
 	name="Many rows"
 	args={{ rows: manyRows, caption: 'Minor planets', style: 'max-inline-size: 40rem' }}
 />
+
+<Story name="In a narrow container" args={{ ...selectable, style: 'inline-size: 16rem' }} />
 
 <Story
 	name="Right to left"
@@ -115,6 +150,10 @@
 		rows: arabicPlanets,
 		columns: arabicColumns,
 		caption: 'كواكب المجموعة الشمسية',
+		selectionKey: 'name',
+		selection: ['الأرض'],
+		selectRowLabel: (planet: Planet) => `تحديد ${planet.name}`,
+		selectAllLabel: 'تحديد كل الكواكب',
 		sort: { column: 'moons', direction: 'ascending' }
 	}}
 >
@@ -125,7 +164,7 @@
 	{/snippet}
 </Story>
 
-<Story name="Themed" args={{ sort: { column: 'name', direction: 'ascending' } }}>
+<Story name="Themed" args={{ ...selectable, sort: { column: 'name', direction: 'ascending' } }}>
 	{#snippet template(args)}
 		<div class="brand">
 			<Table {...args} />
@@ -133,7 +172,10 @@
 	{/snippet}
 </Story>
 
-<Story name="Forced dark subtree" args={{ sort: { column: 'name', direction: 'ascending' } }}>
+<Story
+	name="Forced dark subtree"
+	args={{ ...selectable, sort: { column: 'name', direction: 'ascending' } }}
+>
 	{#snippet template(args)}
 		<div class="forced-dark">
 			<Table {...args} />
@@ -146,6 +188,14 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--ui-space-2);
+	}
+
+	.unit {
+		color: var(--ui-color-fg-muted);
+	}
+
+	.help {
+		font: inherit;
 	}
 
 	.bar {

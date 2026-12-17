@@ -45,7 +45,7 @@ describe('exampleModule', () => {
 
 describe('docsExamples', () => {
 	const plugin: Plugin = docsExamples();
-	const file = path.resolve('src/routes/components/button/examples/Basic.svelte');
+	const file = path.resolve('src/routes/(docs)/components/button/examples/Basic.svelte');
 
 	it('resolves an ?example import to a module of its own, leaving other imports alone', async () => {
 		const resolve = vi.fn(() => Promise.resolve({ id: file }));

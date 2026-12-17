@@ -18,11 +18,14 @@ export interface NavSection {
 }
 
 /** The sidebar's sections, in order. */
-export const sections = ['Getting started', 'Guides', 'Components'] as const;
+export const sections = ['Getting started', 'Guides', 'Components', 'Demos'] as const;
 
-/** `/src/routes/components/tabs/+page.md` → `/components/tabs`. */
+/** `/src/routes/(docs)/components/tabs/+page.md` → `/components/tabs`: a `(group)` isn't in the URL. */
 export function routeOf(file: string): string {
-	const route = file.replace(/^.*?\/src\/routes/, '').replace(/\/\+page\.md$/, '');
+	const route = file
+		.replace(/^.*?\/src\/routes/, '')
+		.replace(/\/\([^/]+\)/g, '')
+		.replace(/\/\+page\.md$/, '');
 	return route || '/';
 }
 

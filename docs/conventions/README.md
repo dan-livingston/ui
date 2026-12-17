@@ -7,6 +7,7 @@ The rules on this page apply to every change. Before working in one of these are
 - [Tests](testing.md): writing or changing tests.
 - [Stories](stories.md): writing or changing stories.
 - [Docs site](docs-site.md): writing or changing the docs site's pages, examples or tooling.
+- [Demos](demos.md): writing or changing a demo app.
 
 [`src/lib/combobox`](../../src/lib/combobox) is the reference component; its tests, stories and docs page follow every convention here.
 

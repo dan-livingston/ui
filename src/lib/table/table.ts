@@ -110,6 +110,50 @@ export function nextSort(sort: TableSort | undefined, key: string): TableSort {
 	return { column: key, direction: descending ? 'descending' : 'ascending' };
 }
 
+/** A row's value in a selection: its value for the table's `selectionKey`. */
+export type TableSelectionValue<Row extends object> = Row[keyof Row & string];
+
+/**
+ * `selection` with every value in `values` added, when `checked`, or removed: one row's value for
+ * its checkbox, or every row's for the header's. Values selected outside `values`, such as rows on
+ * another page, stay selected.
+ */
+export function setSelected<Value>(
+	selection: readonly Value[],
+	values: readonly Value[],
+	checked: boolean
+): Value[] {
+	const others = selection.filter((selected) => !values.includes(selected));
+	return checked ? [...others, ...values] : others;
+}
+
+/**
+ * The state of a checkbox over `values`: checked while every one is selected, mixed while only
+ * some are, and unchecked while none is or there are none.
+ */
+export function selectAllState<Value>(
+	selection: readonly Value[],
+	values: readonly Value[]
+): { checked: boolean; indeterminate: boolean } {
+	const count = values.filter((value) => selection.includes(value)).length;
+	return {
+		checked: values.length > 0 && count === values.length,
+		indeterminate: count > 0 && count < values.length
+	};
+}
+
+/**
+ * The `aria-labelledby` of the region a wide table scrolls in, so it's named as the table is: by the
+ * table's own `aria-labelledby`, then its `aria-label` (which the region copies), then its caption.
+ */
+export function regionLabelledBy(
+	labelledBy: string | null | undefined,
+	label: string | null | undefined,
+	captionId: string | undefined
+): string | undefined {
+	return labelledBy ?? (label == null ? captionId : undefined);
+}
+
 /** Attributes Table sets on its element itself; consumers can't override them. */
 type OwnedTableAttribute = 'children' | `bind:${string}`;
 
@@ -127,11 +171,37 @@ interface TableOwnProps<Row extends object> {
 	/** The column the rows are sorted by. Only a sortable column sorts them. */
 	sort?: TableSort;
 	onsortchange?: (sort: TableSort) => void;
+	/**
+	 * The row property whose value identifies a row in `selection`, such as an id. With
+	 * `selectRowLabel`, adds a column of checkboxes before the others, each selecting its row.
+	 */
+	selectionKey?: keyof Row & string;
+	/**
+	 * The `selectionKey` values of the selected rows. Values of rows not in `rows`, such as rows on
+	 * another page, stay selected.
+	 */
+	selection?: TableSelectionValue<Row>[];
+	onselectionchange?: (selection: TableSelectionValue<Row>[]) => void;
+	/** Names a row's selection checkbox. Without it, the table has no selection column. */
+	selectRowLabel?: (row: Row) => string;
+	/**
+	 * Names the checkbox in the selection column's header, which selects every row, or clears them
+	 * all once every row is selected. Without it, the header has no checkbox.
+	 */
+	selectAllLabel?: string;
+	/**
+	 * Renders a column header's content in place of its label. In a sortable column it renders
+	 * inside the sort button, so it can hold a control only in a column that isn't sortable.
+	 */
+	header?: Snippet<[TableColumn<Row>]>;
 	/** Renders a cell's content in place of the row's value for its column. */
 	cell?: Snippet<[Row, TableColumn<Row>]>;
 	/** Shown in a row of its own while there are no rows. */
 	empty?: Snippet;
+	/** Goes on the scroller around the table, which fills its container. */
 	class?: ClassValue;
+	/** Goes on the scroller around the table, which fills its container. */
+	style?: string;
 	ref?: HTMLTableElement | null;
 }
 

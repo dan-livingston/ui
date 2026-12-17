@@ -7,6 +7,7 @@
 	import '../styles/tokens.css';
 	import { composed } from '../events/composed.js';
 	import { isDragging, startDrag } from '../events/pointer-drag.js';
+	import { keyboardScrollable } from '../focus/keyboard-scrollable.js';
 	import {
 		splitterRange,
 		splitterValue,
@@ -105,35 +106,6 @@
 	function onlostpointercapture() {
 		drag = undefined;
 	}
-
-	/**
-	 * Puts a pane in the tab order while its content overflows it, so the keyboard can scroll it.
-	 * Chrome and Firefox do this for any scroller with nothing focusable inside; Safari doesn't.
-	 */
-	function keyboardScrollable(pane: HTMLElement) {
-		const update = () => {
-			const { clientWidth: width, clientHeight: height } = pane;
-			// A collapsed pane has no room to scroll in, though its content overflows it.
-			const open = width > 0 && height > 0;
-			const overflows = pane.scrollHeight > height || pane.scrollWidth > width;
-			if (open && overflows) pane.tabIndex = 0;
-			else pane.removeAttribute('tabindex');
-		};
-		// The pane's own box changes as the splitter moves, its children's as the content changes.
-		const resized = new ResizeObserver(update);
-		const observe = () => {
-			resized.disconnect();
-			for (const element of [pane, ...pane.children]) resized.observe(element);
-		};
-		const replaced = new MutationObserver(observe);
-		replaced.observe(pane, { childList: true });
-		observe();
-		update();
-		return () => {
-			resized.disconnect();
-			replaced.disconnect();
-		};
-	}
 </script>
 
 <div
@@ -147,7 +119,7 @@
 		id={primaryId}
 		class="pane"
 		inert={current === 0}
-		{@attach keyboardScrollable}
+		{@attach keyboardScrollable()}
 	>
 		{@render primary()}
 	</div>
@@ -175,7 +147,12 @@
 	>
 		<div class="line"></div>
 	</div>
-	<div bind:this={secondaryPane} class="pane" inert={current === 100} {@attach keyboardScrollable}>
+	<div
+		bind:this={secondaryPane}
+		class="pane"
+		inert={current === 100}
+		{@attach keyboardScrollable()}
+	>
 		{@render secondary()}
 	</div>
 </div>

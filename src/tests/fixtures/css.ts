@@ -4,7 +4,7 @@ import { parseTokens } from '../../site/vite/tokens.ts';
 import { attributeText, walkSvelte } from './svelte-ast.js';
 
 /** Every file in the library, its stories and the docs site that can hold CSS, for repo-wide style checks. */
-export const styledFiles = globSync('src/{lib,stories,site,routes}/**/*.{css,svelte}');
+export const styledFiles = globSync('src/{lib,stories,site,routes,demos}/**/*.{css,svelte}');
 
 /** The CSS a library file ships: all of a `.css` file, or a component's compiled `<style>`. */
 export function libraryCss(file: string): string {

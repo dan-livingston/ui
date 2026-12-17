@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { compareValues, type TableColumn } from '#lib';
-import { cellText, nextSort, sortDirectionOf, sortedColumn, sortRows } from '#lib/table/table.js';
+import {
+	cellText,
+	nextSort,
+	regionLabelledBy,
+	selectAllState,
+	setSelected,
+	sortDirectionOf,
+	sortedColumn,
+	sortRows
+} from '#lib/table/table.js';
 import {
 	chemicalElements,
 	elementColumns,
@@ -238,5 +247,69 @@ describe('nextSort', () => {
 			column: 'symbol',
 			direction: 'ascending'
 		});
+	});
+});
+
+describe('setSelected', () => {
+	it('adds a row’s value when checked', () => {
+		expect(setSelected(['O'], ['H'], true)).toEqual(['O', 'H']);
+	});
+
+	it('adds a value already selected only once', () => {
+		expect(setSelected(['O', 'H'], ['H'], true)).toEqual(['O', 'H']);
+	});
+
+	it('leaves the selection it was given unchanged', () => {
+		const selection = ['O'];
+		setSelected(selection, ['H'], true);
+		expect(selection).toEqual(['O']);
+	});
+
+	it('adds every value when checked, after those selected elsewhere', () => {
+		expect(setSelected(['Ne', 'H'], ['O', 'H', 'Fe'], true)).toEqual(['Ne', 'O', 'H', 'Fe']);
+	});
+
+	it('removes every value when unchecked, keeping those selected elsewhere', () => {
+		expect(setSelected(['Ne', 'O', 'H'], ['O', 'H', 'Fe'], false)).toEqual(['Ne']);
+	});
+});
+
+describe('selectAllState', () => {
+	it('is checked while every value is selected', () => {
+		expect(selectAllState(['Ne', 'H', 'O'], ['O', 'H'])).toEqual({
+			checked: true,
+			indeterminate: false
+		});
+	});
+
+	it('is mixed while only some values are selected', () => {
+		expect(selectAllState(['H'], ['O', 'H'])).toEqual({ checked: false, indeterminate: true });
+	});
+
+	it('is unchecked while no value is selected, whatever is selected elsewhere', () => {
+		expect(selectAllState(['Ne'], ['O', 'H'])).toEqual({ checked: false, indeterminate: false });
+	});
+
+	it('is unchecked while there are no values', () => {
+		expect(selectAllState(['Ne'], [])).toEqual({ checked: false, indeterminate: false });
+	});
+});
+
+describe('regionLabelledBy', () => {
+	it('takes the table’s aria-labelledby over its aria-label and caption', () => {
+		expect(regionLabelledBy('heading', 'Elements list', 'caption-1')).toBe('heading');
+	});
+
+	it('leaves the name to the copied aria-label over the caption', () => {
+		expect(regionLabelledBy(undefined, 'Elements list', 'caption-1')).toBeUndefined();
+	});
+
+	it('falls back on the caption', () => {
+		expect(regionLabelledBy(undefined, undefined, 'caption-1')).toBe('caption-1');
+		expect(regionLabelledBy(null, null, 'caption-1')).toBe('caption-1');
+	});
+
+	it('is undefined with nothing to name the table', () => {
+		expect(regionLabelledBy(undefined, undefined, undefined)).toBeUndefined();
 	});
 });

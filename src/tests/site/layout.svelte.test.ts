@@ -4,13 +4,13 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import api from 'virtual:docs/api';
 import { name } from '../../../package.json';
-import Landing from '../../routes/+page.md';
-import Accordion from '../../routes/components/accordion/+page.md';
-import Alert from '../../routes/components/alert/+page.md';
-import Tabs from '../../routes/components/tabs/+page.md';
+import Landing from '../../routes/(docs)/+page.md';
+import Accordion from '../../routes/(docs)/components/accordion/+page.md';
+import Alert from '../../routes/(docs)/components/alert/+page.md';
+import Tabs from '../../routes/(docs)/components/tabs/+page.md';
 import { roomyTarget } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
-import Theming from '../../routes/theming/+page.md';
+import Theming from '../../routes/(docs)/theming/+page.md';
 import SitePage from '../fixtures/SitePage.svelte';
 import { resizeViewport } from '../fixtures/viewport.js';
 
@@ -166,7 +166,7 @@ describe('the site layout', () => {
 			.element(page.getByRole('link', { name: 'Edit this page on GitHub' }))
 			.toHaveAttribute(
 				'href',
-				'https://github.com/dan-livingston/ui/edit/main/src/routes/theming/+page.md'
+				'https://github.com/dan-livingston/ui/edit/main/src/routes/(docs)/theming/+page.md'
 			);
 		await expect
 			.element(page.getByRole('link', { name: 'View source on GitHub' }))

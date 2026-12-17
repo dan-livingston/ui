@@ -27,6 +27,7 @@ The documentation site, at [dan-livingston.github.io/ui](https://dan-livingston.
 | `src/lib`     | The library. Everything exported from `src/lib/index.ts` is published.      |
 | `src/routes`  | The docs site, deployed to GitHub Pages. Not published.                     |
 | `src/site`    | The docs site's layout, templates and generators, which `src/routes` uses.  |
+| `src/demos`   | Whole apps built from the components, which the docs site serves.           |
 | `src/stories` | Storybook stories, mirroring the folders in `src/lib`.                      |
 | `src/tests`   | Tests, mirroring the folders in `src/lib`.                                  |
 | `docs`        | Project documentation, including [conventions](docs/conventions/README.md). |

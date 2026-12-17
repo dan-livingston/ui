@@ -1,4 +1,4 @@
-<!-- The template of a component's page, `src/routes/components/<name>/+page.md`. -->
+<!-- The template of a component's page, `src/routes/(docs)/components/<name>/+page.md`. -->
 <script module lang="ts">
 	export { default as pre } from '../CodeBlock.svelte';
 </script>
