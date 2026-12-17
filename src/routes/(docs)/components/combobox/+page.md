@@ -9,6 +9,7 @@ section: Components
 	import UsedTokens from '../../../../site/UsedTokens.svelte';
 	import * as basic from './examples/Basic.svelte?example';
 	import * as optionSnippet from './examples/OptionSnippet.svelte?example';
+	import * as multiple from './examples/Multiple.svelte?example';
 	import * as empty from './examples/Empty.svelte?example';
 	import * as filter from './examples/Filter.svelte?example';
 	import * as disabled from './examples/Disabled.svelte?example';
@@ -19,7 +20,7 @@ section: Components
 
 # Combobox
 
-A text input with a list of options that filters as you type, for picking one value from many.
+A text input with a list of options that filters as you type, for picking one value or several from many.
 
 <Example example={basic} label="Basic example" />
 
@@ -30,6 +31,12 @@ import { Combobox } from '{name}'; // [!eval ="{name}"]
 ```
 
 ## Usage
+
+### Multiple selection
+
+`value` holds the values of the selected options, in option order. Unless the combobox is `multiple`, only the first counts. `multiple` lets more than one option be selected. Picking an option toggles it and leaves the list open, and each selected option shows a check mark. The input holds only the query; the selected options are listed below it. Give `removeButtonLabel` to add a button that removes each one, named from the option's label. Without it, options are removed by picking them again in the list.
+
+<Example example={multiple} label="Multiple selection example" />
 
 ### Option snippet
 
@@ -57,7 +64,7 @@ A disabled option can't be picked, and a disabled combobox can't be changed.
 
 ### Right to left
 
-The chevron and padding follow the direction of the page or subtree. Firefox misplaces the list in a right-to-left part of a left-to-right page, as this one is ([bug 2019601](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601)).
+The chevron, padding and the selected options' remove buttons follow the direction of the page or subtree. Firefox misplaces the list in a right-to-left part of a left-to-right page, as this one is ([bug 2019601](https://bugzilla.mozilla.org/show_bug.cgi?id=2019601)).
 
 <Example example={rightToLeft} label="Right to left example" />
 
@@ -69,19 +76,19 @@ The chevron and padding follow the direction of the page or subtree. Firefox mis
 
 ## Accessibility
 
-Combobox follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), with list autocomplete. Focus stays in the input; the active option is announced through `aria-activedescendant`. The list opens in the top layer, so no ancestor clips it.
+Combobox follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), with list autocomplete. Focus stays in the input; the active option is announced through `aria-activedescendant`. The list opens in the top layer, so no ancestor clips it. A `multiple` combobox's list is `aria-multiselectable`, and `aria-selected` marks the selected options rather than the active one. Its input, which holds only the query, is described by the selected options' labels, so they're announced while the list is closed.
 
-| Key                    | Action                                                                                                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| Down Arrow             | Opens the list on the selected option, or moves to the next option.                                   |
-| Up Arrow               | Opens the list, or moves to the previous option.                                                      |
-| Alt + Down Arrow       | Opens the list without moving.                                                                        |
-| Alt + Up Arrow         | Closes the list.                                                                                      |
-| Enter                  | Picks the active option. While the list is open or the text is unfinished, it never submits the form. |
-| Escape                 | Closes the list and restores the text. With the list closed, clears the value.                        |
-| Left, Right, Home, End | Move the caret in the text.                                                                           |
+| Key                    | Action                                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Down Arrow             | Opens the list on the selected option, or moves to the next option.                                                                           |
+| Up Arrow               | Opens the list, or moves to the previous option.                                                                                              |
+| Alt + Down Arrow       | Opens the list without moving.                                                                                                                |
+| Alt + Up Arrow         | Closes the list.                                                                                                                              |
+| Enter                  | Picks the active option, or in a `multiple` combobox toggles it. While the list is open or the text is unfinished, it never submits the form. |
+| Escape                 | Closes the list and restores the text. With the list closed, clears the value, or in a `multiple` combobox only the text.                     |
+| Left, Right, Home, End | Move the caret in the text.                                                                                                                   |
 
-Leaving the input restores the selected option's label, or clears the value when the text is empty.
+Leaving the input restores the selected option's label, or clears the value when the text is empty. A `multiple` combobox clears the text and keeps its selection.
 
 ## Forms
 
@@ -89,9 +96,9 @@ Combobox takes part in native forms. A hidden input submits the selected option'
 
 <Example example={form} label="Form example" />
 
-- **`name`** submits the value under that name, and `""` when nothing is selected.
+- **`name`** submits the value under that name, and `""` when nothing is selected. A `multiple` combobox submits each selected value under the name, in option order, and nothing when none is selected, as a multiple `<select>` does.
 - **`form`** names the form the combobox belongs to, when it sits outside it.
-- **`required`** is a native constraint: the form won't submit until a value is picked, and `:invalid` and the browser's message apply to the input.
+- **`required`** is a native constraint: the form won't submit until a value is picked, and `:invalid` and the browser's message apply to the input. In a `multiple` combobox, whose input holds only the query, a hidden input carries the constraint, and the browser's message shows as the error.
 - **`disabled`** stops the combobox changing, and it submits nothing.
 - **`description`** is shown under the label and linked to the input through `aria-describedby`.
 - **`error`** marks the input `aria-invalid` and shows the message. It doesn't block submission: check the value yourself, as the example does.

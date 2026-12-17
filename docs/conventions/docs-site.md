@@ -38,6 +38,7 @@ A component's page is `src/routes/(docs)/components/<kebab-name>/+page.md`, uses
    - A point the hero already shows, such as Dialog's `open`, gets a subsection that leans on the hero, not a second example.
    - A point that shows only partway through an interaction another example already walks through, such as RangeCalendar's `endPrompt` in its Value example, shares that example.
    - A point with no visible effect, such as Wizard's `headingLevel`, gets a subsection with no example: a live one would look just like the hero.
+   - A point that takes effect only alongside another, such as Combobox's `removeButtonLabel` with `multiple`, shares that point's example.
    - A point that can't be shown live without failing the page's accessibility check, such as Sidebar's `landmark="complementary"` (an `<aside>` mustn't sit inside `main`), gets a code block instead.
 5. **Accessibility**: a link to the WAI-ARIA APG pattern it implements, and a table of its keyboard interactions. With no APG pattern, say so and link the closest one, as Toast's page does; with none close, link the WAI-ARIA role, as Separator's does.
 6. **Forms**: [form controls](components.md#form-controls) only. Covers `name`, `form`, `required`, `disabled`, `description`, `error` and reset.

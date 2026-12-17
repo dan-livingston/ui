@@ -1,10 +1,18 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page, userEvent, type Locator } from 'vitest/browser';
+import { page, server, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
+import {
+	expectAccentFocusRing,
+	expectAccentHoverTint,
+	overrideAccent
+} from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { textsOf } from '../fixtures/element-texts.js';
+import { tabTo } from '../fixtures/focus.js';
+import { pickOption } from '../fixtures/pick-option.js';
 import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
 	addFormButtons,
@@ -13,12 +21,13 @@ import {
 	formEntries,
 	formOnPage,
 	expectFieldMessages,
-	expectInDocumentOrder
+	expectInDocumentOrder,
+	requiredMessage
 } from '../fixtures/form.js';
 import { manyOptions } from '../fixtures/many-options.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { fruits } from '../fixtures/fruits.js';
-import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { forceColors, resolvedLength, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { expectOptionLook, overrideToken } from '../fixtures/tokens.js';
 import { wait } from '../fixtures/wait.js';
@@ -62,7 +71,7 @@ describe('Combobox', () => {
 	});
 
 	it('starts collapsed and shows the selected label', async () => {
-		const { input } = await setup({ value: 'apricot' });
+		const { input } = await setup({ value: ['apricot'] });
 
 		await expect.element(input).toHaveValue('Apricot');
 		await expect.element(input).toHaveAttribute('aria-expanded', 'false');
@@ -91,16 +100,16 @@ describe('Combobox', () => {
 		const { rerender } = await render(Combobox, {
 			label: 'Fruit',
 			options: fruits,
-			value: 'apple'
+			value: ['apple']
 		});
 
-		await rerender({ value: 'blueberry' });
+		await rerender({ value: ['blueberry'] });
 
 		await expect.element(page.getByRole('combobox')).toHaveValue('Blueberry');
 	});
 
 	it('writes the selected value back through bind:value', async () => {
-		let bound: string | undefined = 'apple';
+		let bound = ['apple'];
 		await render(Combobox, {
 			label: 'Fruit',
 			options: fruits,
@@ -115,7 +124,7 @@ describe('Combobox', () => {
 
 		await page.getByRole('option', { name: 'Apricot' }).click();
 
-		expect(bound).toBe('apricot');
+		expect(bound).toEqual(['apricot']);
 	});
 
 	it('can be disabled, faded with a not-allowed cursor', async () => {
@@ -147,7 +156,7 @@ describe('Combobox', () => {
 		['ArrowDown', () => userEvent.keyboard('{Tab}{ArrowDown}')],
 		['Alt+ArrowDown', () => userEvent.keyboard('{Tab}{Alt>}{ArrowDown}{/Alt}')]
 	])('highlights the current value when opened with %s', async (_, open) => {
-		const { input } = await setup({ value: 'apricot' });
+		const { input } = await setup({ value: ['apricot'] });
 
 		await open(input);
 
@@ -158,7 +167,7 @@ describe('Combobox', () => {
 	});
 
 	it('starts from the first enabled option when the current value is disabled', async () => {
-		const { input } = await setup({ value: 'banana' });
+		const { input } = await setup({ value: ['banana'] });
 		await userEvent.tab();
 
 		await userEvent.keyboard('{ArrowDown}');
@@ -210,7 +219,7 @@ describe('Combobox', () => {
 	});
 
 	it('moves on from the highlighted current value with ArrowDown', async () => {
-		const { input } = await setup({ value: 'apricot' });
+		const { input } = await setup({ value: ['apricot'] });
 		await input.click();
 
 		await userEvent.keyboard('{ArrowDown}');
@@ -271,7 +280,7 @@ describe('Combobox', () => {
 
 		await expect.element(input).toHaveValue('Blueberry');
 		await expect.element(input).toHaveAttribute('aria-expanded', 'false');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('blueberry');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['blueberry']);
 	});
 
 	it('selects an option on click without losing focus', async () => {
@@ -282,7 +291,7 @@ describe('Combobox', () => {
 
 		await expect.element(input).toHaveValue('Apricot');
 		await expect.element(input).toHaveFocus();
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apricot']);
 	});
 
 	it('ignores clicks on disabled options', async () => {
@@ -296,7 +305,7 @@ describe('Combobox', () => {
 	});
 
 	it('does not fire onchange when reselecting the current value', async () => {
-		const { input, onchange } = await setup({ value: 'apple' });
+		const { input, onchange } = await setup({ value: ['apple'] });
 		await input.click();
 
 		await page.getByRole('option', { name: 'Apple' }).click();
@@ -305,7 +314,7 @@ describe('Combobox', () => {
 	});
 
 	it('restores the label when the current value is picked again after typing', async () => {
-		const { input, onchange } = await setup({ value: 'apple' });
+		const { input, onchange } = await setup({ value: ['apple'] });
 		await input.fill('ap');
 
 		await page.getByRole('option', { name: 'Apple' }).click();
@@ -315,7 +324,7 @@ describe('Combobox', () => {
 	});
 
 	it('reverts typed text on Escape, then clears the value on a second Escape', async () => {
-		const { input, onchange } = await setup({ value: 'apple' });
+		const { input, onchange } = await setup({ value: ['apple'] });
 		await input.fill('blu');
 
 		await userEvent.keyboard('{Escape}');
@@ -324,11 +333,11 @@ describe('Combobox', () => {
 
 		await userEvent.keyboard('{Escape}');
 		await expect.element(input).toHaveValue('');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith(undefined);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith([]);
 	});
 
 	it('reverts unfinished text on blur', async () => {
-		const { input, onchange } = await setup({ value: 'apple' });
+		const { input, onchange } = await setup({ value: ['apple'] });
 		await input.fill('blu');
 
 		await userEvent.tab();
@@ -341,13 +350,13 @@ describe('Combobox', () => {
 		['emptied', ''],
 		['left blank', '   ']
 	])('clears the value when the text is %s and the input loses focus', async (_, text) => {
-		const { input, onchange } = await setup({ value: 'apple' });
+		const { input, onchange } = await setup({ value: ['apple'] });
 		await input.fill(text);
 
 		await userEvent.tab();
 
 		await expect.element(input).toHaveValue('');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith(undefined);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith([]);
 	});
 
 	it('renders the empty snippet when nothing matches', async () => {
@@ -736,10 +745,12 @@ describe('Combobox attributes', () => {
 			// @ts-expect-error `aria-activedescendant` is owned.
 			{ 'aria-activedescendant': 'elsewhere' },
 			// @ts-expect-error `aria-invalid` is owned.
-			{ 'aria-invalid': 'true' }
+			{ 'aria-invalid': 'true' },
+			// @ts-expect-error `aria-required` is owned.
+			{ 'aria-required': 'false' }
 		];
 		const { input } = await setup(
-			Object.assign({ value: 'apple' }, ...owned) as Partial<ComboboxProps>
+			Object.assign({ value: ['apple'] }, ...owned) as Partial<ComboboxProps>
 		);
 
 		await expect.element(input).toHaveAttribute('role', 'combobox');
@@ -749,6 +760,7 @@ describe('Combobox attributes', () => {
 		await expect.element(input).toHaveAttribute('aria-autocomplete', 'list');
 		await expect.element(input).toHaveAttribute('aria-expanded', 'false');
 		await expect.element(input).not.toHaveAttribute('aria-invalid');
+		await expect.element(input).not.toHaveAttribute('aria-required');
 		await expect.element(input).toHaveValue('Apple');
 		const listbox = page.getByRole('listbox', { includeHidden: true });
 		await expect.element(input).toHaveAttribute('aria-controls', listbox.element().id);
@@ -795,7 +807,7 @@ describe('Combobox attributes', () => {
 	it('runs a consumer oninput alongside its own, and onblur before it', async () => {
 		const oninput = vi.fn();
 		const onblur = vi.fn();
-		const { input, onchange } = await setup({ value: 'apple', oninput, onblur });
+		const { input, onchange } = await setup({ value: ['apple'], oninput, onblur });
 
 		await input.fill('');
 		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
@@ -804,7 +816,7 @@ describe('Combobox attributes', () => {
 		expect(oninput).toHaveBeenCalledExactlyOnceWith(expect.any(Event));
 		expect(onblur).toHaveBeenCalledExactlyOnceWith(expect.any(FocusEvent));
 		expect(onblur.mock.invocationCallOrder[0]).toBeLessThan(onchange.mock.invocationCallOrder[0]);
-		expect(onchange).toHaveBeenCalledExactlyOnceWith(undefined);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith([]);
 	});
 
 	it('passes through handlers it does not use', async () => {
@@ -817,21 +829,21 @@ describe('Combobox attributes', () => {
 	});
 });
 
-describe('Combobox in a form', () => {
-	async function setupInForm(props: Partial<ComponentProps<typeof Combobox>> = {}) {
-		const { form, onsubmit } = formOnPage();
-		const onchange = vi.fn();
-		const { unmount } = await render(Combobox, {
-			target: form,
-			props: { label: 'Fruit', options: fruits, name: 'fruit', onchange, ...props }
-		});
-		addFormButtons(form, 'reset');
-		const input = page.getByRole('combobox', { name: 'Fruit' });
-		const entries = () => formEntries(form);
-		const reset = clickReset;
-		return { form, input, onchange, onsubmit, entries, reset, unmount };
-	}
+async function setupInForm(props: Partial<ComponentProps<typeof Combobox>> = {}) {
+	const { form, onsubmit } = formOnPage();
+	const onchange = vi.fn();
+	const { unmount, rerender } = await render(Combobox, {
+		target: form,
+		props: { label: 'Fruit', options: fruits, name: 'fruit', onchange, ...props }
+	});
+	addFormButtons(form, 'reset', 'submit');
+	const input = page.getByRole('combobox', { name: 'Fruit' });
+	const entries = () => formEntries(form);
+	const reset = clickReset;
+	return { form, input, onchange, onsubmit, entries, reset, unmount, rerender };
+}
 
+describe('Combobox in a form', () => {
 	it.each<[string, { description?: string; error?: string }, string, boolean]>([
 		[
 			'description and error',
@@ -887,18 +899,25 @@ describe('Combobox in a form', () => {
 	});
 
 	it('submits the value, not the visible label, under its name', async () => {
-		const { entries } = await setupInForm({ value: 'apricot' });
+		const { entries } = await setupInForm({ value: ['apricot'] });
 
 		expect(entries()).toEqual([['fruit', 'apricot']]);
 	});
 
 	it('submits the newly selected value', async () => {
-		const { input, entries } = await setupInForm({ value: 'apple' });
+		const { input, entries } = await setupInForm({ value: ['apple'] });
 		await input.fill('blue');
 
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 
 		await expect.poll(entries).toEqual([['fruit', 'blueberry']]);
+	});
+
+	it('submits and shows nothing for a value that names no option', async () => {
+		const { input, entries } = await setupInForm({ value: ['nope'] });
+
+		await expect.element(input).toHaveValue('');
+		expect(entries()).toEqual([['fruit', '']]);
 	});
 
 	it('submits an empty string when there is no value', async () => {
@@ -908,7 +927,7 @@ describe('Combobox in a form', () => {
 	});
 
 	it('submits nothing when disabled', async () => {
-		const { entries } = await setupInForm({ value: 'apple', disabled: true });
+		const { entries } = await setupInForm({ value: ['apple'], disabled: true });
 
 		expect(entries()).toEqual([]);
 	});
@@ -926,13 +945,13 @@ describe('Combobox in a form', () => {
 	});
 
 	it('does not block submission because of an error', async () => {
-		const { form } = await setupInForm({ value: 'apple', error: 'Choose another fruit.' });
+		const { form } = await setupInForm({ value: ['apple'], error: 'Choose another fruit.' });
 
 		expect(form.checkValidity()).toBe(true);
 	});
 
 	it('restores the initial value on reset and reports the change', async () => {
-		const { input, onchange, entries, reset } = await setupInForm({ value: 'apple' });
+		const { input, onchange, entries, reset } = await setupInForm({ value: ['apple'] });
 		await input.fill('blue');
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 		onchange.mockClear();
@@ -941,11 +960,11 @@ describe('Combobox in a form', () => {
 
 		await expect.element(input).toHaveValue('Apple');
 		await expect.poll(entries).toEqual([['fruit', 'apple']]);
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('apple');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple']);
 	});
 
 	it('keeps showing the label after a reset with nothing changed', async () => {
-		const { input, onchange, reset } = await setupInForm({ value: 'apple' });
+		const { input, onchange, reset } = await setupInForm({ value: ['apple'] });
 
 		await reset();
 		await afterReset();
@@ -955,7 +974,7 @@ describe('Combobox in a form', () => {
 	});
 
 	it('stops listening for resets once unmounted', async () => {
-		const { form, input, onchange, reset, unmount } = await setupInForm({ value: 'apple' });
+		const { form, input, onchange, reset, unmount } = await setupInForm({ value: ['apple'] });
 		await input.fill('blue');
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 		onchange.mockClear();
@@ -971,7 +990,7 @@ describe('Combobox in a form', () => {
 	});
 
 	it('ignores a reset that was cancelled', async () => {
-		const { form, input, onchange, reset } = await setupInForm({ value: 'apple' });
+		const { form, input, onchange, reset } = await setupInForm({ value: ['apple'] });
 		await input.fill('blue');
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 		onchange.mockClear();
@@ -1031,7 +1050,7 @@ describe('Combobox in a form', () => {
 	});
 
 	it('submits on Enter once the popup is closed', async () => {
-		const { onsubmit } = await setupInForm({ value: 'apple' });
+		const { onsubmit } = await setupInForm({ value: ['apple'] });
 		await userEvent.tab();
 
 		await userEvent.keyboard('{Enter}');
@@ -1053,7 +1072,7 @@ describe('Combobox in a form', () => {
 				options: fruits,
 				name: 'dessert',
 				form: 'checkout',
-				value: 'apricot'
+				value: ['apricot']
 			}
 		});
 
@@ -1074,7 +1093,7 @@ describe('Combobox in a form', () => {
 		const onchange = vi.fn();
 		await render(Combobox, {
 			target: outside,
-			props: { label: 'Dessert', options: fruits, form: 'checkout', value: 'apricot', onchange }
+			props: { label: 'Dessert', options: fruits, form: 'checkout', value: ['apricot'], onchange }
 		});
 		const dessert = page.getByRole('combobox', { name: 'Dessert' });
 		await dessert.fill('blue');
@@ -1084,7 +1103,7 @@ describe('Combobox in a form', () => {
 		await reset();
 
 		await expect.element(dessert).toHaveValue('Apricot');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apricot']);
 	});
 	async function renderOutside(props: Partial<ComponentProps<typeof Combobox>>) {
 		const outside = document.createElement('div');
@@ -1095,7 +1114,7 @@ describe('Combobox in a form', () => {
 		const onchange = vi.fn();
 		const result = await render(Combobox, {
 			target: outside,
-			props: { label: 'Dessert', options: fruits, value: 'apricot', onchange, ...props }
+			props: { label: 'Dessert', options: fruits, value: ['apricot'], onchange, ...props }
 		});
 		const dessert = page.getByRole('combobox', { name: 'Dessert' });
 		const pickBlueberry = async () => {
@@ -1119,7 +1138,7 @@ describe('Combobox in a form', () => {
 		await afterReset();
 
 		await expect.element(dessert).toHaveValue('Apricot');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apricot']);
 	});
 
 	it('restores its value when the form named by form is rendered after it', async () => {
@@ -1132,7 +1151,7 @@ describe('Combobox in a form', () => {
 		await afterReset();
 
 		await expect.element(dessert).toHaveValue('Apricot');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apricot']);
 	});
 	it('ignores the reset of another form', async () => {
 		const { reset } = await setupInForm();
@@ -1146,7 +1165,7 @@ describe('Combobox in a form', () => {
 		expect(onchange).not.toHaveBeenCalled();
 	});
 	it('restores its value even when a reset handler on the form stops propagation', async () => {
-		const { form, input, onchange, reset } = await setupInForm({ value: 'apple' });
+		const { form, input, onchange, reset } = await setupInForm({ value: ['apple'] });
 		await input.fill('blue');
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 		onchange.mockClear();
@@ -1158,7 +1177,7 @@ describe('Combobox in a form', () => {
 		await afterReset();
 
 		await expect.element(input).toHaveValue('Apple');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('apple');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple']);
 	});
 	it('restores its value on reset inside a shadow root', async () => {
 		const host = document.createElement('div');
@@ -1171,7 +1190,7 @@ describe('Combobox in a form', () => {
 		const onchange = vi.fn();
 		await render(Combobox, {
 			target: form,
-			props: { label: 'Fruit', options: fruits, value: 'apple', onchange }
+			props: { label: 'Fruit', options: fruits, value: ['apple'], onchange }
 		});
 		const input = page.getByRole('combobox', { name: 'Fruit' });
 		await input.fill('blue');
@@ -1182,6 +1201,478 @@ describe('Combobox in a form', () => {
 		await afterReset();
 
 		await expect.element(input).toHaveValue('Apple');
-		expect(onchange).toHaveBeenCalledExactlyOnceWith('apple');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple']);
+	});
+});
+
+describe('Combobox with multiple selection', () => {
+	const removeFruit = (label: string) => `Remove ${label}`;
+
+	function setupMultiple(props: Partial<ComponentProps<typeof Combobox>> = {}) {
+		return setup({ multiple: true, removeButtonLabel: removeFruit, ...props });
+	}
+
+	const option = (name: string) => page.getByRole('option', { name });
+	const selectedNames = () => textsOf(page.getByRole('option', { selected: true }).elements());
+	// The listbox has its own role, so the only list is the selected options'.
+	const selection = () => page.getByRole('list');
+	const selectionNames = () => textsOf(selection().getByRole('listitem').elements());
+
+	it('marks the list multiselectable and the selected options, not the highlighted one, selected', async () => {
+		const { input } = await setupMultiple({ value: ['apricot', 'blueberry'] });
+
+		await input.click();
+
+		await expect.element(page.getByRole('listbox')).toHaveAttribute('aria-multiselectable', 'true');
+		expect(selectedNames()).toEqual(['Apricot', 'Blueberry']);
+		await userEvent.keyboard('{ArrowUp}');
+		await expect.element(option('Apple')).toHaveAttribute('data-ui-highlighted');
+		expect(selectedNames()).toEqual(['Apricot', 'Blueberry']);
+	});
+
+	it('opens on the first selected option', async () => {
+		const { input } = await setupMultiple({ value: ['apricot', 'blueberry'] });
+
+		await input.click();
+
+		await expect
+			.element(input)
+			.toHaveAttribute('aria-activedescendant', option('Apricot').element().id);
+	});
+
+	it('leaves a single combobox marking only the highlighted option selected', async () => {
+		const { input } = await setup({ value: ['apricot'] });
+
+		await input.click();
+		await userEvent.keyboard('{ArrowUp}');
+
+		await expect.element(page.getByRole('listbox')).not.toHaveAttribute('aria-multiselectable');
+		expect(selectedNames()).toEqual(['Apple']);
+	});
+
+	it('keeps only the first value named in a single combobox', async () => {
+		const { input } = await setup({ value: ['blueberry', 'apple'] });
+
+		await expect.element(input).toHaveValue('Apple');
+	});
+
+	it('adds a clicked option, in option order, and keeps the list open', async () => {
+		const { input, onchange } = await setupMultiple({ value: ['blueberry'] });
+		await input.click();
+
+		await option('Apple').click();
+
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple', 'blueberry']);
+		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
+		await expect.element(input).toHaveFocus();
+		expect(selectedNames()).toEqual(['Apple', 'Blueberry']);
+	});
+
+	it('removes a selected option picked again', async () => {
+		const { input, onchange } = await setupMultiple({ value: ['apple', 'blueberry'] });
+		await input.click();
+
+		await option('Blueberry').click();
+
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple']);
+		expect(selectedNames()).toEqual(['Apple']);
+	});
+
+	it('toggles the highlighted option on Enter, keeping it highlighted', async () => {
+		const { input, onchange } = await setupMultiple();
+		await input.click();
+
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
+		await expect.element(option('Apricot')).toHaveAttribute('data-ui-highlighted');
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(onchange.mock.calls).toEqual([[['apricot']], [[]]]);
+	});
+
+	it('clears the query and shows every option once a filtered option is picked', async () => {
+		const { input } = await setupMultiple();
+		await input.fill('blue');
+
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+
+		await expect.element(input).toHaveValue('');
+		await expect.poll(optionNames).toEqual(['Apple', 'Apricot', 'Banana', 'Blueberry']);
+		await expect.element(option('Blueberry')).toHaveAttribute('data-ui-highlighted');
+	});
+
+	it('does not pick a disabled option', async () => {
+		const { input, onchange } = await setupMultiple();
+		await input.click();
+
+		await option('Banana').click({ force: true });
+
+		expect(onchange).not.toHaveBeenCalled();
+		expect(selectedNames()).toEqual([]);
+	});
+
+	it('shows a check mark on each selected option only', async () => {
+		const { input } = await setupMultiple({ value: ['apple'] });
+		await input.click();
+
+		const check = (name: string) =>
+			getComputedStyle(option(name).element().querySelector('.check')!);
+		await expect.element(option('Apple')).toHaveAttribute('aria-selected', 'true');
+		expect(check('Apple').visibility).toBe('visible');
+		await expect.element(option('Apricot')).toHaveAttribute('aria-selected', 'false');
+		expect(check('Apricot').visibility).toBe('hidden');
+	});
+
+	it('keeps the input for the query, emptying it on leave without changing the selection', async () => {
+		const { input, onchange } = await setupMultiple({ value: ['apple'] });
+		await expect.element(input).toHaveValue('');
+
+		await input.fill('blu');
+		await userEvent.keyboard('{Tab}');
+
+		await expect.element(input).toHaveValue('');
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('keeps the selection when the input loses focus with no text', async () => {
+		const { input, onchange } = await setupMultiple({ value: ['apple'] });
+		await input.click();
+
+		await userEvent.keyboard('{Tab}');
+
+		expect(onchange).not.toHaveBeenCalled();
+		expect(selectionNames()).toEqual(['Apple']);
+	});
+
+	it('clears only the query on Escape with the list closed', async () => {
+		const { input, onchange } = await setupMultiple({ value: ['apple'] });
+		await input.fill('blu');
+
+		await userEvent.keyboard('{Escape}');
+		await expect.element(input).toHaveAttribute('aria-expanded', 'false');
+		await expect.element(input).toHaveValue('');
+		await input.fill('blu');
+		await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}{Escape}');
+
+		await expect.element(input).toHaveValue('');
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('lists the selected options below the input, in option order', async () => {
+		const { input } = await setupMultiple({ value: ['blueberry', 'apple'] });
+
+		expect(selectionNames()).toEqual(['Apple', 'Blueberry']);
+		const field = input.element().getBoundingClientRect();
+		expect(selection().element().getBoundingClientRect().top).toBeGreaterThanOrEqual(field.bottom);
+	});
+
+	it('describes the input by the selected options, after its description', async () => {
+		const { input } = await setupMultiple({
+			value: ['blueberry', 'apple'],
+			description: 'Pick any.',
+			'aria-describedby': 'hint'
+		});
+		addToBody('<p id="hint">In season.</p>');
+
+		await expect.element(input).toHaveAccessibleDescription('Pick any. Apple Blueberry In season.');
+		await page.getByRole('button', { name: 'Remove Apple' }).click();
+		await expect.element(input).toHaveAccessibleDescription('Pick any. Blueberry In season.');
+	});
+
+	it('lists nothing while nothing is selected, or in a single combobox', async () => {
+		await setupMultiple();
+		await expect.element(selection()).not.toBeInTheDocument();
+		document.body.replaceChildren();
+
+		await setup({ value: ['apple'], removeButtonLabel: removeFruit });
+
+		await expect.element(selection()).not.toBeInTheDocument();
+	});
+
+	it('removes a selected option with its remove button and returns focus to the input', async () => {
+		const { input, onchange } = await setupMultiple({ value: ['apple', 'blueberry'] });
+		const remove = page.getByRole('button', { name: 'Remove Apple' });
+		await expect.element(remove).toHaveAttribute('type', 'button');
+
+		await remove.click();
+
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['blueberry']);
+		expect(selectionNames()).toEqual(['Blueberry']);
+		await expect.element(input).toHaveFocus();
+		await expect.element(input).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('rings and tints its remove buttons with the accent, as every icon button does', async () => {
+		await setupMultiple({ value: ['apple'] });
+		overrideAccent();
+		const remove = page.getByRole('button', { name: 'Remove Apple' });
+
+		await expectAccentHoverTint(remove);
+		await tabTo(remove);
+
+		expectAccentFocusRing(remove.element());
+	});
+
+	it('fades a disabled remove button', async () => {
+		await setupMultiple({ value: ['apple', 'banana'] });
+		overrideToken('--ui-opacity-disabled', '0.3');
+
+		const style = (name: string) => getComputedStyle(page.getByRole('button', { name }).element());
+		expect(style('Remove Banana').opacity).toBe('0.3');
+		expect(style('Remove Banana').cursor).toBe('not-allowed');
+		expect(style('Remove Apple').opacity).toBe('1');
+	});
+
+	it('shows the check mark at the start of each option, mirrored right to left', async () => {
+		const checkSide = async () => {
+			const { input } = await setupMultiple({ value: ['apple'] });
+			await input.click();
+			const row = option('Apple').element().getBoundingClientRect();
+			const check = option('Apple').element().querySelector('.check')!.getBoundingClientRect();
+			return check.left + check.width / 2 - (row.left + row.width / 2);
+		};
+		expect(await checkSide()).toBeLessThan(0);
+		document.body.replaceChildren();
+
+		rightToLeftPage();
+
+		expect(await checkSide()).toBeGreaterThan(0);
+	});
+
+	it('keeps each selected option’s border in forced colors, where its background goes', async () => {
+		await forceColors();
+		await setupMultiple({ value: ['apple'] });
+
+		const style = getComputedStyle(selection().getByRole('listitem').element());
+		expect(style.borderBlockStartStyle).toBe('solid');
+		expect(parseFloat(style.borderBlockStartWidth)).toBeGreaterThan(0);
+	});
+
+	// Safari has no forced colors mode, so WebKit's emulation leaves an author's colors as they are.
+	it.skipIf(server.browser === 'webkit')(
+		'draws each selected option’s border in the forced text color',
+		async () => {
+			await forceColors();
+			await setupMultiple({ value: ['apple'] });
+
+			expect(
+				getComputedStyle(selection().getByRole('listitem').element()).borderBlockStartColor
+			).toBe(systemColors('CanvasText')[0]);
+		}
+	);
+
+	it('renders no remove buttons without removeButtonLabel', async () => {
+		await setupMultiple({ value: ['apple'], removeButtonLabel: undefined });
+
+		expect(selectionNames()).toEqual(['Apple']);
+		await expect.element(page.getByRole('button')).not.toBeInTheDocument();
+	});
+
+	it('disables the remove buttons when disabled, and for a disabled option', async () => {
+		await setupMultiple({ value: ['apple', 'banana'] });
+		await expect.element(page.getByRole('button', { name: 'Remove Apple' })).toBeEnabled();
+		await expect.element(page.getByRole('button', { name: 'Remove Banana' })).toBeDisabled();
+		document.body.replaceChildren();
+
+		await setupMultiple({ value: ['apple'], disabled: true });
+
+		await expect.element(page.getByRole('button', { name: 'Remove Apple' })).toBeDisabled();
+	});
+
+	it('puts the remove button at the end of each selected option, mirrored right to left', async () => {
+		const endward = async () => {
+			await setupMultiple({ value: ['apple'] });
+			const item = selection().getByRole('listitem').element().getBoundingClientRect();
+			const button = page
+				.getByRole('button', { name: 'Remove Apple' })
+				.element()
+				.getBoundingClientRect();
+			return { item, button };
+		};
+		const ltr = await endward();
+		const ltrEndGap = ltr.item.right - ltr.button.right;
+		expect(ltr.button.left).toBeGreaterThan(ltr.item.left + ltr.item.width / 2);
+		document.body.replaceChildren();
+
+		rightToLeftPage();
+		const rtl = await endward();
+
+		expect(rtl.button.right).toBeLessThan(rtl.item.left + rtl.item.width / 2);
+		// The button's end margin pulls it toward the item's end edge, whichever side that is.
+		expect(rtl.button.left - rtl.item.left).toBeCloseTo(ltrEndGap, 0);
+		expect(ltrEndGap).toBeLessThan(resolvedLength('var(--ui-space-2)'));
+	});
+});
+
+describe('Combobox with multiple selection in a form', () => {
+	const setupMultipleInForm = (props: Partial<ComponentProps<typeof Combobox>> = {}) =>
+		setupInForm({ multiple: true, ...props });
+
+	it('submits each selected value under its name, in option order', async () => {
+		const { entries } = await setupMultipleInForm({ value: ['blueberry', 'apple'] });
+
+		expect(entries()).toEqual([
+			['fruit', 'apple'],
+			['fruit', 'blueberry']
+		]);
+	});
+
+	it('submits the newly picked values', async () => {
+		const { input, entries } = await setupMultipleInForm({ value: ['apple'] });
+		await input.click();
+
+		await page.getByRole('option', { name: 'Blueberry' }).click();
+
+		await expect.poll(entries).toEqual([
+			['fruit', 'apple'],
+			['fruit', 'blueberry']
+		]);
+	});
+
+	it('submits nothing while nothing is selected, or when disabled', async () => {
+		const { entries } = await setupMultipleInForm();
+		expect(entries()).toEqual([]);
+		document.body.replaceChildren();
+
+		const disabled = await setupMultipleInForm({ value: ['apple'], disabled: true });
+
+		expect(disabled.entries()).toEqual([]);
+	});
+
+	it('submits on Enter with the list closed and no text', async () => {
+		const { input, onsubmit } = await setupMultipleInForm({ value: ['apple'] });
+		await input.click();
+		await userEvent.keyboard('{Escape}');
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(onsubmit).toHaveBeenCalledExactlyOnceWith(expect.any(SubmitEvent));
+	});
+
+	it('blocks submission while required and empty, telling assistive technology', async () => {
+		const { form, input } = await setupMultipleInForm({ required: true });
+
+		await expect.element(input).toHaveAttribute('aria-required', 'true');
+		await expect.element(input).not.toHaveAttribute('required');
+		expect(form.checkValidity()).toBe(false);
+		await pickOption(input, 'Apple');
+
+		await expect.poll(() => form.checkValidity()).toBe(true);
+	});
+
+	it('focuses the input and shows the browser’s message when a submit finds nothing selected', async () => {
+		const { input, onsubmit } = await setupMultipleInForm({
+			required: true,
+			description: 'Pick one.'
+		});
+		const message = requiredMessage();
+
+		await userEvent.click(page.getByRole('button', { name: 'Submit' }));
+
+		await expect.element(input).toHaveFocus();
+		await expect.element(input).toHaveAccessibleDescription(`Pick one. ${message}`);
+		await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+		expect(onsubmit).not.toHaveBeenCalled();
+	});
+
+	it('clears the browser’s message once an option is picked', async () => {
+		const { form, input } = await setupMultipleInForm({ required: true });
+		form.checkValidity();
+		await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+
+		await pickOption(input, 'Apple');
+
+		await expect.element(input).not.toHaveAttribute('aria-invalid');
+	});
+
+	it('restores the initial values on reset, clears the message and reports the change', async () => {
+		const { form, input, onchange, entries, reset } = await setupMultipleInForm({
+			value: ['apple'],
+			required: true
+		});
+		await pickOption(input, 'Apple');
+		form.checkValidity();
+		onchange.mockClear();
+
+		await reset();
+
+		await expect.poll(entries).toEqual([['fruit', 'apple']]);
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple']);
+		await expect.element(input).not.toHaveAttribute('aria-invalid');
+		await expect.element(input).toHaveValue('');
+	});
+
+	it('clears the browser’s message on reset to an empty value', async () => {
+		const { form, input, reset } = await setupMultipleInForm({ required: true });
+		form.checkValidity();
+		await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+
+		await reset();
+
+		await expect.element(input).not.toHaveAttribute('aria-invalid');
+		await expect.element(page.getByText(requiredMessage())).not.toBeInTheDocument();
+	});
+
+	it('does not block submission when disabled, even if required', async () => {
+		const { form } = await setupMultipleInForm({ required: true, disabled: true });
+
+		expect(form.checkValidity()).toBe(true);
+	});
+
+	it('submits to and blocks the form named by form, from outside it', async () => {
+		const { form, entries } = await setupMultipleInForm();
+		form.id = 'checkout';
+		const outside = document.createElement('div');
+		document.body.append(outside);
+		onTestFinished(() => {
+			outside.remove();
+		});
+		const props = {
+			label: 'Dessert',
+			options: fruits,
+			name: 'dessert',
+			form: 'checkout',
+			multiple: true
+		};
+		const { unmount } = await render(Combobox, {
+			target: outside,
+			props: { ...props, value: ['blueberry', 'apple'] }
+		});
+
+		expect(entries()).toEqual([
+			['dessert', 'apple'],
+			['dessert', 'blueberry']
+		]);
+		await unmount();
+
+		await render(Combobox, { target: outside, props: { ...props, required: true } });
+
+		expect(form.checkValidity()).toBe(false);
+	});
+
+	it('submits only the values that name an option', async () => {
+		const { entries } = await setupMultipleInForm({ value: ['nope', 'apricot'] });
+
+		expect(entries()).toEqual([['fruit', 'apricot']]);
+	});
+
+	it('shows a consumer error in place of the browser’s message', async () => {
+		const { form, input } = await setupMultipleInForm({ required: true, error: 'Pick a fruit.' });
+
+		form.checkValidity();
+
+		await expect.element(input).toHaveAccessibleDescription('Pick a fruit.');
+	});
+
+	it('drops the browser’s message once a parent sets a value', async () => {
+		const { form, input, rerender } = await setupMultipleInForm({ required: true });
+		form.checkValidity();
+		await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+
+		await rerender({ value: ['apple'] });
+
+		await expect.element(input).not.toHaveAttribute('aria-invalid');
 	});
 });

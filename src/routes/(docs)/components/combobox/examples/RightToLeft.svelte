@@ -11,4 +11,11 @@
 
 <div dir="rtl" lang="ar">
 	<Combobox label="فاكهة" options={fruits} />
+	<Combobox
+		label="فواكه"
+		options={fruits}
+		value={['banana', 'cherry']}
+		multiple
+		removeButtonLabel={(label: string) => `إزالة ${label}`}
+	/>
 </div>

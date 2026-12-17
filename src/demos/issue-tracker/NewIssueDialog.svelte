@@ -101,7 +101,8 @@
 				label="Assignee"
 				placeholder="Unassigned"
 				options={store.personOptions}
-				bind:value={draft.assignee}
+				value={draft.assignee ? [draft.assignee] : []}
+				onchange={([assignee]: string[]) => (draft.assignee = assignee)}
 			/>
 		</div>
 		<div class="actions">

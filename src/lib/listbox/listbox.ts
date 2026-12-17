@@ -54,10 +54,6 @@ export function allToggledValues(
 	return withOption(options, selected, enabled, !all);
 }
 
-/** Whether two lists of values hold the same values in the same order. */
-export const sameValues = (a: readonly string[], b: readonly string[]) =>
-	a.length === b.length && a.every((value, index) => value === b[index]);
-
 /** Attributes Listbox sets on its list itself; consumers can't override them. */
 type OwnedListAttribute =
 	| 'role'

@@ -105,8 +105,8 @@
 			label="Assignee"
 			placeholder="Anyone"
 			options={[{ value: 'none', label: 'Unassigned' }, ...store.personOptions]}
-			value={view.assignee}
-			onchange={(assignee: string | undefined) => navigate({ assignee, page: 1 })}
+			value={view.assignee ? [view.assignee] : []}
+			onchange={([assignee]: string[]) => navigate({ assignee, page: 1 })}
 		/>
 		<Button
 			disabled={!filtered}

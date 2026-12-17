@@ -40,4 +40,4 @@ Every demo has a theme choice (system, light, dark) through `src/site/color-sche
 
 - The demo's route renders in [`routes.svelte.test.ts`](../../src/tests/site/routes.svelte.test.ts) with no axe violations, in light and dark schemes.
 - `src/tests/demos/<demo>/App.svelte.test.ts` walks the app's flows as a user would, on wide and narrow screens, and runs axe again with each dialog, drawer (the sidebar's included), menu and pane open, since the route test sees only the first render.
-- Exception: in Firefox, the issue tracker's page crashes when its alert dialog or labels menu closes after axe has run over it, so those two checks skip Firefox. Neither the AlertDialog alone nor the app's other dialogs reproduce it, and no Firefox bug is filed yet.
+- Exception: in Firefox, the issue tracker's page crashes when its alert dialog or labels list closes after axe has run over it, so those two checks skip Firefox. Neither the AlertDialog alone nor the app's other dialogs reproduce it, and no Firefox bug is filed yet.

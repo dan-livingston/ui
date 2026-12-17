@@ -40,6 +40,6 @@ The issues live in memory, so a reload starts them over. Everything the list sho
 
 ## Gaps it found
 
-Building the demo turned up what the components can't do yet. Each is an issue, to be fixed in the component, and the demo simplified with it:
+Building the demo turned up what the components couldn't do. Each is an issue, fixed in the component, with the demo simplified alongside:
 
-- **Combobox** picks one value, so an issue's labels are checkbox items in a MenuButton ([#59](https://github.com/dan-livingston/ui/issues/59)).
+- **Combobox** picked one value, so an issue's labels were checkbox items in a MenuButton. It now has a `multiple` mode, which picks them ([#59](https://github.com/dan-livingston/ui/issues/59)).

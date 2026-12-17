@@ -1,6 +1,7 @@
 <!--
 	Comboboxes whose snippets are switched on by plain flags, so a server render driven from the
-	browser, where props must be serializable, can still cover the snippet states. `copies` renders
+	browser, where props must be serializable, can still cover the snippet states, and likewise
+	`withRemoveButtons` for `removeButtonLabel`. `copies` renders
 	several side by side, to check their IDs differ.
 -->
 <script lang="ts">
@@ -9,11 +10,13 @@
 	let {
 		withOption = false,
 		withEmpty = false,
+		withRemoveButtons = false,
 		copies = 1,
 		...props
-	}: Omit<ComboboxProps, 'option' | 'empty'> & {
+	}: Omit<ComboboxProps, 'option' | 'empty' | 'removeButtonLabel'> & {
 		withOption?: boolean;
 		withEmpty?: boolean;
+		withRemoveButtons?: boolean;
 		copies?: number;
 	} = $props();
 </script>
@@ -31,5 +34,6 @@
 		{...props}
 		option={withOption ? option : undefined}
 		empty={withEmpty ? empty : undefined}
+		removeButtonLabel={withRemoveButtons ? (label: string) => `Remove ${label}` : undefined}
 	/>
 {/each}

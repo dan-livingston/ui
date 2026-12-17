@@ -6,7 +6,6 @@
 		Combobox,
 		DatePicker,
 		Feed,
-		MenuButton,
 		Select,
 		Tabs,
 		TextArea,
@@ -40,10 +39,6 @@
 	let comment = $state('');
 
 	let tab = $state('comments');
-
-	let labelNames = $derived(
-		store.labels.filter((label) => issue.labels.includes(label.id)).map((label) => label.name)
-	);
 
 	type CommentItem = Comment & FeedItem;
 	let comments: CommentItem[] = $derived(
@@ -84,8 +79,8 @@
 			label="Assignee"
 			placeholder="Unassigned"
 			options={store.personOptions}
-			value={issue.assignee}
-			onchange={(assignee: string | undefined) => store.update(issue.id, { assignee })}
+			value={issue.assignee ? [issue.assignee] : []}
+			onchange={([assignee]: string[]) => store.update(issue.id, { assignee })}
 		/>
 		<DatePicker
 			label="Due date"
@@ -98,20 +93,15 @@
 			value={issue.due}
 			onchange={(due: string | undefined) => store.update(issue.id, { due })}
 		/>
-		<div class="labels">
-			<MenuButton
-				items={store.labels.map((label) => ({
-					type: 'checkbox' as const,
-					value: label.id,
-					label: label.name
-				}))}
-				checked={issue.labels}
-				oncheckedchange={(labels: string[]) => store.update(issue.id, { labels })}
-			>
-				Labels
-			</MenuButton>
-			<p class="label-names">{labelNames.length ? labelNames.join(', ') : 'No labels'}</p>
-		</div>
+		<Combobox
+			label="Labels"
+			placeholder="Add a label"
+			multiple
+			options={store.labelOptions}
+			value={issue.labels}
+			removeButtonLabel={(name: string) => `Remove ${name}`}
+			onchange={(labels: string[]) => store.update(issue.id, { labels })}
+		/>
 	</div>
 
 	<form class="description" onsubmit={saveDescription}>
@@ -182,20 +172,8 @@
 	.fields {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-		align-items: end;
+		align-items: start;
 		gap: var(--ui-space-4);
-	}
-
-	.labels {
-		display: flex;
-		align-items: center;
-		gap: var(--ui-space-2);
-	}
-
-	.label-names {
-		margin: 0;
-		color: var(--ui-color-fg-muted);
-		font-size: 0.875rem;
 	}
 
 	:is(.description, .new-comment) {
