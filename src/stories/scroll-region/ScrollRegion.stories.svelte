@@ -10,21 +10,6 @@
 		await expect(region).toHaveFocus();
 	}
 
-	const moons = [
-		'Io',
-		'Europa',
-		'Ganymede',
-		'Callisto',
-		'Amalthea',
-		'Himalia',
-		'Elara',
-		'Pasiphae',
-		'Sinope',
-		'Lysithea',
-		'Carme',
-		'Ananke'
-	];
-
 	const { Story } = preview.meta({
 		title: 'Components/ScrollRegion',
 		component: ScrollRegion,
@@ -48,14 +33,6 @@
 
 {#snippet shortCommand()}
 	<pre><code>pnpm add @dan-livingston/ui</code></pre>
-{/snippet}
-
-{#snippet moonList()}
-	<ol>
-		{#each moons as moon (moon)}
-			<li>{moon}</li>
-		{/each}
-	</ol>
 {/snippet}
 
 {#snippet planetTable()}
@@ -92,11 +69,6 @@
 <Story name="Content that fits" args={{ children: shortCommand, style: 'inline-size: 24rem' }} />
 
 <Story name="Unnamed" args={{ 'aria-label': undefined }} />
-
-<Story
-	name="Block size"
-	args={{ 'aria-label': 'Moons of Jupiter', children: moonList, style: 'max-block-size: 10rem' }}
-/>
 
 <Story name="Wide table" args={{ 'aria-label': 'Inner planets', children: planetTable }} />
 
