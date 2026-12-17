@@ -43,6 +43,8 @@ Interact through `userEvent` and locators, as a user would. Where they can't pro
 | An element at an exact scroll position (the viewport's edge, where an `IntersectionObserver` reports it)                                   | `scrollIntoView()`, comment: engines size wheel deltas differently                                                                     |
 | A browser state a test can't enter (a hidden page)                                                                                         | Stub what the browser reports (`document.hidden`) and dispatch its event (`visibilitychange`), comment                                 |
 
+Move a component's own timers (a toast's time, a carousel's rotation) with `advanceableTimers` from `src/tests/fixtures/timers.ts` rather than waiting them out, so a test takes no longer than its steps. Vitest moves faked time on while an action or a retrying assertion runs, so assert a timer's exact end only across direct calls, as its comment explains. Waits that belong to the browser or to the test's own pacing (`typeSlowly`, `movePointer`) stay real.
+
 ## Mocks
 
 Mock callbacks with `vi.fn()` (in stories, Storybook's `fn()`), and assert by what the calls mean:

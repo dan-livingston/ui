@@ -20,7 +20,7 @@ import { textSnippet } from '../fixtures/text-snippet.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { resizeViewport } from '../fixtures/viewport.js';
-import { wait } from '../fixtures/wait.js';
+import { advanceableTimers } from '../fixtures/timers.js';
 import { archived, saved, sent } from '../fixtures/toasts.js';
 
 type Props = Partial<Omit<ToastProps, 'toast'>> & { withToast?: boolean; copies?: number };
@@ -84,6 +84,9 @@ function showPage() {
 	document.dispatchEvent(new Event('visibilitychange'));
 }
 
+/** Fakes the timers a toast's time runs on until the test finishes, returning a way to advance them. */
+const toastTimers = () => advanceableTimers(['setTimeout', 'clearTimeout', 'Date']);
+
 describe('Toast', () => {
 	it('is a region named by its label, holding each toast in a list', async () => {
 		const { region, list, items } = await setup({ toasts: [saved, sent] });
@@ -133,15 +136,15 @@ describe('Toast', () => {
 		expect(toasts()).toEqual([]);
 	});
 
-	it('waits 5 seconds by default', { timeout: 10_000 }, async () => {
-		const shown = Date.now();
+	it('waits 5 seconds by default', async () => {
+		const advance = toastTimers();
 		const { items } = await setup({ toasts: [saved], duration: undefined });
 
-		await wait(4500);
+		advance(4999);
 		expect(items()).toHaveLength(1);
 
-		await expect.poll(items, { timeout: 3000 }).toHaveLength(0);
-		expect(Date.now() - shown).toBeGreaterThanOrEqual(5000);
+		advance(1);
+		await expect.poll(items).toHaveLength(0);
 	});
 
 	it('lets a toast set its own time, in place of the duration', async () => {
@@ -155,44 +158,50 @@ describe('Toast', () => {
 	});
 
 	it('times a toast added later from when it appears', async () => {
+		const advance = toastTimers();
 		const { items, show, ondismiss } = await setup({ toasts: [], duration: 400 });
-		await wait(300);
+		advance(300);
 
 		await show(saved);
-		await wait(250);
+		advance(399);
 
 		expect(items()).toHaveLength(1);
+		advance(1);
 		await expect.poll(items).toHaveLength(0);
 		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(saved);
 	});
 
 	it('keeps a toast with an infinite time until it is dismissed', async () => {
+		const advance = toastTimers();
 		const { items, ondismiss } = await setup({
 			toasts: [{ ...saved, duration: Infinity }],
 			duration: 200
 		});
 
-		await wait(400);
+		advance(10_000);
 
 		expect(items()).toHaveLength(1);
 		expect(ondismiss).not.toHaveBeenCalled();
 	});
 
 	it('stops the time while the pointer is over the region, and carries on once it leaves', async () => {
+		const advance = toastTimers();
 		const kept = { ...saved, duration: Infinity };
 		const { items, elsewhere, show, ondismiss } = await setup({ toasts: [kept], duration: 300 });
 		await userEvent.hover(items()[0]);
 
 		await show(kept, sent);
-		await wait(500);
+		advance(500);
 		expect(items()).toHaveLength(2);
 
 		await userEvent.hover(elsewhere);
+		advance(300);
 		await expect.poll(items).toHaveLength(1);
 		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(sent);
 	});
 
 	it('stops the time while focus is in the region, and carries on once it leaves', async () => {
+		const advance = toastTimers();
 		const kept = { ...saved, duration: Infinity };
 		const { items, dismissButtons, elsewhere, show } = await setup({
 			toasts: [kept],
@@ -201,46 +210,55 @@ describe('Toast', () => {
 		await focusByTab(dismissButtons()[0]);
 
 		await show(kept, sent);
-		await wait(500);
+		advance(500);
 		expect(items()).toHaveLength(2);
 
 		await userEvent.click(elsewhere);
+		advance(300);
 		await expect.poll(items).toHaveLength(1);
 	});
 
 	it('keeps the time stopped when the window loses focus', async () => {
+		const advance = toastTimers();
 		const { items, dismissButtons } = await setup({ duration: 300 });
 		await focusByTab(dismissButtons()[0]);
 
 		await loseWindowFocus();
-		await wait(500);
+		advance(500);
 
 		expect(items()).toHaveLength(1);
 	});
 
 	it('stops the time while the page is hidden, and carries on once it shows', async () => {
+		const advance = toastTimers();
 		const { items } = await setup({ toasts: [saved], duration: 400 });
+		advance(100);
 
 		hidePage();
-		await wait(600);
+		advance(600);
 		expect(items()).toHaveLength(1);
 
 		showPage();
+		advance(299);
+		expect(items()).toHaveLength(1);
+		advance(1);
 		await expect.poll(items).toHaveLength(0);
 	});
 
 	it('starts a toast added while the time is stopped only once it carries on', async () => {
+		const advance = toastTimers();
 		const kept = { ...saved, duration: Infinity };
 		const { items, show, elsewhere } = await setup({ toasts: [kept], duration: 300 });
 		await userEvent.hover(items()[0]);
 		hidePage();
 
 		await show(kept, sent);
-		await wait(500);
+		advance(500);
 		expect(items()).toHaveLength(2);
 
 		showPage();
 		await userEvent.hover(elsewhere);
+		advance(300);
 		await expect.poll(items).toHaveLength(1);
 		await expect.element(items()[0]).toHaveTextContent('Draft saved.');
 	});
@@ -355,6 +373,7 @@ describe('Toast', () => {
 		});
 
 		it('keeps the time stopped once focus moves on to the next toast', async () => {
+			const advance = toastTimers();
 			const kept = { ...saved, duration: Infinity };
 			const { items, dismissButtons } = await setup(
 				{ toasts: [kept, sent], duration: 300 },
@@ -363,7 +382,7 @@ describe('Toast', () => {
 			await focusByTab(dismissButtons()[0]);
 
 			await userEvent.keyboard('{Escape}');
-			await wait(500);
+			advance(500);
 
 			expect(items()).toHaveLength(1);
 			await expectFocus(dismissButtons()[0]);
@@ -531,21 +550,26 @@ describe('Toast', () => {
 	});
 
 	it('times nothing while the page is hidden as it mounts, until it shows', async () => {
+		const advance = toastTimers();
 		hidePage();
 		const { items } = await setup({ toasts: [saved], duration: 400 });
 
-		await wait(600);
+		advance(600);
 		expect(items()).toHaveLength(1);
 
 		showPage();
+		advance(399);
+		expect(items()).toHaveLength(1);
+		advance(1);
 		await expect.poll(items).toHaveLength(0);
 	});
 
 	it('stops timing its toasts once it is unmounted', async () => {
+		const advance = toastTimers();
 		const { unmount, ondismiss } = await setup({ toasts: [saved], duration: 200 });
 
 		await unmount();
-		await wait(400);
+		advance(400);
 
 		expect(ondismiss).not.toHaveBeenCalled();
 	});
