@@ -31,6 +31,8 @@
 
 <Story name="Mixed" args={{ label: 'All condiments', indeterminate: true }} />
 
+<Story name="Label hidden" args={{ labelHidden: true, checked: true }} />
+
 <Story name="Focused" play={focusCheckbox} />
 
 <Story name="Disabled" args={{ disabled: true }} />

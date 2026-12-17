@@ -267,6 +267,91 @@ describe('Checkbox', () => {
 		expect(box.top + box.height / 2).toBeCloseTo(rect(label).top + lineHeight / 2, 0);
 	});
 
+	describe('with its label hidden', () => {
+		it('is still named by its label, which is out of sight', async () => {
+			const { subscribe } = await setup({ labelHidden: true });
+			const label = page.getByText('Subscribe').element();
+
+			await expect.element(subscribe).toBeInTheDocument();
+			expect(rect(label).width).toBeLessThanOrEqual(1);
+			expect(rect(label).height).toBeLessThanOrEqual(1);
+			expect(getComputedStyle(label).clipPath).toBe('inset(50%)');
+		});
+
+		it('shrinks to its box', async () => {
+			const { root, box } = await setup({ labelHidden: true });
+
+			expect(rect(root()).width).toBeCloseTo(rect(box()).width);
+			expect(rect(root()).height).toBeCloseTo(rect(box()).height);
+			expect(rect(root()).top).toBeCloseTo(rect(box()).top);
+		});
+
+		it('keeps its label with the box inside a scroller, adding nothing to the page', async () => {
+			const scroller = addToBody(
+				'<div style="block-size: 6rem; overflow: auto"><div style="block-size: 200vh"></div></div>'
+			) as HTMLElement;
+			await render(Checkbox, {
+				target: scroller,
+				props: { label: 'Subscribe', labelHidden: true }
+			});
+			const label = page.getByText('Subscribe').element();
+			const box = page.getByRole('checkbox', { name: 'Subscribe' }).element();
+
+			// scrollIntoView, not the wheel: engines size wheel deltas differently.
+			box.scrollIntoView();
+
+			expect(rect(label).top).toBeCloseTo(rect(box).top, -1);
+			expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+		});
+
+		it('toggles when its box is clicked', async () => {
+			const { subscribe, onchange } = await setup({ labelHidden: true });
+
+			await userEvent.click(subscribe);
+
+			await expect.element(subscribe).toBeChecked();
+			expect(onchange).toHaveBeenCalledExactlyOnceWith(true);
+		});
+
+		it('shows the description and error beside the box', async () => {
+			const { box } = await setup({
+				labelHidden: true,
+				description: 'Sent once a month.',
+				error: 'Check this to continue.'
+			});
+
+			for (const text of ['Sent once a month.', 'Check this to continue.']) {
+				expect(rect(page.getByText(text).element()).left).toBeGreaterThan(rect(box()).right);
+			}
+		});
+
+		it('mirrors the description and error beside the box in right-to-left text', async () => {
+			rightToLeftPage();
+			const { box, root } = await setup({
+				labelHidden: true,
+				description: 'Sent once a month.',
+				error: 'Check this to continue.'
+			});
+
+			expect(rect(box()).right).toBeCloseTo(rect(root()).right);
+			for (const text of ['Sent once a month.', 'Check this to continue.']) {
+				expect(rect(page.getByText(text).element()).right).toBeLessThan(rect(box()).left);
+			}
+		});
+
+		it.each([
+			['description', { description: 'Sent once a month.' }, 'Sent once a month.'],
+			['error', { error: 'Check this to continue.' }, 'Check this to continue.']
+		])('centres the box on the first line of a %s beside it', async (_, props, text) => {
+			const { box } = await setup({ labelHidden: true, style: 'line-height: 1.5', ...props });
+			const message = page.getByText(text).element();
+			const lineHeight = parseFloat(getComputedStyle(message).lineHeight);
+			const boxRect = rect(box());
+
+			expect(boxRect.top + boxRect.height / 2).toBeCloseTo(rect(message).top + lineHeight / 2, 0);
+		});
+	});
+
 	it('mirrors its layout in right-to-left text', async () => {
 		rightToLeftPage();
 		const { subscribe, root } = await setup();

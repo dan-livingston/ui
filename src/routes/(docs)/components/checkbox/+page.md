@@ -11,6 +11,7 @@ section: Components
 	import * as disabled from './examples/Disabled.svelte?example';
 	import * as form from './examples/Form.svelte?example';
 	import * as group from './examples/Group.svelte?example';
+	import * as labelHidden from './examples/LabelHidden.svelte?example';
 	import * as mixed from './examples/Mixed.svelte?example';
 	import * as rightToLeft from './examples/RightToLeft.svelte?example';
 	import * as themed from './examples/Themed.svelte?example';
@@ -53,6 +54,12 @@ A disabled checkbox can't be checked or unchecked, is left out of the tab order,
 Put checkboxes for related options in a `fieldset` whose `legend` names them, so screen readers announce the group's name as focus enters it. Give them one `name` and a `value` each, and the form submits the value of every checked one.
 
 <Example example={group} label="Group example" />
+
+### Hidden label
+
+Set `labelHidden` to show only the box, where what's around it says what the checkbox is for, such as a column of checkboxes that select rows. The label stays in the page, out of sight, so screen readers still announce it as the checkbox's name: make it say which row, as in "Select the message from Ana", rather than just "Select". A description or error still shows, beside the box.
+
+<Example example={labelHidden} label="Hidden label example" />
 
 ### Right to left
 
