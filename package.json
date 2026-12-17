@@ -41,6 +41,8 @@
 		"format": "prettier --write --cache .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
+		"test:fast": "vitest --run --project \"client (chromium)\" --project server --changed",
+		"test:related": "vitest related --run --project \"client (chromium)\" --project server",
 		"test:webkit": "sh scripts/test-webkit.sh",
 		"verify": "pnpm run format && pnpm run lint:code && pnpm run check && pnpm run test && pnpm run build",
 		"storybook": "storybook dev -p 6006",
