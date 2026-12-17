@@ -23,9 +23,11 @@ jobs:
     # Its tag must match the playwright version in pnpm-lock.yaml: bump both together.
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
-    # Firefox refuses to start as root unless HOME is root's own.
+    # Firefox refuses to start as root unless HOME is root's own. The runner has 4 vCPUs, and browser
+    # tests wait on the browser more than the CPU, so run a file per vCPU rather than the default 50%.
     env:
       HOME: /root
+      VITEST_MAX_WORKERS: 4
     timeout-minutes: 15
     strategy:
       # Let every project finish, so one engine's failure doesn't hide another's.
