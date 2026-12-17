@@ -142,6 +142,8 @@
 	args={{ rows: manyRows, caption: 'Minor planets', style: 'max-inline-size: 40rem' }}
 />
 
+<Story name="In a narrow container" args={{ ...selectable, style: 'inline-size: 16rem' }} />
+
 <Story
 	name="Right to left"
 	args={{

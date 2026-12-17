@@ -133,52 +133,48 @@
 		<Button disabled={selection.length === 0} onclick={() => ondelete(selection)}>Delete</Button>
 	</Toolbar>
 
-	<!-- Narrow screens scroll the table sideways; the tab stop lets a keyboard do it too. -->
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<div class="table-scroll" role="region" aria-labelledby="list-heading" tabindex="0">
-		<Table
-			{columns}
-			rows={shown}
-			rowHeader="title"
-			aria-labelledby="list-heading"
-			sort={view.sort}
-			onsortchange={(sort: TableSort) => navigate({ sort: sort as View['sort'], page: 1 })}
-			selectionKey="id"
-			bind:selection
-			selectRowLabel={(issue: Issue) => `Select ${issue.id}`}
-			selectAllLabel="Select this page"
-		>
-			{#snippet cell(issue: Issue, { key }: TableColumn<Issue>)}
-				{#if key === 'id'}
-					{issue.id}
-				{:else if key === 'title'}
-					<a
-						href={hrefFor({ issue: issue.id })}
-						data-issue={issue.id}
-						aria-current={view.issue === issue.id ? 'true' : undefined}
-					>
-						{issue.title}
-					</a>
-				{:else if key === 'status'}
-					{statusLabel(issue.status)}
-				{:else if key === 'priority'}
-					{priorityLabel(issue.priority)}
-				{:else if key === 'assignee'}
-					{@const name = store.personName(issue.assignee)}
-					{#if name}
-						<span class="person"><Avatar {name} decorative />{name}</span>
-					{:else}
-						<span class="muted">Unassigned</span>
-					{/if}
-				{:else if key === 'updated'}
-					<time datetime={issue.updated}>{timeAgo(issue.updated, store.now)}</time>
+	<Table
+		{columns}
+		rows={shown}
+		rowHeader="title"
+		aria-labelledby="list-heading"
+		sort={view.sort}
+		onsortchange={(sort: TableSort) => navigate({ sort: sort as View['sort'], page: 1 })}
+		selectionKey="id"
+		bind:selection
+		selectRowLabel={(issue: Issue) => `Select ${issue.id}`}
+		selectAllLabel="Select this page"
+	>
+		{#snippet cell(issue: Issue, { key }: TableColumn<Issue>)}
+			{#if key === 'id'}
+				{issue.id}
+			{:else if key === 'title'}
+				<a
+					href={hrefFor({ issue: issue.id })}
+					data-issue={issue.id}
+					aria-current={view.issue === issue.id ? 'true' : undefined}
+				>
+					{issue.title}
+				</a>
+			{:else if key === 'status'}
+				{statusLabel(issue.status)}
+			{:else if key === 'priority'}
+				{priorityLabel(issue.priority)}
+			{:else if key === 'assignee'}
+				{@const name = store.personName(issue.assignee)}
+				{#if name}
+					<span class="person"><Avatar {name} decorative />{name}</span>
+				{:else}
+					<span class="muted">Unassigned</span>
 				{/if}
-			{/snippet}
-			{#snippet empty()}
-				{filtered ? 'No issues match these filters.' : 'No issues yet.'}
-			{/snippet}
-		</Table>
-	</div>
+			{:else if key === 'updated'}
+				<time datetime={issue.updated}>{timeAgo(issue.updated, store.now)}</time>
+			{/if}
+		{/snippet}
+		{#snippet empty()}
+			{filtered ? 'No issues match these filters.' : 'No issues yet.'}
+		{/snippet}
+	</Table>
 
 	{#if pages > 1}
 		<Pagination
@@ -209,10 +205,6 @@
 	.issue-list :global(:is(.filters, .bulk)) {
 		flex-wrap: wrap;
 		align-items: end;
-	}
-
-	.table-scroll {
-		overflow-inline: auto;
 	}
 
 	.selected-count {

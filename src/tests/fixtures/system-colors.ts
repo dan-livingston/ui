@@ -1,4 +1,4 @@
-import { onTestFinished } from 'vitest';
+import { expect, onTestFinished } from 'vitest';
 import { commands } from 'vitest/browser';
 import { parseOklch, type Oklch } from './oklch.js';
 
@@ -6,6 +6,12 @@ import { parseOklch, type Oklch } from './oklch.js';
 export async function forceColors(): Promise<void> {
 	await commands.emulateMedia({ forcedColors: 'active' });
 	onTestFinished(() => commands.emulateMedia({ forcedColors: 'none' }));
+}
+
+/** Expects `element`, which has focus, to keep a solid 2px focus ring, as forced colors mode needs. */
+export function expectForcedFocusRing(element: Element): void {
+	const { outlineStyle, outlineWidth } = getComputedStyle(element);
+	expect([outlineStyle, outlineWidth]).toEqual(['solid', '2px']);
 }
 
 /** The colors the given system color keywords resolve to on this page. */

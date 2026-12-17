@@ -4,6 +4,7 @@ import { page } from 'vitest/browser';
 import TableFixture from '../fixtures/TableFixture.svelte';
 import { firstColumnOf } from '../fixtures/element-texts.js';
 import { expectAdopted, hydrateFromServer, warmUpServerRender } from '../fixtures/hydration.js';
+import { resizeViewport } from '../fixtures/viewport.js';
 
 type FixtureProps = ComponentProps<typeof TableFixture>;
 
@@ -54,6 +55,7 @@ const states: Record<string, FixtureProps> = {
 		withoutSelectAll: true
 	},
 	'with other attributes': { caption: 'Elements', 'data-test': 'elements' },
+	'with a class and style': { caption: 'Elements', class: 'wide', style: 'width: 40rem' },
 	'as two instances': { caption: 'Elements', copies: 2 }
 };
 
@@ -63,6 +65,8 @@ describe('Table hydration', () => {
 	it.each(Object.entries(states))(
 		'adopts the server-rendered DOM %s without a mismatch',
 		async (_, props) => {
+			// Room for every table, so none overflows and the scroller around it keeps the served HTML.
+			await resizeViewport(1280, 896);
 			const hydrated = await hydrateFixture(props);
 
 			expect(page.getByRole('table').all()).toHaveLength((props.copies as number | undefined) ?? 1);
@@ -84,6 +88,15 @@ describe('Table hydration', () => {
 
 		await expect.element(selectAll).toBeChecked();
 		await expect.element(selectAll).not.toBePartiallyChecked();
+	});
+
+	it('makes the scroller a tab stop and a region after hydrating, while the table overflows', async () => {
+		await hydrateFixture({ caption: 'Elements', selectable: true, withDiscovery: true });
+		const table = page.getByRole('table');
+		const scroller = table.element().parentElement!;
+
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+		expect(page.getByRole('region', { name: 'Elements' }).element()).toBe(scroller);
 	});
 
 	it('sorts when a header is pressed after hydrating', async () => {

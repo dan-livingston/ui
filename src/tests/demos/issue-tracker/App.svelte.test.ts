@@ -86,9 +86,9 @@ describe('issue tracker', () => {
 			await expect.element(page.getByRole('separator', { name: 'Issues' })).toBeVisible();
 			// The table scrolls inside its region, which its pane bounds.
 			const table = page
-				.getByRole('region', { name: 'All issues' })
+				.getByRole('table', { name: 'All issues' })
 				.element()
-				.getBoundingClientRect();
+				.parentElement!.getBoundingClientRect();
 			const pane = detail().element().getBoundingClientRect();
 			expect(pane.left).toBeGreaterThanOrEqual(table.right);
 			expect(pane.top).toBeLessThan(table.bottom);

@@ -5,6 +5,7 @@ import { chemicalElements, elementColumns, namesOf } from '../fixtures/chemical-
 import TableFixture from '../fixtures/TableFixture.svelte';
 import {
 	ariaLabels,
+	elementIds,
 	firstCellsOf,
 	has,
 	hasAttribute,
@@ -223,11 +224,26 @@ describe('Table on the server', () => {
 		);
 	});
 
-	it('gives two instances no ids that could collide', () => {
+	it('gives each caption an id, distinct across two instances', () => {
 		const elements = renderElements({ copies: 2 });
 
-		expect(elements.filter(isTag('table'))).toHaveLength(2);
-		expect(elements.filter(hasAttribute('id'))).toEqual([]);
+		const captions = elements.filter(isTag('caption'));
+		expect(captions).toHaveLength(2);
+		const ids = elementIds(elements);
+		expect(ids).toEqual(captions.map(({ attributes }) => attributes.id));
+		expect(new Set(ids).size).toBe(2);
+	});
+
+	it('wraps the table in a scroller that takes class and style', () => {
+		const elements = renderElements({ class: 'wide', style: 'width: 40rem' });
+
+		const [root, table] = elements;
+		expect(root.name).toBe('div');
+		expect(root.attributes.class).toContain('wide');
+		expect(root.attributes.style).toBe('width: 40rem');
+		expect(table.name).toBe('table');
+		expect(table.attributes).not.toHaveProperty('style');
+		expect(table.attributes.class).not.toContain('wide');
 	});
 
 	it('puts other attributes on the table', () => {

@@ -42,5 +42,4 @@ The issues live in memory, so a reload starts them over. Everything the list sho
 
 Building the demo turned up what the components can't do yet. Each is an issue, to be fixed in the component, and the demo simplified with it:
 
-- **Table** doesn't scroll sideways when it's wider than its container, so the demo wraps it in a focusable region that a keyboard can scroll on narrow screens ([#58](https://github.com/dan-livingston/ui/issues/58)).
 - **Combobox** picks one value, so an issue's labels are checkbox items in a MenuButton ([#59](https://github.com/dan-livingston/ui/issues/59)).

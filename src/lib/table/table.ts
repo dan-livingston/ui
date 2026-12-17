@@ -142,6 +142,18 @@ export function selectAllState<Value>(
 	};
 }
 
+/**
+ * The `aria-labelledby` of the region a wide table scrolls in, so it's named as the table is: by the
+ * table's own `aria-labelledby`, then its `aria-label` (which the region copies), then its caption.
+ */
+export function regionLabelledBy(
+	labelledBy: string | null | undefined,
+	label: string | null | undefined,
+	captionId: string | undefined
+): string | undefined {
+	return labelledBy ?? (label == null ? captionId : undefined);
+}
+
 /** Attributes Table sets on its element itself; consumers can't override them. */
 type OwnedTableAttribute = 'children' | `bind:${string}`;
 
@@ -186,7 +198,10 @@ interface TableOwnProps<Row extends object> {
 	cell?: Snippet<[Row, TableColumn<Row>]>;
 	/** Shown in a row of its own while there are no rows. */
 	empty?: Snippet;
+	/** Goes on the scroller around the table, which fills its container. */
 	class?: ClassValue;
+	/** Goes on the scroller around the table, which fills its container. */
+	style?: string;
 	ref?: HTMLTableElement | null;
 }
 

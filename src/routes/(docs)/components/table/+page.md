@@ -41,6 +41,10 @@ import { Table } from '{name}'; // [!eval ="{name}"]
 
 Table shows every row it's given. It doesn't paginate, so it sets no `aria-rowcount` or `aria-rowindex`, which only a table missing some of its rows needs.
 
+### Wide tables
+
+Table fills its container, and the table inside keeps its own width. When the table is wider than its container, as on a narrow screen, it scrolls sideways inside it, and the page doesn't. While it scrolls, the scroller takes a tab stop, so a keyboard can scroll it, and, once the table has a name, becomes a region named as the table is. `class` and `style` go on the scroller, so an `inline-size` sets how wide it is.
+
 ### Sorting
 
 A column with `sortable` has a button in its header, which takes a click anywhere in the header cell. Pressing it sorts the rows ascending by that column, and pressing it again turns the sort descending. `sort` is the current sort, `{ column, direction }`, or none while the rows keep the order given. Bind it, or pass `onsortchange`, which gets the new sort each time a header is pressed. A sort on a column that isn't sortable is ignored.
@@ -91,15 +95,16 @@ In right-to-left text the columns run from right to left, so the selection colum
 
 ## Accessibility
 
-Table follows the [WAI-ARIA table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/), built from a native `table`, with the sortable column headers of its [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/). The sorted column's header carries `aria-sort`, and its arrow is hidden from assistive technology. A table isn't a grid: its cells take no focus, and only its controls are in the tab order: the sort buttons, the selection checkboxes, and any control the `header` or `cell` snippet renders.
+Table follows the [WAI-ARIA table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/), built from a native `table`, with the sortable column headers of its [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/). The sorted column's header carries `aria-sort`, and its arrow is hidden from assistive technology. A table isn't a grid: its cells take no focus, and only its controls are in the tab order: the sort buttons, the selection checkboxes, and any control the `header` or `cell` snippet renders. While the table is wider than its container, the scroller around it is in the tab order too, before them, as a [region](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/) named as the table is, once it has a name.
 
 The APG has no pattern for selecting a table's rows, so each row is selected with a native checkbox, as in the [checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/). A grid's rows can carry `aria-selected`; a table's can't, so the checkbox's state is what tells assistive technology a row is selected.
 
-| Key           | Action                                                                                              |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| Tab           | Moves focus to the next sort button or checkbox, along the header and then each row, and out again. |
-| Enter / Space | Sorts by the focused button's column, or reverses it.                                               |
-| Space         | Checks or unchecks the focused checkbox.                                                            |
+| Key           | Action                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tab           | Moves focus to the scroller while the table overflows it, then to the next sort button or checkbox, along the header and then each row, and out again. |
+| Enter / Space | Sorts by the focused button's column, or reverses it.                                                                                                  |
+| Space         | Checks or unchecks the focused checkbox.                                                                                                               |
+| Arrow keys    | Scroll the focused scroller.                                                                                                                           |
 
 ## Theming
 

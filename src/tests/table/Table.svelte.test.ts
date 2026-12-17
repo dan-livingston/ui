@@ -4,7 +4,7 @@ import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Table, type TableColumn, type TableSort } from '#lib';
 import { background, expectAccentFocusRing, overrideAccent } from '../fixtures/accent.js';
-import { addToBody } from '../fixtures/add-to-body.js';
+import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import {
 	chemicalElements,
 	elementColumns,
@@ -18,9 +18,11 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { hoverOutside } from '../fixtures/hover.js';
 import { bodyRowsOf, cellsOf, firstColumnOf, textsOf } from '../fixtures/element-texts.js';
 import { drawnArrows, labelTextRect, rect, textRect } from '../fixtures/rect.js';
-import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { expectForcedFocusRing, forceColors, systemColors } from '../fixtures/system-colors.js';
 import TableFixture from '../fixtures/TableFixture.svelte';
 import { overrideToken } from '../fixtures/tokens.js';
+import { resizeViewport } from '../fixtures/viewport.js';
+import { frames } from '../fixtures/wait.js';
 
 type FixtureProps = ComponentProps<typeof TableFixture>;
 
@@ -549,8 +551,7 @@ describe('Table', () => {
 		const unsorted = sortButton('Symbol').element().querySelector('svg')!;
 		expect(getComputedStyle(unsorted).stroke).toBe(buttonText);
 		expect(drawnArrows(sortButton('Element').element())).toEqual(['down']);
-		const focused = getComputedStyle(sortButton('Element').element());
-		expect([focused.outlineStyle, focused.outlineWidth]).toEqual(['solid', '2px']);
+		expectForcedFocusRing(sortButton('Element').element());
 		const cell = getComputedStyle(table.getByRole('cell', { name: 'O', exact: true }).element());
 		expect([cell.borderBottomStyle, cell.borderBottomWidth]).toEqual(['solid', '1px']);
 		const headerStyle = getComputedStyle(header('Element').element());
@@ -592,6 +593,9 @@ describe('Table', () => {
 		);
 	});
 });
+
+/** Widens the viewport past any of the fixture's tables, so none overflows its scroller. */
+const roomForTheTable = () => resizeViewport(1280, 896);
 
 async function setupSelection(props: Partial<FixtureProps> = {}) {
 	const onselectionchange = vi.fn();
@@ -710,6 +714,7 @@ describe('Table selection', () => {
 	});
 
 	it('toggles a checkbox with Space, and reaches each with Tab after the sort buttons in its row', async () => {
+		await roomForTheTable();
 		const { checkbox, selectAll, sortButton, onselectionchange } = await setupSelection();
 
 		await focusByTab(selectAll);
@@ -804,6 +809,7 @@ describe('Table selection', () => {
 
 	it('draws a focus ring in the accent color around the focused checkbox’s box', async () => {
 		overrideAccent();
+		await roomForTheTable();
 		const { selectAll, box } = await setupSelection();
 
 		await focusByTab(selectAll);
@@ -823,7 +829,10 @@ describe('Table selection', () => {
 
 	it('puts the selection column at the right in right-to-left text', async () => {
 		rightToLeftPage();
-		const { table, checkbox, header } = await setupSelection({ style: 'width: 40rem' });
+		await roomForTheTable();
+		const { table, checkbox, header } = await setupSelection();
+		// Wider than its content, which a style on the scroller around it wouldn't make it.
+		table.element().style.inlineSize = '40rem';
 
 		const cell = rect(checkbox('Select Oxygen').element().closest('td')!);
 		expect(cell.right).toBeCloseTo(rect(table.element()).right, 0);
@@ -847,14 +856,14 @@ describe('Table selection', () => {
 
 	it('keeps an unchecked box’s border and a focused box’s ring in forced colors mode', async () => {
 		await forceColors();
+		await roomForTheTable();
 		const { checkbox, box } = await setupSelection();
 
 		await focusByTab(checkbox('Select all'));
 
 		const unchecked = getComputedStyle(box('Select Oxygen'));
 		expect([unchecked.borderTopStyle, unchecked.borderTopWidth]).toEqual(['solid', '1px']);
-		const focused = getComputedStyle(box('Select all'));
-		expect([focused.outlineStyle, focused.outlineWidth]).toEqual(['solid', '2px']);
+		expectForcedFocusRing(box('Select all'));
 	});
 
 	// Safari has no forced colors mode, so WebKit matches the media query but forces no colors.
@@ -906,12 +915,17 @@ describe('Table header snippet', () => {
 });
 
 describe('Table attributes', () => {
-	it('merges a consumer class with its own and passes style through', async () => {
+	it('merges a consumer class with its own on its root, and sizes the root by style', async () => {
+		await roomForTheTable();
 		const { table } = await setup({ class: ['wide', { hidden: false }], style: 'width: 40rem' });
 
-		await expect.element(table).toHaveClass('table', 'wide');
-		await expect.element(table).not.toHaveClass('hidden');
-		expect(rect(table.element()).width).toBe(640);
+		const root = table.element().parentElement!;
+		expect(root.classList).toContain('table');
+		expect(root.classList).toContain('wide');
+		expect(root.classList).not.toContain('hidden');
+		expect(root.style.width).toBe('40rem');
+		expect(table.element().classList).not.toContain('wide');
+		expect(rect(root).width).toBe(640);
 	});
 
 	it('lets a consumer class override its styles', async () => {
@@ -943,5 +957,186 @@ describe('Table attributes', () => {
 		});
 
 		expect(ref).toBe(page.getByRole('table').element());
+	});
+});
+
+describe('Table overflow', () => {
+	/** Renders the table into a container `width` wide, between buttons named Before and After. */
+	async function setupIn(width: string, props: Partial<FixtureProps> = {}) {
+		const container = betweenButtons();
+		container.style.cssText = `width: ${width}`;
+		const result = await render(TableFixture, {
+			target: container,
+			props: { caption: 'Elements', ...props }
+		});
+		const table = page.getByRole('table');
+		const scroller = table.element().parentElement!;
+		return { ...result, container, table, scroller };
+	}
+
+	const before = () => page.getByRole('button', { name: 'Before' });
+
+	it('fills its container, with the table at its own width, and takes no tab stop or role where it fits', async () => {
+		const { table, scroller } = await setupIn('60rem');
+
+		expect(rect(scroller).width).toBe(960);
+		expect(rect(table.element()).width).toBeLessThan(960);
+		expect(scroller.hasAttribute('tabindex')).toBe(false);
+		expect(scroller.hasAttribute('role')).toBe(false);
+		expect(scroller.hasAttribute('aria-labelledby')).toBe(false);
+
+		await before().click();
+		await userEvent.tab();
+		await expect.element(table.getByRole('button', { name: 'Element' })).toHaveFocus();
+	});
+
+	it('scrolls sideways inside its container when wider, leaving the page unscrolled', async () => {
+		// A grid track sizes to its items' min-content contributions, which a scroller mustn't pass on.
+		const { scroller } = await setupIn('12rem; display: grid', { withDiscovery: true });
+
+		expect(rect(scroller).width).toBe(192);
+		expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+		expect(document.documentElement.scrollWidth).toBe(document.documentElement.clientWidth);
+	});
+
+	it('is a tab stop and a region named by the caption while it overflows, so the keyboard can scroll it', async () => {
+		const { scroller } = await setupIn('12rem');
+
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+		const region = page.getByRole('region', { name: 'Elements' });
+		expect(region.element()).toBe(scroller);
+		await before().click();
+		await userEvent.tab();
+		await expect.element(region).toHaveFocus();
+		await userEvent.keyboard('{ArrowRight}');
+
+		await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
+	});
+
+	it('names the region from the table’s aria-label without a caption', async () => {
+		await setupIn('12rem', { caption: undefined, 'aria-label': 'Elements list' });
+
+		await expect.element(page.getByRole('region', { name: 'Elements list' })).toBeInTheDocument();
+	});
+
+	it('names the region from the table’s aria-label, over its caption', async () => {
+		await setupIn('12rem', { 'aria-label': 'Elements list' });
+
+		await expect.element(page.getByRole('region', { name: 'Elements list' })).toBeInTheDocument();
+		expect(page.getByRole('region').elements()).toHaveLength(1);
+	});
+
+	it('renames the region when the table’s name changes after mount', async () => {
+		const { scroller, rerender } = await setupIn('12rem', {
+			caption: undefined,
+			'aria-label': 'Elements list'
+		});
+		await expect.poll(() => scroller.getAttribute('role')).toBe('region');
+
+		await rerender({ 'aria-label': 'Light elements' });
+		await expect.element(page.getByRole('region', { name: 'Light elements' })).toBeInTheDocument();
+
+		await rerender({ 'aria-label': undefined, caption: 'Elements' });
+		await expect.element(page.getByRole('region', { name: 'Elements' })).toBeInTheDocument();
+	});
+
+	it('names the region from the table’s aria-labelledby, over its caption', async () => {
+		addToBody('<h2 id="heading">The light elements</h2>');
+		await setupIn('12rem', { 'aria-labelledby': 'heading' });
+
+		await expect
+			.element(page.getByRole('region', { name: 'The light elements' }))
+			.toBeInTheDocument();
+	});
+
+	it('follows a container that narrows or widens after mount', async () => {
+		const { container, scroller } = await setupIn('60rem');
+
+		container.style.width = '12rem';
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+		expect(scroller.getAttribute('role')).toBe('region');
+
+		container.style.width = '60rem';
+		await expect.poll(() => scroller.hasAttribute('tabindex')).toBe(false);
+		expect(scroller.hasAttribute('role')).toBe(false);
+		await before().click();
+		await userEvent.tab();
+		await expect.element(page.getByRole('button', { name: 'Element' })).toHaveFocus();
+	});
+
+	it('follows a table that grows past its width after mount', async () => {
+		await roomForTheTable();
+		const { table, scroller } = await setupIn('30rem');
+		await expect.poll(() => scroller.hasAttribute('tabindex')).toBe(false);
+		// The scroller's own box mustn't change, or watching it alone would catch the change: classic
+		// scrollbars would take room as the table starts to overflow (overlay ones, as on macOS, take
+		// none), and the table grows shorter as its text unwraps.
+		scroller.style.scrollbarWidth = 'none';
+		scroller.style.blockSize = `${scroller.clientHeight}px`;
+		// Past the observers' first report, which would see the change whatever they watch.
+		await frames();
+
+		// Not through props, which would rebuild the attachment: only watching the table catches it.
+		table.element().style.minInlineSize = '60rem';
+
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+	});
+
+	it('shows a focus ring in the accent color on the focused scroller', async () => {
+		overrideAccent();
+		const { scroller } = await setupIn('12rem');
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+
+		await before().click();
+		await userEvent.tab();
+
+		expectAccentFocusRing(scroller);
+		// Inside the scroller, so an ancestor that clips its overflow, such as a pane, keeps it.
+		expect(getComputedStyle(scroller).outlineOffset).toBe('-2px');
+	});
+
+	it('keeps the scroller’s focus ring in forced colors mode', async () => {
+		await forceColors();
+		const { scroller } = await setupIn('12rem');
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+
+		await before().click();
+		await userEvent.tab();
+
+		expectForcedFocusRing(scroller);
+	});
+
+	// Safari has no forced colors mode, so WebKit's emulation leaves an author's colors as they are.
+	it.skipIf(server.browser === 'webkit')(
+		'draws the scroller’s focus ring in a forced color, not the accent',
+		async () => {
+			await forceColors();
+			overrideAccent();
+			const { scroller } = await setupIn('12rem');
+			await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+
+			await before().click();
+			await userEvent.tab();
+
+			expect(systemColors('CanvasText', 'Highlight')).toContain(
+				getComputedStyle(scroller).outlineColor
+			);
+		}
+	);
+
+	it('is a tab stop but no region while it overflows with nothing to name the table', async () => {
+		const { scroller } = await setupIn('12rem', { caption: undefined });
+
+		await expect.poll(() => scroller.getAttribute('tabindex')).toBe('0');
+		expect(scroller.hasAttribute('role')).toBe(false);
+		expect(page.getByRole('region').elements()).toEqual([]);
+	});
+
+	it('puts the table at the scroller’s right in right-to-left text', async () => {
+		rightToLeftPage();
+		const { table, scroller } = await setupIn('60rem');
+
+		expect(rect(table.element()).width).toBeLessThan(rect(scroller).width);
+		expect(rect(table.element()).right).toBeCloseTo(rect(scroller).right, 0);
 	});
 });

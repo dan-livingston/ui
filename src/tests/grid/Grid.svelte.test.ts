@@ -21,7 +21,7 @@ import GridFixture from '../fixtures/GridFixture.svelte';
 import { hoverOutside } from '../fixtures/hover.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { drawnArrows, labelTextRect, rect, textRect } from '../fixtures/rect.js';
-import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { expectForcedFocusRing, forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
 type FixtureProps = ComponentProps<typeof GridFixture>;
@@ -322,8 +322,8 @@ describe('Grid keyboard', () => {
 		await gridCell('Fe').click();
 		await userEvent.keyboard('{ArrowRight}');
 
+		expectForcedFocusRing(gridCell('26').element());
 		const focused = getComputedStyle(gridCell('26').element());
-		expect([focused.outlineStyle, focused.outlineWidth]).toEqual(['solid', '2px']);
 		expect([focused.borderBottomStyle, focused.borderBottomWidth]).toEqual(['solid', '1px']);
 	});
 });

@@ -21,7 +21,7 @@ import {
 } from '../fixtures/form.js';
 import { centerOf } from '../fixtures/on-top.js';
 import { expectMinimumTarget, rect, textRect } from '../fixtures/rect.js';
-import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { expectForcedFocusRing, forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
 /** The boxes that draw the code, which assistive technology doesn't see, so no role reaches them. */
@@ -388,9 +388,7 @@ describe('OtpField', () => {
 
 			await focusByTab(code);
 
-			const ring = getComputedStyle(slotsOf(code)[0]);
-			expect(ring.outlineStyle).toBe('solid');
-			expect(ring.outlineWidth).toBe('2px');
+			expectForcedFocusRing(slotsOf(code)[0]);
 			const caret = getComputedStyle(slotsOf(code)[0].querySelector('.caret')!);
 			expect(caret.borderInlineStartStyle).toBe('solid');
 			expect(caret.borderInlineStartWidth).toBe('1px');

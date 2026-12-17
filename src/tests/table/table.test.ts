@@ -3,6 +3,7 @@ import { compareValues, type TableColumn } from '#lib';
 import {
 	cellText,
 	nextSort,
+	regionLabelledBy,
 	selectAllState,
 	setSelected,
 	sortDirectionOf,
@@ -291,5 +292,24 @@ describe('selectAllState', () => {
 
 	it('is unchecked while there are no values', () => {
 		expect(selectAllState(['Ne'], [])).toEqual({ checked: false, indeterminate: false });
+	});
+});
+
+describe('regionLabelledBy', () => {
+	it('takes the table’s aria-labelledby over its aria-label and caption', () => {
+		expect(regionLabelledBy('heading', 'Elements list', 'caption-1')).toBe('heading');
+	});
+
+	it('leaves the name to the copied aria-label over the caption', () => {
+		expect(regionLabelledBy(undefined, 'Elements list', 'caption-1')).toBeUndefined();
+	});
+
+	it('falls back on the caption', () => {
+		expect(regionLabelledBy(undefined, undefined, 'caption-1')).toBe('caption-1');
+		expect(regionLabelledBy(null, null, 'caption-1')).toBe('caption-1');
+	});
+
+	it('is undefined with nothing to name the table', () => {
+		expect(regionLabelledBy(undefined, undefined, undefined)).toBeUndefined();
 	});
 });
