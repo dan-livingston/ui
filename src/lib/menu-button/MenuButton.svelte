@@ -136,9 +136,15 @@
 		onkeydown={composed(consumerOnkeydown, onkeydown)}
 	>
 		{@render children()}
-		<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
-			<path d="M4 6l4 4 4-4" />
-		</svg>
+		<!--
+			The chevron sits inline in a line of its own, which the button centres as it does a text
+			label's, so the chevron rests on the label's baseline.
+		-->
+		<span class="chevron-line">
+			<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true">
+				<path d="M1.3 5.65 10 14.35l8.7-8.7" />
+			</svg>
+		</span>
 	</Button>
 	<Menu
 		{tree}
@@ -159,12 +165,21 @@
 		display: inline-grid;
 	}
 
-	:where(.chevron) {
+	:where(.chevron-line) {
 		flex: none;
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
+	}
+
+	/*
+		The chevron's ink spans its viewBox's width, 20 units to the text's cap height, centred on the
+		cap height, and its 2.6-unit stroke stays near a regular stem's, as Pagination's arrows do.
+	*/
+	:where(.chevron) {
+		inline-size: 1cap;
+		block-size: 1cap;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 1.5;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 </style>

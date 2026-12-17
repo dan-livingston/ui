@@ -4,6 +4,10 @@ import { addToBody } from './add-to-body.js';
 export const fontWrapper = () =>
 	addToBody('<div style="font: italic 23px serif"></div>') as HTMLElement;
 
+/** A wrapper on the page in a font large enough to show misplacements under a pixel at normal sizes. */
+export const largeFontWrapper = () =>
+	addToBody('<div style="font: 48px serif"></div>') as HTMLElement;
+
 /** The font properties an element inherits from its surroundings. */
 export function fontOf(element: Element): string[] {
 	const { fontFamily, fontSize, fontStyle } = getComputedStyle(element);

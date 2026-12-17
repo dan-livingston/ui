@@ -5,6 +5,8 @@ import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Select, type SelectOption, type SelectProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
+import { fontWrapper, largeFontWrapper } from '../fixtures/font.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { expectFieldFocusRing, expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import {
@@ -21,11 +23,11 @@ import {
 } from '../fixtures/form.js';
 import { fruits } from '../fixtures/fruits.js';
 import { manyOptions } from '../fixtures/many-options.js';
-import { isOnTop } from '../fixtures/on-top.js';
+import { centerOf, isOnTop } from '../fixtures/on-top.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { pickOption } from '../fixtures/pick-option.js';
-import { expectScrolledIntoView } from '../fixtures/rect.js';
+import { capRect, expectScrolledIntoView, labelText, rect } from '../fixtures/rect.js';
 import { expectOptionLook, overrideToken } from '../fixtures/tokens.js';
 import { typeaheadPause, wait } from '../fixtures/wait.js';
 
@@ -695,6 +697,34 @@ describe('Select', () => {
 			expect(chevron.y + chevron.height / 2).toBeCloseTo(field.y + field.height / 2, 0);
 		}
 	);
+
+	it.each([
+		['a surrounding font', fontWrapper],
+		['a large font', largeFontWrapper]
+	])(
+		"in %s, centres the chevron on the value's cap height, as tall and stroked like the text",
+		async (_, wrapper) => {
+			await render(Select, {
+				target: wrapper(),
+				props: { label: 'Fruit', options: fruits, value: 'apple' }
+			});
+			const button = page.getByRole('combobox', { name: 'Fruit' }).element();
+			const chevron = button.closest('.control')!.querySelector<SVGSVGElement>('.chevron')!;
+			const cap = capRect(labelText(button.querySelector('.value')!));
+
+			expectTextSizedIcon(chevron, cap);
+			// The text stops short of the chevron, however large the font.
+			const endPadding = parseFloat(getComputedStyle(button).paddingRight);
+			expect(rect(button).right - rect(chevron).left).toBeLessThanOrEqual(endPadding);
+		}
+	);
+
+	it('lets a press on the chevron through to the button', async () => {
+		const { button } = await setup();
+		const { x, y } = centerOf(button.element().closest('.control')!.querySelector('.chevron')!);
+
+		expect(document.elementFromPoint(x, y)).toBe(button.element());
+	});
 
 	it.each([
 		['ltr', 'left'],
