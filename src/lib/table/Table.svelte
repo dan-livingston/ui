@@ -10,13 +10,13 @@
 	property with no attribute, so until the page hydrates the header's box draws the mixed state
 	while its input reports only whether it's checked.
 
-	A table wider than its container scrolls sideways inside a scroller around it. While it does, the
-	scroller is a tab stop, so the keyboard can scroll it, and a region named as the table, so a
-	screen reader says what took focus, as in https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/.
+	A table wider than its container scrolls sideways inside a ScrollRegion around it. While it does,
+	the scroller is a tab stop, so the keyboard can scroll it, and a region named as the table, so a
+	screen reader says what took focus.
 -->
 <script lang="ts" generics="Row extends object">
 	import '../styles/tokens.css';
-	import { keyboardScrollable } from '../focus/keyboard-scrollable.js';
+	import ScrollRegion from '../scroll-region/ScrollRegion.svelte';
 	import {
 		cellText,
 		nextSort,
@@ -122,15 +122,11 @@
 	{/if}
 {/snippet}
 
-<div
+<ScrollRegion
 	class={['table', className]}
 	{style}
-	{@attach keyboardScrollable({
-		// A region needs a name; an unnamed table's scroller is only a tab stop.
-		role: regionLabel === undefined && !rest['aria-label'] ? undefined : 'region',
-		'aria-labelledby': regionLabel,
-		'aria-label': rest['aria-label'] ?? undefined
-	})}
+	aria-labelledby={regionLabel}
+	aria-label={rest['aria-label']}
 >
 	<!-- The table keeps `...rest` and `ref`: it always carries the semantics, the region only while it scrolls. -->
 	<table {...rest} bind:this={ref} class="rows">
@@ -215,24 +211,9 @@
 			{/each}
 		</tbody>
 	</table>
-</div>
+</ScrollRegion>
 
 <style>
-	/*
-		The scroller fills its container, and the table inside keeps its own width, scrolling past the
-		container's. A scroller as wide as the table, at fit-content, would give a grid or flex track the
-		table's min-content width, as Firefox does by the spec, and widen the track rather than scroll.
-	*/
-	:where(.table) {
-		overflow: auto;
-		color: var(--ui-color-fg);
-
-		&:where(:focus-visible) {
-			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
-			outline-offset: calc(var(--ui-focus-ring-width) * -1);
-		}
-	}
-
 	:where(.rows) {
 		border-collapse: collapse;
 	}

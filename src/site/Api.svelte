@@ -3,7 +3,7 @@
 	attributes it passes on, and the folder's other exports.
 -->
 <script lang="ts">
-	import ScrollRegion from './ScrollRegion.svelte';
+	import { ScrollRegion } from '@dan-livingston/ui';
 	import api from 'virtual:docs/api';
 	import DocText from './DocText.svelte';
 
@@ -15,7 +15,7 @@
 
 {#each reference.components as component (component.name)}
 	<h3 id="api-{component.propsType.toLowerCase()}"><code>{component.propsType}</code></h3>
-	<ScrollRegion label="{component.name} props">
+	<ScrollRegion class="reference" aria-label="{component.name} props">
 		<table class="api-props">
 			<thead>
 				<tr>
