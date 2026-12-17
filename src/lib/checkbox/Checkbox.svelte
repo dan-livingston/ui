@@ -20,6 +20,7 @@
 
 	let {
 		label,
+		labelHidden = false,
 		checked = $bindable(false),
 		indeterminate = $bindable(false),
 		value = 'on',
@@ -67,8 +68,10 @@
 	});
 </script>
 
-<div class={['checkbox', className]} {style}>
-	<label id={labelId} class="label" for={inputId}>{label}</label>
+<div class={['checkbox', { 'label-hidden': labelHidden }, className]} {style}>
+	<label id={labelId} class={['label', { 'visually-hidden': labelHidden }]} for={inputId}>
+		{label}
+	</label>
 
 	{#if description}
 		<p id={descriptionId} class="description">{description}</p>
@@ -126,6 +129,16 @@
 		margin: 0;
 	}
 
+	/* Out of sight but still read, so it keeps naming the input. */
+	:where(.visually-hidden) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
 	:where(.description) {
 		color: var(--ui-color-fg-muted);
 	}
@@ -141,6 +154,20 @@
 		position: relative;
 		display: inline-grid;
 		margin-block-start: calc((1lh - var(--ui-icon-size)) / 2);
+	}
+
+	/*
+		With no label in sight, the root shrinks to the box. A description or error then takes the
+		label's row, so the box stays centred on its first line; with neither, there's no line to centre on.
+		The root holds the hidden label in place, so it scrolls with the box rather than with an ancestor.
+	*/
+	:where(.checkbox.label-hidden) {
+		position: relative;
+		grid-template-columns: auto;
+	}
+
+	:where(.label-hidden:not(:has(.description, .error)) .control) {
+		margin-block-start: 0;
 	}
 
 	/* Invisible over the box, so a press anywhere on it lands on the input. */

@@ -14,6 +14,7 @@ const hydrateFixture = (props: FixtureProps) =>
 
 const states: Record<string, FixtureProps> = {
 	unchecked: {},
+	'with its label hidden': { labelHidden: true },
 	checked: { checked: true },
 	indeterminate: { indeterminate: true },
 	'indeterminate and checked': { indeterminate: true, checked: true },

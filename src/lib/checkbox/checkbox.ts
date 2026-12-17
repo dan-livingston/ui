@@ -6,6 +6,12 @@ type OwnedInputAttribute =
 
 interface CheckboxOwnProps {
 	label: string;
+	/**
+	 * Hides the label from sight, leaving only the box, while it still names the checkbox for
+	 * assistive technology. Suits a checkbox whose surroundings say what it's for, such as one per
+	 * row of a list.
+	 */
+	labelHidden?: boolean;
 	checked?: boolean;
 	/**
 	 * Shows the checkbox as partly checked, as a checkbox over a group whose options are only some
