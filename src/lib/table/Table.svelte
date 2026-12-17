@@ -132,6 +132,7 @@
 		'aria-label': rest['aria-label'] ?? undefined
 	})}
 >
+	<!-- The table keeps `...rest` and `ref`: it always carries the semantics, the region only while it scrolls. -->
 	<table {...rest} bind:this={ref} class="rows">
 		{#if caption !== undefined}
 			<caption id={captionId} class="caption">{caption}</caption>

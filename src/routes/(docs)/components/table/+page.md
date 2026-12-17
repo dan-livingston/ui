@@ -8,6 +8,7 @@ section: Components
 	import Example from '../../../../site/Example.svelte';
 	import UsedTokens from '../../../../site/UsedTokens.svelte';
 	import * as basic from './examples/Basic.svelte?example';
+	import * as wideTables from './examples/WideTables.svelte?example';
 	import * as sorting from './examples/Sorting.svelte?example';
 	import * as selection from './examples/Selection.svelte?example';
 	import * as headerSnippet from './examples/HeaderSnippet.svelte?example';
@@ -43,7 +44,9 @@ Table shows every row it's given. It doesn't paginate, so it sets no `aria-rowco
 
 ### Wide tables
 
-Table fills its container, and the table inside keeps its own width. When the table is wider than its container, as on a narrow screen, it scrolls sideways inside it, and the page doesn't. While it scrolls, the scroller takes a tab stop, so a keyboard can scroll it, and, once the table has a name, becomes a region named as the table is. `class` and `style` go on the scroller, so an `inline-size` sets how wide it is.
+Table fills its container, and the table inside keeps its own width. When the table is wider than its container, as on a narrow screen, it scrolls sideways inside it, and the page doesn't. While it scrolls, the scroller takes a tab stop, so a keyboard can scroll it, and, once the table has a name, becomes a region named as the table is. `class` and `style` go on the scroller, so an `inline-size` sets how wide it is. Here the scroller is narrower than the table, so Tab stops on it before leaving the example.
+
+<Example example={wideTables} label="Wide tables example" />
 
 ### Sorting
 
