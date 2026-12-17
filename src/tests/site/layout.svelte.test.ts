@@ -257,6 +257,8 @@ describe('the landing page', () => {
 						.or(card.getByRole('tree'))
 						.or(card.getByRole('table'))
 						.or(card.getByRole('img'))
+						// A scroll region's role comes only once its content overflows; the content is code.
+						.or(card.getByRole('code'))
 						.elements().length
 				).toBeGreaterThan(0);
 			}

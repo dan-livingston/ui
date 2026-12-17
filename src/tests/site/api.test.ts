@@ -50,6 +50,7 @@ describe('readApi', () => {
 			'progress-bar',
 			'radio-group',
 			'range-calendar',
+			'scroll-region',
 			'search-field',
 			'select',
 			'separator',

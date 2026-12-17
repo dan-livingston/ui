@@ -44,7 +44,7 @@ Table shows every row it's given. It doesn't paginate, so it sets no `aria-rowco
 
 ### Wide tables
 
-Table fills its container, and the table inside keeps its own width. When the table is wider than its container, as on a narrow screen, it scrolls sideways inside it, and the page doesn't. While it scrolls, the scroller takes a tab stop, so a keyboard can scroll it, and, once the table has a name, becomes a region named as the table is. `class` and `style` go on the scroller, so an `inline-size` sets how wide it is. Here the scroller is narrower than the table, so Tab stops on it before leaving the example.
+Table fills its container, and the table inside keeps its own width. When the table is wider than its container, as on a narrow screen, it scrolls sideways inside it, and the page doesn't. The scroller is a [ScrollRegion](../scroll-region/+page.md): while it scrolls, it takes a tab stop, so a keyboard can scroll it, and, once the table has a name, becomes a region named as the table is. `class` and `style` go on the scroller, so an `inline-size` sets how wide it is. Here the scroller is narrower than the table, so Tab stops on it before leaving the example.
 
 <Example example={wideTables} label="Wide tables example" />
 

@@ -1,6 +1,6 @@
 <!-- The generated reference of the design tokens of one kind. -->
 <script lang="ts">
-	import ScrollRegion from './ScrollRegion.svelte';
+	import { ScrollRegion } from '@dan-livingston/ui';
 	import groups from 'virtual:docs/tokens';
 	import type { TokenKind } from './vite/tokens.ts';
 
@@ -9,7 +9,7 @@
 	let tokens = $derived(groups.find((group) => group.kind === kind)?.tokens ?? []);
 </script>
 
-<ScrollRegion {label}>
+<ScrollRegion class="reference" aria-label={label}>
 	<table class="tokens">
 		<thead>
 			<tr>

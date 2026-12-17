@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import Api from '../../site/Api.svelte';
+import { focusByTab } from '../fixtures/focus.js';
+import { addToBody } from '../fixtures/add-to-body.js';
+import { resizeViewport } from '../fixtures/viewport.js';
 
 const text = (element: Element) => element.textContent.replace(/\s+/g, ' ').trim();
 
@@ -27,6 +30,26 @@ describe('Api', () => {
 			cells: ['string', '—', "The selected tab's value. Defaults to the first enabled tab."]
 		});
 		expect(propRow('tabs').header).toBe('tabs required');
+	});
+
+	it('puts a props table wider than its container in a region named for the component, which Tab stops on', async () => {
+		const target = addToBody('<div style="width: 12rem"></div>');
+		await render(Api, { target, props: { module: 'tabs' } });
+		const region = page.getByRole('region', { name: 'Tabs props' });
+		await expect.element(region).toHaveAttribute('tabindex', '0');
+
+		await focusByTab(region);
+		expect(region.element().contains(page.getByRole('table').element())).toBe(true);
+	});
+
+	it('takes no tab stop or region for a props table that fits', async () => {
+		await resizeViewport(1600, 896);
+		await render(Api, { module: 'separator' });
+		const scroller = page.getByRole('table').element().parentElement!;
+
+		await expect.element(page.getByRole('table')).toBeVisible();
+		await expect.poll(() => scroller.hasAttribute('tabindex')).toBe(false);
+		expect(page.getByRole('region').elements()).toEqual([]);
 	});
 
 	it('names the element that takes other attributes, and the ones it leaves out', async () => {

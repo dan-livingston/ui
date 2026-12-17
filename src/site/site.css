@@ -325,8 +325,7 @@
 
 	/* Tables */
 
-	.scroll-region {
-		overflow-inline: auto;
+	.reference {
 		margin-block: var(--ui-space-4);
 	}
 
