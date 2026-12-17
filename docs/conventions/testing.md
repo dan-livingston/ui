@@ -1,6 +1,6 @@
 # Tests
 
-`*.svelte.test.ts` files run in Chromium, Firefox and WebKit through `vitest-browser-svelte`; plain `*.test.ts` files run in Node. Stories run as tests too, in light and dark color schemes (see [stories.md](stories.md)). Tests that check a convention or tooling config across the repo go in `src/tests/tooling/`.
+`*.svelte.test.ts` files run in Chromium, Firefox and WebKit through `vitest-browser-svelte`; plain `*.test.ts` files run in Node. Stories run as tests too, in a light color scheme, with a forced-dark story for each component (see [stories.md](stories.md)). Tests that check a convention or tooling config across the repo go in `src/tests/tooling/`.
 
 Playwright's WebKit needs Ubuntu's library versions, and its Windows build acts like Safari on macOS (a click doesn't focus a button, Tab skips links), so `pnpm test` leaves WebKit out on Windows. There, and on a Linux other than Ubuntu, where WebKit fails to launch, run `pnpm run test:webkit`: it runs the WebKit tests in Playwright's Ubuntu image through Docker and takes `vitest`'s arguments.
 

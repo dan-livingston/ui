@@ -10,7 +10,7 @@ type Scheme = keyof typeof colorSchemes;
 export default definePreview({
 	addons: [addonA11y(), addonDocs()],
 	// Stories follow the OS color scheme, as an app that opts in to dark mode does. The `storybook-dark`
-	// test project emulates a dark OS; the toolbar overrides it while viewing.
+	// test project emulates a dark OS for stories tagged `dark`; the toolbar overrides it while viewing.
 	globalTypes: {
 		scheme: {
 			description: 'Color scheme',

@@ -61,7 +61,9 @@
 
 <Story name="With value" args={{ value: ['cherry'] }} />
 
-<Story name="Open" args={{ value: ['cherry'] }} play={openOnCherry} />
+<!-- The `storybook-dark` project renders this story with the OS in dark mode, which proves the preview
+	follows it (see `src/tests/fixtures/dark-stories.setup.ts`). -->
+<Story name="Open" tags={['dark']} args={{ value: ['cherry'] }} play={openOnCherry} />
 
 <Story
 	name="Multiple"

@@ -113,9 +113,12 @@ export interface ColorToken {
 	dark?: string;
 }
 
-/** Every `--ui-color-*` token in the library's tokens stylesheet, split into its light and dark values. */
-export function colorTokens(): ColorToken[] {
-	const css = readFileSync('src/lib/styles/tokens.css', 'utf8');
+/**
+ * Every `--ui-color-*` token a stylesheet declares, split into its light and dark values: by default
+ * the library's tokens, or the overrides of a theme such as the stories' `themes.css`.
+ */
+export function colorTokens(file = 'src/lib/styles/tokens.css'): ColorToken[] {
+	const css = readFileSync(file, 'utf8');
 	const colors = parseTokens(css).find((group) => group.kind === 'color')?.tokens ?? [];
 	const oklch = (value: string | undefined) => value && /^oklch\([^()]*\)$/.test(value);
 	return colors.map(({ name, light, dark }) =>

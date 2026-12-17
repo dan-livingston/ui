@@ -24,15 +24,79 @@ function contrast(one: Oklch, other: Oklch): number {
 	return (lighter + 0.05) / (darker + 0.05);
 }
 
-/** Colors that mark a control's boundary or state, which WCAG 1.4.11 holds to 3:1 against the surface. axe checks only text. */
+/**
+ * `color-mix(in oklch, one share, other)`: each channel interpolated, hue along the shorter arc. An
+ * achromatic color's hue is powerless (written `none`), so the mix takes the other color's hue.
+ */
+function mix(one: Oklch, share: number, other: Oklch): Oklch {
+	const hueOne = one[1] === 0 ? other[2] : one[2];
+	const hueOther = other[1] === 0 ? one[2] : other[2];
+	const arc = ((hueOne - hueOther + 540) % 360) - 180;
+	return [
+		one[0] * share + other[0] * (1 - share),
+		one[1] * share + other[1] * (1 - share),
+		(hueOther + arc * share + 360) % 360
+	];
+}
+
+/** Colors that mark a control's boundary or state, which WCAG 1.4.11 holds to 3:1 against the surface. */
 const nonTextColors = ['--ui-color-border', '--ui-color-accent', '--ui-color-danger'];
 
-const tokens = new Map(
-	colorTokens().map(({ property, light, dark }) => [
-		property,
-		light && dark ? { light: parseOklch(light), dark: parseOklch(dark) } : undefined
-	])
-);
+/**
+ * A color components paint: a token, or the accent tint `color-mix(in oklch, var(--ui-color-accent)
+ * N%, var(--ui-color-bg))`. A tint mixed with `transparent` instead (a highlighted option, a selected
+ * tree row) lands close to the same color over the page's background.
+ */
+type Paint = string | { accent: number };
+
+const surfaces: Paint[] = ['--ui-color-bg', { accent: 10 }];
+
+/**
+ * The text colors components set on each surface they paint, held to WCAG 1.4.3's 4.5:1 in every
+ * theme and scheme. Axe checks each component's forced-dark story in the light pass, and these pairs
+ * cover the states that story doesn't show, so `storybook-dark` renders only the stories tagged
+ * `dark`. Add a pair here when a component paints a new one.
+ */
+const textPairs: [text: string, surfaces: Paint[]][] = [
+	// The 15% tint is Avatar's and a highlighted option's, the 20% a range's inner dates.
+	['--ui-color-fg', [...surfaces, { accent: 15 }, { accent: 20 }]],
+	// Descriptions, errors, links and the current page, on the page or a hovered item's 10% tint.
+	['--ui-color-fg-muted', surfaces],
+	['--ui-color-danger', surfaces],
+	['--ui-color-accent', surfaces],
+	// Selected and pressed items, and the tooltip.
+	['--ui-color-bg', ['--ui-color-accent', '--ui-color-fg']]
+];
+
+type Scheme = 'light' | 'dark';
+type Palette = Map<string, Record<Scheme, Oklch>>;
+
+function palette(file?: string): Palette {
+	return new Map(
+		colorTokens(file).flatMap(({ property, light, dark }) =>
+			light && dark ? [[property, { light: parseOklch(light), dark: parseOklch(dark) }]] : []
+		)
+	);
+}
+
+const library = palette();
+// The stories' brand theme, the only color overrides in `themes.css`, over the library's tokens.
+const themes: Record<string, Palette> = {
+	library,
+	brand: new Map([...library, ...palette('src/stories/themes.css')])
+};
+
+function resolve(colors: Palette, paint: Paint, scheme: Scheme): Oklch | undefined {
+	if (typeof paint === 'string') return colors.get(paint)?.[scheme];
+	const accent = colors.get('--ui-color-accent')?.[scheme];
+	const bg = colors.get('--ui-color-bg')?.[scheme];
+	return accent && bg && mix(accent, paint.accent / 100, bg);
+}
+
+const describePaint = (paint: Paint) =>
+	typeof paint === 'string' ? paint : `the ${paint.accent}% accent tint`;
+
+const schemes = ['light', 'dark'] as const;
 
 describe('contrast', () => {
 	it('measures contrast as WCAG does', () => {
@@ -43,16 +107,41 @@ describe('contrast', () => {
 		expect(contrast([0.45201, 0.31321, 264.052], [1, 0, 0])).toBeCloseTo(8.59, 1);
 	});
 
-	const schemes = ['light', 'dark'] as const;
-	const cases = nonTextColors.flatMap((name) =>
-		schemes.map((scheme): [string, (typeof schemes)[number]] => [name, scheme])
+	it('mixes as color-mix in oklch does', () => {
+		// White's hue is powerless, so the mix keeps the accent's.
+		const [l, c, h] = mix([0.5, 0.2, 260], 0.1, [1, 0, 0]);
+		expect(l).toBeCloseTo(0.95);
+		expect(c).toBeCloseTo(0.02);
+		expect(h).toBeCloseTo(260);
+		// Across 0°, along the shorter arc.
+		expect(mix([0.5, 0.1, 350], 0.5, [0.5, 0.1, 30])[2]).toBeCloseTo(10);
+	});
+
+	const cases = Object.keys(themes).flatMap((theme) =>
+		schemes.map((scheme): [string, Scheme] => [theme, scheme])
 	);
 
-	it.each(cases)('%s contrasts 3:1 with --ui-color-bg in %s', (name, scheme) => {
-		const color = tokens.get(name);
-		const bg = tokens.get('--ui-color-bg');
-		expect(color).toBeDefined();
-		expect(bg).toBeDefined();
-		if (color && bg) expect(contrast(color[scheme], bg[scheme])).toBeGreaterThanOrEqual(3);
+	describe.each(cases)('%s theme in %s', (theme, scheme) => {
+		const colors = themes[theme];
+
+		it.each(nonTextColors)('%s contrasts 3:1 with --ui-color-bg', (name) => {
+			const color = resolve(colors, name, scheme);
+			const bg = resolve(colors, '--ui-color-bg', scheme);
+			expect(color).toBeDefined();
+			expect(bg).toBeDefined();
+			if (color && bg) expect(contrast(color, bg)).toBeGreaterThanOrEqual(3);
+		});
+
+		const pairs = textPairs.flatMap(([text, surfaces]) =>
+			surfaces.map((surface): [string, string, Paint] => [text, describePaint(surface), surface])
+		);
+
+		it.each(pairs)('%s text contrasts 4.5:1 on %s', (text, _, surface) => {
+			const color = resolve(colors, text, scheme);
+			const background = resolve(colors, surface, scheme);
+			expect(color).toBeDefined();
+			expect(background).toBeDefined();
+			if (color && background) expect(contrast(color, background)).toBeGreaterThanOrEqual(4.5);
+		});
 	});
 });

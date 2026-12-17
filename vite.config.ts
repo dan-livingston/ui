@@ -90,10 +90,17 @@ export default defineConfig(({ command }) => ({
 				}
 			},
 
-			// Stories run twice, in a light and a dark OS color scheme, so axe checks contrast in both.
+			// Every story runs in a light OS color scheme. Only stories tagged `dark` run again in a dark one:
+			// axe checks each component's dark look through its forced-dark story in the light pass, and
+			// `src/tests/tooling/contrast.test.ts` checks the token pairs its other states paint.
 			...(['light', 'dark'] as const).map((colorScheme) => ({
 				extends: './vite.config.ts',
-				plugins: [storybookTest({ configDir: path.join(import.meta.dirname, '.storybook') })],
+				plugins: [
+					storybookTest({
+						configDir: path.join(import.meta.dirname, '.storybook'),
+						...(colorScheme === 'dark' && { tags: { include: ['dark'] } })
+					})
+				],
 				test: {
 					name: colorScheme === 'light' ? 'storybook' : 'storybook-dark',
 					setupFiles: colorScheme === 'dark' ? ['src/tests/fixtures/dark-stories.setup.ts'] : [],
