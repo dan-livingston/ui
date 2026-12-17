@@ -10,7 +10,7 @@ import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { centerOf } from '../fixtures/on-top.js';
 import { overrideToken } from '../fixtures/tokens.js';
-import { wait } from '../fixtures/wait.js';
+import { advanceableTimers } from '../fixtures/timers.js';
 
 type FixtureProps = Partial<ComponentProps<typeof TooltipFixture>>;
 
@@ -60,8 +60,8 @@ function everOpened(tooltip: Element) {
 	return () => opened;
 }
 
-/** Waits past the delay before the tooltip hides once the pointer leaves. */
-const pastHideDelay = () => wait(400);
+/** Longer than the delay before the tooltip hides once the pointer leaves. */
+const pastHideDelay = 400;
 
 describe('Tooltip', () => {
 	it('describes its trigger with its text while hidden', async () => {
@@ -127,13 +127,14 @@ describe('Tooltip', () => {
 	});
 
 	it('does not show when the pointer leaves before the delay', async () => {
+		const advance = advanceableTimers();
 		const { trigger, tooltip } = await setup({ delay: 1000 });
 		const opened = everOpened(tooltip.element());
 		const after = page.getByRole('button', { name: 'After' });
 
 		await commands.movePointer([centerOf(trigger.element()), centerOf(after.element())], 1);
 		// A show the leave failed to cancel would fire after the hide delay, and stay.
-		await wait(1300);
+		advance(1300);
 
 		expect(opened()).toBe(false);
 	});
@@ -149,6 +150,7 @@ describe('Tooltip', () => {
 	// Under a full run's load, the steps across the gap can land further apart than the hide delay.
 	// A hide delay that's missing or too short fails every try.
 	it('stays open while the pointer crosses the gap onto it', { retry: 2 }, async () => {
+		const advance = advanceableTimers();
 		const { trigger, tooltip, rects } = await setup();
 		await userEvent.hover(trigger);
 		await expect.element(tooltip).toBeVisible();
@@ -159,30 +161,32 @@ describe('Tooltip', () => {
 		// One move each into the gap and onto the tooltip: a move per pixel is a round trip per
 		// pixel, which under load outlasts the hide delay.
 		await commands.movePointer([from, inGap, centerOf(tooltip.element())], 1);
-		await pastHideDelay();
+		advance(pastHideDelay);
 
 		await expect.element(tooltip).toBeVisible();
 	});
 
 	it('stays open while focused, after the pointer leaves', async () => {
+		const advance = advanceableTimers();
 		const { trigger, tooltip } = await setup();
 		await userEvent.tab();
 		await userEvent.hover(trigger);
 
 		await userEvent.unhover(trigger);
-		await pastHideDelay();
+		advance(pastHideDelay);
 
 		await expect.element(tooltip).toBeVisible();
 	});
 
 	it('stays open while hovered, after focus leaves', async () => {
+		const advance = advanceableTimers();
 		const { trigger, tooltip } = await setup();
 		await userEvent.hover(trigger);
 		await userEvent.tab();
 		await expect.element(tooltip).toBeVisible();
 
 		await userEvent.tab();
-		await pastHideDelay();
+		advance(pastHideDelay);
 
 		await expect.element(tooltip).toBeVisible();
 	});
@@ -202,6 +206,7 @@ describe('Tooltip', () => {
 	});
 
 	it('dismisses on Escape while only hovered, and shows again on the next hover', async () => {
+		const advance = advanceableTimers();
 		const { trigger, tooltip } = await setup();
 		await userEvent.hover(trigger);
 		await expect.element(tooltip).toBeVisible();
@@ -210,19 +215,20 @@ describe('Tooltip', () => {
 		await expect.element(tooltip).not.toBeVisible();
 
 		await userEvent.hover(page.getByRole('button', { name: 'After' }));
-		await pastHideDelay();
+		advance(pastHideDelay);
 		await userEvent.hover(trigger);
 		await expect.element(tooltip).toBeVisible();
 	});
 
 	it('stays dismissed by Escape when a hover was about to show it', async () => {
+		const advance = advanceableTimers();
 		const { trigger, tooltip } = await setup({ delay: 1000 });
 		await userEvent.tab();
 		await expect.element(tooltip).toBeVisible();
 		await userEvent.hover(trigger);
 
 		await userEvent.keyboard('{Escape}');
-		await wait(1300);
+		advance(1300);
 
 		await expect.element(tooltip).not.toBeVisible();
 	});
@@ -438,13 +444,14 @@ describe('Tooltip attributes', () => {
 	});
 
 	it('runs consumer pointer handlers alongside its own', async () => {
+		const advance = advanceableTimers();
 		const onpointerenter = vi.fn();
 		const onpointerleave = vi.fn();
 		const { trigger, tooltip } = await setup({ onpointerenter, onpointerleave });
 		await userEvent.hover(trigger);
 
 		await userEvent.hover(tooltip);
-		await pastHideDelay();
+		advance(pastHideDelay);
 		await expect.element(tooltip).toBeVisible();
 		expect(onpointerenter).toHaveBeenCalledExactlyOnceWith(expect.any(PointerEvent));
 

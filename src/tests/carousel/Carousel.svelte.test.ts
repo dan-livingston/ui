@@ -15,7 +15,7 @@ import { createRawSnippet } from 'svelte';
 import { expectMinimumTarget, rect } from '../fixtures/rect.js';
 import { unscrolledPage } from '../fixtures/scroll.js';
 import { slides } from '../fixtures/slides.js';
-import { fakeTimers } from '../fixtures/timers.js';
+import { advanceableTimers } from '../fixtures/timers.js';
 import { hoverOutside } from '../fixtures/hover.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -72,10 +72,10 @@ const slidesOf = ({ carousel }: Setup) => carousel.element().querySelector('[ari
 const fast = { ...rotation, interval: 200 };
 const moves = ({ onchange }: Setup) => onchange.mock.calls.length;
 
-/** Fails if the carousel moves to another slide over a few intervals from now. */
-async function expectStill(context: Setup) {
+/** Fails if the carousel moves to another slide over a few intervals, moved on with `advance`. */
+function expectStill(context: Setup, advance: (ms: number) => void) {
 	const before = moves(context);
-	await wait(fast.interval * 3);
+	advance(fast.interval * 3);
 	expect(moves(context)).toBe(before);
 }
 
@@ -83,15 +83,6 @@ async function expectStill(context: Setup) {
 async function expectMoving(context: Setup) {
 	const before = moves(context);
 	await expect.poll(() => moves(context)).toBeGreaterThan(before);
-}
-
-/** Fakes the timers rotation runs on until the current test finishes, returning a way to advance them. */
-function fakeRotationTimers() {
-	fakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-	return (ms: number) => {
-		vi.advanceTimersByTime(ms);
-		flushSync();
-	};
 }
 
 describe('Carousel', () => {
@@ -434,7 +425,7 @@ describe('Carousel', () => {
 		const start = (context: Setup) => context.button('Start rotation');
 
 		it('renders no rotation control without rotation, and stays on its slide', async () => {
-			const advance = fakeRotationTimers();
+			const advance = advanceableTimers();
 			const context = await setup();
 
 			advance(10_000);
@@ -445,7 +436,7 @@ describe('Carousel', () => {
 
 		it('moves to the next slide after each interval, wrapping at the end, and reports it', async () => {
 			await hoverOutside();
-			const advance = fakeRotationTimers();
+			const advance = advanceableTimers();
 			const context = await setup({ rotation, value: 'lakes' });
 
 			advance(999);
@@ -460,7 +451,7 @@ describe('Carousel', () => {
 
 		it('gives a slide reached by a button the whole interval', async () => {
 			await hoverOutside();
-			const advance = fakeRotationTimers();
+			const advance = advanceableTimers();
 			const context = await setup({ rotation });
 			advance(600);
 
@@ -492,7 +483,7 @@ describe('Carousel', () => {
 
 		it('stops and restarts with the rotation control', async () => {
 			await hoverOutside();
-			const advance = fakeRotationTimers();
+			const advance = advanceableTimers();
 			const context = await setup({ rotation });
 
 			clickInPlace(stop(context));
@@ -506,13 +497,14 @@ describe('Carousel', () => {
 		});
 
 		it('stops when keyboard focus enters, and stays stopped when it leaves', async () => {
+			const advance = advanceableTimers();
 			const context = await setup({ rotation: fast });
 			const outside = await hoverOutside();
 
 			await focusByTab(start(context));
 			await userEvent.click(outside);
 
-			await expectStill(context);
+			expectStill(context, advance);
 			await expect.element(start(context)).toBeVisible();
 		});
 
@@ -528,6 +520,7 @@ describe('Carousel', () => {
 		});
 
 		it('stops again when keyboard focus moves on from the rotation control', async () => {
+			const advance = advanceableTimers();
 			const context = await setup({ rotation: fast });
 			await hoverOutside();
 			await focusByTab(start(context));
@@ -537,10 +530,11 @@ describe('Carousel', () => {
 
 			await expect.element(context.previous).toHaveFocus();
 			await expect.element(start(context)).toBeVisible();
-			await expectStill(context);
+			expectStill(context, advance);
 		});
 
 		it('stops when keyboard focus reaches content inside a slide', async () => {
+			const advance = advanceableTimers();
 			const context = await setup({ rotation: fast, slide: buttonSlide });
 			const outside = await hoverOutside();
 			await userEvent.click(outside);
@@ -551,7 +545,7 @@ describe('Carousel', () => {
 			await expect.element(focused).toHaveRole('button');
 			expect(slidesOf(context).contains(focused.element())).toBe(true);
 			await expect.element(start(context)).toBeVisible();
-			await expectStill(context);
+			expectStill(context, advance);
 		});
 
 		it('stops when a click focuses content inside a slide', async () => {
@@ -560,15 +554,17 @@ describe('Carousel', () => {
 			// Hovering pauses rotation, and the wait outlasts the fade, so one slide's button shows.
 			await userEvent.hover(context.carousel);
 			await wait(500);
+			const advance = advanceableTimers();
 
 			await page.getByRole('button', { name: /details$/ }).click();
 			await userEvent.hover(outside);
 
 			await expect.element(start(context)).toBeVisible();
-			await expectStill(context);
+			expectStill(context, advance);
 		});
 
 		it('stops when keyboard focus moves within it after a click', async () => {
+			const advance = advanceableTimers();
 			const context = await setup({ rotation: fast });
 			const outside = await hoverOutside();
 			await context.previous.click();
@@ -578,15 +574,16 @@ describe('Carousel', () => {
 
 			await expect.element(context.next).toHaveFocus();
 			await expect.element(start(context)).toBeVisible();
-			await expectStill(context);
+			expectStill(context, advance);
 		});
 
 		it('pauses while the pointer is over it, and resumes once it leaves', async () => {
+			const advance = advanceableTimers();
 			const context = await setup({ rotation: fast });
 			const outside = await hoverOutside();
 
 			await userEvent.hover(context.carousel);
-			await expectStill(context);
+			expectStill(context, advance);
 			await expect.element(stop(context)).toBeVisible();
 
 			await userEvent.hover(outside);
@@ -606,19 +603,20 @@ describe('Carousel', () => {
 		});
 
 		it('stops with one click on the rotation control', async () => {
+			const advance = advanceableTimers();
 			const context = await setup({ rotation: fast });
 			const outside = await hoverOutside();
 
 			await stop(context).click();
 			await userEvent.hover(outside);
 
-			await expectStill(context);
+			expectStill(context, advance);
 			await expect.element(start(context)).toBeVisible();
 		});
 
 		it('stops on its timer once unmounted', async () => {
 			await hoverOutside();
-			const advance = fakeRotationTimers();
+			const advance = advanceableTimers();
 			const context = await setup({ rotation });
 
 			await context.unmount();
@@ -772,6 +770,7 @@ describe('Carousel attributes', () => {
 	});
 
 	it('runs consumer focus and pointer handlers alongside its own', async () => {
+		const advance = advanceableTimers();
 		const onfocusin = vi.fn();
 		const onpointerenter = vi.fn();
 		const onpointerleave = vi.fn();
@@ -786,7 +785,7 @@ describe('Carousel attributes', () => {
 		onpointerleave.mockClear();
 
 		await userEvent.hover(context.next);
-		await expectStill(context);
+		expectStill(context, advance);
 		await userEvent.hover(outside);
 		await expectMoving(context);
 		await focusByTab(context.button('Start rotation'));

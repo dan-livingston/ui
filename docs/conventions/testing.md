@@ -1,8 +1,12 @@
 # Tests
 
-`*.svelte.test.ts` files run in Chromium, Firefox and WebKit through `vitest-browser-svelte`; plain `*.test.ts` files run in Node. Stories run as tests too, in light and dark color schemes (see [stories.md](stories.md)). Tests that check a convention or tooling config across the repo go in `src/tests/tooling/`.
+`*.svelte.test.ts` files run in Chromium, Firefox and WebKit through `vitest-browser-svelte`; plain `*.test.ts` files run in Node. Stories run as tests too, in a light color scheme, with a forced-dark story for each component (see [stories.md](stories.md)). Tests that check a convention or tooling config across the repo go in `src/tests/tooling/`.
 
 Playwright's WebKit needs Ubuntu's library versions, and its Windows build acts like Safari on macOS (a click doesn't focus a button, Tab skips links), so `pnpm test` leaves WebKit out on Windows. There, and on a Linux other than Ubuntu, where WebKit fails to launch, run `pnpm run test:webkit`: it runs the WebKit tests in Playwright's Ubuntu image through Docker and takes `vitest`'s arguments.
+
+While iterating, run only the tests your change can affect, in Chromium and Node: `pnpm run test:fast` runs those that import a file with uncommitted changes, and `pnpm run test:related <files>` those that import the files named. A change to `package.json` or `vite.config.ts` runs them all. Firefox and WebKit catch engine differences, so `pnpm run verify` and CI still run every engine before work is submitted.
+
+Vitest runs half as many workers as the machine has cores. Where that still overloads it and tests time out, set fewer in an untracked `.env` (`VITEST_MAX_WORKERS=4`), which `vite.config.ts` reads.
 
 - Name each test after a behavior ("reverts unfinished text on blur").
 - Fix every bug with a test that reproduces it.
@@ -42,6 +46,8 @@ Interact through `userEvent` and locators, as a user would. Where they can't pro
 | A key only some engines deliver (to a disabled slider thumb Firefox keeps focused)                                                         | Dispatch the `keydown` on the element so its guard runs in every engine, comment                                                       |
 | An element at an exact scroll position (the viewport's edge, where an `IntersectionObserver` reports it)                                   | `scrollIntoView()`, comment: engines size wheel deltas differently                                                                     |
 | A browser state a test can't enter (a hidden page)                                                                                         | Stub what the browser reports (`document.hidden`) and dispatch its event (`visibilitychange`), comment                                 |
+
+Move a component's own timers (a toast's time, a carousel's rotation) with `advanceableTimers` from `src/tests/fixtures/timers.ts` rather than waiting them out, so a test takes no longer than its steps. Vitest moves faked time on while an action or a retrying assertion runs, so assert a timer's exact end only across direct calls, as its comment explains. Waits that belong to the browser or to the test's own pacing (`typeSlowly`, `movePointer`) stay real.
 
 ## Mocks
 

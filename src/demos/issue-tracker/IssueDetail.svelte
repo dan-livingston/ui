@@ -130,7 +130,7 @@
 						{#snippet article(entry: CommentItem, ids: FeedArticleIds)}
 							{@const author = store.personName(entry.author) ?? entry.author}
 							<div class="comment">
-								<Avatar name={author} decorative />
+								<Avatar class="comment-avatar" name={author} decorative />
 								<div>
 									<p class="comment-meta" id={ids.label}>
 										{author},
@@ -169,9 +169,10 @@
 		margin-block-start: var(--ui-space-4);
 	}
 
+	/* No narrower than a field, which won't shrink to fit a column (#70). */
 	.fields {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(var(--ui-field-min-inline-size), 1fr));
 		align-items: start;
 		gap: var(--ui-space-4);
 	}
@@ -194,6 +195,12 @@
 		display: flex;
 		gap: var(--ui-space-3);
 		padding-block: var(--ui-space-2);
+	}
+
+	/* A flex row stretches the avatar to the comment's height, out of its circle (#73). */
+	.comment :global(.comment-avatar) {
+		flex: none;
+		align-self: start;
 	}
 
 	.comment-meta {

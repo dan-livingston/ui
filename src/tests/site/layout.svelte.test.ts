@@ -226,7 +226,11 @@ describe('the landing page', () => {
 		// Every component the library exports, so a new one with no card fails here.
 		for (const [folder, reference] of Object.entries(api)) {
 			for (const { name: component } of reference.components) {
-				const card = main.getByRole('region', { name: component, exact: true });
+				// Found once: a locator chained from the region's would find it again by name, among every
+				// card, for each query below, which made this test outlast its timeout in Firefox.
+				const card = page.elementLocator(
+					main.getByRole('region', { name: component, exact: true }).element()
+				);
 				await expect
 					.element(card.getByRole('link', { name: component, exact: true }))
 					.toHaveAttribute('href', `/components/${folder}`);

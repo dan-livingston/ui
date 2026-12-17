@@ -66,6 +66,7 @@
 <Dialog bind:open closeLabel="Close" class="command-palette">
 	{#snippet heading()}Commands{/snippet}
 	<Command
+		class="palette"
 		label="Search commands and issues"
 		placeholder="Type a command or an issue…"
 		items={commands}
@@ -81,5 +82,10 @@
 <style>
 	:global(.command-palette) {
 		inline-size: min(36rem, 90vw);
+	}
+
+	/* A field is only as wide as its content until it's given a width (#70). */
+	:global(.command-palette .palette) {
+		display: grid;
 	}
 </style>

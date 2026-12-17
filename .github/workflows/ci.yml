@@ -15,15 +15,52 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
+  # The client browsers each get a job, and Firefox, the slowest, two shards, so no test job outlasts
+  # `build`. The quick projects share one job rather than each paying for its own setup.
+  test:
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
     # The Playwright image ships the browsers and their system packages, so no install step can stall.
     # Its tag must match the playwright version in pnpm-lock.yaml: bump both together.
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
-    # Firefox refuses to start as root unless HOME is root's own.
+    # Firefox refuses to start as root unless HOME is root's own. The runner has 4 vCPUs, and browser
+    # tests wait on the browser more than the CPU, so run a file per vCPU rather than the default 50%.
     env:
       HOME: /root
+      VITEST_MAX_WORKERS: 4
+    timeout-minutes: 15
+    strategy:
+      # Let every project finish, so one engine's failure doesn't hide another's.
+      fail-fast: false
+      matrix:
+        include:
+          - name: client (chromium)
+            args: --project "client (chromium)"
+          - name: client (firefox) 1/2
+            args: --project "client (firefox)" --shard=1/2
+          - name: client (firefox) 2/2
+            args: --project "client (firefox)" --shard=2/2
+          - name: client (webkit)
+            args: --project "client (webkit)"
+          - name: storybook, storybook-dark, server
+            args: --project storybook --project storybook-dark --project server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm vitest --run ${{ matrix.args }}
+
+  # The rest of `pnpm verify`, split across `lint` and `build` so neither outlasts the test jobs. Prettier
+  # checks rather than rewrites files.
+  lint:
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -35,12 +72,33 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
-      # verify formats files in place, so a change here means unformatted code was committed.
-      # The container runs as root over a workspace the runner user owns, so git needs it marked safe.
-      - run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git diff --exit-code
+      - run: pnpm run lint
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: pnpm run build
+
+  # The one status check branch protection requires, kept under its old name. It runs even when a job it
+  # needs fails, since a skipped required check would count as passing.
+  verify:
+    if: always()
+    needs: [test, lint, build]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

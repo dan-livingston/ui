@@ -1,6 +1,6 @@
 # Stories
 
-Every story is a test. The `storybook` and `storybook-dark` Vitest projects render each one in Chromium, with the OS color scheme emulated as light and as dark, and fail it if it throws, its `play` function fails, or [axe](https://github.com/dequelabs/axe-core) finds a violation.
+Every story is a test. The `storybook` Vitest project renders each one in Chromium, with the OS color scheme emulated as light, and fails it if it throws, its `play` function fails, or [axe](https://github.com/dequelabs/axe-core) finds a violation. The `storybook-dark` project renders again, with the OS dark, only the stories tagged `dark`, which prove the preview follows the OS: a component's dark look is checked by its forced-dark story (below), and the color pairs its other states paint by [`contrast.test.ts`](../../src/tests/tooling/contrast.test.ts).
 
 Stories show states; [tests](testing.md) prove behavior. Assert keyboard paths, callbacks and edge cases in `src/tests`.
 
@@ -13,6 +13,7 @@ Stories show states; [tests](testing.md) prove behavior. Assert keyboard paths, 
   - Skip a story where axe would see nothing new: a prop that changes only semantics (Accordion's `headingLevel`), or an attribute or custom property that only resizes the component (TextArea's `rows`, `--slider-block-size`); the tests and docs cover these.
   - Skip a state driven by the clock, such as Calendar's today marker: the story would change daily, so the tests cover it with the clock pinned.
 - A component whose layout differs between its start and end sides, such as uneven inline padding or something at one end, gets a "Right to left" story: labels in a right-to-left language inside `<div dir="rtl" lang="…">`, with any popup opened. Text aligning to the start side doesn't count.
+- Every component has a story in the `forced-dark` wrapper, as `src/tests/tooling/dark-stories.test.ts` requires: it is the only story axe checks dark. When a component paints a text color on a surface no pair in `contrast.test.ts` covers, add the pair.
 - Theme stories with the shared `brand` (subtree theme) and `forced-dark` (dark subtree on a light page) wrappers in [`src/stories/themes.css`](../../src/stories/themes.css), adding only the story's own layout, so every component is checked against the same theme.
 - Set states through `args`, snippets included: a snippet declared at the top level of the stories file can be an arg (`children: save`). Use a `template` snippet when a story needs wrapper markup or a snippet that depends on the story's args; a second instance a template shows beside the args-driven one may set its state inline.
 
