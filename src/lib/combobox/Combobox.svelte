@@ -406,6 +406,10 @@
 		gap: var(--ui-space-2);
 	}
 
+	/*
+		Drawn like Listbox's check, and kept a copy: only the two listboxes share this row, and Menu's
+		checked items lay theirs out differently.
+	*/
 	:where(.check) {
 		inline-size: var(--ui-icon-size);
 		block-size: var(--ui-icon-size);

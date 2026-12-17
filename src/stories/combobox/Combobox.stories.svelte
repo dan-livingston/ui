@@ -70,6 +70,18 @@
 />
 
 <Story
+	name="Many selected"
+	args={{
+		label: 'Time zone',
+		options: timeZones,
+		placeholder: '',
+		multiple: true,
+		value: timeZones.slice(0, 24).map((zone) => zone.value),
+		removeButtonLabel: removeFruit
+	}}
+/>
+
+<Story
 	name="Multiple without remove buttons"
 	args={{ multiple: true, value: ['banana', 'cherry'] }}
 />

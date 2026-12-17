@@ -1319,7 +1319,9 @@ describe('Combobox with multiple selection', () => {
 
 		const check = (name: string) =>
 			getComputedStyle(option(name).element().querySelector('.check')!);
+		await expect.element(option('Apple')).toHaveAttribute('aria-selected', 'true');
 		expect(check('Apple').visibility).toBe('visible');
+		await expect.element(option('Apricot')).toHaveAttribute('aria-selected', 'false');
 		expect(check('Apricot').visibility).toBe('hidden');
 	});
 
