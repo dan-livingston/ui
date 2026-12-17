@@ -2,16 +2,26 @@
 	Rows of data under column headers, following the WAI-ARIA table pattern, with the column headers
 	of its sortable table example: https://www.w3.org/WAI/ARIA/apg/patterns/table/
 	https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/
+
+	The APG has no pattern for selecting a table's rows. A table isn't a grid, whose cells take
+	focus and can carry `aria-selected`, so each row is selected with a native checkbox, as in the
+	APG's checkbox pattern: https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/. Assistive technology
+	reads its native checked and indeterminate states, the latter as mixed. `indeterminate` is a DOM
+	property with no attribute, so until the page hydrates the header's box draws the mixed state
+	while its input reports only whether it's checked.
 -->
 <script lang="ts" generics="Row extends object">
 	import '../styles/tokens.css';
 	import {
 		cellText,
 		nextSort,
+		selectAllState,
+		setSelected,
 		sortDirectionOf,
 		sortRows,
 		type TableColumn,
-		type TableProps
+		type TableProps,
+		type TableSelectionValue
 	} from './table.js';
 
 	let {
@@ -21,6 +31,12 @@
 		rowHeader,
 		sort = $bindable(),
 		onsortchange,
+		selectionKey,
+		selection = $bindable([]),
+		onselectionchange,
+		selectRowLabel,
+		selectAllLabel,
+		header,
 		cell,
 		empty,
 		class: className,
@@ -29,6 +45,18 @@
 	}: TableProps<Row> = $props();
 
 	const shown = $derived(sortRows(rows, columns, sort));
+	// A selection column with no checkboxes would be an empty column, so it needs both.
+	const selectable = $derived(selectionKey !== undefined && selectRowLabel !== undefined);
+	const shownValues = $derived(
+		selectionKey === undefined ? [] : shown.map((row) => row[selectionKey])
+	);
+	const allSelected = $derived(selectAllState(selection, shownValues));
+	const columnCount = $derived(columns.length + (selectable ? 1 : 0));
+
+	function changeSelection(next: TableSelectionValue<Row>[]) {
+		selection = next;
+		onselectionchange?.(next);
+	}
 
 	function sortBy(column: TableColumn<Row>) {
 		const next = nextSort(sort, column.key);
@@ -36,6 +64,39 @@
 		onsortchange?.(next);
 	}
 </script>
+
+{#snippet label(column: TableColumn<Row>)}
+	{#if header}
+		{@render header(column)}
+	{:else}
+		{column.label}
+	{/if}
+{/snippet}
+
+<!-- The input covers the cell, so a press anywhere in it toggles the checkbox. -->
+{#snippet selectBox(
+	name: string,
+	checked: boolean,
+	indeterminate: boolean,
+	disabled: boolean,
+	onchange: (checked: boolean) => void
+)}
+	<input
+		type="checkbox"
+		class="select-input"
+		aria-label={name}
+		{checked}
+		{indeterminate}
+		{disabled}
+		onchange={(event) => onchange(event.currentTarget.checked)}
+	/>
+	<span class={['box', { mixed: indeterminate }]}>
+		<svg class="mark" viewBox="0 0 16 16" aria-hidden="true">
+			<path class="check" d="M3.5 8.5l3 3 6-7" />
+			<path class="dash" d="M4 8h8" />
+		</svg>
+	</span>
+{/snippet}
 
 {#snippet content(row: Row, column: TableColumn<Row>)}
 	{#if cell}
@@ -51,6 +112,21 @@
 	{/if}
 	<thead>
 		<tr>
+			{#if selectable}
+				{#if selectAllLabel === undefined}
+					<td class="header select"></td>
+				{:else}
+					<th scope="col" class="header select">
+						{@render selectBox(
+							selectAllLabel,
+							allSelected.checked,
+							allSelected.indeterminate,
+							shownValues.length === 0,
+							(checked) => changeSelection(setSelected(selection, shownValues, checked))
+						)}
+					</th>
+				{/if}
+			{/if}
 			{#each columns as column (column.key)}
 				{@const direction = sortDirectionOf(columns, sort, column)}
 				<th
@@ -61,7 +137,7 @@
 					{#if column.sortable}
 						<button type="button" class="sort" onclick={() => sortBy(column)}>
 							<span class="hit-area" aria-hidden="true"></span>
-							{column.label}
+							{@render label(column)}
 							<svg class={['sort-icon', direction]} viewBox="0 0 16 16" aria-hidden="true">
 								{#if direction !== 'descending'}
 									<path class="up" d="M4.5 6.5 8 3l3.5 3.5" />
@@ -72,7 +148,7 @@
 							</svg>
 						</button>
 					{:else}
-						{column.label}
+						{@render label(column)}
 					{/if}
 				</th>
 			{/each}
@@ -81,6 +157,18 @@
 	<tbody>
 		{#each shown as row (row)}
 			<tr>
+				{#if selectionKey !== undefined && selectRowLabel !== undefined}
+					{@const value = row[selectionKey]}
+					<td class="cell select">
+						{@render selectBox(
+							selectRowLabel(row),
+							selection.includes(value),
+							false,
+							false,
+							(checked) => changeSelection(setSelected(selection, [value], checked))
+						)}
+					</td>
+				{/if}
 				{#each columns as column (column.key)}
 					{#if column.key === rowHeader}
 						<th scope="row" class={['cell', 'row-header', column.align]}>
@@ -94,7 +182,7 @@
 		{:else}
 			{#if empty}
 				<tr>
-					<td class="cell empty" colspan={columns.length}>{@render empty()}</td>
+					<td class="cell empty" colspan={columnCount}>{@render empty()}</td>
 				</tr>
 			{/if}
 		{/each}
@@ -141,6 +229,76 @@
 	:where(.hit-area) {
 		position: absolute;
 		inset: 0;
+	}
+
+	/* As narrow as its box, which it centers on the first line of the row's text. */
+	:where(.select) {
+		position: relative;
+		inline-size: var(--ui-icon-size);
+	}
+
+	:where(.select-input) {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+
+		&:where(:disabled) {
+			cursor: not-allowed;
+		}
+	}
+
+	:where(.box) {
+		display: grid;
+		box-sizing: border-box;
+		inline-size: var(--ui-icon-size);
+		block-size: var(--ui-icon-size);
+		margin-block: calc((1lh - var(--ui-icon-size)) / 2);
+		border: var(--ui-border-width) solid var(--ui-color-border);
+		border-radius: var(--ui-radius-sm);
+		background: var(--ui-color-bg);
+		color: var(--ui-color-bg);
+	}
+
+	:where(.mark) {
+		inline-size: 100%;
+		block-size: 100%;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	:where(.check, .dash) {
+		display: none;
+	}
+
+	:where(.select-input:checked + .box, .box.mixed) {
+		border-color: var(--ui-color-accent);
+		background: var(--ui-color-accent);
+
+		@media (forced-colors: active) {
+			border-color: SelectedItem;
+			background: SelectedItem;
+			color: SelectedItemText;
+		}
+	}
+
+	:where(.select-input:checked + .box:not(.mixed) .check, .box.mixed .dash) {
+		display: inline;
+	}
+
+	:where(.select-input:focus-visible + .box) {
+		outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
+		outline-offset: var(--ui-border-width);
+	}
+
+	:where(.select-input:disabled + .box) {
+		opacity: var(--ui-opacity-disabled);
 	}
 
 	:where(.row-header) {

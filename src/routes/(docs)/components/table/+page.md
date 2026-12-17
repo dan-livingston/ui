@@ -9,6 +9,8 @@ section: Components
 	import UsedTokens from '../../../../site/UsedTokens.svelte';
 	import * as basic from './examples/Basic.svelte?example';
 	import * as sorting from './examples/Sorting.svelte?example';
+	import * as selection from './examples/Selection.svelte?example';
+	import * as headerSnippet from './examples/HeaderSnippet.svelte?example';
 	import * as cellSnippet from './examples/CellSnippet.svelte?example';
 	import * as empty from './examples/Empty.svelte?example';
 	import * as rightToLeft from './examples/RightToLeft.svelte?example';
@@ -17,7 +19,7 @@ section: Components
 
 # Table
 
-Rows of data under column headers, which can sort the rows.
+Rows of data under column headers, which can sort and select the rows.
 
 <Example example={basic} label="Basic example" />
 
@@ -49,6 +51,22 @@ To tell screen reader users the headers sort the table before they reach one, as
 
 <Example example={sorting} label="Sorting example" />
 
+### Selection
+
+`selectionKey` names the property that identifies each row, such as an id, and with `selectRowLabel` adds a column of checkboxes before the others, one per row. `selection` lists the `selectionKey` values of the selected rows. Bind it, or pass `onselectionchange`, which gets the new selection each time a checkbox changes it. A press anywhere in a checkbox's cell toggles it.
+
+`selectRowLabel` names each row's checkbox, given the row, and `selectAllLabel` names a checkbox in the column's header, which selects every row, or clears them all once every row is selected. It shows as mixed while only some rows are selected, and is disabled while there are none. Without `selectRowLabel` the table has no selection column, and without `selectAllLabel` the column's header has no checkbox.
+
+The header's checkbox selects only the rows the table is given. Values selected outside them, such as rows on another page, stay in `selection`, so a table that shows one page at a time keeps a selection across its pages.
+
+<Example example={selection} label="Selection example" />
+
+### Header snippet
+
+The `header` snippet renders each column header's content in place of its label, given the column. A column that isn't sortable can hold a control in its header, such as a button that explains the column. In a sortable column the snippet renders inside the sort button, which can't hold another control, so keep it to text and images there. Whatever it renders names the column for a screen reader.
+
+<Example example={headerSnippet} label="Header snippet example" />
+
 ### Cell snippet
 
 The `cell` snippet renders each cell's content in place of its value, given the row and the column. Return the value as text for the columns it doesn't change.
@@ -63,7 +81,7 @@ The `empty` snippet is shown in a row of its own, across every column, while `ro
 
 ### Right to left
 
-In right-to-left text the columns run from right to left, and a header's sort arrow sits to the left of its label.
+In right-to-left text the columns run from right to left, so the selection column comes first at the right, and a header's sort arrow sits to the left of its label.
 
 <Example example={rightToLeft} label="Right to left example" />
 
@@ -73,16 +91,19 @@ In right-to-left text the columns run from right to left, and a header's sort ar
 
 ## Accessibility
 
-Table follows the [WAI-ARIA table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/), built from a native `table`, with the sortable column headers of its [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/). The sorted column's header carries `aria-sort`, and its arrow is hidden from assistive technology. A table isn't a grid: its cells take no focus, and only its sort buttons are in the tab order.
+Table follows the [WAI-ARIA table pattern](https://www.w3.org/WAI/ARIA/apg/patterns/table/), built from a native `table`, with the sortable column headers of its [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/). The sorted column's header carries `aria-sort`, and its arrow is hidden from assistive technology. A table isn't a grid: its cells take no focus, and only its controls are in the tab order: the sort buttons, the selection checkboxes, and any control the `header` or `cell` snippet renders.
 
-| Key           | Action                                                |
-| ------------- | ----------------------------------------------------- |
-| Tab           | Moves focus to the next sort button, and out again.   |
-| Enter / Space | Sorts by the focused button's column, or reverses it. |
+The APG has no pattern for selecting a table's rows, so each row is selected with a native checkbox, as in the [checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/). A grid's rows can carry `aria-selected`; a table's can't, so the checkbox's state is what tells assistive technology a row is selected.
+
+| Key           | Action                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| Tab           | Moves focus to the next sort button or checkbox, along the header and then each row, and out again. |
+| Enter / Space | Sorts by the focused button's column, or reverses it.                                               |
+| Space         | Checks or unchecks the focused checkbox.                                                            |
 
 ## Theming
 
-Headers and row headers are set in `--ui-font-weight-heading`, rows are ruled in `--ui-color-border`, and a sort button turns `--ui-color-accent` while hovered. Table reads these tokens:
+Headers and row headers are set in `--ui-font-weight-heading`, rows are ruled in `--ui-color-border`, a sort button turns `--ui-color-accent` while hovered, and a checked selection box is filled with it. Table reads these tokens:
 
 <UsedTokens module="table" />
 

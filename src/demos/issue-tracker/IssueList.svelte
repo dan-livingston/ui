@@ -4,7 +4,6 @@
 		Avatar,
 		Breadcrumb,
 		Button,
-		Checkbox,
 		Combobox,
 		Pagination,
 		Select,
@@ -71,18 +70,6 @@
 		column('updated', 'Updated')
 	];
 
-	let shownIds = $derived(shown.map((issue) => issue.id));
-	let selectedHere = $derived(shownIds.filter((id) => selection.includes(id)));
-
-	function select(id: string, checked: boolean) {
-		selection = checked ? [...selection, id] : selection.filter((other) => other !== id);
-	}
-
-	function selectPage(checked: boolean) {
-		const others = selection.filter((id) => !shownIds.includes(id));
-		selection = checked ? [...others, ...shownIds] : others;
-	}
-
 	const filterOptions = <T extends string>(
 		label: string,
 		options: readonly { value: T; label: string }[]
@@ -137,13 +124,6 @@
 	</Toolbar>
 
 	<Toolbar class="bulk" label="Selected issues">
-		<Checkbox
-			label="Select this page"
-			checked={shown.length > 0 && selectedHere.length === shown.length}
-			indeterminate={selectedHere.length > 0 && selectedHere.length < shown.length}
-			disabled={shown.length === 0}
-			onchange={selectPage}
-		/>
 		<span class="selected-count" role="status">
 			{selection.length === 0 ? '' : `${selection.length} selected`}
 		</span>
@@ -163,14 +143,14 @@
 			aria-labelledby="list-heading"
 			sort={view.sort}
 			onsortchange={(sort: TableSort) => navigate({ sort: sort as View['sort'], page: 1 })}
+			selectionKey="id"
+			bind:selection
+			selectRowLabel={(issue: Issue) => `Select ${issue.id}`}
+			selectAllLabel="Select this page"
 		>
 			{#snippet cell(issue: Issue, { key }: TableColumn<Issue>)}
 				{#if key === 'id'}
-					<Checkbox
-						label={issue.id}
-						checked={selection.includes(issue.id)}
-						onchange={(checked: boolean) => select(issue.id, checked)}
-					/>
+					{issue.id}
 				{:else if key === 'title'}
 					<a
 						href={hrefFor({ issue: issue.id })}

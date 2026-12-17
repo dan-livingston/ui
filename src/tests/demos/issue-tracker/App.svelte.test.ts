@@ -22,15 +22,20 @@ async function setup(search = '', viewport = wide) {
 	return { onnavigate, list };
 }
 
-/** The text of each body row's cell in column `index`, top to bottom. */
+/** The cells of a row's issue columns, after its selection checkbox. */
+const issueCellsOf = (row: Locator) => cellsOf(row).slice(1);
+
+/** The text of each body row's cell in issue column `index`, top to bottom. */
 const column = (table: Locator, index: number) =>
-	textsOf(bodyRowsOf(table).map((row) => cellsOf(row)[index]));
+	textsOf(bodyRowsOf(table).map((row) => issueCellsOf(row)[index]));
 
 const titles = (table: Locator) => column(table, 1);
 
 /** The cell in column `index` of the row whose title is `title`. */
 const cellOf = (table: Locator, title: string, index: number) =>
-	cellsOf(bodyRowsOf(table).find((row) => row.getByRole('link', { name: title }).query())!)[index];
+	issueCellsOf(bodyRowsOf(table).find((row) => row.getByRole('link', { name: title }).query())!)[
+		index
+	];
 
 const detail = () => page.getByRole('region', { name: /^CMP-|^DOC-|^TL-|Issue not found/ });
 
@@ -220,9 +225,9 @@ describe('issue tracker', () => {
 		expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
 		expect(scroller.getBoundingClientRect().right).toBeLessThanOrEqual(narrow.width);
 
-		// The bulk toolbar is a single tab stop, and the table's region the next.
+		// The region is the tab stop before the header's checkbox, the table's first control.
 		await page.getByRole('checkbox', { name: 'Select this page' }).click();
-		await userEvent.tab();
+		await userEvent.tab({ shift: true });
 		await expect.element(region).toHaveFocus();
 		await userEvent.keyboard('{ArrowRight}');
 		await expect.poll(() => Math.abs(scroller.scrollLeft)).toBeGreaterThan(0);
@@ -487,7 +492,7 @@ describe('issue tracker', () => {
 			'asks before deleting the selected issues, with no violations, and keeps them when cancelled',
 			async () => {
 				await setup();
-				await page.getByRole('checkbox', { name: 'TL-2' }).click();
+				await page.getByRole('checkbox', { name: 'Select TL-2' }).click();
 				await page
 					.getByRole('toolbar', { name: 'Selected issues' })
 					.getByRole('button', { name: 'Delete' })
@@ -498,13 +503,13 @@ describe('issue tracker', () => {
 
 				await alert.getByRole('button', { name: 'Cancel' }).click();
 				await expect.element(alert).not.toBeInTheDocument();
-				await expect.element(page.getByRole('checkbox', { name: 'TL-2' })).toBeChecked();
+				await expect.element(page.getByRole('checkbox', { name: 'Select TL-2' })).toBeChecked();
 			}
 		);
 
 		it('leaves another issue open when it deletes the selected ones', async () => {
 			const { onnavigate } = await setup('?issue=CMP-5');
-			await page.getByRole('checkbox', { name: 'TL-2' }).click();
+			await page.getByRole('checkbox', { name: 'Select TL-2' }).click();
 			await page
 				.getByRole('toolbar', { name: 'Selected issues' })
 				.getByRole('button', { name: 'Delete' })
@@ -517,8 +522,8 @@ describe('issue tracker', () => {
 
 		it('deletes the selected issues, and lets go of them', async () => {
 			const { list } = await setup();
-			await page.getByRole('checkbox', { name: 'TL-2' }).click();
-			await page.getByRole('checkbox', { name: 'DOC-1' }).click();
+			await page.getByRole('checkbox', { name: 'Select TL-2' }).click();
+			await page.getByRole('checkbox', { name: 'Select DOC-1' }).click();
 			await page
 				.getByRole('toolbar', { name: 'Selected issues' })
 				.getByRole('button', { name: 'Delete' })
@@ -553,7 +558,7 @@ describe('issue tracker', () => {
 	it('marks the selected issues done, and selects a whole page', async () => {
 		const { list } = await setup();
 		const all = page.getByRole('checkbox', { name: 'Select this page' });
-		await page.getByRole('checkbox', { name: 'TL-2' }).click();
+		await page.getByRole('checkbox', { name: 'Select TL-2' }).click();
 		await expect.element(all).toBePartiallyChecked();
 		await expect.element(page.getByText('1 selected')).toBeVisible();
 

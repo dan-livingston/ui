@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { chemicalElements, elementColumns, namesOf } from '../fixtures/chemical-elements.js';
 import TableFixture from '../fixtures/TableFixture.svelte';
 import {
+	ariaLabels,
 	firstCellsOf,
 	has,
 	hasAttribute,
@@ -139,6 +140,87 @@ describe('Table on the server', () => {
 
 	it('renders no body rows while there are none and no empty snippet', () => {
 		expect(renderElements({ rows: [] }).filter(isTag('tr'))).toHaveLength(1);
+	});
+
+	it('renders the header snippet in each column’s header, inside a sortable one’s button', () => {
+		const elements = renderElements({ withHeader: true });
+
+		expect(texts(elements.filter(isTag('em')))).toEqual(
+			elementColumns.map((column) => column.label)
+		);
+		expect(texts(elements.filter(isTag('button')))).toEqual(['Element', 'Symbol', 'Atomic number']);
+	});
+
+	it('renders a named checkbox before each row’s cells, checked for a selected row', () => {
+		const elements = renderElements({ selectable: true, selection: ['H', 'Fe'] });
+
+		const checkboxes = elements.filter(has('type', 'checkbox')).slice(1);
+		expect(ariaLabels(checkboxes)).toEqual(
+			namesOf(chemicalElements).map((name) => `Select ${name}`)
+		);
+		expect(checkboxes.map((box) => 'checked' in box.attributes)).toEqual([
+			false,
+			true,
+			true,
+			false,
+			false
+		]);
+		const firstCells = elements.filter(hasClass('cell')).filter((_, index) => index % 5 === 0);
+		expect(firstCells.filter(hasClass('select'))).toHaveLength(chemicalElements.length);
+	});
+
+	it('renders a named checkbox in the selection column’s header, drawn mixed while some rows are selected', () => {
+		const elements = renderElements({ selectable: true, selection: ['H'] });
+
+		const header = elements.filter(has('scope', 'col'))[0];
+		expect(header.attributes.class).toContain('select');
+		const [selectAll] = elements.filter(has('type', 'checkbox'));
+		expect(selectAll.attributes['aria-label']).toBe('Select all');
+		expect('checked' in selectAll.attributes).toBe(false);
+		expect(elements.filter(hasClass('mixed'))).toHaveLength(1);
+	});
+
+	it('renders the selection column’s header checked while every row is selected', () => {
+		const elements = renderElements({
+			selectable: true,
+			selection: chemicalElements.map((row) => row.symbol)
+		});
+
+		const [selectAll] = elements.filter(has('type', 'checkbox'));
+		expect('checked' in selectAll.attributes).toBe(true);
+		expect(elements.filter(hasClass('mixed'))).toEqual([]);
+	});
+
+	it('renders the selection column’s header checkbox disabled while there are no rows', () => {
+		const elements = renderElements({ selectable: true, rows: [], withEmpty: true });
+
+		const selectAll = one(elements, has('type', 'checkbox'));
+		expect('disabled' in selectAll.attributes).toBe(true);
+		expect(one(elements, isTag('td')).attributes.colspan).toBe('5');
+	});
+
+	it('renders no selection column without selectRowLabel', () => {
+		const elements = renderElements({ selectionKey: 'symbol', selectAllLabel: 'Select all' });
+
+		expect(elements.filter(has('type', 'checkbox'))).toEqual([]);
+		expect(elements.filter(hasClass('select'))).toEqual([]);
+	});
+
+	it('renders no selection column without selectionKey, though both labels are given', () => {
+		const elements = renderElements({ selectable: true, withoutSelectionKey: true });
+
+		expect(elements.filter(has('type', 'checkbox'))).toEqual([]);
+		expect(elements.filter(hasClass('select'))).toEqual([]);
+	});
+
+	it('renders the selection column’s header as an empty cell without selectAllLabel', () => {
+		const elements = renderElements({ selectable: true, withoutSelectAll: true });
+
+		const [header] = elements.filter(hasClass('header'));
+		expect([header.name, header.text.trim()]).toEqual(['td', '']);
+		expect(ariaLabels(elements.filter(has('type', 'checkbox')))).toEqual(
+			namesOf(chemicalElements).map((name) => `Select ${name}`)
+		);
 	});
 
 	it('gives two instances no ids that could collide', () => {

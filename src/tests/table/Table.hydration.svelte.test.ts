@@ -25,6 +25,34 @@ const states: Record<string, FixtureProps> = {
 	'with the cell snippet': { caption: 'Elements', boldCells: true },
 	'with no rows and the empty snippet': { caption: 'Elements', rows: [], withEmpty: true },
 	'with no rows': { caption: 'Elements', rows: [] },
+	'with the header snippet': { caption: 'Elements', withHeader: true },
+	'with rows selected': { caption: 'Elements', selectable: true, selection: ['H', 'Fe'] },
+	'with every row selected': {
+		caption: 'Elements',
+		selectable: true,
+		selection: ['O', 'H', 'Fe', 'C', 'He']
+	},
+	'selectable with no rows and the empty snippet': {
+		caption: 'Elements',
+		selectable: true,
+		rows: [],
+		withEmpty: true
+	},
+	'with a selection key and no row label': {
+		caption: 'Elements',
+		selectionKey: 'symbol',
+		selectAllLabel: 'Select all'
+	},
+	'with both labels and no selection key': {
+		caption: 'Elements',
+		selectable: true,
+		withoutSelectionKey: true
+	},
+	'selectable with no header label': {
+		caption: 'Elements',
+		selectable: true,
+		withoutSelectAll: true
+	},
 	'with other attributes': { caption: 'Elements', 'data-test': 'elements' },
 	'as two instances': { caption: 'Elements', copies: 2 }
 };
@@ -41,6 +69,22 @@ describe('Table hydration', () => {
 			expectAdopted(hydrated);
 		}
 	);
+
+	it('shows the header checkbox mixed, and selects the last row, after hydrating', async () => {
+		await hydrateFixture({
+			caption: 'Elements',
+			selectable: true,
+			selection: ['O', 'H', 'Fe', 'C']
+		});
+		const table = page.getByRole('table');
+		const selectAll = table.getByRole('checkbox', { name: 'Select all' });
+
+		await expect.element(selectAll).toBePartiallyChecked();
+		await table.getByRole('checkbox', { name: 'Select Helium' }).click();
+
+		await expect.element(selectAll).toBeChecked();
+		await expect.element(selectAll).not.toBePartiallyChecked();
+	});
 
 	it('sorts when a header is pressed after hydrating', async () => {
 		await hydrateFixture({ caption: 'Elements', rowHeader: 'name' });
