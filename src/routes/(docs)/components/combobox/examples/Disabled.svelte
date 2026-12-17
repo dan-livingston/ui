@@ -9,4 +9,4 @@
 </script>
 
 <Combobox label="Size" options={sizes} />
-<Combobox label="Colour" options={sizes} value="s" disabled />
+<Combobox label="Colour" options={sizes} value={['s']} disabled />

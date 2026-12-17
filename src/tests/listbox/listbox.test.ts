@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allToggledValues, rangeValues, sameValues, toggledValues } from '#lib/listbox/listbox.js';
+import { allToggledValues, rangeValues, toggledValues } from '#lib/listbox/listbox.js';
 import { labelledItem as option } from '../fixtures/labelled-item.js';
 
 const options = [option('A'), option('B', true), option('C'), option('D'), option('E', true)];
@@ -37,13 +37,5 @@ describe('allToggledValues', () => {
 
 	it('unselects every enabled option once all are, leaving disabled ones as they are', () => {
 		expect(allToggledValues(options, ['a', 'b', 'c', 'd'])).toEqual(['b']);
-	});
-});
-
-describe('sameValues', () => {
-	it('compares values and their order', () => {
-		expect(sameValues(['a', 'b'], ['a', 'b'])).toBe(true);
-		expect(sameValues(['a', 'b'], ['b', 'a'])).toBe(false);
-		expect(sameValues(['a'], ['a', 'b'])).toBe(false);
 	});
 });

@@ -168,20 +168,38 @@ describe('issue tracker', () => {
 				.toBeVisible();
 		});
 
-		it('label the issue from the labels menu', async () => {
+		it('label the issue from the labels combobox, and remove a label', async () => {
 			await setup('?issue=CMP-7');
-			await detail().getByRole('button', { name: 'Labels' }).click();
-			await page.getByRole('menuitemcheckbox', { name: 'Bug' }).click();
-			await expect.element(detail().getByText('Bug, Feature', { exact: true })).toBeVisible();
+			const labels = detail().getByRole('combobox', { name: 'Labels' });
+			await labels.fill('bu');
+			await page.getByRole('option', { name: 'Bug' }).click();
+			// The list stays open for more picks, over the labels below it.
+			await userEvent.keyboard('{Escape}');
+			await expect.element(detail().getByRole('button', { name: 'Remove Bug' })).toBeVisible();
+			await expect.element(detail().getByRole('button', { name: 'Remove Feature' })).toBeVisible();
+
+			await detail().getByRole('button', { name: 'Remove Feature' }).click();
+			await expect
+				.element(detail().getByRole('button', { name: 'Remove Feature' }))
+				.not.toBeInTheDocument();
+			await detail().getByRole('tab', { name: 'Activity' }).click();
+			await expect
+				.element(
+					detail()
+						.getByText(/changed the labels/)
+						.first()
+				)
+				.toBeVisible();
 		});
 
-		// See the alert dialog's check below: in Firefox the page crashes once the menu closes.
+		// See the alert dialog's check below: in Firefox the page crashes after axe runs over the list.
+		// It crashes over this Combobox's list as it does over the dialog, so the skip isn't the dialog's alone.
 		it.skipIf(server.browser === 'firefox')(
-			'have no violations with the labels menu open',
+			'have no violations with the labels list open',
 			async () => {
 				await setup('?issue=CMP-7');
-				await detail().getByRole('button', { name: 'Labels' }).click();
-				await expect.element(page.getByRole('menu')).toBeVisible();
+				await detail().getByRole('combobox', { name: 'Labels' }).click();
+				await expect.element(page.getByRole('listbox', { name: 'Labels' })).toBeVisible();
 				await expectNoViolationsInEitherScheme();
 			}
 		);
@@ -485,7 +503,7 @@ describe('issue tracker', () => {
 				.toBeVisible();
 		});
 
-		// Firefox's page crashes when this alert dialog, or the labels menu, closes after axe has run
+		// Firefox's page crashes when this alert dialog, or the labels list, closes after axe has run
 		// over it inside the app; the AlertDialog component alone, and the app's other dialogs, survive
 		// the same. No bug is filed yet, so these checks run in Chromium and WebKit only.
 		it.skipIf(server.browser === 'firefox')(

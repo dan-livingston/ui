@@ -6,7 +6,9 @@ import { fruits } from '../fixtures/fruits.js';
 import {
 	elementIds,
 	has,
+	hasAttribute,
 	hiddenIn,
+	isTag,
 	one as oneOf,
 	serverElements,
 	type ServerElement
@@ -32,7 +34,7 @@ function renderOnServer(props: Partial<ComponentProps<typeof ComboboxFixture>> =
 
 describe('Combobox on the server', () => {
 	it('shows the selected label and submits the selected value', () => {
-		const { input, hidden } = renderOnServer({ value: 'apricot' });
+		const { input, hidden } = renderOnServer({ value: ['apricot'] });
 
 		expect(input().attributes.value).toBe('Apricot');
 		expect(hidden().attributes).toMatchObject({ name: 'fruit', value: 'apricot' });
@@ -47,7 +49,7 @@ describe('Combobox on the server', () => {
 	});
 
 	it('starts collapsed, with the listbox a closed manual popover', () => {
-		const { input, listbox, elements } = renderOnServer({ value: 'apple' });
+		const { input, listbox, elements } = renderOnServer({ value: ['apple'] });
 
 		expect(input().attributes['aria-expanded']).toBe('false');
 		expect(input().attributes).not.toHaveProperty('aria-activedescendant');
@@ -115,11 +117,11 @@ describe('Combobox on the server', () => {
 
 	it('marks disabled options', () => {
 		const { one } = renderOnServer();
+		const option = (text: string) =>
+			one((element) => has('role', 'option')(element) && element.text.trim() === text);
 
-		expect(one((element) => element.text === 'Banana').attributes['aria-disabled']).toBe('true');
-		expect(one((element) => element.text === 'Apple').attributes).not.toHaveProperty(
-			'aria-disabled'
-		);
+		expect(option('Banana').attributes['aria-disabled']).toBe('true');
+		expect(option('Apple').attributes).not.toHaveProperty('aria-disabled');
 	});
 
 	it('disables both inputs, so nothing is submitted', () => {
@@ -155,5 +157,69 @@ describe('Combobox on the server', () => {
 
 		expect(input().attributes).toMatchObject({ spellcheck: 'false', 'data-test': 'fruit' });
 		expect(hidden().attributes).not.toHaveProperty('data-test');
+	});
+
+	it('shows a multiple combobox’s selection below an empty input, and submits each value', () => {
+		const { input, elements, listbox } = renderOnServer({
+			multiple: true,
+			value: ['blueberry', 'apple'],
+			withRemoveButtons: true
+		});
+
+		expect(input().attributes.value ?? '').toBe('');
+		expect(listbox().attributes['aria-multiselectable']).toBe('true');
+		const options = elements.filter(has('role', 'option'));
+		expect(options.map((option) => option.attributes['aria-selected'])).toEqual([
+			'true',
+			'false',
+			'false',
+			'true'
+		]);
+		const selection = elements.filter(
+			(element) => element.name === 'li' && !has('role', 'option')(element)
+		);
+		expect(selection.map((item) => item.text.trim())).toEqual(['Apple', 'Blueberry']);
+		expect(elements.filter(isTag('button')).map((button) => button.attributes)).toEqual([
+			expect.objectContaining({ type: 'button', 'aria-label': 'Remove Apple' }),
+			expect.objectContaining({ type: 'button', 'aria-label': 'Remove Blueberry' })
+		]);
+		const hidden = elements.filter(has('type', 'hidden'));
+		expect(hidden.map((input) => [input.attributes.name, input.attributes.value])).toEqual([
+			['fruit', 'apple'],
+			['fruit', 'blueberry']
+		]);
+	});
+
+	it('submits nothing from an empty multiple combobox', () => {
+		const { elements } = renderOnServer({ multiple: true });
+
+		expect(elements.filter(has('type', 'hidden'))).toEqual([]);
+	});
+
+	it('requires a multiple combobox’s value through a hidden constraint, not the input', () => {
+		const { input, elements } = renderOnServer({ multiple: true, required: true });
+
+		expect(input().attributes).not.toHaveProperty('required');
+		expect(input().attributes['aria-required']).toBe('true');
+		const constraint = oneOf(elements, hasAttribute('data-ui-hidden-constraint'));
+		expect(constraint.attributes.required).toBeDefined();
+		expect(constraint.attributes.value ?? '').toBe('');
+	});
+
+	it('disables a multiple combobox’s hidden inputs and remove buttons, so nothing is submitted', () => {
+		const { elements } = renderOnServer({
+			multiple: true,
+			value: ['apple', 'blueberry'],
+			withRemoveButtons: true,
+			disabled: true
+		});
+
+		const hidden = elements.filter(has('type', 'hidden'));
+		const buttons = elements.filter(isTag('button'));
+		expect(hidden).toHaveLength(2);
+		expect(buttons).toHaveLength(2);
+		for (const element of [...hidden, ...buttons]) {
+			expect(element.attributes.disabled).toBeDefined();
+		}
 	});
 });

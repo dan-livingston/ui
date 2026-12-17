@@ -6,6 +6,7 @@ import {
 	nextEnabledIndex,
 	orientedIndex,
 	firstSelectedIndex,
+	sameValues,
 	selectedIndex,
 	toggledSelection,
 	toggledValue,
@@ -83,6 +84,14 @@ describe('valuesIn', () => {
 
 	it('keeps a disabled item', () => {
 		expect(valuesIn(items, ['b'], false)).toEqual(['b']);
+	});
+});
+
+describe('sameValues', () => {
+	it('compares values and their order', () => {
+		expect(sameValues(['a', 'b'], ['a', 'b'])).toBe(true);
+		expect(sameValues(['a', 'b'], ['b', 'a'])).toBe(false);
+		expect(sameValues(['a'], ['a', 'b'])).toBe(false);
 	});
 });
 

@@ -28,6 +28,8 @@ export class IssueStore {
 	readonly now = now;
 	/** Everyone, as the options of a field that picks a person. */
 	readonly personOptions = people.map((person) => ({ value: person.id, label: person.name }));
+	/** Every label, as the options of a field that picks labels. */
+	readonly labelOptions = labels.map((label) => ({ value: label.id, label: label.name }));
 	#activity = 0;
 
 	get(id: string | undefined): Issue | undefined {

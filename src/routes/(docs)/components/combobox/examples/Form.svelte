@@ -27,7 +27,7 @@
 		label="Fruit (required)"
 		name="fruit"
 		options={fruits}
-		value="apple"
+		value={['apple']}
 		required
 		description="We deliver on Mondays."
 		{error}

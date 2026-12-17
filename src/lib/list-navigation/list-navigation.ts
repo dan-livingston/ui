@@ -64,6 +64,10 @@ export function valuesIn(
 	return multiple ? named : named.slice(0, 1);
 }
 
+/** Whether two lists of values hold the same values in the same order. */
+export const sameValues = (a: readonly string[], b: readonly string[]) =>
+	a.length === b.length && a.every((value, index) => value === b[index]);
+
 /**
  * `values` with `item`'s value removed when it's there, and otherwise added, in item order.
  */

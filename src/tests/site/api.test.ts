@@ -110,6 +110,7 @@ describe('readApi', () => {
 				'aria-controls',
 				'aria-expanded',
 				'aria-invalid',
+				'aria-required',
 				'autocomplete',
 				'role',
 				'type'

@@ -5,6 +5,8 @@
 	import preview from '../../../.storybook/preview';
 	import { arabicFruits, fruits, origins, timeZones } from '../fruits.js';
 
+	const removeFruit = (label: string) => `Remove ${label}`;
+
 	const startsWith: ComboboxFilter = (option, query) => option.label.startsWith(query);
 
 	async function search({ canvas, userEvent }: StoryContext, query?: string) {
@@ -16,6 +18,14 @@
 	async function openList(context: StoryContext, query?: string) {
 		await search(context, query);
 		await expect(context.canvas.getByRole('listbox')).toBeVisible();
+	}
+
+	async function openOnCherry(context: StoryContext) {
+		await openList(context);
+		await expect(context.canvas.getByRole('option', { name: 'Cherry' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
 	}
 
 	async function showEmpty(context: StoryContext) {
@@ -40,6 +50,8 @@
 			class: { control: false },
 			option: { control: false },
 			empty: { control: false },
+			value: { control: false },
+			removeButtonLabel: { control: false },
 			onchange: { control: false }
 		}
 	});
@@ -47,17 +59,28 @@
 
 <Story name="Default" />
 
-<Story name="With value" args={{ value: 'cherry' }} />
+<Story name="With value" args={{ value: ['cherry'] }} />
+
+<Story name="Open" args={{ value: ['cherry'] }} play={openOnCherry} />
 
 <Story
-	name="Open"
-	args={{ value: 'cherry' }}
-	play={async (context) => {
-		await openList(context);
-		await expect(context.canvas.getByRole('option', { name: 'Cherry' })).toHaveAttribute(
-			'aria-selected',
-			'true'
-		);
+	name="Multiple"
+	args={{ multiple: true, value: ['banana', 'cherry'], removeButtonLabel: removeFruit }}
+	play={openOnCherry}
+/>
+
+<Story
+	name="Multiple without remove buttons"
+	args={{ multiple: true, value: ['banana', 'cherry'] }}
+/>
+
+<Story
+	name="Disabled multiple"
+	args={{
+		multiple: true,
+		value: ['banana', 'cherry'],
+		removeButtonLabel: removeFruit,
+		disabled: true
 	}}
 />
 
@@ -69,7 +92,7 @@
 	play={(context) => openList(context)}
 />
 
-<Story name="Disabled" args={{ value: 'mango', disabled: true }} />
+<Story name="Disabled" args={{ value: ['mango'], disabled: true }} />
 
 <Story name="With description" args={{ description: 'Pick the fruit for your smoothie.' }} />
 
@@ -133,7 +156,26 @@
 
 <Story
 	name="Right to left"
-	args={{ label: 'فاكهة', options: arabicFruits, placeholder: 'ابحث عن فاكهة…', value: 'cherry' }}
+	args={{ label: 'فاكهة', options: arabicFruits, placeholder: 'ابحث عن فاكهة…', value: ['cherry'] }}
+	play={(context) => openList(context)}
+>
+	{#snippet template(args)}
+		<div dir="rtl" lang="ar">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story
+	name="Right to left multiple"
+	args={{
+		label: 'فاكهة',
+		options: arabicFruits,
+		placeholder: 'ابحث عن فاكهة…',
+		multiple: true,
+		value: ['banana', 'cherry'],
+		removeButtonLabel: (label: string) => `إزالة ${label}`
+	}}
 	play={(context) => openList(context)}
 >
 	{#snippet template(args)}
@@ -144,6 +186,18 @@
 </Story>
 
 <Story name="Themed" play={(context) => openList(context)}>
+	{#snippet template(args)}
+		<div class="brand">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story
+	name="Themed multiple"
+	args={{ multiple: true, value: ['banana', 'cherry'], removeButtonLabel: removeFruit }}
+	play={(context) => openList(context)}
+>
 	{#snippet template(args)}
 		<div class="brand">
 			<Combobox {...args} />
@@ -165,6 +219,18 @@
 >
 	{#snippet template(args)}
 		<div class="brand">
+			<Combobox {...args} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story
+	name="Forced dark subtree multiple"
+	args={{ multiple: true, value: ['banana', 'cherry'], removeButtonLabel: removeFruit }}
+	play={(context) => openList(context)}
+>
+	{#snippet template(args)}
+		<div class="forced-dark">
 			<Combobox {...args} />
 		</div>
 	{/snippet}

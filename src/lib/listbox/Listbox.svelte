@@ -20,14 +20,13 @@
 	import HiddenConstraint from '../forms/HiddenConstraint.svelte';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
-	import { firstSelectedIndex, valuesIn } from '../list-navigation/list-navigation.js';
+	import { firstSelectedIndex, sameValues, valuesIn } from '../list-navigation/list-navigation.js';
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
 	import {
 		allToggledValues,
 		rangeValues,
-		sameValues,
 		toggledValues,
 		type ListboxOption,
 		type ListboxProps
