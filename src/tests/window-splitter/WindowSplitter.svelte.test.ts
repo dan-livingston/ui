@@ -543,17 +543,21 @@ describe('WindowSplitter', () => {
 		});
 
 		it('keeps the size to restore when dragged closed from collapsed', async () => {
-			const { splitter } = await setup();
+			const { splitter, onchange } = await setup();
 			await focusByTab(splitter);
 			await userEvent.keyboard('{Enter}');
 			await expect.element(splitter).toHaveAttribute('aria-valuenow', '0');
+			onchange.mockClear();
 
 			await commands.dragPointer([
 				centerOf(splitter.element()),
 				beside(splitter, 80),
 				beside(splitter, -40)
 			]);
-			await expect.element(splitter).toHaveAttribute('aria-valuenow', '0');
+			// The splitter starts at 0, so wait for the drag to reach the page and close it again,
+			// rather than for the value, which Firefox can show before the moves arrive.
+			await expect.poll(() => onchange.mock.lastCall).toEqual([0]);
+			expect(onchange.mock.calls.length).toBeGreaterThan(1);
 			await userEvent.keyboard('{Enter}');
 
 			await expect.element(splitter).toHaveAttribute('aria-valuenow', '40');
