@@ -1,10 +1,18 @@
 import type { Snippet } from 'svelte';
 import type { ClassValue, HTMLAttributes } from 'svelte/elements';
 
+/** A toast's tone. Each but `neutral` shows a colored edge and an icon beside its message. */
+export type ToastVariant = 'neutral' | 'success' | 'warning' | 'danger';
+
 export interface ToastItem {
 	/** Must be unique among the toasts shown at once. */
 	id: string;
 	message: string;
+	/**
+	 * `neutral` unless set. Screen readers don't announce the tone, so let the message's wording
+	 * carry it.
+	 */
+	variant?: ToastVariant;
 	/** Milliseconds this toast stays, in place of Toast's `duration`. */
 	duration?: number;
 }
@@ -93,43 +101,53 @@ export function countdown(ms: number, ondone: () => void, paused = false): Count
 }
 
 export interface ToastTimers {
-	/** Starts timing the toasts in `toasts` it isn't timing yet, and stops timing the ones gone from it. */
+	/**
+	 * Starts timing the toasts in `toasts` it isn't timing yet, times a toast again from the start
+	 * when its id shows another message, variant or duration, and stops timing the ones gone from it.
+	 */
 	sync(toasts: ToastItem[], duration: number): void;
 	/** Pauses or resumes every toast's time, including toasts that `sync` adds later. */
 	setPaused(paused: boolean): void;
 	cancel(): void;
 }
 
+const sameToast = (one: ToastItem, other: ToastItem) =>
+	one.message === other.message && one.variant === other.variant && one.duration === other.duration;
+
 /** Times each toast by its own `duration` or the one given, calling `ondone` with each that runs out. */
 export function toastTimers(ondone: (toast: ToastItem) => void): ToastTimers {
-	const timers = new Map<string, Countdown>();
+	// Keyed by id, holding the item each timer started for: an item under the same id with another
+	// message, variant or duration, such as "Saved" replacing "Saving…", is timed afresh by its own
+	// duration. Compared by content, not identity: Svelte wraps an item in a new proxy each time a
+	// consumer rebuilds `toasts`, and that mustn't restart a toast's time.
+	const timers = new Map<string, { shown: ToastItem; timer: Countdown }>();
 	let paused = false;
 
 	return {
 		sync(toasts, duration) {
-			const shown = new Set(toasts.map((toast) => toast.id));
-			for (const [id, timer] of timers) {
-				if (shown.has(id)) continue;
+			const shown = new Map(toasts.map((toast) => [toast.id, toast]));
+			for (const [id, { shown: was, timer }] of timers) {
+				const now = shown.get(id);
+				if (now && sameToast(now, was)) continue;
 				timer.cancel();
 				timers.delete(id);
 			}
 			for (const toast of toasts) {
 				if (timers.has(toast.id)) continue;
-				timers.set(
-					toast.id,
-					countdown(toast.duration ?? duration, () => ondone(toast), paused)
-				);
+				const timer = countdown(toast.duration ?? duration, () => ondone(toast), paused);
+				// A copy, so a consumer changing the item in place counts as another item too.
+				timers.set(toast.id, { shown: { ...toast }, timer });
 			}
 		},
 		setPaused(value) {
 			paused = value;
-			for (const timer of timers.values()) {
+			for (const { timer } of timers.values()) {
 				if (paused) timer.pause();
 				else timer.resume();
 			}
 		},
 		cancel() {
-			for (const timer of timers.values()) timer.cancel();
+			for (const { timer } of timers.values()) timer.cancel();
 			timers.clear();
 		}
 	};

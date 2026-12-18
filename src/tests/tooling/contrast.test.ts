@@ -40,7 +40,13 @@ function mix(one: Oklch, share: number, other: Oklch): Oklch {
 }
 
 /** Colors that mark a control's boundary or state, which WCAG 1.4.11 holds to 3:1 against the surface. */
-const nonTextColors = ['--ui-color-border', '--ui-color-accent', '--ui-color-danger'];
+const nonTextColors = [
+	'--ui-color-border',
+	'--ui-color-accent',
+	'--ui-color-success',
+	'--ui-color-warning',
+	'--ui-color-danger'
+];
 
 /**
  * A color components paint: a token, the accent tint `color-mix(in oklch, var(--ui-color-accent)

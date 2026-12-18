@@ -16,9 +16,9 @@
 		Toast,
 		WindowSplitter,
 		createColorScheme,
+		createToaster,
 		isColorSchemeChoice,
-		type KbdKey,
-		type ToastItem
+		type KbdKey
 	} from '@dan-livingston/ui';
 	import CommandPalette from './CommandPalette.svelte';
 	import IssueDetail from './IssueDetail.svelte';
@@ -82,9 +82,7 @@
 		return () => document.documentElement.removeAttribute('dir');
 	});
 
-	let toasts: ToastItem[] = $state([]);
-	let toastCount = 0;
-	const notify = (message: string) => toasts.push({ id: `toast-${++toastCount}`, message });
+	const toaster = createToaster();
 
 	let sidebarOpen = $state(false);
 	let commandsOpen = $state(false);
@@ -102,7 +100,7 @@
 		const wasOpen = view.issue !== undefined && ids.includes(view.issue);
 		store.remove(ids);
 		selection = selection.filter((id) => !ids.includes(id));
-		notify(ids.length === 1 ? `Deleted ${ids[0]}.` : `Deleted ${ids.length} issues.`);
+		toaster.show(ids.length === 1 ? `Deleted ${ids[0]}.` : `Deleted ${ids.length} issues.`);
 		if (!wasOpen) return;
 		navigate({ issue: undefined });
 		// The button that opened the dialog went with the issue, so focus goes back to the list.
@@ -111,13 +109,15 @@
 	}
 
 	function created(issue: Issue) {
-		notify(`Created ${issue.id}.`);
+		toaster.success(`Created ${issue.id}.`);
 		navigate({ issue: issue.id });
 	}
 
 	function markDone(ids: string[]) {
 		for (const id of ids) store.update(id, { status: 'done' });
-		notify(ids.length === 1 ? `Marked ${ids[0]} as done.` : `Marked ${ids.length} issues as done.`);
+		toaster.success(
+			ids.length === 1 ? `Marked ${ids[0]} as done.` : `Marked ${ids.length} issues as done.`
+		);
 		selection = [];
 	}
 
@@ -372,7 +372,7 @@
 		<Button variant="danger" onclick={confirmDelete}>Delete</Button>
 	{/snippet}
 </AlertDialog>
-<Toast label="Notifications" dismissLabel="Dismiss" bind:toasts />
+<Toast label="Notifications" dismissLabel="Dismiss" bind:toasts={toaster.toasts} />
 
 <style>
 	:global(:root) {

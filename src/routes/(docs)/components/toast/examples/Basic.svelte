@@ -1,11 +1,8 @@
 <script lang="ts">
-	import { Button, Toast, type ToastItem } from '@dan-livingston/ui';
+	import { Button, Toast, createToaster } from '@dan-livingston/ui';
 
-	let toasts: ToastItem[] = $state([]);
-	let saves = 0;
+	const toaster = createToaster();
 </script>
 
-<Button onclick={() => toasts.push({ id: `save-${++saves}`, message: 'Draft saved.' })}>
-	Save draft
-</Button>
-<Toast label="Notifications" dismissLabel="Dismiss" bind:toasts />
+<Button onclick={() => toaster.success('Draft saved.')}>Save draft</Button>
+<Toast label="Notifications" dismissLabel="Dismiss" bind:toasts={toaster.toasts} />

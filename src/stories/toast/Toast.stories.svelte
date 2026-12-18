@@ -63,6 +63,19 @@
 <Story name="Focused" play={focusFirstToast} />
 
 <Story
+	name="Variants"
+	args={{
+		toasts: [
+			{ id: 'saved', message: 'Draft saved.', variant: 'neutral' },
+			{ id: 'paid', message: 'Payment received.', variant: 'success' },
+			{ id: 'storage', message: 'Storage is almost full.', variant: 'warning' },
+			{ id: 'upload', message: 'Upload failed: the file is over 10 MB.', variant: 'danger' }
+		]
+	}}
+	parameters={{ docs: { story: { height: '20rem' } } }}
+/>
+
+<Story
 	name="Custom content"
 	args={{ toasts: [{ id: 'archived', message: 'Conversation archived.' }], toast: undo }}
 	play={focusFirstToast}
@@ -93,7 +106,7 @@
 		label: 'الإشعارات',
 		dismissLabel: 'إغلاق',
 		toasts: [
-			{ id: 'saved', message: 'تم حفظ المسودة.' },
+			{ id: 'saved', message: 'تم حفظ المسودة.', variant: 'success' },
 			{ id: 'sent', message: 'تم إرسال الرسالة.' }
 		]
 	}}

@@ -42,6 +42,13 @@ const cellOf = (table: Locator, title: string, index: number) =>
 
 const detail = () => page.getByRole('region', { name: /^CMP-|^DOC-|^TL-|Issue not found/ });
 
+/** The toast showing `message`, whose `data-variant` gives its tone. */
+const toast = (message: string) =>
+	page
+		.getByRole('region', { name: 'Notifications' })
+		.getByRole('listitem')
+		.filter({ hasText: message });
+
 /**
  * Cancels every click once it's back at the window, after the app's own listener has seen it, so
  * a link the app leaves to the browser doesn't take the test page away.
@@ -481,6 +488,7 @@ describe('issue tracker', () => {
 			await expect.element(dialog).not.toBeInTheDocument();
 			expect(onnavigate).toHaveBeenCalledExactlyOnceWith('?project=docs&issue=DOC-9', false);
 			await expect.element(page.getByText('Created DOC-9.')).toBeVisible();
+			await expect.element(toast('Created DOC-9.')).toHaveAttribute('data-variant', 'success');
 			await expect
 				.element(page.getByRole('heading', { level: 2, name: 'DOC-9 Search the API reference' }))
 				.toBeVisible();
@@ -669,6 +677,7 @@ describe('issue tracker', () => {
 			const alert = page.getByRole('alertdialog', { name: 'Delete 2 issues?' });
 			await alert.getByRole('button', { name: 'Delete' }).click();
 			await expect.element(page.getByText('Deleted 2 issues.')).toBeVisible();
+			await expect.element(toast('Deleted 2 issues.')).toHaveAttribute('data-variant', 'neutral');
 			expect(titles(list)).not.toContain('CI takes eleven minutes');
 			expect(titles(list)).not.toContain('Landing page cards take too long to render');
 			await expect.element(page.getByRole('button', { name: 'Mark as done' })).toBeDisabled();
@@ -706,6 +715,9 @@ describe('issue tracker', () => {
 
 		await page.getByRole('button', { name: 'Mark as done' }).click();
 		await expect.element(page.getByText('Marked 10 issues as done.')).toBeVisible();
+		await expect
+			.element(toast('Marked 10 issues as done.'))
+			.toHaveAttribute('data-variant', 'success');
 		await expect.element(all).not.toBeChecked();
 		// Marking them changed them, so they're still the ten most recently updated.
 		expect(column(list, 2)).toEqual(Array(10).fill('Done'));

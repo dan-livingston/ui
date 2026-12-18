@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import ToastFixture from '../fixtures/ToastFixture.svelte';
 import { expectAdopted, hydrateFromServer, warmUpServerRender } from '../fixtures/hydration.js';
-import { saved, sent } from '../fixtures/toasts.js';
+import { saved, sent, toned } from '../fixtures/toasts.js';
 
 type FixtureProps = ComponentProps<typeof ToastFixture>;
 
@@ -21,6 +21,7 @@ const states: Record<string, Partial<FixtureProps>> = {
 	'with no toasts': {},
 	'with toasts': { toasts: [saved, sent], duration: 60_000 },
 	'with the toast snippet': { toasts: [saved], withToast: true, duration: 60_000 },
+	'with a toast in each variant': { toasts: toned, duration: 60_000 },
 	'with other attributes': { 'aria-describedby': 'help', 'data-test': 'notes' },
 	'as two instances': { toasts: [saved], copies: 2, duration: 60_000 }
 };

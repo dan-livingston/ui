@@ -1,8 +1,8 @@
-import { createRawSnippet } from 'svelte';
+import { createRawSnippet, flushSync } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { Dialog, Toast, type ToastItem, type ToastProps } from '#lib';
+import { createToaster, Dialog, Toast, type Toaster, type ToastItem, type ToastProps } from '#lib';
 import ToastFixture from '../fixtures/ToastFixture.svelte';
 import {
 	expectAccentFocusRing,
@@ -16,26 +16,39 @@ import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { isOnTop } from '../fixtures/on-top.js';
 import { expectMinimumTarget, rect } from '../fixtures/rect.js';
+import { strokeLength } from '../fixtures/svg.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { resizeViewport } from '../fixtures/viewport.js';
 import { advanceableTimers } from '../fixtures/timers.js';
-import { archived, saved, sent } from '../fixtures/toasts.js';
+import { archived, saved, sent, toned } from '../fixtures/toasts.js';
 
 type Props = Partial<Omit<ToastProps, 'toast'>> & { withToast?: boolean; copies?: number };
 
 /**
  * Renders toasts that stay until dismissed, unless `props` says otherwise, below a button named
  * Elsewhere. It clicks that button first: that focuses the page and moves the pointer off the
- * corner where the toasts render, where the last test may have left it.
+ * corner where the toasts render, where the last test may have left it. With a `toaster`, Toast's
+ * `toasts` are bound to the toaster's, as `bind:toasts={toaster.toasts}` does.
  */
-async function setup(props: Props = {}, { inShadowRoot = false } = {}) {
+async function setup(
+	props: Props = {},
+	{ inShadowRoot = false, toaster }: { inShadowRoot?: boolean; toaster?: Toaster } = {}
+) {
 	const elsewhere = addToBody('<button type="button">Elsewhere</button>') as HTMLButtonElement;
 	await userEvent.click(elsewhere);
 	const target = inShadowRoot ? shadowTarget().target : undefined;
 	const ondismiss = vi.fn();
-	let toasts: ToastItem[] = $state(props.toasts ?? [saved]);
+	let local: ToastItem[] = $state(props.toasts ?? [saved]);
+	const store = toaster ?? {
+		get toasts() {
+			return local;
+		},
+		set toasts(value: ToastItem[]) {
+			local = value;
+		}
+	};
 	const result = await render(ToastFixture, {
 		target,
 		props: {
@@ -45,10 +58,10 @@ async function setup(props: Props = {}, { inShadowRoot = false } = {}) {
 			ondismiss,
 			...props,
 			get toasts() {
-				return toasts;
+				return store.toasts;
 			},
 			set toasts(value: ToastItem[] | undefined) {
-				toasts = value ?? [];
+				store.toasts = value ?? [];
 			}
 		}
 	});
@@ -62,10 +75,10 @@ async function setup(props: Props = {}, { inShadowRoot = false } = {}) {
 		dismissButtons: () => region.getByRole('button', { name: 'Dismiss' }).all(),
 		elsewhere,
 		ondismiss,
-		toasts: () => toasts,
+		toasts: () => store.toasts,
 		/** Shows `items` in place of the toasts, as a consumer adding one would. */
 		show: async (...items: ToastItem[]) => {
-			toasts = items;
+			store.toasts = items;
 			await expect.poll(() => list.getByRole('listitem').all()).toHaveLength(items.length);
 		}
 	};
@@ -83,6 +96,10 @@ function showPage() {
 	delete (document as { hidden?: boolean }).hidden;
 	document.dispatchEvent(new Event('visibilitychange'));
 }
+
+/** The icon beside a toast's message, which only a toned toast has. */
+const toneIcon = (item: Element) => item.querySelector<SVGSVGElement>(':scope > svg');
+const messageOf = (item: Element) => item.querySelector('.message')!;
 
 /** Fakes the timers a toast's time runs on until the test finishes, returning a way to advance them. */
 const toastTimers = () => advanceableTimers(['setTimeout', 'clearTimeout', 'Date']);
@@ -169,6 +186,43 @@ describe('Toast', () => {
 		advance(1);
 		await expect.poll(items).toHaveLength(0);
 		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(saved);
+	});
+
+	it('keeps timing a shown toast from when it appeared when toasts are rebuilt with equal items', async () => {
+		const advance = toastTimers();
+		const { items, show, ondismiss } = await setup({ toasts: [saved], duration: 1000 });
+		advance(600);
+
+		await show({ ...saved }, { ...sent });
+		advance(400);
+
+		await expect.poll(items).toHaveLength(1);
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(saved);
+	});
+
+	it('times a toast again from the start when its id shows another message', async () => {
+		const advance = toastTimers();
+		const { items, show, ondismiss } = await setup({ toasts: [saved], duration: 1000 });
+		advance(600);
+
+		await show({ ...saved, message: 'Draft saved again.' });
+		advance(999);
+		expect(items()).toHaveLength(1);
+		advance(1);
+
+		await expect.poll(items).toHaveLength(0);
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith({ ...saved, message: 'Draft saved again.' });
+	});
+
+	it('times a toned toast by the duration every toast shares', async () => {
+		const advance = toastTimers();
+		const { items } = await setup({ toasts: [toned[1], toned[3]], duration: 400 });
+
+		advance(399);
+		expect(items()).toHaveLength(2);
+		advance(1);
+
+		await expect.poll(items).toHaveLength(0);
 	});
 
 	it('keeps a toast with an infinite time until it is dismissed', async () => {
@@ -627,7 +681,7 @@ describe('Toast', () => {
 			'<div style="position: fixed; inset: 0; z-index: 2147483647; background: white"></div>'
 		);
 
-		expect(isOnTop(items()[0].element().querySelector('.message')!)).toBe(true);
+		expect(isOnTop(messageOf(items()[0].element()))).toBe(true);
 	});
 
 	it.each([
@@ -651,7 +705,7 @@ describe('Toast', () => {
 
 		const toast = rect(items()[0].element());
 		const button = rect(dismissButtons()[0].element());
-		const message = rect(items()[0].element().querySelector('.message')!);
+		const message = rect(messageOf(items()[0].element()));
 		// Inside the 1px border, by the 16px of --ui-space-4, less the 8px the button reaches out.
 		expect(endGap(toast, button)).toBeCloseTo(9, 0);
 		if (dir === 'ltr') expect(message.right).toBeLessThanOrEqual(button.left);
@@ -671,7 +725,7 @@ describe('Toast', () => {
 
 		const toast = rect(items()[0].element());
 		const button = rect(dismissButtons()[0].element());
-		const message = rect(items()[0].element().querySelector('.message')!);
+		const message = rect(messageOf(items()[0].element()));
 		expect(toast.width).toBeLessThanOrEqual(rect(region.element()).width);
 		expect(toast.right - button.right).toBeCloseTo(9, 0);
 		expect(message.right).toBeLessThanOrEqual(button.left);
@@ -760,6 +814,210 @@ describe('Toast', () => {
 		});
 
 		expect(fontOf(page.getByRole('listitem').element())).toEqual(fontOf(wrapper));
+	});
+});
+
+describe('Toast variants', () => {
+	it('marks each toast with its variant, neutral unless set', async () => {
+		const { items } = await setup({ toasts: [saved, ...toned.slice(1)] });
+
+		expect(items().map((item) => item.element().getAttribute('data-variant'))).toEqual([
+			'neutral',
+			'success',
+			'warning',
+			'danger'
+		]);
+	});
+
+	it('shows a hidden icon of its own before the message of each tone but neutral', async () => {
+		const { items } = await setup({ toasts: toned });
+		const [neutral, ...tones] = items().map((item) => item.element());
+
+		expect(toneIcon(neutral)).toBeNull();
+		const icons = tones.map((item) => toneIcon(item)!);
+		for (const [index, icon] of icons.entries()) {
+			expect(icon.getAttribute('aria-hidden')).toBe('true');
+			expect(icon.nextElementSibling).toBe(messageOf(tones[index]));
+			expect(strokeLength(icon)).toBeGreaterThan(0);
+		}
+		expect(new Set(icons.map((icon) => icon.innerHTML)).size).toBe(3);
+	});
+
+	it('announces every tone through the one polite live list', async () => {
+		const { list, show } = await setup({ toasts: [] });
+
+		await show(...toned);
+
+		expect(list.element().getAttribute('aria-live')).toBe('polite');
+		expect(
+			list.element().querySelectorAll('[aria-live], [role="alert"], [role="status"]')
+		).toHaveLength(0);
+	});
+
+	it.each([
+		['success', '--ui-color-success'],
+		['warning', '--ui-color-warning'],
+		['danger', '--ui-color-danger']
+	] as const)(
+		'draws a %s toast’s start edge and icon in its token, which consumers can override',
+		async (variant, token) => {
+			overrideToken(token, 'oklch(50% 0.2 140)');
+			overrideToken('--ui-color-border', 'oklch(60% 0.05 300)');
+			const { items } = await setup({ toasts: toned });
+			const item = items().find((each) => each.element().getAttribute('data-variant') === variant)!;
+
+			const style = getComputedStyle(item.element());
+			expect(style.borderLeftStyle).toBe('solid');
+			expect(style.borderLeftWidth).toBe('4px');
+			expect(style.borderLeftColor).toBe('oklch(0.5 0.2 140)');
+			expect([style.borderRightWidth, style.borderRightColor]).toEqual([
+				'1px',
+				'oklch(0.6 0.05 300)'
+			]);
+			expect(getComputedStyle(toneIcon(item.element())!).stroke).toBe('oklch(0.5 0.2 140)');
+		}
+	);
+
+	it('keeps a neutral toast’s look, with no edge of its own', async () => {
+		overrideToken('--ui-color-border', 'oklch(60% 0.05 300)');
+		const { items } = await setup({ toasts: [toned[0]] });
+
+		const style = getComputedStyle(items()[0].element());
+		expect([style.borderLeftWidth, style.borderLeftColor]).toEqual(['1px', 'oklch(0.6 0.05 300)']);
+		expect(style.paddingLeft).toBe('16px');
+	});
+
+	it.each(['ltr', 'rtl'] as const)(
+		'in %s, puts the edge and icon at the start, the content level with a neutral toast’s',
+		async (dir) => {
+			if (dir === 'rtl') rightToLeftPage();
+			const { items } = await setup({
+				toasts: [toned[0], { ...toned[1], message: 'A payment received.' }]
+			});
+			const [neutral, success] = items().map((item) => item.element());
+			const style = getComputedStyle(success);
+			const start = (box: DOMRect) => (dir === 'ltr' ? box.left : box.right);
+
+			expect(dir === 'ltr' ? style.borderLeftWidth : style.borderRightWidth).toBe('4px');
+			expect(dir === 'ltr' ? style.borderRightWidth : style.borderLeftWidth).toBe('1px');
+			expect(start(rect(toneIcon(success)!))).toBeCloseTo(start(rect(messageOf(neutral))), 0);
+			const icon = rect(toneIcon(success)!);
+			const message = rect(messageOf(success));
+			if (dir === 'ltr') expect(icon.right).toBeLessThanOrEqual(message.left);
+			else expect(icon.left).toBeGreaterThanOrEqual(message.right);
+		}
+	);
+
+	it('centres the icon on the message’s first line', async () => {
+		const { items } = await setup({
+			toasts: [{ id: 'long', message: 'x'.repeat(200), variant: 'warning' }],
+			style: 'line-height: 24px'
+		});
+		const item = items()[0].element();
+
+		const icon = rect(toneIcon(item)!);
+		const message = rect(messageOf(item));
+		expect(message.height).toBeGreaterThan(48);
+		expect(icon.top + icon.height / 2).toBeCloseTo(message.top + 12, 0);
+	});
+
+	it('keeps the edge and icon beside the toast snippet, which can read the variant', async () => {
+		const { list, items } = await setup({ toasts: [toned[3]], withToast: true });
+
+		await expect.element(list.getByRole('strong')).toHaveAttribute('data-tone', 'danger');
+		const item = items()[0].element();
+		expect(toneIcon(item)).not.toBeNull();
+		expect(getComputedStyle(item).borderLeftWidth).toBe('4px');
+	});
+
+	it('draws the edge in the system text color, still thick, in forced colors mode', async () => {
+		await forceColors();
+		const { items } = await setup({ toasts: [toned[2]] });
+
+		const [canvasText] = systemColors('CanvasText');
+		const style = getComputedStyle(items()[0].element());
+		expect(style.borderLeftStyle).toBe('solid');
+		expect(style.borderLeftWidth).toBe('4px');
+		expect(style.borderLeftColor).toBe(canvasText);
+		expect(getComputedStyle(toneIcon(items()[0].element())!).stroke).toBe(canvasText);
+	});
+});
+
+describe('Toast with a toaster', () => {
+	/** Renders a Toast bound to a new toaster's toasts. */
+	async function setupToaster(props: Props = {}) {
+		const toaster = createToaster();
+		return { toaster, ...(await setup(props, { toaster })) };
+	}
+
+	it('shows each toast the toaster shows, in its variant', async () => {
+		const { toaster, items } = await setupToaster({ duration: Infinity });
+
+		toaster.show('Draft saved.');
+		toaster.danger('Upload failed.');
+
+		await expect.poll(items).toHaveLength(2);
+		expect(items().map((item) => item.element().getAttribute('data-variant'))).toEqual([
+			'neutral',
+			'danger'
+		]);
+		await expect.element(items()[1]).toHaveTextContent('Upload failed.');
+	});
+
+	it('replaces a toast in place, updating its text in the live list, and times it again', async () => {
+		const advance = toastTimers();
+		const { toaster, list, items, ondismiss } = await setupToaster({ duration: 1000 });
+		toaster.show('Draft saved.', { duration: Infinity });
+		const id = toaster.show('Saving…', { duration: Infinity });
+		toaster.show('Message sent.', { duration: Infinity });
+		await expect.poll(items).toHaveLength(3);
+		const shown = items()[1].element();
+		advance(5000);
+
+		toaster.success('Saved.', { id, duration: 300 });
+		// Synchronously, so nothing that awaits moves the faked time on before the exact end below.
+		flushSync();
+
+		const replaced = list.getByRole('listitem').nth(1);
+		expect(replaced.element()).toBe(shown);
+		expect(shown.textContent).toContain('Saved.');
+		expect(shown.getAttribute('data-variant')).toBe('success');
+		advance(299);
+		expect(items()).toHaveLength(3);
+		advance(1);
+		await expect.poll(items).toHaveLength(2);
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ id, message: 'Saved.' })
+		);
+		expect(toaster.toasts.map((toast) => toast.message)).toEqual(['Draft saved.', 'Message sent.']);
+	});
+
+	it('writes a dismissed toast out of the toaster, reporting it', async () => {
+		const { toaster, items, ondismiss } = await setupToaster({ duration: Infinity });
+		toaster.warning('Storage almost full.');
+		await expect.poll(items).toHaveLength(1);
+
+		await userEvent.click(page.getByRole('button', { name: 'Dismiss' }));
+
+		expect(toaster.toasts).toEqual([]);
+		expect(ondismiss).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ message: 'Storage almost full.', variant: 'warning' })
+		);
+	});
+
+	it('removes toasts the toaster dismisses or clears without reporting them', async () => {
+		const { toaster, items, ondismiss } = await setupToaster({ duration: Infinity });
+		const first = toaster.show('Draft saved.');
+		toaster.show('Message sent.');
+		toaster.show('Conversation archived.');
+		await expect.poll(items).toHaveLength(3);
+
+		toaster.dismiss(first);
+		await expect.poll(items).toHaveLength(2);
+		toaster.clear();
+		await expect.poll(items).toHaveLength(0);
+
+		expect(ondismiss).not.toHaveBeenCalled();
 	});
 });
 

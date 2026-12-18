@@ -154,7 +154,22 @@
 	<!-- Always rendered, so it's already a live region when a toast arrives: screen readers announce content added to one more reliably than a new one. -->
 	<ol bind:this={list} aria-live="polite" tabindex="-1">
 		{#each toasts as item (item.id)}
-			<li class="toast">
+			{@const variant = item.variant ?? 'neutral'}
+			<li class="toast" data-variant={variant}>
+				<!-- Beside the edge's color, so color isn't a tone's only cue (WCAG 1.4.1). -->
+				{#if variant === 'success'}
+					<svg class="tone" viewBox="0 0 16 16" aria-hidden="true">
+						<circle cx="8" cy="8" r="6.25" /><path d="M5.25 8.25l1.75 1.75 3.75-4" />
+					</svg>
+				{:else if variant === 'warning'}
+					<svg class="tone" viewBox="0 0 16 16" aria-hidden="true">
+						<path d="M8 2l6.5 11.5h-13z" /><path d="M8 6.5v3M8 11.5v.01" />
+					</svg>
+				{:else if variant === 'danger'}
+					<svg class="tone" viewBox="0 0 16 16" aria-hidden="true">
+						<circle cx="8" cy="8" r="6.25" /><path d="M8 4.75v4M8 11.25v.01" />
+					</svg>
+				{/if}
 				<div class="message">
 					{#if toastSnippet}
 						{@render toastSnippet(item, () => dismiss(item))}
@@ -229,6 +244,48 @@
 			@starting-style {
 				opacity: 0;
 			}
+		}
+	}
+
+	/*
+		A tone's edge is thicker than the border, taking from the padding what it adds, so a toned
+		toast's content lines up with a neutral one's.
+	*/
+	:where(.toast:not([data-variant='neutral'])) {
+		border-inline-start: calc(4 * var(--ui-border-width)) solid var(--toast-tone);
+		padding-inline-start: calc(var(--ui-space-4) - 3 * var(--ui-border-width));
+
+		@media (forced-colors: active) {
+			border-inline-start-color: CanvasText;
+		}
+	}
+
+	:where(.toast[data-variant='success']) {
+		--toast-tone: var(--ui-color-success);
+	}
+
+	:where(.toast[data-variant='warning']) {
+		--toast-tone: var(--ui-color-warning);
+	}
+
+	:where(.toast[data-variant='danger']) {
+		--toast-tone: var(--ui-color-danger);
+	}
+
+	:where(.tone) {
+		flex: none;
+		inline-size: var(--ui-icon-size);
+		block-size: var(--ui-icon-size);
+		/* Centres the icon on the message's first line. */
+		margin-block: calc((1lh - var(--ui-icon-size)) / 2);
+		fill: none;
+		stroke: var(--toast-tone);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+
+		@media (forced-colors: active) {
+			stroke: CanvasText;
 		}
 	}
 

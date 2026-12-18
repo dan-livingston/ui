@@ -1,5 +1,5 @@
 import { flushSync } from 'svelte';
-import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	applyColorScheme,
 	colorSchemes,
@@ -7,6 +7,7 @@ import {
 	createColorScheme,
 	savedColorScheme
 } from '#lib';
+import { recordEffect } from '../fixtures/effects.svelte.js';
 import { emulateColorScheme, resetColorScheme, shownScheme } from '../fixtures/color-scheme.js';
 
 const root = document.documentElement;
@@ -125,14 +126,7 @@ describe('createColorScheme', () => {
 
 	it('applies and saves a choice, and tells everything reading it', () => {
 		const scheme = createColorScheme();
-		const seen: string[] = [];
-		const stop = $effect.root(() => {
-			$effect(() => {
-				seen.push(scheme.choice);
-			});
-		});
-		onTestFinished(stop);
-		flushSync();
+		const seen = recordEffect(() => scheme.choice);
 
 		scheme.choice = 'dark';
 		flushSync();

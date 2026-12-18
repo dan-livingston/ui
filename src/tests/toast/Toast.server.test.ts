@@ -5,13 +5,14 @@ import ToastFixture from '../fixtures/ToastFixture.svelte';
 import {
 	has,
 	hasAttribute,
+	hasClass,
 	isTag,
 	one,
 	serverElements,
 	texts,
 	type ServerElement
 } from '../fixtures/server-html.js';
-import { saved, sent } from '../fixtures/toasts.js';
+import { saved, sent, toned } from '../fixtures/toasts.js';
 
 type FixtureProps = ComponentProps<typeof ToastFixture>;
 
@@ -44,6 +45,21 @@ describe('Toast on the server', () => {
 			'Draft saved.',
 			'Message sent.'
 		]);
+	});
+
+	it('marks each toast with its variant, neutral unless set, and an icon for each tone but neutral', () => {
+		const elements = renderElements({ toasts: [saved, ...toned.slice(1)] });
+		const items = elements.filter(isTag('li'));
+
+		expect(items.map((item) => item.attributes['data-variant'])).toEqual([
+			'neutral',
+			'success',
+			'warning',
+			'danger'
+		]);
+		const icons = elements.filter(hasClass('tone'));
+		expect(icons).toHaveLength(3);
+		expect(icons.every(has('aria-hidden', 'true'))).toBe(true);
 	});
 
 	it('renders a dismiss button in each toast, named by its label', () => {
