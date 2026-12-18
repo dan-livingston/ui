@@ -12,11 +12,12 @@ import { addToBody, betweenButtons } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab, loseWindowFocus } from '../fixtures/focus.js';
-import { fontOf, fontWrapper } from '../fixtures/font.js';
+import { fontOf, fontWrapper, textSizedIconFonts } from '../fixtures/font.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { strongLabel } from '../fixtures/labelled-snippets.js';
-import { rect } from '../fixtures/rect.js';
+import { capRect, labelText, rect } from '../fixtures/rect.js';
 import { siteSections } from '../fixtures/site-sections.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { restoreUrl } from '../fixtures/url.js';
@@ -746,6 +747,17 @@ describe('NavigationMenu', () => {
 	});
 
 	describe('styles', () => {
+		it.each(textSizedIconFonts)(
+			"in %s, centres the chevron on the label's cap height, as tall and stroked like the label",
+			async (_, wrapper) => {
+				const { button } = await setup({}, wrapper?.());
+				const about = button('About').element();
+				const cap = capRect(labelText(about.querySelector('span')!));
+
+				expectTextSizedIcon(about.querySelector('svg')!, cap);
+			}
+		);
+
 		it('turns its chevron over when expanded', async () => {
 			const { button } = await setup();
 			const rotate = () => getComputedStyle(button('About').element().querySelector('svg')!).rotate;

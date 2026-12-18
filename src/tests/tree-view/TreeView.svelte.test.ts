@@ -8,10 +8,12 @@ import { focusByTab, loseWindowFocus } from '../fixtures/focus.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { countries } from '../fixtures/countries.js';
 import { files } from '../fixtures/files.js';
-import { fontOf, fontWrapper } from '../fixtures/font.js';
+import { fontOf, fontWrapper, textSizedIconFonts } from '../fixtures/font.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { strongLabel } from '../fixtures/labelled-snippets.js';
+import { capRect, rect } from '../fixtures/rect.js';
 import { unscrolledPage } from '../fixtures/scroll.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import {
@@ -574,15 +576,33 @@ describe('TreeView', () => {
 	});
 
 	describe('look', () => {
-		it('indents each level by an icon and a gap', async () => {
+		it('indents each level by a chevron and a gap, lining leaves up with their siblings', async () => {
 			const { item } = await setup({ expanded: ['documents', 'reports'] });
 			const start = (name: string) => labelOf(item, name).getBoundingClientRect().left;
+			const cap = capRect(labelOf(item, 'Documents')).height;
 
 			const step = start('Reports') - start('Documents');
-			expect(step).toBe(16 + 4);
-			expect(start('Q1.pdf') - start('Reports')).toBe(step);
+			expect(step).toBeCloseTo(cap + 4, 1);
+			expect(start('Q1.pdf') - start('Reports')).toBeCloseTo(step, 1);
 			expect(start('Music')).toBe(start('Documents'));
+			expect(start('README.md')).toBe(start('Documents'));
+			expect(start('Notes.txt')).toBe(start('Reports'));
 		});
+
+		it.each(textSizedIconFonts)(
+			"in %s, centres the chevron on the label's cap height, as tall and stroked like the label",
+			async (_, wrapper) => {
+				const { item } = await setup({ expanded: ['documents'] }, wrapper?.());
+				const chevron = (name: string) => item(name).element().querySelector<SVGSVGElement>('svg')!;
+
+				expectTextSizedIcon(chevron('Documents'), capRect(labelOf(item, 'Documents')));
+				// Turned along the line, a collapsed parent's ink no longer spans its box's width, which
+				// expectTextSizedIcon expects, so only its box is checked against the cap height.
+				const cap = capRect(labelOf(item, 'Reports'));
+				expect(rect(chevron('Reports')).height).toBeCloseTo(cap.height, 0);
+				expect(rect(chevron('Reports')).top).toBeCloseTo(cap.top, 0);
+			}
+		);
 
 		it('turns an expanded parent’s chevron to point down', async () => {
 			const { item } = await setup({ expanded: ['documents'] });

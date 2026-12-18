@@ -148,11 +148,14 @@
 				tabindex={node.value === tabStop ? 0 : -1}
 			>
 				{#if isParent(node)}
-					<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
-						<path d="M4 6l4 4 4-4" />
-					</svg>
+					<!-- The chevron sits inline in a line of its own, so it rests on the text's baseline. -->
+					<span class="chevron-line">
+						<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true">
+							<path d="M1.3 5.65 10 14.35l8.7-8.7" />
+						</svg>
+					</span>
 				{:else}
-					<span class="chevron"></span>
+					<span class="spacer"></span>
 				{/if}
 				<span class="content">
 					{#if nodeSnippet}
@@ -207,7 +210,7 @@
 		gap: var(--ui-space-1);
 		padding-block: var(--ui-space-1);
 		padding-inline-start: calc(
-			var(--ui-space-1) + var(--tree-view-depth) * (var(--ui-icon-size) + var(--ui-space-1))
+			var(--ui-space-1) + var(--tree-view-depth) * (1cap + var(--ui-space-1))
 		);
 		padding-inline-end: var(--ui-space-2);
 		border-radius: var(--ui-radius-sm);
@@ -237,13 +240,30 @@
 		cursor: not-allowed;
 	}
 
-	:where(.chevron) {
+	:where(.chevron-line) {
 		flex: none;
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
+	}
+
+	/* A leaf keeps a chevron's room, so its text lines up with its siblings'. */
+	:where(.spacer) {
+		flex: none;
+		inline-size: 1cap;
+	}
+
+	/*
+		The chevron's ink spans its viewBox's width, 20 units to the text's cap height, centred on the
+		cap height, so turning it keeps it centred there, and its 2.6-unit stroke stays near a regular
+		stem's, as MenuButton's chevron does. The box stays square for both turns, so a collapsed
+		parent's chevron, turned to point along the line, leaves blank room either side of its ink.
+	*/
+	:where(.chevron) {
+		inline-size: 1cap;
+		block-size: 1cap;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 1.5;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 		rotate: -90deg;
 
 		@media (prefers-reduced-motion: no-preference) {
@@ -255,7 +275,7 @@
 		}
 	}
 
-	:where([aria-expanded='true'] > .chevron) {
+	:where([aria-expanded='true'] > .chevron-line > .chevron) {
 		rotate: 0deg;
 	}
 

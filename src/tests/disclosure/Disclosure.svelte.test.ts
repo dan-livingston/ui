@@ -5,8 +5,10 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Disclosure, type DisclosureProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
-import { fontOf, fontWrapper } from '../fixtures/font.js';
+import { fontOf, fontWrapper, textSizedIconFonts } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
+import { capRect, labelText } from '../fixtures/rect.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { resolvedColor } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { controlledBy } from '../fixtures/aria.js';
@@ -14,13 +16,16 @@ import { overrideToken } from '../fixtures/tokens.js';
 
 const content = 'Ships within two days.';
 
-async function setup(props: Partial<ComponentProps<typeof Disclosure>> = {}) {
+async function setup(props: Partial<ComponentProps<typeof Disclosure>> = {}, target?: HTMLElement) {
 	const onopenchange = vi.fn();
 	const result = await render(Disclosure, {
-		summary: textSnippet('Shipping'),
-		children: textSnippet(content),
-		onopenchange,
-		...props
+		target,
+		props: {
+			summary: textSnippet('Shipping'),
+			children: textSnippet(content),
+			onopenchange,
+			...props
+		}
 	});
 	const button = page.getByRole('button', { name: 'Shipping' });
 	const region = () => controlledBy(button);
@@ -131,6 +136,16 @@ describe('Disclosure', () => {
 		await expect.element(button).toHaveAccessibleName('Shipping');
 	});
 
+	it.each(textSizedIconFonts)(
+		"in %s, centres the chevron on the summary's cap height, as tall and stroked like the summary",
+		async (_, wrapper) => {
+			const { button } = await setup({}, wrapper?.());
+			const cap = capRect(labelText(summaryOf(button.element()).firstElementChild!));
+
+			expectTextSizedIcon(chevronOf(button.element()), cap);
+		}
+	);
+
 	it.each([
 		['ltr', (bar: DOMRect, chevron: DOMRect) => bar.right - chevron.right],
 		['rtl', (bar: DOMRect, chevron: DOMRect) => chevron.left - bar.left]
@@ -170,8 +185,9 @@ describe('Disclosure', () => {
 		const lines = [...range.getClientRects()];
 		expect(lines.length).toBeGreaterThan(1);
 		lines.forEach((line) => expect(line.left - button.left).toBeCloseTo(12, 0));
+		const summary = summaryOf(page.getByRole('button').element()).firstElementChild!;
 		const chevron = chevronOf(page.getByRole('button').element()).getBoundingClientRect();
-		expect(chevron.width).toBe(16);
+		expect(chevron.width).toBeCloseTo(capRect(labelText(summary)).height, 1);
 	});
 
 	it('insets its content from the start edge', async () => {

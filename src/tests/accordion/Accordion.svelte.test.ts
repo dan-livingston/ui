@@ -6,12 +6,14 @@ import { Accordion, type AccordionItem } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { controlledBy } from '../fixtures/aria.js';
 import { tabTo } from '../fixtures/focus.js';
-import { fontOf, fontWrapper } from '../fixtures/font.js';
+import { fontOf, fontWrapper, textSizedIconFonts } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { labelPanel, strongLabel } from '../fixtures/labelled-snippets.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { planets } from '../fixtures/planets.js';
+import { capRect, labelText } from '../fixtures/rect.js';
 import { scrolledPage, unscrolledPage } from '../fixtures/scroll.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { resolvedColor, resolvedHue } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -385,6 +387,17 @@ describe('Accordion', () => {
 		expect(chevronOf(header('Venus').element()).getAttribute('aria-hidden')).toBe('true');
 		await expect.element(header('Venus')).toHaveAccessibleName('Venus');
 	});
+
+	it.each(textSizedIconFonts)(
+		"in %s, centres the chevron on the label's cap height, as tall and stroked like the label",
+		async (_, wrapper) => {
+			const { header } = await setup({}, wrapper?.());
+			const button = header('Venus').element();
+			const cap = capRect(labelText(button.querySelector('.label')!));
+
+			expectTextSizedIcon(chevronOf(button), cap);
+		}
+	);
 
 	it.each([
 		['ltr', (bar: DOMRect, chevron: DOMRect) => bar.right - chevron.right],
