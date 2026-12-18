@@ -1,11 +1,16 @@
 import { createRawSnippet, type ComponentProps } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { commands as browserCommands, page, userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Command, type CommandItem, type CommandProps } from '#lib';
 import CommandFixture from '../fixtures/CommandFixture.svelte';
 import { expectAccentHighlight, overrideAccent } from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import {
+	hoverClippedOption,
+	hoverOption,
+	scrollUnderPointerSettled
+} from '../fixtures/option-pointer.js';
 import { commands, startsWith } from '../fixtures/commands.js';
 import { pressWhileComposing } from '../fixtures/composition.js';
 import { textsOf } from '../fixtures/element-texts.js';
@@ -250,10 +255,10 @@ describe('Command', () => {
 		const { input } = await setup();
 		await input.click();
 
-		await userEvent.hover(option('Paste'));
+		await hoverOption(option('Paste'));
 		await expectActive('Paste');
 
-		await userEvent.hover(option('Cut'));
+		await hoverOption(option('Cut'));
 		await expectActive('Paste');
 	});
 
@@ -387,7 +392,7 @@ describe('Command', () => {
 		await userEvent.keyboard('{ArrowUp}');
 		await expect.poll(() => listbox.scrollTop).toBeGreaterThan(0);
 		// The pointer makes the last move, so the keys must scroll on their own account, not the arrow's.
-		await userEvent.hover(option('Option 48'));
+		await hoverOption(option('Option 48'));
 		await expectActive('Option 48');
 
 		await userEvent.keyboard(keys);
@@ -409,21 +414,25 @@ describe('Command', () => {
 		await userEvent.keyboard('{ArrowDown}');
 		await expectActive('Option 0');
 		const scrolled = listbox.scrollTop;
-		const list = listbox.getBoundingClientRect();
-		const clipped = page
-			.getByRole('option')
-			.elements()
-			.find((item) => {
-				const { top, bottom } = item.getBoundingClientRect();
-				return top < list.bottom - 4 && bottom > list.bottom;
-			})!;
 
-		// userEvent.hover would scroll the item into view itself before moving the pointer onto it.
-		const { left, top } = clipped.getBoundingClientRect();
-		await browserCommands.movePointer([{ x: left + 8, y: top + 2 }]);
+		const clipped = await hoverClippedOption(page.getByRole('listbox'));
 
 		await expect.element(clipped).toHaveAttribute('aria-selected', 'true');
 		expect(listbox.scrollTop).toBe(scrolled);
+	});
+
+	it('keeps the active item the keys move while the list scrolls under a resting pointer', async () => {
+		const { input } = await setup({
+			items: manyOptions(50),
+			style: '--command-max-block-size: 10.3rem'
+		});
+		await input.click();
+		await hoverOption(option('Option 1'));
+
+		await userEvent.keyboard('{ArrowDown>8}');
+		await scrollUnderPointerSettled();
+
+		await expectActive('Option 9');
 	});
 
 	it('does not scroll the page to itself when it first renders', async () => {

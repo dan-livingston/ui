@@ -25,6 +25,7 @@
 		toggledValue,
 		valuesIn
 	} from '../list-navigation/list-navigation.js';
+	import { pointerMoved } from '../list-navigation/pointer-moved.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { labelContains, type ComboboxOption, type ComboboxProps } from './combobox.js';
 
@@ -99,6 +100,9 @@
 	);
 	let expanded = $derived(open && visibleOptions.length > 0);
 	let activeOption = $derived(expanded ? visibleOptions[activeIndex] : undefined);
+	// Only the keyboard, opening and picking scroll the highlighted option into view: a hovered one is
+	// already in view, and scrolling it could move another under the pointer.
+	let scrollToActive = $state(true);
 
 	function close() {
 		open = false;
@@ -130,6 +134,7 @@
 		query = '';
 		filtering = false;
 		activeIndex = options.indexOf(option);
+		scrollToActive = true;
 		commit(toggledValue(options, selected, option));
 	}
 
@@ -159,9 +164,17 @@
 	function show() {
 		if (open) return;
 		open = true;
+		scrollToActive = true;
 		activeIndex = visibleOptions.findIndex(
 			(option) => selected.includes(option.value) && !option.disabled
 		);
+	}
+
+	// The pointer moves the keyboard's highlight rather than a second one of its own, as in Command.
+	function hover(index: number) {
+		if (visibleOptions[index].disabled) return;
+		activeIndex = index;
+		scrollToActive = false;
 	}
 
 	function move(step: 1 | -1) {
@@ -173,6 +186,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		scrollToActive = true;
 		switch (event.key) {
 			case 'ArrowDown':
 				event.preventDefault();
@@ -299,7 +313,10 @@
 					aria-disabled={option.disabled}
 					data-ui-highlighted={index === activeIndex ? '' : undefined}
 					onclick={() => select(option)}
-					{@attach scrollIntoViewWhen(index === activeIndex)}
+					onpointermove={(event) => {
+						if (pointerMoved(event)) hover(index);
+					}}
+					{@attach scrollIntoViewWhen(scrollToActive && index === activeIndex)}
 				>
 					{#if multiple}
 						<svg class="check" viewBox="0 0 16 16" aria-hidden="true">

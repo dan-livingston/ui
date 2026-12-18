@@ -15,6 +15,7 @@
 	import '../styles/tokens.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { nextEnabledIndex, selectedIndex } from '../list-navigation/list-navigation.js';
+	import { pointerMoved } from '../list-navigation/pointer-moved.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import {
 		labelOrKeywordContains,
@@ -122,7 +123,9 @@
 			aria-disabled={item.disabled}
 			data-ui-highlighted={index === activeIndex ? '' : undefined}
 			onclick={() => run(item)}
-			onpointermove={() => hover(item)}
+			onpointermove={(event) => {
+				if (pointerMoved(event)) hover(item);
+			}}
 			{@attach scrollIntoViewWhen(scrollToActive && index === activeIndex)}
 		>
 			{#if itemSnippet}

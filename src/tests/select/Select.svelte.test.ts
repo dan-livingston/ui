@@ -4,7 +4,13 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Select, type SelectOption, type SelectProps } from '#lib';
+import { background } from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import {
+	hoverClippedOption,
+	hoverOption,
+	scrollUnderPointerSettled
+} from '../fixtures/option-pointer.js';
 import { fontWrapper, largeFontWrapper } from '../fixtures/font.js';
 import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
@@ -444,6 +450,90 @@ describe('Select', () => {
 
 		await expect.element(button).toHaveAttribute('aria-expanded', 'true');
 		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('highlights the option under the pointer, but not a disabled one', async () => {
+		const { button } = await setup();
+		await button.click();
+
+		await hoverOption(page.getByRole('option', { name: 'Blueberry' }));
+		await active('Blueberry');
+		expect(background(page.getByRole('option', { name: 'Blueberry' }).element())).not.toBe(
+			background(page.getByRole('option', { name: 'Apple' }).element())
+		);
+
+		await hoverOption(page.getByRole('option', { name: 'Banana' }));
+		await active('Blueberry');
+	});
+
+	it('shares one highlight between the pointer and the keys', async () => {
+		const { button, onchange } = await setup();
+		await button.click();
+		await hoverOption(page.getByRole('option', { name: 'Blueberry' }));
+
+		await userEvent.keyboard('{ArrowUp}');
+		await active('Apricot');
+
+		await hoverOption(page.getByRole('option', { name: 'Apple' }));
+		await userEvent.keyboard('{Enter}');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('apple');
+	});
+
+	it('does not scroll an option the pointer highlights into view', async () => {
+		// A height no whole number of options fills, so one option is cut off at the bottom.
+		const { button } = await setup({
+			options: manyOptions(50),
+			style: '--select-max-block-size: 10.3rem'
+		});
+		await button.click();
+		const listbox = page.getByRole('listbox');
+
+		const clipped = await hoverClippedOption(listbox);
+
+		await expect.element(clipped).toHaveAttribute('aria-selected', 'true');
+		expect(listbox.element().scrollTop).toBe(0);
+	});
+
+	it('keeps the highlight the keys move while the list scrolls under a resting pointer', async () => {
+		const { button } = await setup({ options: manyOptions(50) });
+		await button.click();
+		await hoverOption(page.getByRole('option', { name: 'Option 2', exact: true }));
+
+		await userEvent.keyboard('{End}');
+		await scrollUnderPointerSettled();
+
+		await active('Option 49');
+	});
+
+	it('scrolls the option a key highlights after the pointer into view', async () => {
+		const { button } = await setup({
+			options: manyOptions(50),
+			style: '--select-max-block-size: 10.3rem'
+		});
+		await button.click();
+		const listbox = page.getByRole('listbox');
+		const clipped = await hoverClippedOption(listbox);
+		const next = clipped.nextElementSibling as HTMLElement;
+
+		await userEvent.keyboard('{ArrowDown}');
+
+		await expect.element(next).toHaveAttribute('aria-selected', 'true');
+		expectScrolledIntoView(next, listbox.element());
+	});
+
+	it('opens scrolled to the selected option after the pointer last highlighted one', async () => {
+		const { button, rerender } = await setup({ options: manyOptions(50) });
+		await button.click();
+		await page.getByRole('option', { name: 'Option 1', exact: true }).click();
+		await rerender({ value: '40' });
+
+		await button.click();
+
+		await active('Option 40');
+		expectScrolledIntoView(
+			page.getByRole('option', { name: 'Option 40' }).element(),
+			page.getByRole('listbox').element()
+		);
 	});
 
 	it('does not fire onchange when reselecting the current value', async () => {

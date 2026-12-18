@@ -22,6 +22,7 @@
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { firstSelectedIndex, sameValues, valuesIn } from '../list-navigation/list-navigation.js';
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
+	import { pointerMoved } from '../list-navigation/pointer-moved.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
 	import {
@@ -54,6 +55,7 @@
 		onkeydown: consumerOnkeydown,
 		onfocus: consumerOnfocus,
 		onblur: consumerOnblur,
+		onpointerleave: consumerOnpointerleave,
 		...rest
 	}: ListboxProps = $props();
 
@@ -73,8 +75,15 @@
 	);
 
 	let selected = $derived(valuesIn(options, value, multiple));
-	/** The focused option, which is -1 while the list doesn't have focus. */
+	/**
+	 * The highlighted option: the focused one while the list has focus, else the one under the
+	 * pointer, or -1.
+	 */
 	let activeIndex = $state(-1);
+	let focused = $state(false);
+	// Only the keyboard and focus scroll the highlighted option into view: a hovered one is already
+	// in view, and scrolling it could move another under the pointer, or the page.
+	let scrollToActive = $state(true);
 	let activeOption = $derived(options[activeIndex] as ListboxOption | undefined);
 	/** The option last selected, which Shift+Space selects on from. */
 	let anchorIndex = -1;
@@ -123,6 +132,7 @@
 	}
 
 	function onkeydown(event: ElementEvent<KeyboardEvent, HTMLUListElement>) {
+		scrollToActive = true;
 		// Options that change while the list has focus can leave the focused index past their end.
 		if (activeIndex !== -1 && !activeOption) activeIndex = firstSelectedIndex(options, selected);
 		if (disabled || activeIndex === -1) return;
@@ -170,11 +180,26 @@
 	}
 
 	function onfocus() {
+		focused = true;
+		scrollToActive = true;
 		activeIndex = firstSelectedIndex(options, selected);
 	}
 
 	function onblur() {
+		focused = false;
 		activeIndex = -1;
+	}
+
+	// The pointer moves the keyboard's highlight rather than a second one of its own, as in Command.
+	function hover(index: number) {
+		if (disabled || options[index].disabled) return;
+		activeIndex = index;
+		scrollToActive = false;
+	}
+
+	// Without focus, the highlight only follows the pointer, so it goes when the pointer does.
+	function onpointerleave() {
+		if (!focused) activeIndex = -1;
 	}
 
 	function onclick(index: number) {
@@ -212,13 +237,14 @@
 			aria-labelledby={labelledBy}
 			aria-describedby={describedBy}
 			aria-multiselectable={multiple ? 'true' : undefined}
-			aria-activedescendant={activeOption ? optionId(activeIndex) : undefined}
+			aria-activedescendant={focused && activeOption ? optionId(activeIndex) : undefined}
 			aria-disabled={disabled ? 'true' : undefined}
 			aria-invalid={shownError ? 'true' : undefined}
 			aria-required={required ? 'true' : undefined}
 			onkeydown={composed(consumerOnkeydown, onkeydown)}
 			onfocus={composed(consumerOnfocus, onfocus)}
 			onblur={composed(consumerOnblur, onblur)}
+			onpointerleave={composed(consumerOnpointerleave, onpointerleave)}
 		>
 			{#each options as option, index (option.value)}
 				<!--
@@ -236,7 +262,10 @@
 					data-ui-highlighted={index === activeIndex ? '' : undefined}
 					onmousedown={(event) => event.preventDefault()}
 					onclick={() => onclick(index)}
-					{@attach scrollIntoViewWhen(index === activeIndex)}
+					onpointermove={(event) => {
+						if (pointerMoved(event)) hover(index);
+					}}
+					{@attach scrollIntoViewWhen(scrollToActive && index === activeIndex)}
 				>
 					<svg class="check" viewBox="0 0 16 16" aria-hidden="true">
 						<path d="M3.5 8.5l3 3 6-7" />

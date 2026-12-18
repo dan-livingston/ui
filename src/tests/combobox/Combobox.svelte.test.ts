@@ -4,11 +4,17 @@ import { page, server, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Combobox, type ComboboxFilter, type ComboboxOption, type ComboboxProps } from '#lib';
 import {
+	background,
 	expectAccentFocusRing,
 	expectAccentHoverTint,
 	overrideAccent
 } from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import {
+	hoverClippedOption,
+	hoverOption,
+	scrollUnderPointerSettled
+} from '../fixtures/option-pointer.js';
 import { fontWrapper, largeFontWrapper } from '../fixtures/font.js';
 import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
@@ -29,7 +35,7 @@ import {
 import { manyOptions } from '../fixtures/many-options.js';
 import { centerOf, isOnTop } from '../fixtures/on-top.js';
 import { fruits } from '../fixtures/fruits.js';
-import { capRect, middleOf, rect } from '../fixtures/rect.js';
+import { capRect, expectScrolledIntoView, middleOf, rect } from '../fixtures/rect.js';
 import { forceColors, resolvedLength, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { expectOptionLook, overrideToken } from '../fixtures/tokens.js';
@@ -41,6 +47,17 @@ async function setup(props: Partial<ComponentProps<typeof Combobox>> = {}) {
 	const input = page.getByRole('combobox', { name: 'Fruit' });
 	return { ...result, input, onchange };
 }
+
+/** Asserts the input points assistive technology at `option`, the highlighted one. */
+const expectActive = (option: string | Element) =>
+	expect
+		.element(page.getByRole('combobox'))
+		.toHaveAttribute(
+			'aria-activedescendant',
+			typeof option === 'string'
+				? page.getByRole('option', { name: option, exact: true }).element().id
+				: option.id
+		);
 
 const optionNames = () =>
 	page
@@ -305,6 +322,103 @@ describe('Combobox', () => {
 
 		await expect.element(input).toHaveValue('');
 		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('highlights the option under the pointer, but not a disabled one', async () => {
+		const { input } = await setup();
+		await input.click();
+
+		const blueberry = page.getByRole('option', { name: 'Blueberry' });
+		await hoverOption(blueberry);
+		await expectActive('Blueberry');
+		expect(background(blueberry.element())).not.toBe(
+			background(page.getByRole('option', { name: 'Apple' }).element())
+		);
+
+		await hoverOption(page.getByRole('option', { name: 'Banana' }));
+		await expectActive('Blueberry');
+	});
+
+	it('skips a disabled option under the pointer in a filtered list', async () => {
+		// Banana comes first once filtered, where an enabled option sits in the whole list.
+		const { input } = await setup();
+		await input.fill('b');
+		await expect.poll(optionNames).toEqual(['Banana', 'Blueberry']);
+
+		await hoverOption(page.getByRole('option', { name: 'Banana' }));
+
+		await expect.element(input).not.toHaveAttribute('aria-activedescendant');
+	});
+
+	it('shares one highlight between the pointer and the keys', async () => {
+		const { input, onchange } = await setup();
+		await input.click();
+		await hoverOption(page.getByRole('option', { name: 'Blueberry' }));
+
+		await userEvent.keyboard('{ArrowUp}');
+		await expectActive('Apricot');
+
+		await hoverOption(page.getByRole('option', { name: 'Apple' }));
+		await userEvent.keyboard('{Enter}');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple']);
+	});
+
+	it('does not scroll an option the pointer highlights into view', async () => {
+		// A height no whole number of options fills, so one option is cut off at the bottom.
+		const { input } = await setup({
+			options: manyOptions(50),
+			style: '--combobox-max-block-size: 10.3rem'
+		});
+		await input.click();
+		const listbox = page.getByRole('listbox');
+
+		const clipped = await hoverClippedOption(listbox);
+
+		await expectActive(clipped);
+		expect(listbox.element().scrollTop).toBe(0);
+	});
+
+	it('keeps the highlight the keys move while the list scrolls under a resting pointer', async () => {
+		const { input } = await setup({
+			options: manyOptions(50),
+			style: '--combobox-max-block-size: 10.3rem'
+		});
+		await input.click();
+		await hoverOption(page.getByRole('option', { name: 'Option 1', exact: true }));
+
+		await userEvent.keyboard('{ArrowDown>8}');
+		await scrollUnderPointerSettled();
+
+		await expectActive('Option 9');
+	});
+
+	it('scrolls the option a key highlights after the pointer into view', async () => {
+		const { input } = await setup({
+			options: manyOptions(50),
+			style: '--combobox-max-block-size: 10.3rem'
+		});
+		await input.click();
+		const listbox = page.getByRole('listbox');
+		const clipped = await hoverClippedOption(listbox);
+		const next = clipped.nextElementSibling as HTMLElement;
+
+		await userEvent.keyboard('{ArrowDown}');
+
+		await expectActive(next);
+		expectScrolledIntoView(next, listbox.element());
+	});
+
+	it('opens scrolled to the selected option after the pointer last highlighted one', async () => {
+		const { input, rerender } = await setup({ options: manyOptions(50) });
+		await input.click();
+		await page.getByRole('option', { name: 'Option 1', exact: true }).click();
+		await rerender({ value: ['40'] });
+
+		await input.click();
+
+		const option40 = page.getByRole('option', { name: 'Option 40' });
+		await expectActive('Option 40');
+		expectScrolledIntoView(option40.element(), page.getByRole('listbox').element());
 	});
 
 	it('does not fire onchange when reselecting the current value', async () => {
@@ -1325,6 +1439,17 @@ describe('Combobox with multiple selection', () => {
 
 		expect(onchange).toHaveBeenCalledExactlyOnceWith(['apple']);
 		expect(selectedNames()).toEqual(['Apple']);
+	});
+
+	it('scrolls to an option clicked in a filtered list as the whole list comes back', async () => {
+		const { input } = await setupMultiple({ options: manyOptions(50) });
+		await input.fill('Option 45');
+
+		await option('Option 45').click();
+
+		await expect.poll(() => page.getByRole('option').elements().length).toBe(50);
+		await expectActive('Option 45');
+		expectScrolledIntoView(option('Option 45').element(), page.getByRole('listbox').element());
 	});
 
 	it('toggles the highlighted option on Enter, keeping it highlighted', async () => {

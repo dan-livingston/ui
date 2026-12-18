@@ -17,6 +17,7 @@
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
+	import { pointerMoved } from '../list-navigation/pointer-moved.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import { typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
@@ -66,11 +67,15 @@
 	let open = $state(false);
 	let activeIndex = $state(-1);
 	let activeOption = $derived(open ? options[activeIndex] : undefined);
+	// Only the keyboard and opening scroll the highlighted option into view: a hovered one is
+	// already in view, and scrolling it could move another under the pointer.
+	let scrollToActive = $state(true);
 
 	const query = typeaheadQuery();
 
 	function show() {
 		open = true;
+		scrollToActive = true;
 		activeIndex = selectedIndex(options, value);
 	}
 
@@ -91,6 +96,13 @@
 		if (!option.disabled) commit(option.value);
 	}
 
+	// The pointer moves the keyboard's highlight rather than a second one of its own, as in Command.
+	function hover(index: number) {
+		if (options[index].disabled) return;
+		activeIndex = index;
+		scrollToActive = false;
+	}
+
 	function selectActive() {
 		if (activeOption) select(activeOption);
 		else close();
@@ -106,6 +118,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		scrollToActive = true;
 		// Space selects, except as part of a typeahead query such as "Sri Lanka".
 		if (query.types(event)) {
 			event.preventDefault();
@@ -277,7 +290,10 @@
 					aria-disabled={option.disabled}
 					data-ui-highlighted={index === activeIndex ? '' : undefined}
 					onclick={() => select(option)}
-					{@attach scrollIntoViewWhen(index === activeIndex)}
+					onpointermove={(event) => {
+						if (pointerMoved(event)) hover(index);
+					}}
+					{@attach scrollIntoViewWhen(scrollToActive && index === activeIndex)}
 				>
 					{#if optionSnippet}
 						{@render optionSnippet(option)}
