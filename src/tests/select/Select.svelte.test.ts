@@ -694,7 +694,11 @@ describe('Select', () => {
 			const outer = outerGap(field, chevron);
 			expect(outer).toBeCloseTo(12, 0);
 			expect(outer + chevron.width).toBeLessThanOrEqual(padding);
-			expect(chevron.y + chevron.height / 2).toBeCloseTo(field.y + field.height / 2, 0);
+			// Within half a pixel: WebKit snaps the chevron to a whole pixel where the control's odd
+			// height puts its line at a half one.
+			expect(
+				Math.abs(chevron.y + chevron.height / 2 - (field.y + field.height / 2))
+			).toBeLessThanOrEqual(0.5);
 		}
 	);
 

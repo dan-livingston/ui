@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The client browsers each get a job, and Firefox, the slowest, two shards, so no test job outlasts
+  # The client browsers each get a job, and Firefox, the slowest, three shards, so no test job outlasts
   # `build`. The quick projects share one job rather than each paying for its own setup.
   test:
     name: test (${{ matrix.name }})
@@ -26,9 +26,11 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
     # Firefox refuses to start as root unless HOME is root's own. The runner has 4 vCPUs, and browser
     # tests wait on the browser more than the CPU, so run a file per vCPU rather than the default 50%.
+    # Firefox runs two at a time: with four test files open, a key it should scroll the page by
+    # sometimes doesn't, though nothing prevents it.
     env:
       HOME: /root
-      VITEST_MAX_WORKERS: 4
+      VITEST_MAX_WORKERS: ${{ matrix.workers || 4 }}
     timeout-minutes: 15
     strategy:
       # Let every project finish, so one engine's failure doesn't hide another's.
@@ -37,10 +39,15 @@ jobs:
         include:
           - name: client (chromium)
             args: --project "client (chromium)"
-          - name: client (firefox) 1/2
-            args: --project "client (firefox)" --shard=1/2
-          - name: client (firefox) 2/2
-            args: --project "client (firefox)" --shard=2/2
+          - name: client (firefox) 1/3
+            args: --project "client (firefox)" --shard=1/3
+            workers: 2
+          - name: client (firefox) 2/3
+            args: --project "client (firefox)" --shard=2/3
+            workers: 2
+          - name: client (firefox) 3/3
+            args: --project "client (firefox)" --shard=3/3
+            workers: 2
           - name: client (webkit)
             args: --project "client (webkit)"
           - name: storybook, storybook-dark, server
