@@ -830,15 +830,18 @@ describe('Toast attributes', () => {
 			onpointerenter: vi.fn(),
 			onpointerleave: vi.fn()
 		};
+		// A time no hover outlasts on a loaded machine, so the toast is still there to hover.
+		const advance = toastTimers();
 		const { items, dismissButtons, elsewhere } = await setup({
 			toasts: [saved],
-			duration: 400,
+			duration: 10_000,
 			...handlers
 		});
 
 		await userEvent.hover(dismissButtons()[0]);
 		await focusByTab(dismissButtons()[0]);
 		await userEvent.click(elsewhere);
+		advance(10_000);
 
 		for (const [handler, type] of [
 			[handlers.onfocusin, 'focusin'],

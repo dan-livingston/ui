@@ -3,6 +3,9 @@ import { expect } from 'vitest';
 /** The element's box on screen. */
 export const rect = (element: Element) => element.getBoundingClientRect();
 
+/** How far down the screen the middle of `box` is. */
+export const middleOf = (box: DOMRect) => (box.top + box.bottom) / 2;
+
 /** Expects `element` to be a pointer target at least 24 by 24 CSS pixels, as WCAG 2.5.8 asks. */
 export function expectMinimumTarget(element: Element): void {
 	const { width, height } = rect(element);
@@ -18,16 +21,19 @@ export function textRect(node: Node) {
 }
 
 /**
- * The box on screen of the label in `element`, such as a button's: its first text node with
- * anything but whitespace, without the icons beside it.
+ * The label in `element`, such as a button's: its first text node with anything but whitespace,
+ * without the icons beside it.
  */
-export function labelTextRect(element: Element) {
+export function labelText(element: Element): Node {
 	const label = [...element.childNodes].find(
 		(node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
 	);
 	expect(label).toBeDefined();
-	return textRect(label!);
+	return label!;
 }
+
+/** The box on screen of the label in `element`, without the icons beside it. */
+export const labelTextRect = (element: Element) => textRect(labelText(element));
 
 export /**
  * The halves of a sort button's arrow icon its drawn paths take up, top first: `up` above its
@@ -35,7 +41,7 @@ export /**
  */
 function drawnArrows(button: Element): string[] {
 	const icon = button.querySelector('svg')!;
-	const middle = (rect(icon).top + rect(icon).bottom) / 2;
+	const middle = middleOf(rect(icon));
 	return [...icon.children]
 		.map(rect)
 		.toSorted((a, b) => a.top - b.top)
@@ -67,4 +73,26 @@ export function expectScrolledIntoView(item: Element, container: Element): void 
 	const box = rect(container);
 	expect(rect(item).top).toBeGreaterThanOrEqual(box.top);
 	expect(rect(item).bottom).toBeLessThanOrEqual(box.bottom);
+}
+
+/**
+ * The box on screen from the baseline to the cap height of the line `node` ends on: a text node's
+ * last line, or an element's, where a probe added after its content would sit.
+ */
+export function capRect(node: Node) {
+	const probe = document.createElement('span');
+	probe.style.cssText = 'display: inline-block; block-size: 1cap';
+	if (node.nodeType !== Node.TEXT_NODE) {
+		node.appendChild(probe);
+		const box = rect(probe);
+		probe.remove();
+		return box;
+	}
+	// A wrapper keeps the probe in the text's line where the text is a flex item of its own.
+	const wrapper = document.createElement('span');
+	node.parentNode!.replaceChild(wrapper, node);
+	wrapper.append(node, probe);
+	const box = rect(probe);
+	wrapper.replaceWith(node);
+	return box;
 }

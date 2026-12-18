@@ -268,9 +268,15 @@
 		{:else}
 			<input type="hidden" {name} {form} value={selected[0] ?? ''} {disabled} />
 		{/if}
-		<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
-			<path d="M4 6l4 4 4-4" />
-		</svg>
+		<!--
+			The chevron sits inline in a line of its own, centred in the control as the text's line is,
+			so it rests on the text's baseline.
+		-->
+		<span class="chevron-line">
+			<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true">
+				<path d="M1.3 5.65 10 14.35l8.7-8.7" />
+			</svg>
+		</span>
 
 		<!-- Preventing mousedown keeps focus in the input, so clicking an option doesn't blur it first. -->
 		<ul
@@ -365,7 +371,8 @@
 	}
 
 	:where(input) {
-		padding-inline: var(--ui-space-3) var(--ui-space-8);
+		/* Room for the chevron, which grows with the text, and a gap either side of it. */
+		padding-inline: var(--ui-space-3) max(var(--ui-space-8), calc(2 * var(--ui-space-3) + 1cap));
 	}
 
 	:where(.description, .error) {
@@ -380,17 +387,27 @@
 		color: var(--ui-color-danger);
 	}
 
-	:where(.chevron) {
+	:where(.chevron-line) {
 		position: absolute;
 		inset-block: 0;
 		inset-inline-end: var(--ui-space-3);
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
+		block-size: 1lh;
 		margin-block: auto;
+		pointer-events: none;
+	}
+
+	/*
+		The ink spans the viewBox's width, 20 units to the text's cap height, centred on the cap
+		height, and its stroke stays near a regular stem's at any font size.
+	*/
+	:where(.chevron) {
+		inline-size: 1cap;
+		block-size: 1cap;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 1.5;
-		pointer-events: none;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	:where([role='listbox']) {

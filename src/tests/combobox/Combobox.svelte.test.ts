@@ -9,6 +9,8 @@ import {
 	overrideAccent
 } from '../fixtures/accent.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import { fontWrapper, largeFontWrapper } from '../fixtures/font.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { textsOf } from '../fixtures/element-texts.js';
 import { tabTo } from '../fixtures/focus.js';
@@ -25,8 +27,9 @@ import {
 	requiredMessage
 } from '../fixtures/form.js';
 import { manyOptions } from '../fixtures/many-options.js';
-import { isOnTop } from '../fixtures/on-top.js';
+import { centerOf, isOnTop } from '../fixtures/on-top.js';
 import { fruits } from '../fixtures/fruits.js';
+import { capRect, middleOf, rect } from '../fixtures/rect.js';
 import { forceColors, resolvedLength, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { expectOptionLook, overrideToken } from '../fixtures/tokens.js';
@@ -534,9 +537,55 @@ describe('Combobox', () => {
 			const outer = outerGap(field, chevron);
 			expect(outer).toBeCloseTo(12, 0);
 			expect(outer + chevron.width).toBeLessThanOrEqual(padding);
-			expect(chevron.y + chevron.height / 2).toBeCloseTo(field.y + field.height / 2, 0);
+			// Within half a pixel: WebKit snaps the chevron to a whole pixel where the control's odd
+			// height puts its line at a half one.
+			expect(
+				Math.abs(chevron.y + chevron.height / 2 - (field.y + field.height / 2))
+			).toBeLessThanOrEqual(0.5);
 		}
 	);
+
+	/**
+	 * The cap height of a one-line input's text, which no text node holds: a stand-in line in the
+	 * input's font, shifted to the middle of the input's content box, where engines centre its text.
+	 */
+	function inputCapRect(input: HTMLInputElement) {
+		const style = getComputedStyle(input);
+		const line = addToBody('<div>Apple</div>') as HTMLElement;
+		line.style.cssText = `position: absolute; top: 0; font-family: ${style.fontFamily}; font-size: ${style.fontSize}; line-height: ${style.lineHeight}`;
+		const cap = capRect(line.firstChild!);
+		const box = rect(input);
+		const top = box.top + input.clientTop + parseFloat(style.paddingTop);
+		const height =
+			input.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+		const shift = top + height / 2 - middleOf(rect(line));
+		return new DOMRect(cap.x, cap.y + shift, cap.width, cap.height);
+	}
+
+	it.each([
+		['a surrounding font', fontWrapper],
+		['a large font', largeFontWrapper]
+	])(
+		"in %s, centres the chevron on the text's cap height, as tall and stroked like the text",
+		async (_, wrapper) => {
+			await render(Combobox, { target: wrapper(), props: { label: 'Fruit', options: fruits } });
+			const input = page.getByRole('combobox', { name: 'Fruit' }).element() as HTMLInputElement;
+			const chevron = input.closest('.control')!.querySelector<SVGSVGElement>('.chevron')!;
+			const cap = inputCapRect(input);
+
+			expectTextSizedIcon(chevron, cap);
+			// The text stops short of the chevron, however large the font.
+			const endPadding = parseFloat(getComputedStyle(input).paddingRight);
+			expect(rect(input).right - rect(chevron).left).toBeLessThanOrEqual(endPadding);
+		}
+	);
+
+	it('lets a press on the chevron through to the input', async () => {
+		const { input } = await setup();
+		const { x, y } = centerOf(input.element().closest('.control')!.querySelector('.chevron')!);
+
+		expect(document.elementFromPoint(x, y)).toBe(input.element());
+	});
 
 	// With matchWidth: 'exact' the list's edges match the input's whatever the direction; the popup's
 	// own tests prove start and end mirror. This one proves the list still opens in place.

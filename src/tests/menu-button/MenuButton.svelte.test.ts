@@ -18,7 +18,8 @@ import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
 import { keyDefaultAllowed } from '../fixtures/key-default.js';
 import { manyOptions } from '../fixtures/many-options.js';
-import { labelTextRect, rect } from '../fixtures/rect.js';
+import { capRect, labelText, labelTextRect, rect } from '../fixtures/rect.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
@@ -694,6 +695,20 @@ describe('MenuButton', () => {
 
 			await expect.poll(() => chevron().right).toBeLessThanOrEqual(label().left);
 		});
+
+		it.each([
+			['its own font', undefined],
+			['a surrounding font', fontWrapper]
+		])(
+			"in %s, centres the chevron on the label's cap height, as tall and stroked like the label",
+			async (_, wrapper) => {
+				const context = await setup({}, wrapper?.());
+				const cap = capRect(labelText(context.button.element()));
+				const chevron = context.button.element().querySelector('svg')!;
+
+				expectTextSizedIcon(chevron, cap);
+			}
+		);
 
 		async function openLong(style?: string) {
 			const context = await setup({ items: manyOptions(60), style });

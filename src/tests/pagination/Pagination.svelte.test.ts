@@ -7,7 +7,15 @@ import { addToBody, shadowTarget } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab, tabTo } from '../fixtures/focus.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
-import { expectMinimumTarget, rect } from '../fixtures/rect.js';
+import {
+	capRect,
+	expectMinimumTarget,
+	labelText,
+	labelTextRect,
+	middleOf,
+	rect
+} from '../fixtures/rect.js';
+import { expectTextSizedIcon } from '../fixtures/svg.js';
 import { forceColors, systemColors } from '../fixtures/system-colors.js';
 import { overrideToken } from '../fixtures/tokens.js';
 import { restoreUrl } from '../fixtures/url.js';
@@ -45,6 +53,20 @@ const currentPages = () =>
 		element.textContent.trim(),
 		element.getAttribute('aria-current')
 	]);
+
+/** The arrow of a previous or next control. */
+const arrowOf = (step: ReturnType<typeof pageButton>) => step.element().querySelector('svg')!;
+
+/** The text of a previous or next control, without its arrow. */
+const stepTextRect = (step: ReturnType<typeof pageButton>) =>
+	labelTextRect(step.element().querySelector('span')!);
+
+/** Which way an arrow's tip points on screen, measured from the path's ends to its middle. */
+function pointing(step: ReturnType<typeof pageButton>) {
+	const path = arrowOf(step).querySelector('path')!;
+	const onScreen = (at: number) => path.getPointAtLength(at).matrixTransform(path.getScreenCTM()!);
+	return onScreen(path.getTotalLength() / 2).x < onScreen(0).x ? 'left' : 'right';
+}
 
 const pageLabel = (number: string) => `Page ${number}`;
 
@@ -636,14 +658,11 @@ describe('Pagination', () => {
 			const next = rect(nextButton().element());
 			expect(previous.right).toBeLessThan(first.left);
 			expect(next.left).toBeGreaterThan(rect(pageButton('20').element()).right);
-			const arrow = previousButton().element().querySelector('svg')!;
-			expect(rect(arrow).right).toBeLessThan(
-				rect(previousButton().element().querySelector('span')!).left
-			);
-			expect(getComputedStyle(arrow).scale).toBe('none');
-			expect(rect(nextButton().element().querySelector('svg')!).left).toBeGreaterThan(
-				rect(nextButton().element().querySelector('span')!).right
-			);
+			const arrow = arrowOf(previousButton());
+			// The arrow's box holds only its ink, so the space-1 margin is all that parts it from its text.
+			expect(stepTextRect(previousButton()).left - rect(arrow).right).toBeCloseTo(4, 0);
+			expect([pointing(previousButton()), pointing(nextButton())]).toEqual(['left', 'right']);
+			expect(rect(arrowOf(nextButton())).left - stepTextRect(nextButton()).right).toBeCloseTo(4, 0);
 		});
 
 		it('mirrors its layout in right-to-left text', async () => {
@@ -658,18 +677,36 @@ describe('Pagination', () => {
 				rect(pageButton('2').element()).left
 			);
 			// Each arrow points away from the pages, toward the side its button sits on.
-			for (const button of [previousButton(), nextButton()]) {
-				const arrow = button.element().querySelector('svg')!;
-				expect(getComputedStyle(arrow).scale).toBe('-1 1');
+			expect([pointing(previousButton()), pointing(nextButton())]).toEqual(['right', 'left']);
+			expect(
+				rect(arrowOf(previousButton())).left - stepTextRect(previousButton()).right
+			).toBeCloseTo(4, 0);
+			expect(stepTextRect(nextButton()).left - rect(arrowOf(nextButton())).right).toBeCloseTo(4, 0);
+		});
+
+		it.each([
+			['its own font', undefined],
+			['a surrounding font', fontWrapper]
+		])(
+			"in %s, runs each arrow from its text's baseline to its cap height, stroked like the text",
+			async (_, wrapper) => {
+				await render(Pagination, { target: wrapper?.(), props: required });
+
+				for (const step of [previousButton(), nextButton()]) {
+					const cap = capRect(labelText(step.element().querySelector('span')!));
+					// As tall as the cap height and centred on it, the arrow rests on the baseline.
+					expectTextSizedIcon(arrowOf(step), cap);
+				}
 			}
-			const previousArrow = previousButton().element().querySelector('svg')!;
-			expect(rect(previousArrow).left).toBeGreaterThan(
-				rect(previousButton().element().querySelector('span')!).right
-			);
-			const nextArrow = nextButton().element().querySelector('svg')!;
-			expect(rect(nextArrow).right).toBeLessThan(
-				rect(nextButton().element().querySelector('span')!).left
-			);
+		);
+
+		it("keeps each arrow on its text's line when the controls are squeezed", async () => {
+			await setup({ style: 'inline-size: 1px' });
+
+			for (const step of [previousButton(), nextButton()]) {
+				const cap = capRect(labelText(step.element().querySelector('span')!));
+				expect(middleOf(rect(arrowOf(step)))).toBeCloseTo(middleOf(cap), 0);
+			}
 		});
 	});
 });

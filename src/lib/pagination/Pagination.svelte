@@ -78,9 +78,13 @@
 	});
 </script>
 
+<!--
+	The arrow's ink fills its viewBox, 20 units to the text's cap height, so it runs from the baseline
+	to the cap height like a glyph beside it, and its 2.6-unit stroke stays near a regular stem's.
+-->
 {#snippet arrow(direction: 'previous' | 'next')}
-	<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true">
-		<path d={direction === 'previous' ? 'M10 3.5 5.5 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'} />
+	<svg class={['arrow', direction]} viewBox="0 0 11.3 20" aria-hidden="true">
+		<path d={direction === 'previous' ? 'M10 1.3 1.3 10l8.7 8.7' : 'M1.3 1.3 10 10l-8.7 8.7'} />
 	</svg>
 {/snippet}
 
@@ -110,13 +114,12 @@
 	{/if}
 {/snippet}
 
+<!-- The arrow sits inline in the text's line, so it rests on the text's baseline. -->
 {#snippet stepContent(direction: 'previous' | 'next', text: string)}
 	{#if direction === 'previous'}
-		{@render arrow(direction)}
-		<span>{text}</span>
+		<span>{@render arrow(direction)}{text}</span>
 	{:else}
-		<span>{text}</span>
-		{@render arrow(direction)}
+		<span>{text}{@render arrow(direction)}</span>
 	{/if}
 {/snippet}
 
@@ -240,14 +243,26 @@
 		color: var(--ui-color-fg-muted);
 	}
 
+	/* An arrow is an atomic inline, which the line could otherwise break away from its text. */
+	:where(.step > span) {
+		white-space: nowrap;
+	}
+
 	:where(.arrow) {
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
+		block-size: 1cap;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 1.5;
+		stroke-width: 2.6;
 		stroke-linecap: round;
 		stroke-linejoin: round;
+	}
+
+	:where(.arrow.previous) {
+		margin-inline-end: var(--ui-space-1);
+	}
+
+	:where(.arrow.next) {
+		margin-inline-start: var(--ui-space-1);
 	}
 
 	:where(.arrow:dir(rtl)) {
