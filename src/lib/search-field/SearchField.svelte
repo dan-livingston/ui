@@ -18,6 +18,7 @@
 	import '../forms/field.css';
 	import '../styles/tokens.css';
 	import '../icon-button/icon-button.css';
+	import '../visually-hidden/visually-hidden.css';
 	import { composed, type ElementEvent } from '../events/composed.js';
 	import { fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
@@ -25,6 +26,7 @@
 
 	let {
 		label,
+		labelHidden = false,
 		value = $bindable(''),
 		clearLabel,
 		name,
@@ -88,8 +90,8 @@
 	});
 </script>
 
-<div class={['search-field', className]} {style} data-ui-field>
-	<label for={inputId}>{label}</label>
+<div class={['search-field', { 'label-hidden': labelHidden }, className]} {style} data-ui-field>
+	<label for={inputId} data-ui-visually-hidden={labelHidden || undefined}>{label}</label>
 
 	{#if description}
 		<p id={descriptionId} class="description">{description}</p>
@@ -139,6 +141,11 @@
 </div>
 
 <style>
+	/* Holds the hidden label in place, so it scrolls with the field rather than with an ancestor. */
+	:where(.label-hidden) {
+		position: relative;
+	}
+
 	:where(.control) {
 		position: relative;
 		display: grid;

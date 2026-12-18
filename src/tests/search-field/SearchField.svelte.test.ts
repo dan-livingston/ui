@@ -28,6 +28,7 @@ import {
 import { isOnTopWithin } from '../fixtures/on-top.js';
 import { expectMinimumTarget, rect, textRect } from '../fixtures/rect.js';
 import { overrideToken } from '../fixtures/tokens.js';
+import { expectVisuallyHidden } from '../fixtures/visually-hidden.js';
 
 async function setup(props: Partial<ComponentProps<typeof SearchField>> = {}) {
 	const onchange = vi.fn();
@@ -371,6 +372,57 @@ describe('SearchField', () => {
 		expect(label.left).toBeCloseTo(rect(root()).left, 0);
 		expect(rect(search.element()).left).toBeCloseTo(rect(root()).left, 0);
 		expect(rect(search.element()).top).toBeGreaterThanOrEqual(label.bottom);
+	});
+
+	describe('with its label hidden', () => {
+		it('is still named by its label, which is out of sight', async () => {
+			const { search, root } = await setup({ labelHidden: true });
+
+			await expect.element(search).toHaveAccessibleName('Search');
+			expectVisuallyHidden(page.getByText('Search', { exact: true }).element(), root());
+		});
+
+		it('puts the input at the top of the field, with no room kept for the label', async () => {
+			const { search, root } = await setup({ labelHidden: true });
+
+			expect(rect(search.element()).top).toBeCloseTo(rect(root()).top, 0);
+			expect(rect(root()).height).toBeCloseTo(rect(search.element()).height, 0);
+		});
+
+		it('still shows the description and error, around the input', async () => {
+			const { search } = await setup({
+				labelHidden: true,
+				description: 'Searches every shop.',
+				error: 'Enter at least two letters.'
+			});
+
+			await expect.element(page.getByText('Searches every shop.')).toBeVisible();
+			await expect.element(page.getByText('Enter at least two letters.')).toBeVisible();
+			expect(rect(page.getByText('Searches every shop.').element()).bottom).toBeLessThanOrEqual(
+				rect(search.element()).top
+			);
+			expect(
+				rect(page.getByText('Enter at least two letters.').element()).top
+			).toBeGreaterThanOrEqual(rect(search.element()).bottom);
+		});
+
+		it('keeps its label with the input inside a scroller, adding nothing to the page', async () => {
+			const scroller = addToBody(
+				'<div style="block-size: 6rem; overflow: auto"><div style="block-size: 200vh"></div></div>'
+			) as HTMLElement;
+			await render(SearchField, {
+				target: scroller,
+				props: { label: 'Search', labelHidden: true }
+			});
+			const label = page.getByText('Search', { exact: true }).element();
+			const search = page.getByRole('searchbox', { name: 'Search' }).element();
+
+			// scrollIntoView, not the wheel: engines size wheel deltas differently.
+			search.scrollIntoView();
+
+			expect(rect(label).top).toBeCloseTo(rect(search).top, -1);
+			expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+		});
 	});
 
 	it('mirrors its layout in right-to-left text', async () => {

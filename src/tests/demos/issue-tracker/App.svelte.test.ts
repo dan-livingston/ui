@@ -8,6 +8,7 @@ import { bodyRowsOf, cellsOf, textsOf } from '../../fixtures/element-texts.js';
 import { defaultsPrevented } from '../../fixtures/key-default.js';
 import { pickOption } from '../../fixtures/pick-option.js';
 import { resizeViewport } from '../../fixtures/viewport.js';
+import { expectVisuallyHidden } from '../../fixtures/visually-hidden.js';
 import IssueTrackerFixture from '../../fixtures/IssueTrackerFixture.svelte';
 
 const wide = { width: 1280, height: 900 };
@@ -312,6 +313,15 @@ describe('issue tracker', () => {
 			await userEvent.type(page.getByRole('searchbox', { name: 'Search issues' }), 'tooltip');
 			expect(onnavigate).toHaveBeenLastCalledWith('?q=tooltip', true);
 			expect(titles(list)).toEqual(['Tooltip flickers when the pointer crosses its gap']);
+		});
+
+		it('hides the search field’s label, as its place and icon say what it is', async () => {
+			await setup();
+			const search = page
+				.getByRole('searchbox', { name: 'Search issues' })
+				.element() as HTMLInputElement;
+
+			expectVisuallyHidden(search.labels![0], search.closest('.search-field')!);
 		});
 
 		it('says when no issue matches', async () => {

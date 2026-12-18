@@ -6,6 +6,11 @@ type OwnedInputAttribute =
 
 interface SearchFieldOwnProps {
 	label: string;
+	/**
+	 * Hides the label from sight while it still names the field for assistive technology. Suits a
+	 * field whose place and search icon say what it searches, such as one in an app's header.
+	 */
+	labelHidden?: boolean;
 	value?: string;
 	/**
 	 * Names the button that clears the field, shown while it holds text. Without it there's no

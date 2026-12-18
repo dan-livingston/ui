@@ -34,6 +34,8 @@
 
 <Story name="With value" args={{ value: 'oolong' }} />
 
+<Story name="Label hidden" args={{ labelHidden: true, value: 'oolong' }} />
+
 <Story name="With placeholder" args={{ placeholder: 'Teas, cups, pots' }} />
 
 <Story name="Focused" args={{ value: 'oolong' }} play={focusField} />

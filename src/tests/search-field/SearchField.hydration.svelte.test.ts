@@ -15,6 +15,7 @@ const hydrateFixture = (props: FixtureProps) =>
 
 const states: Record<string, FixtureProps> = {
 	empty: {},
+	'with its label hidden': { labelHidden: true },
 	'with a value': { value: 'tea' },
 	'with a clear label, while empty': { clearLabel: 'Clear search' },
 	'with a value and a clear label': { value: 'tea', clearLabel: 'Clear search' },

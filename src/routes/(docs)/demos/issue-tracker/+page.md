@@ -44,3 +44,4 @@ Building the demo turned up what the components couldn't do. Each is an issue, f
 
 - **Combobox** picked one value, so an issue's labels were checkbox items in a MenuButton. It now has a `multiple` mode, which picks them ([#59](https://github.com/dan-livingston/ui/issues/59)).
 - **Kbd** didn't exist, so the Commands button announced its shortcut through `aria-keyshortcuts` alone, and nothing on screen showed it. Kbd now shows Ctrl K, or ⌘ K on Apple platforms, inside the button ([#68](https://github.com/dan-livingston/ui/issues/68)).
+- **SearchField** always showed its label, so the header's search took a row's height for a "Search issues" label that its place and search icon already made plain. Its `labelHidden` now hides the label from sight while it still names the field ([#67](https://github.com/dan-livingston/ui/issues/67)).
