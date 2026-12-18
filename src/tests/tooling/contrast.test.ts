@@ -43,11 +43,12 @@ function mix(one: Oklch, share: number, other: Oklch): Oklch {
 const nonTextColors = ['--ui-color-border', '--ui-color-accent', '--ui-color-danger'];
 
 /**
- * A color components paint: a token, or the accent tint `color-mix(in oklch, var(--ui-color-accent)
- * N%, var(--ui-color-bg))`. A tint mixed with `transparent` instead (a highlighted option, a selected
- * tree row) lands close to the same color over the page's background.
+ * A color components paint: a token, the accent tint `color-mix(in oklch, var(--ui-color-accent)
+ * N%, var(--ui-color-bg))`, or a hovered fill, Button's `color-mix(in oklch, var(token) 85%,
+ * oklch(from var(--ui-color-fg) l 0 none))`. A tint mixed with `transparent` instead (a highlighted
+ * option, a selected tree row) lands close to the same color over the page's background.
  */
-type Paint = string | { accent: number };
+type Paint = string | { accent: number } | { hovered: string };
 
 const surfaces: Paint[] = ['--ui-color-bg', { accent: 10 }];
 
@@ -64,8 +65,17 @@ const textPairs: [text: string, surfaces: Paint[]][] = [
 	['--ui-color-fg-muted', surfaces],
 	['--ui-color-danger', surfaces],
 	['--ui-color-accent', surfaces],
-	// Selected and pressed items, and the tooltip.
-	['--ui-color-bg', ['--ui-color-accent', '--ui-color-fg']]
+	// Selected and pressed items, the tooltip, and primary and danger buttons, at rest and hovered.
+	[
+		'--ui-color-bg',
+		[
+			'--ui-color-accent',
+			'--ui-color-fg',
+			'--ui-color-danger',
+			{ hovered: '--ui-color-accent' },
+			{ hovered: '--ui-color-danger' }
+		]
+	]
 ];
 
 type Scheme = 'light' | 'dark';
@@ -88,13 +98,20 @@ const themes: Record<string, Palette> = {
 
 function resolve(colors: Palette, paint: Paint, scheme: Scheme): Oklch | undefined {
 	if (typeof paint === 'string') return colors.get(paint)?.[scheme];
+	if ('hovered' in paint) {
+		const fill = colors.get(paint.hovered)?.[scheme];
+		const fg = colors.get('--ui-color-fg')?.[scheme];
+		return fill && fg && mix(fill, 0.85, [fg[0], 0, 0]);
+	}
 	const accent = colors.get('--ui-color-accent')?.[scheme];
 	const bg = colors.get('--ui-color-bg')?.[scheme];
 	return accent && bg && mix(accent, paint.accent / 100, bg);
 }
 
-const describePaint = (paint: Paint) =>
-	typeof paint === 'string' ? paint : `the ${paint.accent}% accent tint`;
+function describePaint(paint: Paint): string {
+	if (typeof paint === 'string') return paint;
+	return 'hovered' in paint ? `hovered ${paint.hovered}` : `the ${paint.accent}% accent tint`;
+}
 
 const schemes = ['light', 'dark'] as const;
 

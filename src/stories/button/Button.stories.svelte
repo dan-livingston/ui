@@ -24,6 +24,7 @@
 			onclick: { control: false },
 			onpressedchange: { control: false },
 			type: { control: 'select', options: ['button', 'submit', 'reset'] },
+			variant: { control: 'select', options: ['default', 'primary', 'danger'] },
 			pressed: { control: 'boolean' }
 		}
 	});
@@ -31,6 +32,14 @@
 
 {#snippet save()}
 	Save
+{/snippet}
+
+{#snippet publish()}
+	Publish
+{/snippet}
+
+{#snippet deleteLabel()}
+	Delete
 {/snippet}
 
 {#snippet bold()}
@@ -63,6 +72,14 @@
 
 <Story name="Disabled" args={{ disabled: true }} />
 
+<Story name="Primary" args={{ variant: 'primary' }} />
+
+<Story name="Primary focused" args={{ variant: 'primary' }} play={focusButton} />
+
+<Story name="Danger" args={{ children: deleteLabel, variant: 'danger' }} />
+
+<Story name="Danger disabled" args={{ children: deleteLabel, variant: 'danger', disabled: true }} />
+
 <Story name="Toggle" args={{ children: bold, pressed: false }} />
 
 <Story name="Toggle pressed" args={{ children: bold, pressed: true }} />
@@ -89,6 +106,8 @@
 		<div class="brand">
 			<Button {...args} />
 			<Button {...args} children={bold} pressed={true} />
+			<Button {...args} children={publish} variant="primary" />
+			<Button {...args} children={deleteLabel} variant="danger" />
 		</div>
 	{/snippet}
 </Story>
@@ -98,6 +117,8 @@
 		<div class="forced-dark">
 			<Button {...args} />
 			<Button {...args} children={bold} pressed={true} />
+			<Button {...args} children={publish} variant="primary" />
+			<Button {...args} children={deleteLabel} variant="danger" />
 		</div>
 	{/snippet}
 </Story>

@@ -277,7 +277,7 @@
 			<Button onclick={() => (commandsOpen = true)} aria-keyshortcuts="Control+K Meta+K">
 				Commands <Kbd keys={commandsKeys} aria-hidden="true" />
 			</Button>
-			<Button onclick={() => (creating = true)}>New issue</Button>
+			<Button variant="primary" onclick={() => (creating = true)}>New issue</Button>
 			<UserMenu {theme} {onthemechange} bind:rightToLeft {docs} />
 		</div>
 	</header>
@@ -373,7 +373,7 @@
 		{deleting.length === 1 ? `Delete ${deleting[0]}?` : `Delete ${deleting.length} issues?`}
 	{/snippet}
 	{#snippet actions()}
-		<Button onclick={confirmDelete}>Delete</Button>
+		<Button variant="danger" onclick={confirmDelete}>Delete</Button>
 	{/snippet}
 </AlertDialog>
 <Toast label="Notifications" dismissLabel="Dismiss" bind:toasts />

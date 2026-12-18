@@ -34,6 +34,14 @@ describe('Button on the server', () => {
 		expect(renderButton({ pressed }).attributes['aria-pressed']).toBe(value);
 	});
 
+	it.each(['default', 'primary', 'danger'] as const)('renders the %s variant', (variant) => {
+		expect(renderButton({ variant }).attributes['data-variant']).toBe(variant);
+	});
+
+	it('renders the default variant when none is given', () => {
+		expect(renderButton().attributes['data-variant']).toBe('default');
+	});
+
 	it('renders disabled', () => {
 		expect(renderButton({ disabled: true }).attributes.disabled).toBeDefined();
 	});

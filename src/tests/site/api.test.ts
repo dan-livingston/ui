@@ -167,7 +167,7 @@ describe('tokensUsed', () => {
 
 	it('lists a component’s tokens', () => {
 		expect(component('combobox').tokens).toContain('--ui-color-danger');
-		expect(component('button').tokens).not.toContain('--ui-color-danger');
+		expect(component('separator').tokens).not.toContain('--ui-color-danger');
 	});
 });
 

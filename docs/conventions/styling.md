@@ -8,7 +8,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 - Import `../styles/tokens.css` in each component's `<script>`, so tokens load with any component an app uses.
 - Derive values inside the component (`color-mix(in oklch, var(--ui-color-accent) 15%, transparent)`).
 - Expose a `--<component>-*` property only for a knob no token covers (`--combobox-max-block-size`), named after the logical property it sets, with a fallback.
-- A property library code sets inline to feed its own stylesheet (`--popup-area`, set by `createPopup`) is internal: name it `--<module>-*`, never `--ui-*`, with no fallback.
+- A property library code sets to feed its own stylesheet is internal: name it `--<module>-*`, never `--ui-*`, with no fallback, and leave it out of the docs. That covers one set inline (`--popup-area`, set by `createPopup`) and one a stylesheet sets for its own rules to share (Button's `--button-fill`, which its variants' hover and forced-colors rules read).
 
 ## Defining tokens
 

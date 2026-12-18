@@ -109,7 +109,7 @@
 		<FieldGroup>
 			<TextArea label="Description" bind:value={description} />
 			{#snippet actions()}
-				<Button type="submit" disabled={description.trim() === issue.description}>
+				<Button type="submit" variant="primary" disabled={description.trim() === issue.description}>
 					Save description
 				</Button>
 			{/snippet}
@@ -130,7 +130,7 @@
 					<FieldGroup>
 						<TextArea label="Add a comment" bind:value={comment} />
 						{#snippet actions()}
-							<Button type="submit" disabled={!comment.trim()}>Comment</Button>
+							<Button type="submit" variant="primary" disabled={!comment.trim()}>Comment</Button>
 						{/snippet}
 					</FieldGroup>
 				</form>
@@ -167,7 +167,7 @@
 	</Tabs>
 
 	<div class="danger">
-		<Button onclick={() => ondelete(issue.id)}>Delete issue</Button>
+		<Button variant="danger" onclick={() => ondelete(issue.id)}>Delete issue</Button>
 	</div>
 </div>
 

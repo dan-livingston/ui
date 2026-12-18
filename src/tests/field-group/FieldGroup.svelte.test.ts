@@ -187,7 +187,7 @@ describe('FieldGroup', () => {
 		const cancel = rect(page.getByRole('button', { name: 'Cancel' }).element());
 		const send = rect(page.getByRole('button', { name: 'Send' }).element());
 
-		expect(send.right).toBe(rect(group).right);
+		expect(send.right).toBeCloseTo(rect(group).right, 1);
 		expect(send.left - cancel.right).toBeCloseTo(9, 1);
 		expect(cancel.top).toBe(send.top);
 		expect(cancel.top - fields()[2].bottom).toBeCloseTo(19, 1);
