@@ -1,13 +1,13 @@
 <!--
-	The generated API reference of one component folder in src/lib: each component's props, the
-	attributes it passes on, and the folder's other exports.
+	The generated API reference of one folder in src/lib: each component's props, the attributes it
+	passes on, and the folder's other exports.
 -->
 <script lang="ts">
 	import { ScrollRegion } from '@dan-livingston/ui';
 	import api from 'virtual:docs/api';
 	import DocText from './DocText.svelte';
 
-	/** The component's folder in `src/lib`, such as `tabs`. */
+	/** The folder in `src/lib`, such as `tabs`. */
 	let { module }: { module: string } = $props();
 
 	let reference = $derived(api[module]);

@@ -65,7 +65,7 @@ No component sets `color-scheme`, so an app is light until it opts in. The same 
 
 ## Let people choose
 
-To offer a choice of light, dark or the system's scheme, as this site's header does, use the color scheme functions. `createColorScheme()` holds the choice in state for every control and part of the app that reads it; setting its `choice` sets `color-scheme` on `:root` and saves it in `localStorage`, or forgets it for `system`. Call `restore()` once mounted to read the saved choice, since the server can't know it:
+To offer a choice of light, dark or the system's scheme, as this site's header does, use the color scheme functions. `createColorScheme()` holds the choice in state for every control and part of the app that reads it; setting its `choice` sets `color-scheme` on `:root` and saves it in `localStorage`, or forgets it for `system`. Call `restore()` once mounted to read the saved choice, since the server can't know it. `system` only follows the operating system once the app opts in with `color-scheme: light dark` on `:root`, as above; until then it shows light:
 
 ```svelte
 <script lang="ts">
@@ -92,7 +92,7 @@ To offer a choice of light, dark or the system's scheme, as this site's header d
 />
 ```
 
-The app loads after the page first paints, so run `colorSchemeScript` in the page's `<head>` too, or a saved dark choice flashes light first. In SvelteKit, put a placeholder in `app.html`'s head, such as `%color-scheme-script%`, and fill it in from `src/hooks.server.ts`:
+`restore()` only reads the choice: it leaves applying it to `colorSchemeScript`, which runs in the page's `<head>` before the first paint. Without it, a saved dark choice shows light, though the control says Dark. In SvelteKit, put a placeholder in `app.html`'s head, such as `%color-scheme-script%`, and fill it in from `src/hooks.server.ts`:
 
 ```ts
 import type { Handle } from '@sveltejs/kit/hooks';
