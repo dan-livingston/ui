@@ -1,18 +1,23 @@
 <!-- The signed-in person's menu: the theme, the layout's direction, and the way back to the docs. -->
 <script lang="ts">
-	import { Avatar, MenuButton, type MenuButtonEntry } from '@dan-livingston/ui';
-	import { isChoice, type ColorSchemeChoice } from '../../site/color-scheme.ts';
+	import {
+		Avatar,
+		isColorSchemeChoice,
+		MenuButton,
+		type ColorScheme,
+		type MenuButtonEntry
+	} from '@dan-livingston/ui';
 	import { getIssueStore } from './store.svelte.ts';
 
 	interface Props {
-		theme: ColorSchemeChoice;
-		onthemechange: (theme: ColorSchemeChoice) => void;
+		/** The app's color scheme, which the theme items change. */
+		colorScheme: ColorScheme;
 		rightToLeft: boolean;
 		/** The URL of the docs page about the demo. */
 		docs: string;
 	}
 
-	let { theme, onthemechange, rightToLeft = $bindable(), docs }: Props = $props();
+	let { colorScheme, rightToLeft = $bindable(), docs }: Props = $props();
 
 	const store = getIssueStore();
 
@@ -32,12 +37,12 @@
 		{ value: 'docs', label: 'About this demo' }
 	];
 
-	let checked = $derived([theme, ...(rightToLeft ? ['rtl'] : [])]);
+	let checked = $derived([colorScheme.choice, ...(rightToLeft ? ['rtl'] : [])]);
 
 	function oncheckedchange(next: string[]) {
 		rightToLeft = next.includes('rtl');
-		const picked = next.find(isChoice);
-		if (picked && picked !== theme) onthemechange(picked);
+		const picked = next.find(isColorSchemeChoice);
+		if (picked && picked !== colorScheme.choice) colorScheme.choice = picked;
 	}
 
 	function onselect(value: string) {

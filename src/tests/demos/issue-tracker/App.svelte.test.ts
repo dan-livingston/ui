@@ -3,7 +3,7 @@ import { page, server, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { expectNoViolations } from '../../fixtures/axe.js';
 import { date } from '../../fixtures/calendar-dates.js';
-import { emulateColorScheme, shownScheme } from '../../fixtures/color-scheme.js';
+import { emulateColorScheme, resetColorScheme, shownScheme } from '../../fixtures/color-scheme.js';
 import { bodyRowsOf, cellsOf, textsOf } from '../../fixtures/element-texts.js';
 import { defaultsPrevented } from '../../fixtures/key-default.js';
 import { pickOption } from '../../fixtures/pick-option.js';
@@ -91,10 +91,7 @@ function stubUserAgent(userAgent: string) {
 	onTestFinished(() => spy.mockRestore());
 }
 
-afterEach(() => {
-	localStorage.removeItem('color-scheme');
-	document.documentElement.style.colorScheme = '';
-});
+afterEach(resetColorScheme);
 
 describe('issue tracker', () => {
 	it('shows the first page of every issue, most recently updated first, with no violations', async () => {

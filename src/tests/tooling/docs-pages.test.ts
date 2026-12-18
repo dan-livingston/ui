@@ -23,13 +23,14 @@ const components = exported.filter(({ from }) => from.endsWith('.svelte'));
 /** The component's folder in `src/lib`, from the module it's exported from, as `readApi` reads it. */
 const folderOf = (from: string) => from.split('/')[1];
 
-/** The folders whose API reference a component page renders, with `<Api module="…" />`. */
+/**
+ * The folders whose API reference a page renders, with `<Api module="…" />`: a component's on its
+ * own page, a module with no component, such as `color-scheme`, on the guide that covers it.
+ */
 const documentedFolders = new Set(
-	components.flatMap(({ from }) => {
-		const page = pageOf(folderOf(from));
-		if (!existsSync(page)) return [];
-		return [...readFileSync(page, 'utf8').matchAll(/<Api\s+module="([\w-]+)"/g)].map((m) => m[1]);
-	})
+	globSync('src/routes/**/+page.md').flatMap((page) =>
+		[...readFileSync(page, 'utf8').matchAll(/<Api\s+module="([\w-]+)"/g)].map((m) => m[1])
+	)
 );
 
 const api = readApi(path.resolve(index));

@@ -34,7 +34,7 @@ When a demo needs something no component offers, file an issue labeled `demo-gap
 
 ## Controls
 
-Every demo has a theme choice (system, light, dark) through `src/site/color-scheme.ts`, so it follows the site's saved choice, and a right-to-left switch that sets `dir` on the root element (Firefox misplaces popups whose direction differs from the page's, see [styling.md](styling.md#direction)).
+Every demo has a theme choice (system, light, dark) through the library's `createColorScheme`, which saves the choice where the site's theme toggle does, so the two follow each other, and a right-to-left switch that sets `dir` on the root element (Firefox misplaces popups whose direction differs from the page's, see [styling.md](styling.md#direction)).
 
 ## Tests
 
