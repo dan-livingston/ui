@@ -105,7 +105,7 @@ PasswordField takes part in native forms. The field submits its text under `name
 
 ## Theming
 
-The field is bordered in `--ui-color-border` on `--ui-color-bg`, rounded by `--ui-radius-md`, and at least `--ui-field-min-inline-size` wide. Its show button is drawn in `--ui-color-fg-muted` at `--ui-icon-size`. Focus draws a ring in `--ui-color-accent`, and an error borders it in `--ui-color-danger`. PasswordField reads these tokens:
+The field is bordered in `--ui-color-border` on `--ui-color-bg`, rounded by `--ui-radius-md`, and fills the width it's given; sized to its content, as in a flex row, it keeps at least `--ui-field-min-inline-size` where there's room. Its show button is drawn in `--ui-color-fg-muted` at `--ui-icon-size`. Focus draws a ring in `--ui-color-accent`, and an error borders it in `--ui-color-danger`. PasswordField reads these tokens:
 
 <UsedTokens module="password-field" />
 

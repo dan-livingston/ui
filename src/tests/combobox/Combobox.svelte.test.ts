@@ -1767,6 +1767,8 @@ describe('Combobox with multiple selection in a form', () => {
 			required: true
 		});
 		await pickOption(input, 'Apple');
+		// A multiple list stays open after a pick, over the Reset button below the field.
+		await userEvent.keyboard('{Escape}');
 		form.checkValidity();
 		onchange.mockClear();
 

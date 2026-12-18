@@ -46,7 +46,7 @@ The hex field takes three or six hex digits, with or without the `#`, when it lo
 
 ### Size
 
-The picker fills the width of its root, at least `--ui-field-min-inline-size`; set its width with `style` or `class`. `--color-picker-area-block-size` sets the area's height, `10rem` unless you set it.
+The picker fills the width it's given, keeping at least `--ui-field-min-inline-size` where it's sized to its content and there's room; set its width with `style` or `class`. `--color-picker-area-block-size` sets the area's height, `10rem` unless you set it.
 
 <Example example={size} label="Size example" />
 

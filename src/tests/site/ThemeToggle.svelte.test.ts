@@ -5,6 +5,7 @@ import appHtml from '../../app.html?raw';
 // The site's stylesheet follows the OS on :root until a choice overrides it.
 import '../../site/site.css';
 import ThemeToggle from '../../site/ThemeToggle.svelte';
+import { addToBody } from '../fixtures/add-to-body.js';
 import { emulateColorScheme, shownScheme } from '../fixtures/color-scheme.js';
 import { pickOption } from '../fixtures/pick-option.js';
 import { resolvedColor, resolvedLength } from '../fixtures/system-colors.js';
@@ -71,7 +72,7 @@ describe('ThemeToggle', () => {
 	});
 
 	it('sets its muted label beside the button, on one line, taking only the room they need', async () => {
-		await render(ThemeToggle);
+		await render(ThemeToggle, { target: addToBody('<header class="site-header"></header>') });
 		const labelElement = page.getByText('Theme', { exact: true }).element();
 		const label = labelElement.getBoundingClientRect();
 		const button = toggle().element().getBoundingClientRect();

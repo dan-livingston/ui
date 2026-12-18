@@ -2,22 +2,37 @@ import { expect } from 'vitest';
 import type { Locator } from 'vitest/browser';
 import { expectAccentFocusRing, overrideAccent } from './accent.js';
 import { focusByTab } from './focus.js';
+import { rect } from './rect.js';
 import { overrideToken } from './tokens.js';
 
 /**
  * Expects `root`, a form field's root, to take the layout field.css gives every field: its parts
- * stacked in a grid column with the field's gap, at least the field's minimum width.
+ * stacked in a grid column with the field's gap, filling its container, shrinking below the field's
+ * minimum width only where the container is narrower, and keeping that minimum where it's sized to
+ * its content, as a flex item is.
  */
 export function expectFieldLayout(root: Element): void {
 	overrideToken('--ui-space-1', '5px');
 	overrideToken('--ui-field-min-inline-size', '321px');
 
 	const style = getComputedStyle(root);
-	expect([style.display, style.rowGap, style.minInlineSize]).toEqual([
-		'inline-grid',
-		'5px',
-		'321px'
-	]);
+	expect([style.display, style.rowGap]).toEqual(['grid', '5px']);
+
+	const container = root.parentElement!;
+	const own = container.style.cssText;
+	const widthIn = (css: string) => {
+		container.style.cssText = css;
+		return rect(root).width;
+	};
+	try {
+		expect(widthIn('inline-size: 600px')).toBe(600);
+		expect(widthIn('inline-size: 200px')).toBe(200);
+		// Its control shrinks with it, rather than spilling out of its box.
+		expect(root.scrollWidth).toBeLessThanOrEqual(200);
+		expect(widthIn('display: flex; inline-size: 600px')).toBeGreaterThanOrEqual(321);
+	} finally {
+		container.style.cssText = own;
+	}
 }
 
 /**

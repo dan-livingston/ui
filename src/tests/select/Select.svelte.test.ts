@@ -766,14 +766,16 @@ describe('Select', () => {
 
 	it('opens the list at least as wide as the button, and wider for a longer label', async () => {
 		const long = { value: 'long', label: 'A very long fruit name '.repeat(4) };
-		const { button } = await setup();
+		// Sized to their content, not the page, so the longer label makes a wider list.
+		const style = 'inline-size: fit-content';
+		const { button } = await setup({ style });
 		await button.click();
 		const field = button.element().getBoundingClientRect();
 		const listbox = () => page.getByRole('listbox').element().getBoundingClientRect();
 		expect([listbox().left, listbox().width]).toEqual([field.left, field.width]);
 		await userEvent.keyboard('{Escape}');
 
-		await render(Select, { label: 'Long', options: [long] });
+		await render(Select, { label: 'Long', options: [long], style });
 		await page.getByRole('combobox', { name: 'Long' }).click();
 
 		const longList = page.getByRole('listbox', { name: 'Long' }).element();

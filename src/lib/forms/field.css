@@ -1,6 +1,6 @@
 /*
 	The look shared by form fields. A component opts in with data-ui-field on its root, for the
-	label, control and messages stacked in a column of at least the field's minimum width, and with
+	label, control and messages stacked in a column that fills the inline space it's given, and with
 	data-ui-field-input on the element that draws the control's frame, such as TextField's input or
 	Listbox's list. A component whose frame wraps several elements, such as NumberField's input and
 	buttons, draws it with its own rules. Every selector is wrapped in :where(), and the rules sit in
@@ -9,9 +9,20 @@
 */
 @layer ui-field {
 	:where([data-ui-field]) {
-		display: inline-grid;
+		/*
+			Fills its container, as a native field set to fill a form row would, so a field spans a
+			form, a dialog or a grid cell without a width of its own. Where it's sized to its content
+			instead, as a flex item, it keeps the field's minimum, but never more than its container
+			holds, so it shrinks into a narrow cell or pane rather than overflowing it.
+		*/
+		display: grid;
+		/*
+			A column that can shrink below its parts' content, so a control such as NumberField's flex
+			row of an input and buttons shrinks with the field rather than spilling out of it.
+		*/
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--ui-space-1);
-		min-inline-size: var(--ui-field-min-inline-size);
+		min-inline-size: min(var(--ui-field-min-inline-size), 100%);
 		color: var(--ui-color-fg);
 		font: inherit;
 	}

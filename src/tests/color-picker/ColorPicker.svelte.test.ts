@@ -140,7 +140,7 @@ async function expectArea(area: Locator, saturation: number, brightness: number)
 
 describe('ColorPicker', () => {
 	it('lays out and frames its control as every field does', async () => {
-		const { hex } = await setup();
+		const { hex } = await setup({ style: undefined });
 
 		expectFieldLayout(hex.element().closest('.color-picker')!);
 		expectFieldFrame(hex.element());

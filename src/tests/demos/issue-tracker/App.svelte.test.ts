@@ -7,6 +7,7 @@ import { emulateColorScheme, shownScheme } from '../../fixtures/color-scheme.js'
 import { bodyRowsOf, cellsOf, textsOf } from '../../fixtures/element-texts.js';
 import { defaultsPrevented } from '../../fixtures/key-default.js';
 import { pickOption } from '../../fixtures/pick-option.js';
+import { overrideToken } from '../../fixtures/tokens.js';
 import { resizeViewport } from '../../fixtures/viewport.js';
 import { expectVisuallyHidden } from '../../fixtures/visually-hidden.js';
 import IssueTrackerFixture from '../../fixtures/IssueTrackerFixture.svelte';
@@ -62,6 +63,28 @@ async function expectNoViolationsInEitherScheme() {
 	}
 }
 
+/** The boxes of the form fields inside `container`, each a field's label, control and messages. */
+const fieldBoxes = (container: Locator) =>
+	[...container.element().querySelectorAll('[data-ui-field]')].map((field) =>
+		field.getBoundingClientRect()
+	);
+
+/** Expects every box in `boxes` inside `outer` and clear of the others. */
+function expectApartWithin(boxes: DOMRect[], outer: DOMRect) {
+	for (const [index, box] of boxes.entries()) {
+		expect(box.left).toBeGreaterThanOrEqual(outer.left);
+		expect(box.right).toBeLessThanOrEqual(outer.right);
+		for (const other of boxes.slice(index + 1)) {
+			const apart =
+				box.right <= other.left ||
+				other.right <= box.left ||
+				box.bottom <= other.top ||
+				other.bottom <= box.top;
+			expect(apart).toBe(true);
+		}
+	}
+}
+
 /** Makes the browser report `userAgent` until the test ends, as another platform's would. */
 function stubUserAgent(userAgent: string) {
 	const spy = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
@@ -104,6 +127,22 @@ describe('issue tracker', () => {
 				.element(detail().getByRole('combobox', { name: 'Status' }))
 				.toHaveTextContent('In progress');
 			await expectNoViolationsInEitherScheme();
+		});
+
+		it.each([
+			['beside the list on a wide screen', wide, detail],
+			[
+				'in the drawer on a narrow screen',
+				narrow,
+				() => page.getByRole('dialog', { name: 'TL-2 CI takes eleven minutes' })
+			]
+		])('lay the issue’s fields out %s, clear of each other', async (_, viewport, pane) => {
+			// Wider than the pane, so every field has to shrink to fit it.
+			overrideToken('--ui-field-min-inline-size', '100rem');
+			await setup('?issue=TL-2', viewport);
+			await expect.element(pane()).toBeVisible();
+
+			expectApartWithin(fieldBoxes(pane()), pane().element().getBoundingClientRect());
 		});
 
 		it('return focus to the issue’s link when they close', async () => {
@@ -475,6 +514,24 @@ describe('issue tracker', () => {
 				.toHaveValue('Amara Diallo');
 		});
 
+		it.each([
+			['wide', wide],
+			['narrow', narrow]
+		])(
+			'fits the form in its dialog on a %s screen, its fields clear of each other',
+			async (_, viewport) => {
+				// Wider than the dialog, so every field has to shrink to fit it.
+				overrideToken('--ui-field-min-inline-size', '100rem');
+				await setup('', viewport);
+				await page.getByRole('button', { name: 'New issue' }).click();
+				const dialog = page.getByRole('dialog', { name: 'New issue' });
+				await expect.element(dialog).toBeVisible();
+
+				expect(dialog.element().scrollWidth).toBe(dialog.element().clientWidth);
+				expectApartWithin(fieldBoxes(dialog), dialog.element().getBoundingClientRect());
+			}
+		);
+
 		it('starts each time from an empty form, on the project the list shows', async () => {
 			await setup('?project=tooling');
 			const dialog = page.getByRole('dialog', { name: 'New issue' });
@@ -656,6 +713,21 @@ describe('issue tracker', () => {
 			await expect.element(palette).not.toBeInTheDocument();
 			expect(onnavigate).toHaveBeenCalledExactlyOnceWith('?issue=CMP-5', false);
 			await expect.element(page.getByRole('heading', { level: 2, name: /^CMP-5 / })).toHaveFocus();
+		});
+
+		it('spans its search across the dialog', async () => {
+			await setup();
+			await userEvent.keyboard('{Control>}k{/Control}');
+			const palette = page.getByRole('dialog', { name: 'Commands' });
+			const field = palette.getByRole('combobox').element().closest('[data-ui-field]')!;
+			const container = field.parentElement!;
+			const style = getComputedStyle(container);
+			const room =
+				container.clientWidth -
+				parseFloat(style.paddingInlineStart) -
+				parseFloat(style.paddingInlineEnd);
+
+			expect(field.getBoundingClientRect().width).toBeCloseTo(room, 0);
 		});
 
 		it('opens with ⌘K too, empty each time, and goes to a project or every project', async () => {

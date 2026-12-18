@@ -6,6 +6,7 @@
 		Combobox,
 		DatePicker,
 		Feed,
+		FieldGroup,
 		Select,
 		Tabs,
 		TextArea,
@@ -58,7 +59,7 @@
 </script>
 
 <div class="detail">
-	<div class="fields">
+	<FieldGroup layout="columns">
 		<Select
 			label="Status"
 			options={[...statuses]}
@@ -102,13 +103,17 @@
 			removeButtonLabel={(name: string) => `Remove ${name}`}
 			onchange={(labels: string[]) => store.update(issue.id, { labels })}
 		/>
-	</div>
+	</FieldGroup>
 
-	<form class="description" onsubmit={saveDescription}>
-		<TextArea class="wide" label="Description" bind:value={description} />
-		<Button type="submit" disabled={description.trim() === issue.description}>
-			Save description
-		</Button>
+	<form onsubmit={saveDescription}>
+		<FieldGroup>
+			<TextArea label="Description" bind:value={description} />
+			{#snippet actions()}
+				<Button type="submit" disabled={description.trim() === issue.description}>
+					Save description
+				</Button>
+			{/snippet}
+		</FieldGroup>
 	</form>
 
 	<Tabs
@@ -122,8 +127,12 @@
 		{#snippet panel({ value })}
 			{#if value === 'comments'}
 				<form class="new-comment" onsubmit={addComment}>
-					<TextArea class="wide" label="Add a comment" bind:value={comment} />
-					<Button type="submit" disabled={!comment.trim()}>Comment</Button>
+					<FieldGroup>
+						<TextArea label="Add a comment" bind:value={comment} />
+						{#snippet actions()}
+							<Button type="submit" disabled={!comment.trim()}>Comment</Button>
+						{/snippet}
+					</FieldGroup>
 				</form>
 				{#if comments.length > 0}
 					<Feed label="Comments" items={comments} total={comments.length}>
@@ -167,24 +176,6 @@
 		display: grid;
 		gap: var(--ui-space-8);
 		margin-block-start: var(--ui-space-4);
-	}
-
-	/* No narrower than a field, which won't shrink to fit a column (#70). */
-	.fields {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(var(--ui-field-min-inline-size), 1fr));
-		align-items: start;
-		gap: var(--ui-space-4);
-	}
-
-	:is(.description, .new-comment) {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-2);
-
-		& :global(.wide) {
-			inline-size: 100%;
-		}
 	}
 
 	.new-comment {

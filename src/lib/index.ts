@@ -68,6 +68,8 @@ export { default as Drawer } from './drawer/Drawer.svelte';
 export { type DrawerProps, type DrawerSide } from './drawer/drawer.js';
 export { default as Feed } from './feed/Feed.svelte';
 export { type FeedArticleIds, type FeedItem, type FeedProps } from './feed/feed.js';
+export { default as FieldGroup } from './field-group/FieldGroup.svelte';
+export { type FieldGroupLayout, type FieldGroupProps } from './field-group/field-group.js';
 export { default as Grid } from './grid/Grid.svelte';
 export { type GridProps } from './grid/grid.js';
 export { default as Kbd } from './kbd/Kbd.svelte';
