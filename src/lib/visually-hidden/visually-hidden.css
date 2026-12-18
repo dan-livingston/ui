@@ -1,0 +1,14 @@
+/*
+	Text out of sight but still read by assistive technology, such as Checkbox's hidden label. A
+	component opts in with data-ui-visually-hidden on the element, and keeps it from scrolling with
+	an ancestor by giving an element around it a position. The selector is wrapped in :where(), so a
+	consumer's rules win.
+*/
+:where([data-ui-visually-hidden]) {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

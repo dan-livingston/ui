@@ -29,7 +29,7 @@ describe('Checkbox on the server', () => {
 		expect(input.attributes).not.toHaveProperty('role');
 		expect(label.attributes.for).toBe(input.attributes.id);
 		expect(label.text).toBe('Subscribe');
-		expect(label.attributes.class).not.toMatch(/\bvisually-hidden\b/);
+		expect(label.attributes).not.toHaveProperty('data-ui-visually-hidden');
 		expect(input.attributes).not.toHaveProperty('checked');
 		expect(input.attributes).not.toHaveProperty('disabled');
 		expect(input.attributes).not.toHaveProperty('aria-invalid');
@@ -40,7 +40,7 @@ describe('Checkbox on the server', () => {
 		const elements = renderElements({ labelHidden: true });
 		const label = one(elements, hasClass('label'));
 
-		expect(label.attributes.class).toMatch(/\bvisually-hidden\b/);
+		expect(label.attributes).toHaveProperty('data-ui-visually-hidden');
 		expect(label.text).toBe('Subscribe');
 		expect(checkboxIn(elements).attributes['aria-labelledby']).toBe(label.attributes.id);
 		expect(one(elements, hasClass('checkbox')).attributes.class).toMatch(/\blabel-hidden\b/);

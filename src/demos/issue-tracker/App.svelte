@@ -10,10 +10,12 @@
 		AlertDialog,
 		Button,
 		Drawer,
+		Kbd,
 		SearchField,
 		Sidebar,
 		Toast,
 		WindowSplitter,
+		type KbdKey,
 		type ToastItem
 	} from '@dan-livingston/ui';
 	import { choose, savedChoice, type ColorSchemeChoice } from '../../site/color-scheme.ts';
@@ -22,7 +24,7 @@
 	import IssueList from './IssueList.svelte';
 	import NewIssueDialog from './NewIssueDialog.svelte';
 	import UserMenu from './UserMenu.svelte';
-	import { formatView, parseView, type Issue, type View } from './issues.ts';
+	import { formatView, isApple, parseView, type Issue, type View } from './issues.ts';
 	import { IssueStore, setIssueStore } from './store.svelte.ts';
 
 	interface Props {
@@ -58,9 +60,17 @@
 	let theme: ColorSchemeChoice = $state('system');
 	let rightToLeft = $state(false);
 
+	// The server can't know the platform either, so the shortcut shows Ctrl until mounted on an
+	// Apple one. The palette opens on both, as `aria-keyshortcuts` says.
+	let apple = $state(false);
+	const commandsKeys: KbdKey[] = $derived(
+		apple ? [{ label: '⌘', name: 'Command' }, 'K'] : ['Ctrl', 'K']
+	);
+
 	onMount(() => {
 		mounted = true;
 		theme = savedChoice();
+		apple = isApple(navigator.userAgent);
 	});
 
 	function onthemechange(next: ColorSchemeChoice) {
@@ -264,7 +274,7 @@
 		/>
 		<div class="header-actions">
 			<Button onclick={() => (commandsOpen = true)} aria-keyshortcuts="Control+K Meta+K">
-				Commands
+				Commands <Kbd keys={commandsKeys} aria-hidden="true" />
 			</Button>
 			<Button onclick={() => (creating = true)}>New issue</Button>
 			<UserMenu {theme} {onthemechange} bind:rightToLeft {docs} />
@@ -411,8 +421,10 @@
 		flex: 1 1 12rem;
 	}
 
+	/* Wraps on a narrow screen, where the Commands button's shortcut leaves the row too wide. */
 	.header-actions {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--ui-space-2);
 	}

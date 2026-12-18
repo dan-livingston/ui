@@ -274,3 +274,9 @@ export function timeAgo(at: string, now: Date): string {
 	}
 	return 'just now';
 }
+
+/**
+ * Whether the browser whose user agent string is `userAgent` runs on an Apple platform, whose
+ * shortcuts use ⌘ where others use Ctrl. iPadOS reports a Mac, which also uses ⌘.
+ */
+export const isApple = (userAgent: string) => /Macintosh|iPhone|iPad|iPod/.test(userAgent);

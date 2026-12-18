@@ -70,6 +70,8 @@ export { default as Feed } from './feed/Feed.svelte';
 export { type FeedArticleIds, type FeedItem, type FeedProps } from './feed/feed.js';
 export { default as Grid } from './grid/Grid.svelte';
 export { type GridProps } from './grid/grid.js';
+export { default as Kbd } from './kbd/Kbd.svelte';
+export { type KbdKey, type KbdProps } from './kbd/kbd.js';
 export { default as Listbox } from './listbox/Listbox.svelte';
 export { type ListboxOption, type ListboxProps } from './listbox/listbox.js';
 export { default as Menubar } from './menubar/Menubar.svelte';

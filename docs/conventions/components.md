@@ -81,5 +81,5 @@ Consumers render components with SvelteKit on the server, so every component ren
 
 ## Accessibility
 
-- Implement the matching [WAI-ARIA APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), linked in a comment at the top of the component, or, with no pattern even close (Separator), link the WAI-ARIA role.
+- Implement the matching [WAI-ARIA APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), linked in a comment at the top of the component, or, with no pattern even close (Separator), link the WAI-ARIA role. An element with no role either (Kbd's `<kbd>`) links its HTML spec and the closest ARIA feature (`aria-keyshortcuts`).
 - Reserve `svelte-ignore` for a11y false positives, with a comment above it explaining why the warning doesn't apply, such as a warning against what the APG pattern requires (`a11y_no_noninteractive_tabindex` on Feed's articles). One deliberate exception: an area with no role of its own that must take focus so the keyboard can open a popup over it (ContextMenu's) may ignore `a11y_no_noninteractive_tabindex`; its page tells consumers to give it a role and name, and a `tabindex` prop removes it from the tab order where its content takes focus.

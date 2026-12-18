@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { rightToLeftPage } from '../fixtures/direction.js';
+import { expectVisuallyHidden } from '../fixtures/visually-hidden.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { formEntries, formOnPage, requiredMessage } from '../fixtures/form.js';
 import {
@@ -70,8 +71,10 @@ describe('Wizard', () => {
 
 		await expect.element(context.step('Plan')).toHaveAccessibleName('Plan step 2 of 3');
 		await expect.element(context.heading('Plan')).toHaveAccessibleName('Plan step 2 of 3');
-		const hidden = page.getByText('step 2 of 3').element().getBoundingClientRect();
-		expect(hidden.width * hidden.height).toBeLessThanOrEqual(1);
+		expectVisuallyHidden(
+			page.getByText('step 2 of 3').element(),
+			context.heading('Plan').element()
+		);
 	});
 
 	it('hides the step numbers from assistive technology', async () => {
@@ -227,8 +230,10 @@ describe('Wizard', () => {
 
 		await expect.element(context.button('Account done')).toBeVisible();
 		await expect.element(context.button('Plan done')).toBeVisible();
-		const hidden = page.getByText('done').first().element().getBoundingClientRect();
-		expect(hidden.width * hidden.height).toBeLessThanOrEqual(1);
+		expectVisuallyHidden(
+			page.getByText('done').first().element(),
+			context.button('Account done').element()
+		);
 	});
 
 	it('marks a finished step with a check in place of its number, and names it completed', async () => {
