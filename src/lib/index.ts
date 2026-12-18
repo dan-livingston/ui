@@ -13,7 +13,7 @@ export { type AvatarProps } from './avatar/avatar.js';
 export { default as Breadcrumb } from './breadcrumb/Breadcrumb.svelte';
 export { type BreadcrumbItem, type BreadcrumbProps } from './breadcrumb/breadcrumb.js';
 export { default as Button } from './button/Button.svelte';
-export { type ButtonProps } from './button/button.js';
+export { type ButtonProps, type ButtonVariant } from './button/button.js';
 export { default as Calendar } from './calendar/Calendar.svelte';
 export { type CalendarProps, type CalendarWeekday } from './calendar/calendar.js';
 export { default as Carousel } from './carousel/Carousel.svelte';

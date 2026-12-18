@@ -11,6 +11,7 @@
 		children,
 		type = 'button',
 		disabled = false,
+		variant = 'default',
 		pressed = $bindable(),
 		onpressedchange,
 		class: className,
@@ -32,6 +33,7 @@
 	class={['button', className]}
 	{type}
 	{disabled}
+	data-variant={variant}
 	aria-disabled={undefined}
 	aria-pressed={pressed}
 	onclick={composed(consumerOnclick, toggle)}
@@ -61,6 +63,43 @@
 		&:where(:focus-visible) {
 			outline: var(--ui-focus-ring-width) solid var(--ui-color-accent);
 			outline-offset: var(--ui-border-width);
+		}
+
+		&:where([data-variant='primary']) {
+			--button-fill: var(--ui-color-accent);
+		}
+
+		&:where([data-variant='danger']) {
+			--button-fill: var(--ui-color-danger);
+		}
+
+		&:where([data-variant='primary'], [data-variant='danger']) {
+			border-color: var(--button-fill);
+			background: var(--button-fill);
+			color: var(--ui-color-bg);
+
+			/*
+				Hovering mixes in the text color, stripped of its hue, so the fill moves away from the
+				background in either scheme and its background-colored text gains contrast. The hued text
+				color would pull the danger fill's hue toward its own.
+			*/
+			&:where(:hover:enabled) {
+				background: color-mix(
+					in oklch,
+					var(--button-fill) 85%,
+					oklch(from var(--ui-color-fg) l 0 none)
+				);
+			}
+
+			/*
+				Forced colors replace the fill, so a doubled border marks the variant instead, with the
+				padding giving up what the border takes so the button keeps its size.
+			*/
+			@media (forced-colors: active) {
+				border-width: calc(2 * var(--ui-border-width));
+				padding-block: calc(var(--ui-space-2) - var(--ui-border-width));
+				padding-inline: calc(var(--ui-space-3) - var(--ui-border-width));
+			}
 		}
 
 		&:where([aria-pressed='true']) {

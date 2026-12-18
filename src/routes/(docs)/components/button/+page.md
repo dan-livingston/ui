@@ -8,6 +8,7 @@ section: Components
 	import Example from '../../../../site/Example.svelte';
 	import UsedTokens from '../../../../site/UsedTokens.svelte';
 	import * as basic from './examples/Basic.svelte?example';
+	import * as variants from './examples/Variants.svelte?example';
 	import * as toggle from './examples/Toggle.svelte?example';
 	import * as icon from './examples/Icon.svelte?example';
 	import * as disabled from './examples/Disabled.svelte?example';
@@ -28,6 +29,14 @@ import { Button } from '{name}'; // [!eval ="{name}"]
 ```
 
 ## Usage
+
+### Variants
+
+Set `variant` to `primary` for the main action on a screen, such as saving a form, and to `danger` for one that destroys something, such as deleting. A primary button fills with `--ui-color-accent` and a danger button with `--ui-color-danger`, both with `--ui-color-bg` text, and hovering shades the fill toward `--ui-color-fg`. In forced colors mode, where fills are replaced, both draw a doubled border. The `default` variant suits every other action.
+
+Give a screen one primary button at most, and keep a toggle button on `default`: its pressed state already fills it with the accent.
+
+<Example example={variants} label="Variants example" />
 
 ### Toggle button
 
@@ -66,7 +75,7 @@ Button is a native `<button>`, following the [WAI-ARIA button pattern](https://w
 
 ## Theming
 
-The pressed state fills the button with `--ui-color-accent`. Button reads these tokens:
+The pressed state and the primary variant fill the button with `--ui-color-accent`, and the danger variant with `--ui-color-danger`. Button reads these tokens:
 
 <UsedTokens module="button" />
 

@@ -130,7 +130,9 @@
 		<Button disabled={selection.length === 0} onclick={() => ondone(selection)}>
 			Mark as done
 		</Button>
-		<Button disabled={selection.length === 0} onclick={() => ondelete(selection)}>Delete</Button>
+		<Button variant="danger" disabled={selection.length === 0} onclick={() => ondelete(selection)}>
+			Delete
+		</Button>
 	</Toolbar>
 
 	<Table

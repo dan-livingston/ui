@@ -7,12 +7,23 @@ import type { ClassValue, HTMLButtonAttributes } from 'svelte/elements';
  */
 type OwnedButtonAttribute = 'aria-pressed' | 'aria-disabled' | `bind:${string}`;
 
+/**
+ * How much a button stands out: `primary` marks the main action on a screen, `danger` one that
+ * destroys something, and `default` everything else.
+ */
+export type ButtonVariant = 'default' | 'primary' | 'danger';
+
 interface ButtonOwnProps {
 	/** The button's content, which also gives it its accessible name. */
 	children: Snippet;
 	/** Defaults to `button`, so a button inside a form doesn't submit it unless asked to. */
 	type?: 'button' | 'submit' | 'reset';
 	disabled?: boolean;
+	/**
+	 * Leave a toggle button on `default`: its pressed state fills it with the accent, as `primary`
+	 * does, so either other variant would hide whether it is pressed.
+	 */
+	variant?: ButtonVariant;
 	/**
 	 * Makes this a toggle button, exposed through `aria-pressed`, that flips on activation.
 	 * Leave it undefined for a plain button. Keep the content the same in both states.

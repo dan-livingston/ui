@@ -574,6 +574,31 @@ describe('issue tracker', () => {
 		});
 	});
 
+	it('marks the main actions primary and the destructive ones danger', async () => {
+		await setup('?issue=TL-2');
+		const expectVariant = (button: Locator, variant: string) =>
+			expect.element(button).toHaveAttribute('data-variant', variant);
+		const bulk = page.getByRole('toolbar', { name: 'Selected issues' });
+
+		await expectVariant(page.getByRole('button', { name: 'New issue' }), 'primary');
+		await expectVariant(detail().getByRole('button', { name: 'Save description' }), 'primary');
+		await expectVariant(detail().getByRole('button', { name: 'Comment' }), 'primary');
+		await expectVariant(bulk.getByRole('button', { name: 'Delete' }), 'danger');
+		await expectVariant(detail().getByRole('button', { name: 'Delete issue' }), 'danger');
+		await expectVariant(bulk.getByRole('button', { name: 'Mark as done' }), 'default');
+
+		await detail().getByRole('button', { name: 'Delete issue' }).click();
+		const alert = page.getByRole('alertdialog', { name: 'Delete TL-2?' });
+		await expectVariant(alert.getByRole('button', { name: 'Delete' }), 'danger');
+		await expectVariant(alert.getByRole('button', { name: 'Cancel' }), 'default');
+		await alert.getByRole('button', { name: 'Cancel' }).click();
+
+		await page.getByRole('button', { name: 'New issue' }).click();
+		const dialog = page.getByRole('dialog', { name: 'New issue' });
+		await expectVariant(dialog.getByRole('button', { name: 'Create issue' }), 'primary');
+		await expectVariant(dialog.getByRole('button', { name: 'Cancel' }), 'default');
+	});
+
 	describe('deleting', () => {
 		it('deletes the open issue once the alert dialog confirms it', async () => {
 			const { onnavigate, list } = await setup('?issue=TL-2');

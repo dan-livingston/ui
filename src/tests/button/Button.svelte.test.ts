@@ -1,13 +1,13 @@
 import type { ComponentProps } from 'svelte';
 import { background } from '../fixtures/accent.js';
 import { describe, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Button, type ButtonProps } from '#lib';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { fontOf, fontWrapper } from '../fixtures/font.js';
 import { formOnPage } from '../fixtures/form.js';
-import { forceColors, systemColors } from '../fixtures/system-colors.js';
+import { forceColors, resolvedOklch, systemColors } from '../fixtures/system-colors.js';
 import { textSnippet } from '../fixtures/text-snippet.js';
 import { overrideToken } from '../fixtures/tokens.js';
 
@@ -246,6 +246,115 @@ describe('Button', () => {
 
 		expect(radius()).toBe('12px');
 	});
+});
+
+describe('Button variants', () => {
+	const fills = [
+		['primary', '--ui-color-accent'],
+		['danger', '--ui-color-danger']
+	] as const;
+	const fill = 'oklch(50% 0.2 30)';
+
+	function overrideColors(token: string) {
+		overrideToken(token, fill);
+		overrideToken('--ui-color-bg', 'oklch(98% 0.02 90)');
+		overrideToken('--ui-color-fg', 'oklch(20% 0.05 250)');
+	}
+
+	it('keeps the background and border colors by default', async () => {
+		const { button } = await setup();
+		overrideToken('--ui-color-bg', 'oklch(98% 0.02 90)');
+		overrideToken('--ui-color-border', 'oklch(60% 0.03 200)');
+
+		const style = getComputedStyle(button.element());
+		expect(style.backgroundColor).toBe('oklch(0.98 0.02 90)');
+		expect(style.borderTopColor).toBe('oklch(0.6 0.03 200)');
+	});
+
+	it.each(fills)(
+		'fills a %s button with %s and background-colored text',
+		async (variant, token) => {
+			const { button } = await setup({ variant });
+			overrideColors(token);
+
+			const style = getComputedStyle(button.element());
+			expect(style.backgroundColor).toBe('oklch(0.5 0.2 30)');
+			expect(style.borderTopColor).toBe('oklch(0.5 0.2 30)');
+			expect(style.color).toBe('oklch(0.98 0.02 90)');
+		}
+	);
+
+	it.each(fills)(
+		'shades a %s button toward the text color on hover, keeping its hue',
+		async (variant, token) => {
+			const { button } = await setup({ variant });
+			overrideColors(token);
+
+			await userEvent.hover(button);
+
+			// 85% of the fill and 15% of the text color's lightness, with no chroma or hue from it.
+			const [l, c, h] = resolvedOklch(background(button.element()));
+			expect(l).toBeCloseTo(0.85 * 0.5 + 0.15 * 0.2);
+			expect(c).toBeCloseTo(0.85 * 0.2);
+			expect(h).toBeCloseTo(30);
+		}
+	);
+
+	it.each(fills)('keeps a disabled %s button its fill under hover', async (variant, token) => {
+		const { button } = await setup({ variant, disabled: true });
+		overrideColors(token);
+
+		await userEvent.hover(button, { force: true });
+
+		expect(background(button.element())).toBe('oklch(0.5 0.2 30)');
+	});
+
+	// The ring and a primary fill are both the accent: only the offset keeps the ring apart.
+	it.each(fills)('draws its focus ring apart from a %s fill', async (variant) => {
+		const { button } = await setup({ variant });
+		overrideToken('--ui-border-width', '3px');
+
+		await userEvent.tab();
+
+		await expect.element(button).toHaveFocus();
+		const style = getComputedStyle(button.element());
+		expect(style.outlineStyle).toBe('solid');
+		expect(style.outlineOffset).toBe('3px');
+	});
+
+	// WebKit's emulation matches the forced-colors query but never replaces author colors.
+	it.skipIf(server.browser === 'webkit').each(fills)(
+		'gives up its %s fill to the system button colors in forced colors mode',
+		async (variant) => {
+			await forceColors();
+			await setup({ variant });
+			await render(Button, { children: textSnippet('Bold') });
+			const [filled, plain] = [0, 1].map((index) =>
+				getComputedStyle(page.getByRole('button', { name: 'Bold' }).nth(index).element())
+			);
+
+			const button = systemColors('ButtonFace', 'ButtonText');
+			expect([filled.backgroundColor, filled.color]).toEqual(button);
+			expect([plain.backgroundColor, plain.color]).toEqual(button);
+		}
+	);
+
+	it.each(fills)(
+		'marks a %s button with a doubled border at the same size in forced colors mode',
+		async (variant) => {
+			await forceColors();
+			await setup({ variant });
+			await render(Button, { children: textSnippet('Bold') });
+			const [filled, plain] = [0, 1].map((index) =>
+				page.getByRole('button', { name: 'Bold' }).nth(index).element()
+			);
+
+			expect(getComputedStyle(filled).borderTopWidth).toBe('2px');
+			expect(getComputedStyle(plain).borderTopWidth).toBe('1px');
+			const [own, other] = [filled, plain].map((element) => element.getBoundingClientRect());
+			expect([own.width, own.height]).toEqual([other.width, other.height]);
+		}
+	);
 });
 
 describe('Button attributes', () => {

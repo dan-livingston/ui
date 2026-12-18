@@ -17,6 +17,8 @@ const states: Record<string, FixtureProps> = {
 	'when not pressed': { pressed: false },
 	'when pressed': { pressed: true },
 	'when disabled': { disabled: true },
+	'as primary': { variant: 'primary' },
+	'as danger': { variant: 'danger' },
 	'with other attributes': { 'aria-label': 'Save draft', 'data-test': 'save' },
 	'as two instances': { copies: 2 }
 };

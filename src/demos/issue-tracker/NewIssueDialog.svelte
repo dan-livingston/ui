@@ -115,7 +115,7 @@
 			/>
 			{#snippet actions()}
 				<Button onclick={() => (open = false)}>Cancel</Button>
-				<Button type="submit">Create issue</Button>
+				<Button type="submit" variant="primary">Create issue</Button>
 			{/snippet}
 		</FieldGroup>
 	</form>
