@@ -64,7 +64,7 @@ The check and padding follow the direction of the page or subtree.
 
 ## Accessibility
 
-Listbox follows the [WAI-ARIA listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/). The list is one tab stop and keeps focus; the focused option is announced through `aria-activedescendant`. Tabbing in focuses the first selected option, or the first option when none is. Disabled options are skipped.
+Listbox follows the [WAI-ARIA listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/). The list is one tab stop and keeps focus; the focused option is announced through `aria-activedescendant`. Tabbing in focuses the first selected option, or the first option when none is. Disabled options are skipped. The pointer highlights the option under it: while the list has focus, that option takes focus, without being selected, and the keys move on from it; without focus, the highlight goes when the pointer leaves.
 
 Without `multiple`, selection follows focus, as in a native list select:
 

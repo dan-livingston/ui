@@ -102,7 +102,7 @@ const startsWith: ComboboxFilter = (option, query) => option.label.startsWith(qu
 Prefer clear names and small, well-structured code to comments. Write a comment only when the code cannot say it itself:
 
 - why a non-obvious decision was made
-- a workaround, with a link to the issue it works around
+- a workaround, with a link to the issue it works around where one is filed
 - a constraint or invariant that isn't visible from the code
 
 Don't restate what the code does, narrate changes, or leave commented-out code.

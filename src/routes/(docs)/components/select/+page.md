@@ -68,7 +68,7 @@ Select follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/p
 | Escape                             | Closes the list without changing the value.                             |
 | Letters and numbers                | Open the list and move to the next option whose label starts with them. |
 
-Typed characters build a search until you pause; typing one character again cycles through the options it starts. Leaving an open list, by Tab or by clicking elsewhere, picks the highlighted option. Clicking the label focuses the select without opening it, as with a native select.
+Typed characters build a search until you pause; typing one character again cycles through the options it starts. Leaving an open list, by Tab or by clicking elsewhere, picks the highlighted option, though a click elsewhere picks nothing when the pointer last moved the highlight, so crossing the list on the way out changes nothing. Clicking the label focuses the select without opening it, as with a native select. The pointer moves the same highlight the keys do, so the keys move on from the option it last passed over.
 
 ## Forms
 

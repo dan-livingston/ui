@@ -88,7 +88,7 @@ Combobox follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg
 | Escape                 | Closes the list and restores the text. With the list closed, clears the value, or in a `multiple` combobox only the text.                     |
 | Left, Right, Home, End | Move the caret in the text.                                                                                                                   |
 
-Leaving the input restores the selected option's label, or clears the value when the text is empty. A `multiple` combobox clears the text and keeps its selection.
+Leaving the input restores the selected option's label, or clears the value when the text is empty. A `multiple` combobox clears the text and keeps its selection. The pointer moves the same highlight the keys do, so the keys move on from the option it last passed over.
 
 ## Forms
 

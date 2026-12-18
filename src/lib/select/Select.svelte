@@ -4,7 +4,8 @@
 
 	Where the pattern's keyboard table and its example script differ, it follows the script, as a
 	native select does: Up Arrow opens on the selected option rather than the first, and Tab or
-	focus leaving an open list picks the highlighted option.
+	focus leaving an open list picks the highlighted option. Focus leaving picks it only when the
+	keys or opening put it there, so a pointer crossing the list on its way out changes nothing.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -17,6 +18,7 @@
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
 	import { listboxIndex } from '../list-navigation/listbox-index.js';
+	import { pointerMoved } from '../list-navigation/pointer-moved.js';
 	import { scrollIntoViewWhen } from '../list-navigation/scroll-into-view.js';
 	import { createPopup } from '../popup/create-popup.js';
 	import { typeaheadIndex, typeaheadQuery } from '../list-navigation/typeahead.js';
@@ -66,11 +68,17 @@
 	let open = $state(false);
 	let activeIndex = $state(-1);
 	let activeOption = $derived(open ? options[activeIndex] : undefined);
+	/**
+	 * Whether the pointer, rather than a key or opening, moved the highlight last. A hovered option
+	 * isn't scrolled into view: it already is, and scrolling could move another under the pointer.
+	 */
+	let hovered = $state(false);
 
 	const query = typeaheadQuery();
 
 	function show() {
 		open = true;
+		hovered = false;
 		activeIndex = selectedIndex(options, value);
 	}
 
@@ -91,6 +99,13 @@
 		if (!option.disabled) commit(option.value);
 	}
 
+	// The pointer moves the keyboard's highlight rather than a second one of its own, as in Command.
+	function hover(index: number) {
+		if (options[index].disabled) return;
+		activeIndex = index;
+		hovered = true;
+	}
+
 	function selectActive() {
 		if (activeOption) select(activeOption);
 		else close();
@@ -106,6 +121,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		hovered = false;
 		// Space selects, except as part of a typeahead query such as "Sri Lanka".
 		if (query.types(event)) {
 			event.preventDefault();
@@ -165,9 +181,12 @@
 		if (event.key === ' ') event.preventDefault();
 	}
 
-	// Leaving an open list picks its highlighted option, like Tab does.
+	// Leaving an open list picks its highlighted option, like Tab does, unless the pointer only
+	// passed over it.
 	function onblur() {
-		if (open) selectActive();
+		if (!open) return;
+		if (hovered) close();
+		else selectActive();
 	}
 
 	function onclick() {
@@ -277,7 +296,10 @@
 					aria-disabled={option.disabled}
 					data-ui-highlighted={index === activeIndex ? '' : undefined}
 					onclick={() => select(option)}
-					{@attach scrollIntoViewWhen(index === activeIndex)}
+					onpointermove={(event) => {
+						if (pointerMoved(event)) hover(index);
+					}}
+					{@attach scrollIntoViewWhen(!hovered && index === activeIndex)}
 				>
 					{#if optionSnippet}
 						{@render optionSnippet(option)}

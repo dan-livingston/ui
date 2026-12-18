@@ -4,10 +4,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Listbox, type ListboxOption, type ListboxProps } from '#lib';
+import { background } from '../fixtures/accent.js';
+import { textsOf } from '../fixtures/element-texts.js';
 import { addToBody } from '../fixtures/add-to-body.js';
+import {
+	hoverClippedOption,
+	hoverOption,
+	scrollUnderPointerSettled
+} from '../fixtures/option-pointer.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { expectFieldFrame, expectFieldLayout } from '../fixtures/field.js';
 import { focusByTab } from '../fixtures/focus.js';
+import { hoverOutside } from '../fixtures/hover.js';
 import {
 	addFormButtons,
 	afterReset,
@@ -50,6 +58,15 @@ const focusedOn = async (name: string) =>
 	expect
 		.element(page.getByRole('listbox'))
 		.toHaveAttribute('aria-activedescendant', option(name).element().id);
+
+/** The names of the options drawn highlighted, which only the highlight gives a background. */
+const highlightedNames = () =>
+	textsOf(
+		page
+			.getByRole('option')
+			.elements()
+			.filter((each) => background(each) !== 'rgba(0, 0, 0, 0)')
+	);
 
 /** The names of the selected options, in order. */
 const selectedNames = () =>
@@ -222,6 +239,114 @@ describe('Listbox', () => {
 			await userEvent.tab();
 			await expect.element(listbox).not.toHaveAttribute('aria-activedescendant');
 			expect(background()).toBe(unfocused);
+		});
+
+		it('moves the highlight to the option under the pointer, but not a disabled one, for the keys to move on from', async () => {
+			const { onchange } = await setupFocused();
+
+			await hoverOption(option('Blueberry'));
+			await focusedOn('Blueberry');
+			expect(highlightedNames()).toEqual(['Blueberry']);
+			await hoverOption(option('Banana'));
+			await focusedOn('Blueberry');
+			// Selection follows the keys' focus, not the pointer's.
+			expect(selectedNames()).toEqual([]);
+			expect(onchange).not.toHaveBeenCalled();
+
+			await userEvent.keyboard('{ArrowUp}');
+			await focusedOn('Apricot');
+		});
+
+		it('selects the option the pointer focused with Space', async () => {
+			const { onchange } = await setupFocused();
+			await hoverOption(option('Blueberry'));
+			await focusedOn('Blueberry');
+
+			await userEvent.keyboard('[Space]');
+
+			expect(selectedNames()).toEqual(['Blueberry']);
+			expect(onchange).toHaveBeenCalledExactlyOnceWith(['blueberry']);
+		});
+
+		it('keeps the highlight where the pointer leaves it while the list has focus', async () => {
+			await setupFocused();
+			await hoverOption(option('Blueberry'));
+
+			await hoverOutside();
+
+			await focusedOn('Blueberry');
+		});
+
+		it('highlights the option under the pointer without focus, until the pointer leaves', async () => {
+			const { listbox } = await setup();
+
+			await hoverOption(option('Apricot'));
+			await expect.poll(highlightedNames).toEqual(['Apricot']);
+			await expect.element(listbox).not.toHaveFocus();
+			// Nothing has focus to announce.
+			await expect.element(listbox).not.toHaveAttribute('aria-activedescendant');
+
+			await hoverOutside();
+			await expect.poll(highlightedNames).toEqual([]);
+		});
+
+		it('lets the highlight go with the pointer once the list has lost focus', async () => {
+			await setupFocused();
+			addToBody('<button type="button">After</button>');
+			await userEvent.tab();
+
+			await hoverOption(option('Apricot'));
+			await expect.poll(highlightedNames).toEqual(['Apricot']);
+			await hoverOutside();
+
+			await expect.poll(highlightedNames).toEqual([]);
+		});
+
+		it('does not scroll an option the pointer highlights into view', async () => {
+			// A height no whole number of options fills, so one option is cut off at the bottom.
+			const { listbox } = await setup({
+				options: manyOptions(50),
+				style: '--listbox-max-block-size: 10.3rem'
+			});
+
+			const clipped = await hoverClippedOption(listbox);
+
+			await expect.poll(highlightedNames).toEqual([clipped.textContent.trim()]);
+			expect(listbox.element().scrollTop).toBe(0);
+		});
+
+		it('keeps the highlight the keys move while the list scrolls under a resting pointer', async () => {
+			await setupFocused({ options: manyOptions(50) });
+			await hoverOption(option('Option 2'));
+
+			await userEvent.keyboard('{End}');
+			await scrollUnderPointerSettled();
+
+			await focusedOn('Option 49');
+		});
+
+		it('scrolls the option a key focuses after the pointer into view', async () => {
+			const { listbox } = await setupFocused({
+				options: manyOptions(50),
+				style: '--listbox-max-block-size: 10.3rem'
+			});
+			const clipped = await hoverClippedOption(listbox);
+			const next = clipped.nextElementSibling as HTMLElement;
+
+			await userEvent.keyboard('{ArrowDown}');
+
+			await expect.element(listbox).toHaveAttribute('aria-activedescendant', next.id);
+			expectScrolledIntoView(next, listbox.element());
+		});
+
+		it('scrolls to a selected option far down the list as it takes focus after a hover', async () => {
+			const { listbox } = await setup({ options: manyOptions(50), value: ['40'] });
+			await hoverOption(option('Option 1'));
+
+			await focusByTab(listbox);
+
+			await focusedOn('Option 40');
+			expectScrolledIntoView(option('Option 40').element(), listbox.element());
 		});
 
 		it('draws a focus ring around the list', async () => {
@@ -665,6 +790,14 @@ describe('Listbox', () => {
 			expect(onchange).not.toHaveBeenCalled();
 		});
 
+		it('highlights nothing under the pointer', async () => {
+			await setup({ disabled: true });
+
+			await hoverOption(option('Apricot'));
+
+			expect(highlightedNames()).toEqual([]);
+		});
+
 		it('ignores clicks on a disabled option', async () => {
 			const { onchange } = await setup({ multiple: true });
 
@@ -915,6 +1048,20 @@ describe('Listbox attributes', () => {
 		expect(onfocus).toHaveBeenCalledExactlyOnceWith(expect.any(FocusEvent));
 		expect(onblur).toHaveBeenCalledExactlyOnceWith(expect.any(FocusEvent));
 		await expect.element(listbox).not.toHaveAttribute('aria-activedescendant');
+	});
+
+	it('runs a consumer onpointerleave alongside its own', async () => {
+		const onpointerleave = vi.fn();
+		// Off the list, or the hover's move from the corner would leave it first.
+		await hoverOutside();
+		await setup({ onpointerleave });
+		await hoverOption(option('Apricot'));
+		await expect.poll(highlightedNames).toEqual(['Apricot']);
+
+		await hoverOutside();
+
+		expect(onpointerleave).toHaveBeenCalledExactlyOnceWith(expect.any(PointerEvent));
+		await expect.poll(highlightedNames).toEqual([]);
 	});
 
 	it('skips its own key handling when a consumer onkeydown prevents the default', async () => {
