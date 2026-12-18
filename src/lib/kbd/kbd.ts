@@ -13,6 +13,8 @@ type HTMLKbdAttributes = HTMLAttributes<HTMLElement>;
 type OwnedKbdAttribute = 'children' | `bind:${string}`;
 
 interface KbdOwnProps {
+	// An array rather than children: only separate keys can each be a nested `<kbd>`, and each
+	// take a spoken name.
 	/**
 	 * The keys pressed together, in order, such as `['Ctrl', 'K']`. Pass the spelling of the
 	 * user's platform: the server can't know it, so render one spelling first and switch once
