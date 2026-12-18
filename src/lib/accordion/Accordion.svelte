@@ -80,9 +80,12 @@
 							{item.label}
 						{/if}
 					</span>
-					<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true">
-						<path d="M4 6l4 4 4-4" />
-					</svg>
+					<!-- The chevron sits inline in a line of its own, so it rests on the text's baseline. -->
+					<span class="chevron-line">
+						<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true">
+							<path d="M1.3 5.65 10 14.35l8.7-8.7" />
+						</svg>
+					</span>
 				</button>
 			</svelte:element>
 			<div
@@ -148,20 +151,30 @@
 		}
 	}
 
-	:where(.chevron) {
+	:where(.chevron-line) {
 		flex: none;
-		inline-size: var(--ui-icon-size);
-		block-size: var(--ui-icon-size);
+	}
+
+	/*
+		The chevron's ink spans its viewBox's width, 20 units to the text's cap height, centred on the
+		cap height, so turning it keeps it centred there, and its 2.6-unit stroke stays near a regular
+		stem's, as MenuButton's chevron does.
+	*/
+	:where(.chevron) {
+		inline-size: 1cap;
+		block-size: 1cap;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 1.5;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 
 		@media (prefers-reduced-motion: no-preference) {
 			transition: rotate 150ms ease-out;
 		}
 	}
 
-	:where([aria-expanded='true'] > .chevron) {
+	:where([aria-expanded='true'] > .chevron-line > .chevron) {
 		rotate: 180deg;
 	}
 
