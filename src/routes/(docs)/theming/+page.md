@@ -51,7 +51,7 @@ Every color token holds a light and a dark value in `light-dark()`, which picks 
 }
 ```
 
-Pick values with the same contrast as the defaults: text tokens need 4.5:1 against `--ui-color-bg`, and the border, accent and danger colors 3:1.
+Pick values with the same contrast as the defaults: text tokens need 4.5:1 against `--ui-color-bg`, and the border, accent, success, warning and danger colors 3:1.
 
 ## Dark mode
 

@@ -178,7 +178,8 @@ export { type TextFieldProps, type TextFieldType } from './text-field/text-field
 export { default as TimeField } from './time-field/TimeField.svelte';
 export { type TimeFieldProps } from './time-field/time-field.js';
 export { default as Toast } from './toast/Toast.svelte';
-export { type ToastItem, type ToastProps } from './toast/toast.js';
+export { type ToastItem, type ToastProps, type ToastVariant } from './toast/toast.js';
+export { createToaster, type ToastOptions, type Toaster } from './toast/toaster.svelte.js';
 export { default as ToggleGroup } from './toggle-group/ToggleGroup.svelte';
 export {
 	type ToggleGroupItem,
