@@ -15,7 +15,7 @@ const exported = (folder: string, name: string) =>
 	api[folder].exports.find((candidate) => candidate.name === name);
 
 describe('readApi', () => {
-	it('reads every component folder index.ts exports from', () => {
+	it('reads every folder index.ts exports from', () => {
 		expect(Object.keys(api).sort()).toEqual([
 			'accordion',
 			'alert',
@@ -27,6 +27,7 @@ describe('readApi', () => {
 			'carousel',
 			'checkbox',
 			'color-picker',
+			'color-scheme',
 			'combobox',
 			'command',
 			'context-menu',

@@ -1,36 +1,21 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import appHtml from '../../app.html?raw';
 // The site's stylesheet follows the OS on :root until a choice overrides it.
 import '../../site/site.css';
 import ThemeToggle from '../../site/ThemeToggle.svelte';
 import { addToBody } from '../fixtures/add-to-body.js';
-import { emulateColorScheme, shownScheme } from '../fixtures/color-scheme.js';
+import { emulateColorScheme, resetColorScheme, shownScheme } from '../fixtures/color-scheme.js';
 import { pickOption } from '../fixtures/pick-option.js';
 import { resolvedColor, resolvedLength } from '../fixtures/system-colors.js';
 
 const root = document.documentElement;
 
-afterEach(() => {
-	localStorage.clear();
-	root.style.colorScheme = '';
-});
+afterEach(resetColorScheme);
 
 const toggle = () => page.getByRole('combobox', { name: 'Theme' });
 
 const pick = (label: string) => pickOption(toggle(), label);
-
-/** Runs the inline script `app.html` applies the saved scheme with, before the first paint. */
-function runAppHtmlScript() {
-	const script = /<script>([\s\S]*?)<\/script>/.exec(appHtml)?.[1];
-	if (!script) throw new Error('app.html has no inline script');
-	const element = document.createElement('script');
-	element.textContent = script;
-	// An inline script runs as soon as it's added.
-	document.head.append(element);
-	element.remove();
-}
 
 describe('ThemeToggle', () => {
 	it('sets color-scheme on :root and saves the choice', async () => {
@@ -85,30 +70,5 @@ describe('ThemeToggle', () => {
 		expect(Math.abs(centerOffset)).toBeLessThan(2);
 		expect(root.width).toBeLessThan(resolvedLength('var(--ui-field-min-inline-size)'));
 		expect(getComputedStyle(labelElement).color).toBe(resolvedColor('var(--ui-color-fg-muted)'));
-	});
-});
-
-describe('the script in app.html', () => {
-	it('applies a saved light or dark choice to :root', () => {
-		localStorage.setItem('color-scheme', 'dark');
-		runAppHtmlScript();
-		expect(root.style.colorScheme).toBe('dark');
-		expect(shownScheme()).toBe('dark');
-
-		localStorage.setItem('color-scheme', 'light');
-		runAppHtmlScript();
-		expect(root.style.colorScheme).toBe('light');
-		expect(shownScheme()).toBe('light');
-	});
-
-	it('leaves :root alone with no saved choice or an unknown one, so the site follows the system', async () => {
-		await emulateColorScheme('dark');
-		runAppHtmlScript();
-		expect(root.style.colorScheme).toBe('');
-		expect(shownScheme()).toBe('dark');
-		localStorage.setItem('color-scheme', 'url(x)');
-		runAppHtmlScript();
-		expect(root.style.colorScheme).toBe('');
-		expect(shownScheme()).toBe('dark');
 	});
 });

@@ -77,7 +77,6 @@ Outside `src/lib`, repeats follow their own rules:
 - Stories' snippets and styles may repeat however many times: stories change on their own. So may a `play` step of a line or two that differs only in the element it queries (such as `focusTab`) across story files: a helper would just move the query to the call site. A story can't share `tabTo` from `src/tests/fixtures`, because stories and tests run on different `userEvent` and `expect`.
 - Docs examples repeat their data and styles, so each one works when a reader copies it.
 - A test fixture may repeat a docs example's script, as `CheckboxGroupFixture.svelte` repeats Checkbox's Mixed example, so the example can be reworded for readers without breaking a component's tests.
-- The inline script in `src/app.html` repeats `src/site/color-scheme.ts`, because it must run before the page loads anything. `src/tests/site/ThemeToggle.svelte.test.ts` runs it, which keeps the two in step.
 
 ## Imports
 

@@ -15,10 +15,11 @@
 		Sidebar,
 		Toast,
 		WindowSplitter,
+		createColorScheme,
+		isColorSchemeChoice,
 		type KbdKey,
 		type ToastItem
 	} from '@dan-livingston/ui';
-	import { choose, savedChoice, type ColorSchemeChoice } from '../../site/color-scheme.ts';
 	import CommandPalette from './CommandPalette.svelte';
 	import IssueDetail from './IssueDetail.svelte';
 	import IssueList from './IssueList.svelte';
@@ -57,7 +58,7 @@
 	const wideQuery = new MediaQuery('(width >= 64rem)');
 	let wide = $derived(mounted && wideQuery.current);
 
-	let theme: ColorSchemeChoice = $state('system');
+	const colorScheme = createColorScheme();
 	let rightToLeft = $state(false);
 
 	// The server can't know the platform either, so the shortcut shows Ctrl until mounted on an
@@ -69,14 +70,9 @@
 
 	onMount(() => {
 		mounted = true;
-		theme = savedChoice();
+		colorScheme.restore();
 		apple = isApple(navigator.userAgent);
 	});
-
-	function onthemechange(next: ColorSchemeChoice) {
-		theme = next;
-		choose(next);
-	}
 
 	// On the root, not the app's own element: Firefox misplaces a popup whose direction differs from
 	// the page's (https://bugzilla.mozilla.org/show_bug.cgi?id=2019601).
@@ -198,7 +194,7 @@
 				navigate({ assignee: store.currentUser, page: 1 });
 				break;
 			case 'theme':
-				onthemechange(target as ColorSchemeChoice);
+				if (isColorSchemeChoice(target)) colorScheme.choice = target;
 				break;
 			case 'rtl':
 				rightToLeft = !rightToLeft;
@@ -278,7 +274,7 @@
 				Commands <Kbd keys={commandsKeys} aria-hidden="true" />
 			</Button>
 			<Button variant="primary" onclick={() => (creating = true)}>New issue</Button>
-			<UserMenu {theme} {onthemechange} bind:rightToLeft {docs} />
+			<UserMenu {colorScheme} bind:rightToLeft {docs} />
 		</div>
 	</header>
 

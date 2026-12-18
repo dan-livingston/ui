@@ -66,5 +66,5 @@ Themes are token overrides: on `:root` for an app, or on an element or component
 
 Dark mode follows the `color-scheme` in effect where a component sits, through the `light-dark()` tokens, and so do native parts such as scrollbars. An app is light until it opts in with `color-scheme: light dark` on `:root`, or `dark` on `:root` or a subtree; a dark subtree on a light page needs its own `background: var(--ui-color-bg)`, since labels sit on whatever is behind them.
 
-- Never set `color-scheme` in `src/lib`: an import shouldn't change the page's canvas and native controls. `colors.test.ts` enforces this.
+- Never set `color-scheme` in `src/lib`: an import shouldn't change the page's canvas and native controls. `colors.test.ts` enforces this. Only a function the app calls to apply a person's choice may set it, as [`src/lib/color-scheme`](../../src/lib/color-scheme) does.
 - Override a color token with `light-dark()` too, as [the stories' themes](../../src/stories/themes.css) do; a plain value shows in both schemes.

@@ -3,6 +3,11 @@ section: Guides
 order: 1
 ---
 
+<script>
+	import { name } from '../../../../package.json';
+	import Api from '../../../site/Api.svelte';
+</script>
+
 # Theming
 
 Themes are token overrides: set `--ui-*` custom properties on `:root` for the whole app, or on an element for everything inside it.
@@ -50,13 +55,57 @@ Pick values with the same contrast as the defaults: text tokens need 4.5:1 again
 
 ## Dark mode
 
-The library never sets `color-scheme`, so an app is light until it opts in. The same property turns native parts such as scrollbars and the caret dark, so they match the tokens.
+No component sets `color-scheme`, so an app is light until it opts in. The same property turns native parts such as scrollbars and the caret dark, so they match the tokens.
 
 ```css
 :root {
 	color-scheme: light dark; /* follow the OS; `dark` forces it */
 }
 ```
+
+## Let people choose
+
+To offer a choice of light, dark or the system's scheme, as this site's header does, use the color scheme functions. `createColorScheme()` holds the choice in state for every control and part of the app that reads it; setting its `choice` sets `color-scheme` on `:root` and saves it in `localStorage`, or forgets it for `system`. Call `restore()` once mounted to read the saved choice, since the server can't know it. `system` only follows the operating system once the app opts in with `color-scheme: light dark` on `:root`, as above; until then it shows light:
+
+```svelte
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { createColorScheme, isColorSchemeChoice, Select } from '{name}'; // [!eval ="{name}"]
+
+	const scheme = createColorScheme();
+	onMount(() => scheme.restore());
+</script>
+
+<Select
+	label="Theme"
+	options={[
+		{ value: 'system', label: 'System' },
+		{ value: 'light', label: 'Light' },
+		{ value: 'dark', label: 'Dark' }
+	]}
+	bind:value={
+		() => scheme.choice,
+		(next) => {
+			if (isColorSchemeChoice(next)) scheme.choice = next;
+		}
+	}
+/>
+```
+
+`restore()` only reads the choice: it leaves applying it to `colorSchemeScript`, which runs in the page's `<head>` before the first paint. Without it, a saved dark choice shows light, though the control says Dark. In SvelteKit, put a placeholder in `app.html`'s head, such as `%color-scheme-script%`, and fill it in from `src/hooks.server.ts`:
+
+```ts
+import type { Handle } from '@sveltejs/kit/hooks';
+import { colorSchemeScript } from '{name}'; // [!eval ="{name}"]
+
+export const handle: Handle = ({ event, resolve }) =>
+	resolve(event, {
+		transformPageChunk: ({ html }) =>
+			html.replace('%color-scheme-script%', `<script>${colorSchemeScript}</script>`)
+	});
+```
+
+<Api module="color-scheme" />
 
 ## Forced-dark subtrees
 

@@ -83,8 +83,16 @@ describe('colors', () => {
 	});
 
 	// color-scheme also changes the page's canvas and native controls, which an import mustn't do: the app opts in.
-	it.each(globSync('src/lib/**/*.{css,svelte,ts}'))('%s never sets color-scheme', (file) => {
-		const source = readFileSync(file, 'utf8');
+	// The color scheme module sets it only when the app calls it, to apply a person's choice.
+	const schemeSetters = globSync('src/lib/**/*.{css,svelte,ts}').filter(
+		(file) => !file.replaceAll('\\', '/').startsWith('src/lib/color-scheme/')
+	);
+	it.each(schemeSetters)('%s never sets color-scheme', (file) => {
+		// The index re-exports that module's names, which say colorScheme without setting it.
+		const source = readFileSync(file, 'utf8').replace(
+			/export \{[^}]*\} from '\.\/color-scheme\/[^']*';/,
+			''
+		);
 		// A stylesheet's comments may name it; components and modules could also set it inline or from script.
 		const setters = file.endsWith('.css')
 			? declarationsOf(source).filter(({ property }) => property === 'color-scheme')

@@ -26,6 +26,17 @@ export { default as Checkbox } from './checkbox/Checkbox.svelte';
 export { type CheckboxProps } from './checkbox/checkbox.js';
 export { default as ColorPicker } from './color-picker/ColorPicker.svelte';
 export { type ColorPickerProps } from './color-picker/color-picker.js';
+export {
+	applyColorScheme,
+	colorSchemes,
+	colorSchemeScript,
+	colorSchemeStorageKey,
+	createColorScheme,
+	isColorSchemeChoice,
+	savedColorScheme,
+	type ColorScheme,
+	type ColorSchemeChoice
+} from './color-scheme/color-scheme.svelte.js';
 export { default as Combobox } from './combobox/Combobox.svelte';
 export {
 	labelContains,

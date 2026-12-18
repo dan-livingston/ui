@@ -74,7 +74,7 @@ A component's page is `src/routes/(docs)/components/<kebab-name>/+page.md`, uses
 
 Nothing generated is committed; two virtual modules read the library at dev and build time:
 
-- **`virtual:docs/api`** reads `src/lib/index.ts`. For each component it lists the props its `<Name>Props` interface declares itself, with types, `$props()` defaults, `$bindable()` and `/** */` comments, then the element that takes every other attribute and the ones it leaves out. Other exports appear on the page of the folder that defines them. Write the props interface and its comments as [components.md](components.md#api) says and the reference follows.
+- **`virtual:docs/api`** reads `src/lib/index.ts`. For each component it lists the props its `<Name>Props` interface declares itself, with types, `$props()` defaults, `$bindable()` and `/** */` comments, then the element that takes every other attribute and the ones it leaves out. Other exports appear on the page of the folder that defines them. A folder with no component, such as `color-scheme`, puts its `<Api>` on the guide that covers it, such as Theming, rather than a page of its own. Write the props interface and its comments as [components.md](components.md#api) says and the reference follows.
 - **`virtual:docs/tokens`** parses `src/lib/styles/tokens.css` for the [Tokens](<../../src/routes/(docs)/tokens/+page.md>) page, grouped by kind; color swatches are painted with the token itself under a forced `color-scheme`.
 
 ## Accessibility
