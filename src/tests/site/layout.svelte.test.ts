@@ -122,7 +122,9 @@ describe('the site layout', () => {
 
 	it('draws no sidebar edge on narrow screens, where the menu sits above the page', async () => {
 		await setup(Theming, 400);
-		expect(getComputedStyle(page.getByRole('main').element()).borderInlineStartStyle).toBe('none');
+		const main = page.getByRole('main').element();
+		// Polled: under a full run's load, WebKit can still match the last test's wide media query.
+		await expect.poll(() => getComputedStyle(main).borderInlineStartStyle).toBe('none');
 	});
 
 	it('keeps the site’s styles off an example’s own markup', async () => {

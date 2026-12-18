@@ -268,6 +268,7 @@
 		<SearchField
 			class="search"
 			label="Search issues"
+			labelHidden
 			clearLabel="Clear search"
 			value={view.query}
 			onchange={(query: string) => navigate({ query, page: 1 }, true)}

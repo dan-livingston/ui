@@ -28,6 +28,7 @@ describe('SearchField on the server', () => {
 
 		expect(label.attributes.for).toBe(input.attributes.id);
 		expect(label.text).toBe('Search');
+		expect(label.attributes).not.toHaveProperty('data-ui-visually-hidden');
 		expect(input.name).toBe('input');
 		expect(input.attributes).toMatchObject({ type: 'text', role: 'searchbox', value: '' });
 		expect(input.attributes).not.toHaveProperty('required');
@@ -35,6 +36,15 @@ describe('SearchField on the server', () => {
 		expect(input.attributes).not.toHaveProperty('readonly');
 		expect(input.attributes).not.toHaveProperty('aria-invalid');
 		expect(input.attributes).not.toHaveProperty('aria-describedby');
+	});
+
+	it('hides a label from sight that still names the searchbox', () => {
+		const elements = renderElements({ labelHidden: true });
+		const label = one(elements, isTag('label'));
+
+		expect(label.attributes).toHaveProperty('data-ui-visually-hidden');
+		expect(label.text).toBe('Search');
+		expect(label.attributes.for).toBe(fieldIn(elements).attributes.id);
 	});
 
 	it('renders its value in the input', () => {

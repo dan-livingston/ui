@@ -10,6 +10,7 @@ section: Components
 	import * as basic from './examples/Basic.svelte?example';
 	import * as disabled from './examples/Disabled.svelte?example';
 	import * as form from './examples/Form.svelte?example';
+	import * as labelHidden from './examples/LabelHidden.svelte?example';
 	import * as noClearButton from './examples/NoClearButton.svelte?example';
 	import * as rightToLeft from './examples/RightToLeft.svelte?example';
 	import * as search from './examples/Search.svelte?example';
@@ -49,6 +50,12 @@ Bind `value` to follow the search as the user types, or set it to start the fiel
 
 <Example example={noClearButton} label="Without a clear button example" />
 
+### Hidden label
+
+Set `labelHidden` to show only the field, where its place and search icon already say what it searches, such as a search across an app in its header. The label stays in the page, out of sight, so screen readers still announce it as the field's name: make it say what's searched, as in "Search issues", rather than just "Search". A description or error still shows.
+
+<Example example={labelHidden} label="Hidden label example" />
+
 ### Disabled and read-only
 
 A disabled field can't be edited or cleared, is left out of the tab order, and submits nothing. A read-only one, with the native `readonly` attribute, can't be edited or cleared either, but takes focus and still submits.
@@ -67,7 +74,7 @@ In right-to-left text the label, description and text start at the right, the se
 
 ## Accessibility
 
-The WAI-ARIA APG has no pattern for a search field. SearchField is a text input with the [`searchbox` role](https://www.w3.org/TR/wai-aria-1.2/#searchbox). Its label names it and clicking the label focuses it, and its description and error describe it. The search icon is decorative and hidden from assistive technology. A placeholder isn't a label: screen readers may not read it, and it disappears as the user types, so put anything the user needs in `label` or `description`.
+The WAI-ARIA APG has no pattern for a search field. SearchField is a text input with the [`searchbox` role](https://www.w3.org/TR/wai-aria-1.2/#searchbox). Its label names it and clicking the label focuses it, even with `labelHidden`, which hides it only from sight, and its description and error describe it. The search icon is decorative and hidden from assistive technology. A placeholder isn't a label: screen readers may not read it, and it disappears as the user types, so put anything the user needs in `label` or `description`.
 
 The clear button is left out of the tab order, as a native search input's is, since Escape does the same from the field; screen readers still reach it. Escape that clears the field goes no further, so a popover or dialog around the field stays open; once the field is empty, Escape closes it as usual. For a field that suggests values as the user types, use [Combobox](../combobox/+page.md), which follows the [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
 
