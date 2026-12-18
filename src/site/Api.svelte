@@ -3,7 +3,7 @@
 	passes on, and the folder's other exports.
 -->
 <script lang="ts">
-	import { ScrollRegion } from '@dan-livingston/ui';
+	import { Badge, ScrollRegion } from '@dan-livingston/ui';
 	import api from 'virtual:docs/api';
 	import DocText from './DocText.svelte';
 
@@ -30,8 +30,8 @@
 					<tr>
 						<th scope="row">
 							<code>{prop.name}</code>
-							{#if prop.required}<span class="badge">required</span>{/if}
-							{#if prop.bindable}<span class="badge">bindable</span>{/if}
+							{#if prop.required}<Badge class="api-badge">required</Badge>{/if}
+							{#if prop.bindable}<Badge class="api-badge">bindable</Badge>{/if}
 						</th>
 						<td><code>{prop.type}</code></td>
 						<td>

@@ -194,6 +194,22 @@ describe('the site layout', () => {
 			.not.toBeInTheDocument();
 	});
 
+	it('stacks an API reference’s badges under the prop’s name, each as wide as its label', async () => {
+		await setup(Tabs, 1200);
+		const header = page.getByRole('rowheader', { name: /^tabs required/ }).element();
+		const name = header.querySelector('code')!.getBoundingClientRect();
+		const badge = page.elementLocator(header).getByText('required').element();
+		const box = badge.getBoundingClientRect();
+
+		expect(box.top).toBeGreaterThanOrEqual(name.bottom);
+		expect(box.left).toBeCloseTo(name.left, 0);
+		// The column is as wide as its longest name, so a badge filling it would reach that name's end.
+		const longest = page.getByRole('rowheader', { name: /^orientation/ }).element();
+		expect(box.right).toBeLessThan(
+			longest.querySelector('code')!.getBoundingClientRect().right - 1
+		);
+	});
+
 	it('links a component’s page to its source', async () => {
 		await setup(Tabs, 1200);
 		await expect
@@ -265,6 +281,8 @@ describe('the landing page', () => {
 						.or(card.getByRole('img'))
 						// A scroll region's role comes only once its content overflows; the content is code.
 						.or(card.getByRole('code'))
+						// A badge has no role; what a reader reads is its label, Basic's "Beta".
+						.or(card.getByText('Beta', { exact: true }))
 						.elements().length
 				).toBeGreaterThan(0);
 			}

@@ -8,9 +8,12 @@ import { resizeViewport } from '../fixtures/viewport.js';
 
 const text = (element: Element) => element.textContent.replace(/\s+/g, ' ').trim();
 
+/** The row of the prop `name`, whose header may go on past the name to its badges. */
+const rowOf = (name: string) => page.getByRole('row', { name: new RegExp(`^${name}( |$)`) });
+
 /** The row of the prop `name`: its header's text, and its cells' text. */
 function propRow(name: string) {
-	const row = page.getByRole('row', { name: new RegExp(`^${name}( |$)`) });
+	const row = rowOf(name);
 	return {
 		header: text(row.getByRole('rowheader').element()),
 		cells: row.getByRole('cell').elements().map(text)
@@ -30,6 +33,16 @@ describe('Api', () => {
 			cells: ['string', '—', "The selected tab's value. Defaults to the first enabled tab."]
 		});
 		expect(propRow('tabs').header).toBe('tabs required');
+	});
+
+	it('marks required and bindable props with neutral Badges', async () => {
+		await render(Api, { module: 'tabs' });
+		const label = (prop: string, mark: string) => rowOf(prop).getByText(mark).element();
+
+		for (const badge of [label('tabs', 'required'), label('value', 'bindable')]) {
+			expect(badge).toHaveClass('badge');
+			expect(badge).toHaveAttribute('data-variant', 'neutral');
+		}
 	});
 
 	it('puts a props table wider than its container in a region named for the component, which Tab stops on', async () => {

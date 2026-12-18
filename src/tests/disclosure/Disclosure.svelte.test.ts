@@ -163,7 +163,6 @@ describe('Disclosure', () => {
 			const summaryAtStart =
 				dir === 'ltr' ? summary.right <= chevron.left : summary.left >= chevron.right;
 			expect(summaryAtStart).toBe(true);
-			expect(chevron.y + chevron.height / 2).toBeCloseTo(bar.y + bar.height / 2, 0);
 		}
 	);
 

@@ -2,6 +2,7 @@
 <script lang="ts">
 	import {
 		Avatar,
+		Badge,
 		Breadcrumb,
 		Button,
 		Combobox,
@@ -19,9 +20,11 @@
 		pageOf,
 		priorities,
 		priorityLabel,
+		priorityVariant,
 		sortIssues,
 		statuses,
 		statusLabel,
+		statusVariant,
 		timeAgo,
 		type Issue,
 		type Priority,
@@ -159,9 +162,9 @@
 					{issue.title}
 				</a>
 			{:else if key === 'status'}
-				{statusLabel(issue.status)}
+				<Badge variant={statusVariant(issue.status)}>{statusLabel(issue.status)}</Badge>
 			{:else if key === 'priority'}
-				{priorityLabel(issue.priority)}
+				<Badge variant={priorityVariant(issue.priority)}>{priorityLabel(issue.priority)}</Badge>
 			{:else if key === 'assignee'}
 				{@const name = store.personName(issue.assignee)}
 				{#if name}
