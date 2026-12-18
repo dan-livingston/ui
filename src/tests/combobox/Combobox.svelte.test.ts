@@ -1389,7 +1389,7 @@ describe('Combobox with multiple selection', () => {
 		await expect.element(page.getByRole('listbox')).toHaveAttribute('aria-multiselectable', 'true');
 		expect(selectedNames()).toEqual(['Apricot', 'Blueberry']);
 		await userEvent.keyboard('{ArrowUp}');
-		await expect.element(option('Apple')).toHaveAttribute('data-ui-highlighted');
+		await expectActive('Apple');
 		expect(selectedNames()).toEqual(['Apricot', 'Blueberry']);
 	});
 
@@ -1459,7 +1459,7 @@ describe('Combobox with multiple selection', () => {
 		await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
 
 		await expect.element(input).toHaveAttribute('aria-expanded', 'true');
-		await expect.element(option('Apricot')).toHaveAttribute('data-ui-highlighted');
+		await expectActive('Apricot');
 
 		await userEvent.keyboard('{Enter}');
 
@@ -1474,7 +1474,7 @@ describe('Combobox with multiple selection', () => {
 
 		await expect.element(input).toHaveValue('');
 		await expect.poll(optionNames).toEqual(['Apple', 'Apricot', 'Banana', 'Blueberry']);
-		await expect.element(option('Blueberry')).toHaveAttribute('data-ui-highlighted');
+		await expectActive('Blueberry');
 	});
 
 	it('does not pick a disabled option', async () => {

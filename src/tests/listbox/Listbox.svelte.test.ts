@@ -257,6 +257,17 @@ describe('Listbox', () => {
 			await focusedOn('Apricot');
 		});
 
+		it('selects the option the pointer focused with Space', async () => {
+			const { onchange } = await setupFocused();
+			await hoverOption(option('Blueberry'));
+			await focusedOn('Blueberry');
+
+			await userEvent.keyboard('[Space]');
+
+			expect(selectedNames()).toEqual(['Blueberry']);
+			expect(onchange).toHaveBeenCalledExactlyOnceWith(['blueberry']);
+		});
+
 		it('keeps the highlight where the pointer leaves it while the list has focus', async () => {
 			await setupFocused();
 			await hoverOption(option('Blueberry'));

@@ -4,7 +4,8 @@
 
 	Where the pattern's keyboard table and its example script differ, it follows the script, as a
 	native select does: Up Arrow opens on the selected option rather than the first, and Tab or
-	focus leaving an open list picks the highlighted option.
+	focus leaving an open list picks the highlighted option. Focus leaving picks it only when the
+	keys or opening put it there, so a pointer crossing the list on its way out changes nothing.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
@@ -67,15 +68,17 @@
 	let open = $state(false);
 	let activeIndex = $state(-1);
 	let activeOption = $derived(open ? options[activeIndex] : undefined);
-	// Only the keyboard and opening scroll the highlighted option into view: a hovered one is
-	// already in view, and scrolling it could move another under the pointer.
-	let scrollToActive = $state(true);
+	/**
+	 * Whether the pointer, rather than a key or opening, moved the highlight last. A hovered option
+	 * isn't scrolled into view: it already is, and scrolling could move another under the pointer.
+	 */
+	let hovered = $state(false);
 
 	const query = typeaheadQuery();
 
 	function show() {
 		open = true;
-		scrollToActive = true;
+		hovered = false;
 		activeIndex = selectedIndex(options, value);
 	}
 
@@ -100,7 +103,7 @@
 	function hover(index: number) {
 		if (options[index].disabled) return;
 		activeIndex = index;
-		scrollToActive = false;
+		hovered = true;
 	}
 
 	function selectActive() {
@@ -118,7 +121,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
-		scrollToActive = true;
+		hovered = false;
 		// Space selects, except as part of a typeahead query such as "Sri Lanka".
 		if (query.types(event)) {
 			event.preventDefault();
@@ -178,9 +181,12 @@
 		if (event.key === ' ') event.preventDefault();
 	}
 
-	// Leaving an open list picks its highlighted option, like Tab does.
+	// Leaving an open list picks its highlighted option, like Tab does, unless the pointer only
+	// passed over it.
 	function onblur() {
-		if (open) selectActive();
+		if (!open) return;
+		if (hovered) close();
+		else selectActive();
 	}
 
 	function onclick() {
@@ -293,7 +299,7 @@
 					onpointermove={(event) => {
 						if (pointerMoved(event)) hover(index);
 					}}
-					{@attach scrollIntoViewWhen(scrollToActive && index === activeIndex)}
+					{@attach scrollIntoViewWhen(!hovered && index === activeIndex)}
 				>
 					{#if optionSnippet}
 						{@render optionSnippet(option)}

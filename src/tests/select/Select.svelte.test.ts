@@ -419,6 +419,36 @@ describe('Select', () => {
 		expect(onchange).toHaveBeenCalledExactlyOnceWith('apricot');
 	});
 
+	it('leaves the value alone when focus leaves after the pointer only crossed the list', async () => {
+		const { button, onchange } = await setup({ value: 'apple' });
+		// Pinned to a corner, clear of the open list.
+		const outside = addToBody(
+			'<button type="button" style="position: fixed; inset-block-end: 0; inset-inline-end: 0">Outside</button>'
+		);
+		await button.click();
+		await hoverOption(page.getByRole('option', { name: 'Blueberry' }));
+		await active('Blueberry');
+
+		await userEvent.click(outside);
+
+		await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+		await expect.element(button).toHaveTextContent('Apple');
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('selects the option the pointer highlighted on Tab', async () => {
+		const { button, onchange } = await setup({ value: 'apple' });
+		addToBody('<button type="button">Next</button>');
+		await button.click();
+		await hoverOption(page.getByRole('option', { name: 'Blueberry' }));
+		await active('Blueberry');
+
+		await userEvent.tab();
+
+		await expect.element(button).toHaveTextContent('Blueberry');
+		expect(onchange).toHaveBeenCalledExactlyOnceWith('blueberry');
+	});
+
 	it('leaves the value alone when focus leaves a closed select', async () => {
 		const { button, onchange } = await setup({ value: 'apple' });
 		addToBody('<button type="button">Outside</button>');
