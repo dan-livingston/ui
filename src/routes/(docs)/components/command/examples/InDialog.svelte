@@ -17,11 +17,5 @@
 	{#snippet heading()}
 		Commands
 	{/snippet}
-	<Command
-		label="Search commands"
-		items={commands}
-		bind:query
-		onselect={() => (open = false)}
-		style="display: grid"
-	/>
+	<Command label="Search commands" items={commands} bind:query onselect={() => (open = false)} />
 </Dialog>

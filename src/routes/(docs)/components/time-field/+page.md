@@ -117,7 +117,7 @@ Enter submits the form only once the text shows the value: with a typed time sti
 
 ## Theming
 
-The field is bordered in `--ui-color-border` on `--ui-color-bg`, rounded by `--ui-radius-md`, and at least `--ui-field-min-inline-size` wide. Focus rings it in `--ui-color-accent`, and an error borders it in `--ui-color-danger`. TimeField reads these tokens:
+The field is bordered in `--ui-color-border` on `--ui-color-bg`, rounded by `--ui-radius-md`, and fills the width it's given; sized to its content, as in a flex row, it keeps at least `--ui-field-min-inline-size` where there's room. Focus rings it in `--ui-color-accent`, and an error borders it in `--ui-color-danger`. TimeField reads these tokens:
 
 <UsedTokens module="time-field" />
 

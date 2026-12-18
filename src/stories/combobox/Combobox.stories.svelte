@@ -115,8 +115,6 @@
 	args={{ description: 'Pick the fruit for your smoothie.', error: 'Choose a fruit.' }}
 />
 
-<Story name="Full width" args={{ style: 'display: grid; inline-size: 100%' }} />
-
 <Story name="Required" args={{ label: 'Fruit (required)', required: true }} />
 
 <Story

@@ -36,6 +36,7 @@ describe('readApi', () => {
 			'disclosure',
 			'drawer',
 			'feed',
+			'field-group',
 			'grid',
 			'kbd',
 			'listbox',

@@ -14,8 +14,11 @@ function field(input = '<input data-ui-field-input aria-label="Email" />') {
 }
 
 describe('field.css', () => {
-	it('stacks a field’s parts in a column at least the field’s minimum width', () => {
-		expectFieldLayout(field().root);
+	it('stacks a field’s parts in a column that fills its container, down to below its minimum', () => {
+		const container = addToBody(
+			'<div><div data-ui-field><input data-ui-field-input aria-label="Email" /></div></div>'
+		);
+		expectFieldLayout(container.firstElementChild!);
 	});
 
 	it('frames the input with a border, corners and background from the tokens', () => {

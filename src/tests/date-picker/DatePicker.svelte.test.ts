@@ -673,7 +673,7 @@ describe('DatePicker', () => {
 
 		it('takes its minimum width from --ui-field-min-inline-size', async () => {
 			overrideToken('--ui-field-min-inline-size', '20rem');
-			const { input } = await setup();
+			const { input } = await setup({ style: 'inline-size: fit-content' });
 
 			expect(rect(input.element()).width).toBe(320);
 		});

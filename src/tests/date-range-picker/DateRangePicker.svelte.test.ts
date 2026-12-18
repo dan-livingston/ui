@@ -987,7 +987,11 @@ describe('DateRangePicker', () => {
 
 		it('takes its minimum width from --ui-field-min-inline-size', async () => {
 			overrideToken('--ui-field-min-inline-size', '40rem');
-			await setup();
+			// Wider than the page, which a field never grows past, and sized to its content inside it.
+			await render(DateRangePicker, {
+				target: addToBody('<div style="inline-size: 1000px"></div>') as HTMLElement,
+				props: { ...required, style: 'inline-size: fit-content' }
+			});
 
 			expect(rect(group().element()).width).toBe(640);
 		});

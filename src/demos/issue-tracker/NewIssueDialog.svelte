@@ -1,7 +1,15 @@
 <!-- A form for a new issue, in a modal dialog. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Button, Combobox, Dialog, Select, TextArea, TextField } from '@dan-livingston/ui';
+	import {
+		Button,
+		Combobox,
+		Dialog,
+		FieldGroup,
+		Select,
+		TextArea,
+		TextField
+	} from '@dan-livingston/ui';
 	import {
 		draftErrors,
 		isPriority,
@@ -63,16 +71,17 @@
 
 <Dialog bind:open closeLabel="Close" class="new-issue">
 	{#snippet heading()}New issue{/snippet}
-	<form class="form" novalidate {onsubmit}>
-		<TextField
-			label="Title"
-			required
-			bind:value={draft.title}
-			error={errors.title}
-			bind:ref={titleField}
-		/>
-		<TextArea label="Description" bind:value={draft.description} />
-		<div class="row">
+	<form novalidate {onsubmit}>
+		<FieldGroup layout="columns">
+			<TextField
+				label="Title"
+				required
+				bind:value={draft.title}
+				error={errors.title}
+				bind:ref={titleField}
+				style="grid-column: 1 / -1"
+			/>
+			<TextArea label="Description" bind:value={draft.description} style="grid-column: 1 / -1" />
 			<Select
 				label="Project"
 				options={store.projects.map((p) => ({ value: p.id, label: p.name }))}
@@ -104,34 +113,17 @@
 				value={draft.assignee ? [draft.assignee] : []}
 				onchange={([assignee]: string[]) => (draft.assignee = assignee)}
 			/>
-		</div>
-		<div class="actions">
-			<Button onclick={() => (open = false)}>Cancel</Button>
-			<Button type="submit">Create issue</Button>
-		</div>
+			{#snippet actions()}
+				<Button onclick={() => (open = false)}>Cancel</Button>
+				<Button type="submit">Create issue</Button>
+			{/snippet}
+		</FieldGroup>
 	</form>
 </Dialog>
 
 <style>
-	/* Room for two columns of fields, which won't shrink to fit a narrower one (#70). */
+	/* Room for the short fields two to a row; on a narrow screen they stack. */
 	:global(.new-issue) {
-		inline-size: 40rem;
-	}
-
-	.form {
-		display: grid;
-		gap: var(--ui-space-4);
-	}
-
-	.row {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(var(--ui-field-min-inline-size), 1fr));
-		gap: var(--ui-space-4);
-	}
-
-	.actions {
-		display: flex;
-		justify-content: end;
-		gap: var(--ui-space-2);
+		inline-size: min(40rem, 100%);
 	}
 </style>

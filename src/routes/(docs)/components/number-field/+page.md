@@ -117,7 +117,7 @@ Enter submits the form only once the text shows the settled value, the one leavi
 
 ## Theming
 
-The field is bordered in `--ui-color-border` on `--ui-color-bg`, rounded by `--ui-radius-md`, and at least `--ui-field-min-inline-size` wide, with its buttons divided from the number by the same border. Focus rings the whole field in `--ui-color-accent`, a hovered button takes a tint of it, and an error borders the field in `--ui-color-danger`. NumberField reads these tokens:
+The field is bordered in `--ui-color-border` on `--ui-color-bg`, rounded by `--ui-radius-md`, and fills the width it's given (sized to its content, as in a flex row, it keeps at least `--ui-field-min-inline-size` where there's room), with its buttons divided from the number by the same border. Focus rings the whole field in `--ui-color-accent`, a hovered button takes a tint of it, and an error borders the field in `--ui-color-danger`. NumberField reads these tokens:
 
 <UsedTokens module="number-field" />
 
