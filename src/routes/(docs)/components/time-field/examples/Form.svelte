@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, TimeField } from '@dan-livingston/ui';
+	import { Button, FieldGroup, TimeField } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -15,25 +15,28 @@
 		submitted = error ? '' : `${start} to ${end || 'open-ended'}`;
 	}}
 >
-	<TimeField label="Starts" name="start" required min="08:00" max="18:00" step={15} />
-	<TimeField
-		label="Ends"
-		name="end"
-		min="08:00"
-		max="18:00"
-		step={15}
-		description="Leave empty for an open-ended meeting."
-		{error}
-	/>
-	<Button type="submit">Book</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<TimeField label="Starts" name="start" required min="08:00" max="18:00" step={15} />
+		<TimeField
+			label="Ends"
+			name="end"
+			min="08:00"
+			max="18:00"
+			step={15}
+			description="Leave empty for an open-ended meeting."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Book</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Booked: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

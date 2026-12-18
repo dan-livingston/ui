@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, NumberField } from '@dan-livingston/ui';
+	import { Button, FieldGroup, NumberField } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -15,35 +15,38 @@
 		submitted = error ? '' : `${adults} adults, ${children} children`;
 	}}
 >
-	<NumberField
-		label="Adults"
-		name="adults"
-		required
-		min={1}
-		max={9}
-		decrementLabel="Fewer adults"
-		incrementLabel="More adults"
-	/>
-	<NumberField
-		label="Children"
-		name="children"
-		value={0}
-		min={0}
-		max={9}
-		description="Under 12 on the day of travel."
-		{error}
-		decrementLabel="Fewer children"
-		incrementLabel="More children"
-	/>
-	<Button type="submit">Book</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<NumberField
+			label="Adults"
+			name="adults"
+			required
+			min={1}
+			max={9}
+			decrementLabel="Fewer adults"
+			incrementLabel="More adults"
+		/>
+		<NumberField
+			label="Children"
+			name="children"
+			value={0}
+			min={0}
+			max={9}
+			description="Under 12 on the day of travel."
+			{error}
+			decrementLabel="Fewer children"
+			incrementLabel="More children"
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Book</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Booked: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

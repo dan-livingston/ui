@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, PasswordField, TextField } from '@dan-livingston/ui';
+	import { Button, FieldGroup, PasswordField, TextField } from '@dan-livingston/ui';
 
 	let error: string | undefined = $state();
 	let signedIn = $state(false);
@@ -13,24 +13,27 @@
 		signedIn = !error;
 	}}
 >
-	<TextField label="Email" name="email" type="email" autocomplete="email" required />
-	<PasswordField
-		label="Password"
-		name="password"
-		showLabel="Show password"
-		required
-		description="At least 8 characters."
-		{error}
-	/>
-	<Button type="submit">Sign in</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<TextField label="Email" name="email" type="email" autocomplete="email" required />
+		<PasswordField
+			label="Password"
+			name="password"
+			showLabel="Show password"
+			required
+			description="At least 8 characters."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Sign in</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>{signedIn ? 'Signed in.' : 'Not signed in yet.'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

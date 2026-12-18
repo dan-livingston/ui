@@ -7,6 +7,7 @@ import { emulateColorScheme, resetColorScheme, shownScheme } from '../../fixture
 import { bodyRowsOf, cellsOf, textsOf } from '../../fixtures/element-texts.js';
 import { defaultsPrevented } from '../../fixtures/key-default.js';
 import { pickOption } from '../../fixtures/pick-option.js';
+import { contentWidth } from '../../fixtures/rect.js';
 import { overrideToken } from '../../fixtures/tokens.js';
 import { resizeViewport } from '../../fixtures/viewport.js';
 import { expectVisuallyHidden } from '../../fixtures/visually-hidden.js';
@@ -766,14 +767,10 @@ describe('issue tracker', () => {
 			await userEvent.keyboard('{Control>}k{/Control}');
 			const palette = page.getByRole('dialog', { name: 'Commands' });
 			const field = palette.getByRole('combobox').element().closest('[data-ui-field]')!;
-			const container = field.parentElement!;
-			const style = getComputedStyle(container);
-			const room =
-				container.clientWidth -
-				parseFloat(style.paddingInlineStart) -
-				parseFloat(style.paddingInlineEnd);
-
-			expect(field.getBoundingClientRect().width).toBeCloseTo(room, 0);
+			expect(field.getBoundingClientRect().width).toBeCloseTo(
+				contentWidth(field.parentElement!),
+				0
+			);
 		});
 
 		it('opens with ⌘K too, empty each time, and goes to a project or every project', async () => {
