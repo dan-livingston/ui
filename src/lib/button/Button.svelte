@@ -93,7 +93,8 @@
 
 			/*
 				Forced colors replace the fill, so a doubled border marks the variant instead, with the
-				padding giving up what the border takes so the button keeps its size.
+				padding giving up what the border takes so the button keeps its size. Primary and danger
+				share it: no system color means danger, and a danger button's label says what it destroys.
 			*/
 			@media (forced-colors: active) {
 				border-width: calc(2 * var(--ui-border-width));
