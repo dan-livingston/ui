@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import '../styles/tokens.css';
+	import '../visually-hidden/visually-hidden.css';
 	import { tick } from 'svelte';
 	import Button from '../button/Button.svelte';
 	import { selectedIndex } from '../list-navigation/list-navigation.js';
@@ -100,7 +101,7 @@
 					<button type="button" class="step-button" onclick={() => go(index)}>
 						<span class="marker">{@render check()}</span>
 						<span class="step-label">{step.label}</span>
-						<span class="visually-hidden">{completedLabel}</span>
+						<span data-ui-visually-hidden>{completedLabel}</span>
 					</button>
 				{:else}
 					<span class="marker" aria-hidden="true">{index + 1}</span>
@@ -116,7 +117,7 @@
 				<!-- Focused by script when the step changes, never by Tab, so screen readers read it. -->
 				<svelte:element this={`h${headingLevel}`} class="heading" tabindex="-1">
 					{step.label}
-					<span class="visually-hidden">{stepLabel(index + 1, steps.length)}</span>
+					<span data-ui-visually-hidden>{stepLabel(index + 1, steps.length)}</span>
 				</svelte:element>
 			</legend>
 			{@render panel(step)}
@@ -162,7 +163,9 @@
 		font-weight: var(--ui-font-weight-heading);
 	}
 
+	/* Holds the hidden completed label, so it scrolls with the button. */
 	:where(.step-button) {
+		position: relative;
 		margin: 0;
 		padding-block: var(--ui-space-1);
 		padding-inline: var(--ui-space-1) var(--ui-space-2);
@@ -223,15 +226,6 @@
 		stroke-linejoin: round;
 	}
 
-	:where(.visually-hidden) {
-		position: absolute;
-		inline-size: 1px;
-		block-size: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	:where(.panel) {
 		min-inline-size: 0;
 		margin: 0;
@@ -250,7 +244,9 @@
 		padding: 0;
 	}
 
+	/* Holds the hidden step count, so it scrolls with the heading. */
 	:where(.heading) {
+		position: relative;
 		margin: 0;
 		font-size: var(--ui-font-size-heading);
 		font-weight: var(--ui-font-weight-heading);

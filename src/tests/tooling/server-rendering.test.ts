@@ -1,11 +1,7 @@
-import { existsSync, globSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-
-// Filtered rather than globbed as `[A-Z]*`: `globSync` ignores case on Windows and macOS.
-const components = globSync('src/lib/**/*.svelte')
-	.map((file) => file.replaceAll('\\', '/'))
-	.filter((file) => /^[A-Z]/.test(path.posix.basename(file)));
+import { libraryComponents as components } from '../fixtures/library-files.js';
 
 /** The tests a component in `src/lib` needs to prove it renders on the server and hydrates. */
 const serverTests = (component: string) => {

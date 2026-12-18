@@ -14,6 +14,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../styles/tokens.css';
+	import '../visually-hidden/visually-hidden.css';
 	import { describedBy as joinIds, fieldDescribedBy, fieldIds } from '../forms/described-by.js';
 	import { restoreOnReset } from '../forms/form-reset.js';
 	import type { CheckboxProps } from './checkbox.js';
@@ -69,7 +70,12 @@
 </script>
 
 <div class={['checkbox', { 'label-hidden': labelHidden }, className]} {style}>
-	<label id={labelId} class={['label', { 'visually-hidden': labelHidden }]} for={inputId}>
+	<label
+		id={labelId}
+		class="label"
+		data-ui-visually-hidden={labelHidden || undefined}
+		for={inputId}
+	>
 		{label}
 	</label>
 
@@ -127,16 +133,6 @@
 	:where(.description, .error) {
 		grid-column: 2;
 		margin: 0;
-	}
-
-	/* Out of sight but still read, so it keeps naming the input. */
-	:where(.visually-hidden) {
-		position: absolute;
-		inline-size: 1px;
-		block-size: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	:where(.description) {

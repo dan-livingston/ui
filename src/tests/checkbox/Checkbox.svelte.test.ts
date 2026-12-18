@@ -4,6 +4,7 @@ import { page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Checkbox, type CheckboxProps } from '#lib';
 import CheckboxGroupFixture from '../fixtures/CheckboxGroupFixture.svelte';
+import { expectVisuallyHidden } from '../fixtures/visually-hidden.js';
 import { addToBody } from '../fixtures/add-to-body.js';
 import { rightToLeftPage } from '../fixtures/direction.js';
 import { focusByTab } from '../fixtures/focus.js';
@@ -269,13 +270,11 @@ describe('Checkbox', () => {
 
 	describe('with its label hidden', () => {
 		it('is still named by its label, which is out of sight', async () => {
-			const { subscribe } = await setup({ labelHidden: true });
+			const { subscribe, root } = await setup({ labelHidden: true });
 			const label = page.getByText('Subscribe').element();
 
 			await expect.element(subscribe).toBeInTheDocument();
-			expect(rect(label).width).toBeLessThanOrEqual(1);
-			expect(rect(label).height).toBeLessThanOrEqual(1);
-			expect(getComputedStyle(label).clipPath).toBe('inset(50%)');
+			expectVisuallyHidden(label, root());
 		});
 
 		it('shrinks to its box', async () => {

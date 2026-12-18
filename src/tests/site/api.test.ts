@@ -37,6 +37,7 @@ describe('readApi', () => {
 			'drawer',
 			'feed',
 			'grid',
+			'kbd',
 			'listbox',
 			'menu-button',
 			'menubar',

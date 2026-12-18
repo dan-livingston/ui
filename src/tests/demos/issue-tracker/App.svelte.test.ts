@@ -61,6 +61,12 @@ async function expectNoViolationsInEitherScheme() {
 	}
 }
 
+/** Makes the browser report `userAgent` until the test ends, as another platform's would. */
+function stubUserAgent(userAgent: string) {
+	const spy = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+	onTestFinished(() => spy.mockRestore());
+}
+
 afterEach(() => {
 	localStorage.removeItem('color-scheme');
 	document.documentElement.style.colorScheme = '';
@@ -592,6 +598,42 @@ describe('issue tracker', () => {
 	});
 
 	describe('the command palette', () => {
+		it('shows its shortcut in the Commands button, which keeps its name', async () => {
+			// Playwright's WebKit reports a Mac on every platform.
+			stubUserAgent(
+				'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36'
+			);
+			await setup();
+			const commands = page.getByRole('button', { name: 'Commands', exact: true });
+
+			await expect.element(commands).toHaveTextContent('Commands Ctrl K');
+			await expect.element(commands).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+		});
+
+		it('shows ⌘ in the shortcut on an Apple platform', async () => {
+			// Stands in for an Apple platform in every engine.
+			stubUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15');
+			await setup();
+			const commands = page.getByRole('button', { name: 'Commands', exact: true });
+
+			await expect.element(commands).toHaveTextContent('Commands ⌘Command K');
+			await expect.element(commands).toHaveAccessibleName('Commands');
+		});
+
+		it('fits the Commands button and its shortcut in the header on a narrow screen', async () => {
+			// Playwright's WebKit reports a Mac, so pin the wider Ctrl spelling the test measures.
+			stubUserAgent(
+				'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36'
+			);
+			await setup('', narrow);
+			const commands = page.getByRole('button', { name: 'Commands', exact: true });
+
+			await expect.element(commands).toHaveTextContent('Commands Ctrl K');
+			const header = page.getByRole('banner').element();
+			expect(header.scrollWidth).toBe(header.clientWidth);
+			expect(header.getBoundingClientRect().right).toBeLessThanOrEqual(narrow.width);
+		});
+
 		it('opens an issue, with no violations while it’s open, and takes focus to it', async () => {
 			const { onnavigate } = await setup();
 			await userEvent.keyboard('{Control>}k{/Control}');
