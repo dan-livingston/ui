@@ -354,10 +354,11 @@
 		white-space: nowrap;
 	}
 
-	.badge {
+	/* Each on its own line under the prop's name. */
+	.api-badge {
 		display: block;
-		color: var(--ui-color-fg-muted);
-		font-size: 0.75rem;
+		inline-size: fit-content;
+		margin-block-start: var(--ui-space-1);
 	}
 
 	.swatch {

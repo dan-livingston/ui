@@ -21,6 +21,7 @@ describe('readApi', () => {
 			'alert',
 			'alert-dialog',
 			'avatar',
+			'badge',
 			'breadcrumb',
 			'button',
 			'calendar',

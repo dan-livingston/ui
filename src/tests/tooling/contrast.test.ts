@@ -49,14 +49,16 @@ const nonTextColors = [
 ];
 
 /**
- * A color components paint: a token, the accent tint `color-mix(in oklch, var(--ui-color-accent)
- * N%, var(--ui-color-bg))`, or a hovered fill, Button's `color-mix(in oklch, var(token) 85%,
+ * A color components paint: a token, a tint `color-mix(in oklch, var(token) N%,
+ * var(--ui-color-bg))`, or a hovered fill, Button's `color-mix(in oklch, var(token) 85%,
  * oklch(from var(--ui-color-fg) l 0 none))`. A tint mixed with `transparent` instead (a highlighted
  * option, a selected tree row) lands close to the same color over the page's background.
  */
-type Paint = string | { accent: number } | { hovered: string };
+type Paint = string | { tint: string; percent: number } | { hovered: string };
 
-const surfaces: Paint[] = ['--ui-color-bg', { accent: 10 }];
+const accentTint = (percent: number): Paint => ({ tint: '--ui-color-accent', percent });
+
+const surfaces: Paint[] = ['--ui-color-bg', accentTint(10)];
 
 /**
  * The text colors components set on each surface they paint, held to WCAG 1.4.3's 4.5:1 in every
@@ -65,8 +67,19 @@ const surfaces: Paint[] = ['--ui-color-bg', { accent: 10 }];
  * `dark`. Add a pair here when a component paints a new one.
  */
 const textPairs: [text: string, surfaces: Paint[]][] = [
-	// The 15% tint is Avatar's and a highlighted option's, the 20% a range's inner dates.
-	['--ui-color-fg', [...surfaces, { accent: 15 }, { accent: 20 }]],
+	// The 15% accent tint is Avatar's and a highlighted option's, the 20% a range's inner dates.
+	// Badge's toned variants take a 15% tint of their tone.
+	[
+		'--ui-color-fg',
+		[
+			...surfaces,
+			accentTint(15),
+			accentTint(20),
+			{ tint: '--ui-color-success', percent: 15 },
+			{ tint: '--ui-color-warning', percent: 15 },
+			{ tint: '--ui-color-danger', percent: 15 }
+		]
+	],
 	// Descriptions, errors, links and the current page, on the page or a hovered item's 10% tint.
 	['--ui-color-fg-muted', surfaces],
 	['--ui-color-danger', surfaces],
@@ -109,14 +122,16 @@ function resolve(colors: Palette, paint: Paint, scheme: Scheme): Oklch | undefin
 		const fg = colors.get('--ui-color-fg')?.[scheme];
 		return fill && fg && mix(fill, 0.85, [fg[0], 0, 0]);
 	}
-	const accent = colors.get('--ui-color-accent')?.[scheme];
+	const tone = colors.get(paint.tint)?.[scheme];
 	const bg = colors.get('--ui-color-bg')?.[scheme];
-	return accent && bg && mix(accent, paint.accent / 100, bg);
+	return tone && bg && mix(tone, paint.percent / 100, bg);
 }
 
 function describePaint(paint: Paint): string {
 	if (typeof paint === 'string') return paint;
-	return 'hovered' in paint ? `hovered ${paint.hovered}` : `the ${paint.accent}% accent tint`;
+	return 'hovered' in paint
+		? `hovered ${paint.hovered}`
+		: `the ${paint.percent}% ${paint.tint} tint`;
 }
 
 const schemes = ['light', 'dark'] as const;

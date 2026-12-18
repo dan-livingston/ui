@@ -303,6 +303,35 @@ describe('issue tracker', () => {
 	});
 
 	describe('the list', () => {
+		/** The text and tone of the status and priority Badges in the row whose title is `title`. */
+		const badgesOf = (list: Locator, title: string) =>
+			[2, 3].map((index) => {
+				const badge = cellOf(list, title, index).querySelector(':scope > .badge');
+				return [badge?.textContent.trim(), badge?.getAttribute('data-variant')];
+			});
+
+		it('shows statuses and priorities that need attention as toned Badges', async () => {
+			const { list } = await setup('?sort=priority-asc');
+
+			expect(badgesOf(list, 'DatePicker announces the wrong month in Safari')).toEqual([
+				['In progress', 'accent'],
+				['Urgent', 'danger']
+			]);
+			expect(badgesOf(list, 'Combobox loses its highlight when the list re-renders')).toEqual([
+				['Done', 'success'],
+				['High', 'warning']
+			]);
+		});
+
+		it('shows other statuses and priorities as neutral Badges', async () => {
+			const { list } = await setup('?status=backlog&priority=low');
+
+			expect(badgesOf(list, 'Add a Rating component')).toEqual([
+				['Backlog', 'neutral'],
+				['Low', 'neutral']
+			]);
+		});
+
 		it('filters by status and by priority', async () => {
 			const { onnavigate, list } = await setup();
 			await pickOption(page.getByRole('combobox', { name: 'Status' }), 'Canceled');

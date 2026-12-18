@@ -1,4 +1,4 @@
-import { compareValues, type TableSortDirection } from '@dan-livingston/ui';
+import { compareValues, type BadgeVariant, type TableSortDirection } from '@dan-livingston/ui';
 
 export const statuses = [
 	{ value: 'backlog', label: 'Backlog' },
@@ -86,6 +86,13 @@ export interface IssueDraft {
 export const statusLabel = (status: Status) => statuses.find((s) => s.value === status)!.label;
 export const priorityLabel = (priority: Priority) =>
 	priorities.find((p) => p.value === priority)!.label;
+
+/** The tone of a status's badge: work under way stands out, and finished work reads as done. */
+export const statusVariant = (status: Status): BadgeVariant =>
+	status === 'in-progress' ? 'accent' : status === 'done' ? 'success' : 'neutral';
+/** The tone of a priority's badge: only priorities that need attention soon stand out. */
+export const priorityVariant = (priority: Priority): BadgeVariant =>
+	priority === 'urgent' ? 'danger' : priority === 'high' ? 'warning' : 'neutral';
 
 export const isStatus = (value: unknown): value is Status =>
 	statuses.some((status) => status.value === value);

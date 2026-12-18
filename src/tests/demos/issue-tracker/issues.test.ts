@@ -10,7 +10,11 @@ import {
 	pageCount,
 	pageOf,
 	parseView,
+	priorities,
+	priorityVariant,
 	sortIssues,
+	statuses,
+	statusVariant,
 	timeAgo,
 	type Issue,
 	type View
@@ -223,6 +227,28 @@ describe('seedIssues', () => {
 
 	it('fills more than one page', () => {
 		expect(seedIssues().length).toBeGreaterThan(20);
+	});
+});
+
+describe('statusVariant and priorityVariant', () => {
+	it('shows an issue in progress in the accent and a done one as a success, others neutral', () => {
+		expect(statuses.map(({ value }) => [value, statusVariant(value)])).toEqual([
+			['backlog', 'neutral'],
+			['todo', 'neutral'],
+			['in-progress', 'accent'],
+			['done', 'success'],
+			['canceled', 'neutral']
+		]);
+	});
+
+	it('shows an urgent priority as danger and a high one as a warning, others neutral', () => {
+		expect(priorities.map(({ value }) => [value, priorityVariant(value)])).toEqual([
+			['urgent', 'danger'],
+			['high', 'warning'],
+			['medium', 'neutral'],
+			['low', 'neutral'],
+			['none', 'neutral']
+		]);
 	});
 });
 
