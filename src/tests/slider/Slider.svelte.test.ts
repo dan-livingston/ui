@@ -16,6 +16,7 @@ import {
 	expectInDocumentOrder
 } from '../fixtures/form.js';
 import { scrolledPage } from '../fixtures/scroll.js';
+import { expectFieldLayout } from '../fixtures/field.js';
 import { focusByTab } from '../fixtures/focus.js';
 import { centerOf } from '../fixtures/on-top.js';
 import { pointAlong, rect } from '../fixtures/rect.js';
@@ -331,10 +332,10 @@ describe('Slider', () => {
 		expect(centerOf(slider.element()).x).toBeCloseTo(pointAlong(track(), 0.6).x, 0);
 	});
 
-	it('is at least 16rem wide by default', async () => {
+	it('fills its container, shrinking below a field’s minimum width only where it must', async () => {
 		const { root } = await setup({ style: undefined });
 
-		expect(rect(root()).width).toBe(256);
+		expectFieldLayout(root());
 	});
 
 	describe('vertical', () => {

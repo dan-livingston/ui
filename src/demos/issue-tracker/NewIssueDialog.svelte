@@ -69,7 +69,7 @@
 	}
 </script>
 
-<Dialog bind:open closeLabel="Close">
+<Dialog bind:open closeLabel="Close" class="new-issue">
 	{#snippet heading()}New issue{/snippet}
 	<form novalidate {onsubmit}>
 		<FieldGroup layout="columns">
@@ -120,3 +120,10 @@
 		</FieldGroup>
 	</form>
 </Dialog>
+
+<style>
+	/* Room for the short fields two to a row; on a narrow screen they stack. */
+	:global(.new-issue) {
+		inline-size: min(40rem, 100%);
+	}
+</style>

@@ -168,8 +168,14 @@
 		font: inherit;
 	}
 
+	/*
+		Fills its container and shrinks into a narrow one, as every form field does (field.css); only
+		where it's sized to its content, as in a flex row, does it keep the field's minimum width. A
+		vertical slider stays as wide as its content.
+	*/
 	:where(.horizontal) {
-		min-inline-size: var(--ui-field-min-inline-size);
+		display: grid;
+		min-inline-size: min(var(--ui-field-min-inline-size), 100%);
 	}
 
 	:where(.value) {

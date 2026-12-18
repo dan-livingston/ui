@@ -87,6 +87,16 @@ describe('FieldGroup', () => {
 		expect(name.bottom).toBeLessThan(message.bottom);
 	});
 
+	it('fills a flex row it sits in, laying its fields in columns there too', async () => {
+		overrideToken('--ui-field-min-inline-size', '180px');
+		const { target, group } = await setup({ layout: 'columns' }, 600);
+		target.style.display = 'flex';
+		const [name, email, message] = fields();
+
+		expect(rect(group).width).toBe(600);
+		expect(new Set([name.top, email.top, message.top]).size).toBe(1);
+	});
+
 	it('wraps its columns onto more rows as the space narrows', async () => {
 		overrideToken('--ui-field-min-inline-size', '180px');
 		overrideToken('--ui-space-4', '20px');

@@ -41,6 +41,11 @@
 		display: grid;
 		align-items: start;
 		gap: var(--ui-space-4);
+		/*
+			Fills its container even where it would otherwise be sized to its content, as in a flex row:
+			auto-fill columns in a group with no width of its own collapse to one.
+		*/
+		inline-size: 100%;
 		/* A fieldset is otherwise as wide as its widest content, and won't shrink into a narrow pane. */
 		min-inline-size: 0;
 		margin: 0;

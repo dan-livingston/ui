@@ -532,6 +532,30 @@ describe('issue tracker', () => {
 			}
 		);
 
+		it('sets the short fields two to a row on a wide screen, under a full-width title and description', async () => {
+			await setup();
+			await page.getByRole('button', { name: 'New issue' }).click();
+			const dialog = page.getByRole('dialog', { name: 'New issue' });
+			const box = (name: string) =>
+				dialog
+					.getByRole(name === 'Title' || name === 'Description' ? 'textbox' : 'combobox', { name })
+					.element()
+					.closest('[data-ui-field]')!;
+			const form = box('Title').parentElement!.getBoundingClientRect();
+			const [title, description, project, status] = [
+				'Title',
+				'Description',
+				'Project',
+				'Status'
+			].map((name) => box(name).getBoundingClientRect());
+
+			expect(title.width).toBeCloseTo(form.width, 0);
+			expect(description.width).toBeCloseTo(form.width, 0);
+			expect(project.top).toBeGreaterThan(description.bottom);
+			expect(status.top).toBe(project.top);
+			expect(status.left).toBeGreaterThan(project.right);
+		});
+
 		it('starts each time from an empty form, on the project the list shows', async () => {
 			await setup('?project=tooling');
 			const dialog = page.getByRole('dialog', { name: 'New issue' });

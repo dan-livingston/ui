@@ -28,7 +28,7 @@ import { FieldGroup } from '{name}'; // [!eval ="{name}"]
 
 ## Usage
 
-Put the fields in FieldGroup, and FieldGroup in a `<form>`. Each field fills the width it's given, so FieldGroup sets their widths: it stacks them, each as wide as the group, a gap apart, unless `layout` lays them in columns. Use one FieldGroup for each set of fields a form divides into.
+Put the fields in FieldGroup, and FieldGroup in a `<form>`. FieldGroup fills the width of its container, in a flex row too. Each field fills the width it's given, so FieldGroup sets their widths: it stacks them, each as wide as the group, a gap apart, unless `layout` lays them in columns. Use one FieldGroup for each set of fields a form divides into.
 
 ### Columns
 
