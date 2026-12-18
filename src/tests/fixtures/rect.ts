@@ -96,3 +96,11 @@ export function capRect(node: Node) {
 	wrapper.replaceWith(node);
 	return box;
 }
+
+/** The width inside the element's padding, where its in-flow content lays out. */
+export function contentWidth(element: Element) {
+	const style = getComputedStyle(element);
+	return (
+		element.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd)
+	);
+}

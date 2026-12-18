@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, TextField } from '@dan-livingston/ui';
+	import { Button, FieldGroup, TextField } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -14,25 +14,28 @@
 		submitted = error ? '' : `${data.get('name') as string} <${email}>`;
 	}}
 >
-	<TextField label="Name" name="name" required autocomplete="name" />
-	<TextField
-		label="Work email"
-		name="email"
-		type="email"
-		required
-		autocomplete="email"
-		description="We send the invite here."
-		{error}
-	/>
-	<Button type="submit">Invite</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<TextField label="Name" name="name" required autocomplete="name" />
+		<TextField
+			label="Work email"
+			name="email"
+			type="email"
+			required
+			autocomplete="email"
+			description="We send the invite here."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Invite</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Invited: {submitted || 'nobody yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

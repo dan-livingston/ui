@@ -7,6 +7,7 @@ import packageJson from '../../../package.json' with { type: 'json' };
 import { componentPage as pageOf } from '../../site/pages.ts';
 import { readApi } from '../../site/vite/api.ts';
 import { parseTokens } from '../../site/vite/tokens.ts';
+import { declarationsOf } from '../fixtures/css.js';
 
 const index = 'src/lib/index.ts';
 const source = ts.createSourceFile(index, readFileSync(index, 'utf8'), ts.ScriptTarget.ESNext);
@@ -93,6 +94,45 @@ describe('docs pages', () => {
 			.filter((node) => !(node.type === 'Component' && library.has(node.name)))
 			.map((node) => node.type);
 		expect(others).toEqual([]);
+	});
+
+	// The text inputs' Form examples show the recommended form layout: the fields in a FieldGroup,
+	// with the buttons in its actions row, and no layout of their own.
+	it.each([
+		'number-field',
+		'password-field',
+		'search-field',
+		'text-area',
+		'text-field',
+		'time-field'
+	])('%s’s Form example lays out its form with FieldGroup', (folder) => {
+		const example = path.join(path.dirname(pageOf(folder)), 'examples/Form.svelte');
+		const root = parse(readFileSync(example, 'utf8'), { modern: true });
+		const form = root.fragment.nodes.find(
+			(node) => node.type === 'RegularElement' && node.name === 'form'
+		);
+		const [group, ...others] =
+			form?.type === 'RegularElement'
+				? form.fragment.nodes.filter((node) => !(node.type === 'Text' && node.data.trim() === ''))
+				: [];
+		expect(group?.type === 'Component' && group.name).toBe('FieldGroup');
+		expect(others).toEqual([]);
+		const children = group?.type === 'Component' ? group.fragment.nodes : [];
+		const actions = children.find(
+			(node) => node.type === 'SnippetBlock' && node.expression.name === 'actions'
+		);
+		const componentsIn = (nodes: typeof children) =>
+			nodes.flatMap((node) => (node.type === 'Component' ? [node.name] : []));
+		expect(componentsIn(children)).not.toContain('Button');
+		expect(componentsIn(actions?.type === 'SnippetBlock' ? actions.body.nodes : [])).toEqual([
+			'Button',
+			'Button'
+		]);
+		// FieldGroup sets the gap and the fields' widths, so no layout of the form's own is left.
+		const properties = declarationsOf(root.css?.content.styles ?? '').map((d) => d.property);
+		expect(
+			properties.filter((property) => /^(display|gap|justify-items|grid)/.test(property))
+		).toEqual([]);
 	});
 
 	it.each(components)(

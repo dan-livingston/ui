@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, SearchField } from '@dan-livingston/ui';
+	import { Button, FieldGroup, SearchField } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -14,23 +14,26 @@
 		submitted = error ? '' : query;
 	}}
 >
-	<SearchField
-		label="Search the shop"
-		name="q"
-		clearLabel="Clear search"
-		required
-		description="Searches names, origins and tasting notes."
-		{error}
-	/>
-	<Button type="submit">Search</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<SearchField
+			label="Search the shop"
+			name="q"
+			clearLabel="Clear search"
+			required
+			description="Searches names, origins and tasting notes."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Search</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Results for: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>
