@@ -11,7 +11,7 @@ import { addToBody, roomyTarget } from '../fixtures/add-to-body.js';
 import { expectNoViolations } from '../fixtures/axe.js';
 import { textsOf } from '../fixtures/element-texts.js';
 import SitePage from '../fixtures/SitePage.svelte';
-import { contentWidth } from '../fixtures/rect.js';
+import { contentWidth, firstLineRect, middleOf } from '../fixtures/rect.js';
 
 const fieldGroupForms = import.meta.glob<typeof basic>(
 	'../../routes/\\(docs\\)/components/{calendar,checkbox,color-picker,combobox,date-picker,date-range-picker,listbox,number-field,otp-field,password-field,radio-group,range-calendar,search-field,select,slider,switch,text-area,text-field,time-field}/examples/Form.svelte',
@@ -63,7 +63,7 @@ describe('Example', () => {
 		await setup();
 		const panel = await codePanel();
 		expect(panel.querySelectorAll('pre')).toHaveLength(1);
-		expect(panel.querySelector('.code-block-title')).toBeNull();
+		expect(panel.querySelector('.code-block > .title')).toBeNull();
 	});
 
 	it('shows each module the example imports after its source, titled, and copies each', async () => {
@@ -71,7 +71,7 @@ describe('Example', () => {
 		await setup(toaster, 'Toaster example');
 		const panel = await codePanel();
 		const files = [toaster, ...toaster.modules];
-		expect(textsOf([...panel.querySelectorAll('.code-block-title')])).toEqual([
+		expect(textsOf([...panel.querySelectorAll('.code-block > .title')])).toEqual([
 			'Toaster.svelte',
 			'toaster.ts',
 			'drafts.ts'
@@ -85,6 +85,22 @@ describe('Example', () => {
 		expect(writeText.mock.calls).toEqual(files.map((file) => [file.source]));
 	});
 
+	it('centres each file’s copy button on its first line, in the frame that drops its border', async () => {
+		await setup(toaster, 'Toaster example');
+		const panel = await codePanel();
+		const files = [toaster, ...toaster.modules];
+
+		for (const file of files) {
+			const button = page.getByRole('button', { name: `Copy code of ${file.name}` }).element();
+			const code = button.closest('.code-block')!.querySelector('pre code')!;
+			expect(middleOf(button.getBoundingClientRect()), file.name).toBeCloseTo(
+				middleOf(firstLineRect(code)),
+				0
+			);
+		}
+		expect(panel.querySelectorAll('pre')).toHaveLength(files.length);
+	});
+
 	it('rules a line between the files, and rounds only the last one’s bottom corners', async () => {
 		await setup(toaster, 'Toaster example');
 		const panel = await codePanel();
@@ -93,7 +109,7 @@ describe('Example', () => {
 		);
 		expect(blocks.map((block) => block.borderBlockStartStyle)).toEqual(['none', 'solid', 'solid']);
 		// The example's own frame borders each title, so a title of its own would double it.
-		for (const title of panel.querySelectorAll('.code-block-title')) {
+		for (const title of panel.querySelectorAll('.code-block > .title')) {
 			expect(getComputedStyle(title).borderBlockStartStyle).toBe('none');
 			expect(getComputedStyle(title).borderInlineStartStyle).toBe('none');
 		}
@@ -107,7 +123,7 @@ describe('Example', () => {
 	it('shows the Toast page’s Toaster example’s three files with no accessibility violations', async () => {
 		await render(SitePage, { page: ToastPage });
 		const panel = await codePanel(page.getByRole('tablist', { name: 'Toaster example' }));
-		expect(textsOf([...panel.querySelectorAll('.code-block-title')])).toEqual([
+		expect(textsOf([...panel.querySelectorAll('.code-block > .title')])).toEqual([
 			'Toaster.svelte',
 			'toaster.ts',
 			'drafts.ts'

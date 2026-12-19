@@ -20,6 +20,13 @@ export function textRect(node: Node) {
 	return range.getBoundingClientRect();
 }
 
+/** The box on screen of the first line of the text in `node`. */
+export function firstLineRect(node: Node) {
+	const range = document.createRange();
+	range.selectNodeContents(node);
+	return range.getClientRects()[0];
+}
+
 /**
  * The label in `element`, such as a button's: its first text node with anything but whitespace,
  * without the icons beside it.

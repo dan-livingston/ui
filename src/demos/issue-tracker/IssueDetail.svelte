@@ -3,6 +3,7 @@
 	import {
 		Avatar,
 		Button,
+		CodeBlock,
 		Combobox,
 		DatePicker,
 		Feed,
@@ -14,6 +15,7 @@
 		type FeedItem
 	} from '@dan-livingston/ui';
 	import {
+		commentParts,
 		isPriority,
 		isStatus,
 		priorities,
@@ -138,14 +140,36 @@
 					<Feed label="Comments" items={comments} total={comments.length}>
 						{#snippet article(entry: CommentItem, ids: FeedArticleIds)}
 							{@const author = store.personName(entry.author) ?? entry.author}
+							{@const parts = commentParts(entry.body)}
 							<div class="comment">
 								<Avatar name={author} decorative />
-								<div>
+								<div class="comment-content">
 									<p class="comment-meta" id={ids.label}>
 										{author},
 										<time datetime={entry.created}>{timeAgo(entry.created, store.now)}</time>
 									</p>
-									<p class="comment-body" id={ids.description}>{entry.body}</p>
+									<!--
+										The article's description is the comment's text and code alone: the body
+										itself would add a code block's copy button to it. A hidden element still
+										describes what points at it.
+									-->
+									<span id={ids.description} hidden>
+										{parts.map((part) => part.text).join(' ')}
+									</span>
+									<div class="comment-body">
+										{#each parts as part, index (index)}
+											{#if part.kind === 'code'}
+												<CodeBlock
+													code={part.text}
+													copyLabel="Copy code"
+													copiedMessage="Copied"
+													copyFailedMessage="Copy failed"
+												/>
+											{:else}
+												<p>{part.text}</p>
+											{/if}
+										{/each}
+									</div>
 								</div>
 							</div>
 						{/snippet}
@@ -199,7 +223,23 @@
 	}
 
 	.comment-body {
-		margin-block: var(--ui-space-1) 0;
+		display: grid;
+		gap: var(--ui-space-2);
+		margin-block-start: var(--ui-space-1);
+
+		/* A code block's margins would only add to the gap. */
+		& > :global(*) {
+			margin: 0;
+		}
+
+		& > p {
+			white-space: pre-line;
+		}
+	}
+
+	.comment-content {
+		flex: 1;
+		min-inline-size: 0;
 	}
 
 	.activity {
