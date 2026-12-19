@@ -7,7 +7,7 @@ Shared values are design tokens: `--ui-*` custom properties in [`src/lib/styles/
 - Style with tokens directly (`var(--ui-color-accent)`), with no fallback or local copy. Hard-code only a value intrinsic to one component (an icon's stroke width, a motion duration until a theme needs to change it), or one sized to the text it sits beside in font-relative units (a chevron `1cap` tall), which a token would only let a theme pull out of line with that text.
 - Import `../styles/tokens.css` in each component's `<script>`, so tokens load with any component an app uses.
 - Derive values inside the component (`color-mix(in oklch, var(--ui-color-accent) 15%, transparent)`).
-- Expose a `--<component>-*` property only for a knob no token covers (`--combobox-max-block-size`), named after the logical property it sets, with a fallback.
+- Expose a `--<component>-*` property only for a knob no token covers (`--combobox-max-block-size`), named after the logical property it sets, or `--<component>-size` where it sets both sides of a shape that must stay square, with a fallback.
 - A property library code sets to feed its own stylesheet is internal: name it `--<module>-*`, never `--ui-*`, with no fallback, and leave it out of the docs. That covers one set inline (`--popup-area`, set by `createPopup`) and one a stylesheet sets for its own rules to share (Button's `--button-fill`, which its variants' hover and forced-colors rules read).
 
 ## Defining tokens

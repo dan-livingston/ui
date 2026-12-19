@@ -49,7 +49,7 @@ Screen readers announce an avatar by its `name`. Where the name is already writt
 
 ### Sizes
 
-An avatar is 2.5rem across. Set `--avatar-size` to resize it: `1lh` makes it one line of the text it sits in, as in a button. Its width and height both follow, so a flex row's stretch can't pull it out of its circle, and it never grows or shrinks with the row. The initials scale with it, but never below 0.75rem, so they stay legible in a small avatar, unless the avatar is too small for them to fit at that size.
+An avatar is 2.5rem across. Set `--avatar-size` to resize it: `1lh` makes it one line of the text it sits in, as in a button. Its width and height both follow, so a flex row's stretch can't pull it out of its circle, and it never grows or shrinks with the row. The initials scale with it, but never below 0.75rem, so they stay legible in a small avatar, unless they wouldn't fit at that size. Below about 1.5rem, wide initials such as WW may be clipped at the circle's edge.
 
 <Example example={sizes} label="Sizes example" />
 
