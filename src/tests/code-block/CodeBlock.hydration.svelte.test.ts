@@ -13,12 +13,12 @@ const hydrateFixture = (props: FixtureProps) =>
 	hydrateFromServer(CodeBlockFixture, fixturePath, props);
 
 const states: Record<string, FixtureProps> = {
-	plain: {},
+	plain: { code: '<b>a</b>' },
 	'with a copy button': copyable,
 	'with a title': { ...copyable, title: 'Install' },
 	highlighted: { highlighted: true },
 	'with other attributes': { id: 'install', 'data-language': 'sh' } as FixtureProps,
-	'as two instances': { ...copyable, copies: 2 }
+	'as two instances': { ...copyable, title: 'Install', copies: 2 }
 };
 
 describe('CodeBlock hydration', () => {

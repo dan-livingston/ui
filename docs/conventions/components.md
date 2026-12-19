@@ -26,7 +26,7 @@ Put logic that doesn't touch the DOM (filtering, index math, parsing, formatting
 A component accepts any attribute beyond its props, and lands it where the consumer means it.
 
 - Put `class` and `style`, which size and place the whole component, on the root, merging `class` with the component's own (`class={['combobox', className]}`).
-- Spread every other attribute (`...rest`) on the **primary element**: the one that receives focus or carries the semantics. An element around it that carries the widget's role or a named landmark wins (Tabs' tablist, Toast's region around its list), so a consumer's `aria-labelledby` names the widget. A wrapper that takes a role only some of the time, copying the primary element's name, doesn't win: Table's scroller is a region only while the table overflows it, so `...rest` stays on the table. Where several items take focus and nothing around them has a role, as in Accordion, it's the root.
+- Spread every other attribute (`...rest`) on the **primary element**: the one that receives focus or carries the semantics. An element around it that carries the widget's role or a named landmark wins (Tabs' tablist, Toast's region around its list), so a consumer's `aria-labelledby` names the widget. A wrapper that takes a role only some of the time, copying the primary element's name, doesn't win: Table's scroller is a region only while the table overflows it, so `...rest` stays on the table. Where several items take focus and nothing around them has a role, as in Accordion, it's the root; so it is where nothing has a role and the one control is optional, or the consumer may render the content (CodeBlock), since the root is the only element always there.
 - Offer a `ref` prop, `$bindable()` without a fallback, bound to the primary element with `bind:this`. A fallback would make `bind:ref={undefined}` throw.
 - Spread `...rest` before the component's own attributes, so the ones it owns (`role`, `type`, ARIA state, `value`) win, and omit those from the type.
 - Merge where the consumer has a real reason to add: append a consumer `aria-describedby` after the component's IDs, and use a consumer `id` in place of the generated one, with every reference (`for`, `aria-*`) following it.
@@ -63,7 +63,7 @@ What submits nothing natively submits nothing here: a toggle button's pressed st
 
 ## Direction
 
-- Inherit direction from the page; never set `dir`. Only text that reads left to right in every script, as numbers and OtpField's code do, lays out with `direction: ltr`.
+- Inherit direction from the page; never set `dir`. Only text that reads left to right in every script, as numbers and OtpField's code do, lays out with `direction: ltr`. A control laid over such text keeps to its side of it, in the same direction: CodeBlock's copy button stays at the end of the code's lines, where on the page's end side it would cover their start.
 - Map horizontal arrow keys through the primary element's computed `direction`, or, for a popup beside it (MenuButton's menu), that of the element around both.
 - Mirror only icons that point along the line (a submenu arrow) under `:dir(rtl)`; not symmetric ones, media ones that point along time (play), or ones that point nowhere (a magnifier).
 

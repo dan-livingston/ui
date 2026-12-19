@@ -151,7 +151,8 @@
 									<!--
 										The article's description is the comment's text and code alone: the body
 										itself would add a code block's copy button to it. A hidden element still
-										describes what points at it.
+										describes what points at it. A gap in Feed:
+										https://github.com/dan-livingston/ui/issues/100
 									-->
 									<span id={ids.description} hidden>
 										{parts.map((part) => part.text).join(' ')}
