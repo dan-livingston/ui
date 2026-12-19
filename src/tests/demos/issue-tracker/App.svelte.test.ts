@@ -482,6 +482,27 @@ describe('issue tracker', () => {
 				.not.toHaveAttribute('aria-current');
 		});
 
+		it.each([
+			['', 'All issues'],
+			['?project=tooling', 'Tooling'],
+			['?project=tooling&status=todo&page=2', 'Tooling'],
+			['?assignee=maya&q=crash', 'Assigned to me']
+		])('marks the sidebar link for %s as current, and no other', async (search, name) => {
+			await setup(search);
+			const nav = page.getByRole('navigation', { name: 'Projects' });
+			await expect
+				.element(nav.getByRole('link', { name: new RegExp(`^${name}`) }))
+				.toHaveAttribute('aria-current', 'page');
+			expect(nav.element().querySelectorAll('[aria-current]')).toHaveLength(1);
+		});
+
+		it('marks no sidebar link for a project’s issues assigned to me, which none links to', async () => {
+			await setup('?project=tooling&assignee=maya');
+			const nav = page.getByRole('navigation', { name: 'Projects' });
+			await expect.element(nav.getByRole('link', { name: /Tooling/ })).toBeVisible();
+			expect(nav.element().querySelectorAll('[aria-current]')).toHaveLength(0);
+		});
+
 		it('opens as a drawer on a narrow screen, with no violations, and closes on a link', async () => {
 			const { onnavigate } = await setup('', narrow);
 			const nav = page.getByRole('navigation', { name: 'Projects' });

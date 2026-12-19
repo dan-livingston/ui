@@ -126,6 +126,20 @@ export interface View {
 	issue?: string;
 }
 
+/** The project and assignee a sidebar link filters by: a project's, all issues', or mine. */
+export type SidebarView = Pick<View, 'project' | 'assignee'>;
+
+/**
+ * The sidebar link `view` shows: a project's or all issues' when it filters by no one, mine when it
+ * filters by `currentUser` alone. The sidebar links to a project or to my issues, never both, and
+ * never to another person's, so any other view has no link of its own.
+ */
+export function sidebarView(view: View, currentUser: string): SidebarView | undefined {
+	if (!view.assignee) return { project: view.project, assignee: undefined };
+	if (view.project || view.assignee !== currentUser) return undefined;
+	return { project: undefined, assignee: view.assignee };
+}
+
 export const defaultSort: Sort = { column: 'updated', direction: 'descending' };
 
 export const pageSize = 10;

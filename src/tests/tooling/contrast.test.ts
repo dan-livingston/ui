@@ -80,8 +80,9 @@ const textPairs: [text: string, surfaces: Paint[]][] = [
 			{ tint: '--ui-color-danger', percent: 15 }
 		]
 	],
-	// Descriptions, errors, links and the current page, on the page or a hovered item's 10% tint.
-	['--ui-color-fg-muted', surfaces],
+	// Descriptions, errors, links and the current page, on the page or a hovered item's 10% tint;
+	// NavList's trailing content on its current page's 15% tint too.
+	['--ui-color-fg-muted', [...surfaces, accentTint(15)]],
 	['--ui-color-danger', surfaces],
 	['--ui-color-accent', surfaces],
 	// Selected and pressed items, the tooltip, and primary and danger buttons, at rest and hovered.

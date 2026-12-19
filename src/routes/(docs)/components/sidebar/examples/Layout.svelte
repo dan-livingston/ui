@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { Sidebar } from '@dan-livingston/ui';
+	import { NavList, Sidebar } from '@dan-livingston/ui';
+
+	const sections = [
+		{
+			links: [
+				{ label: 'Roadmap', href: 'https://example.com/roadmap' },
+				{ label: 'Releases', href: 'https://example.com/releases' },
+				{ label: 'Issues', href: 'https://example.com/issues' }
+			]
+		}
+	];
 
 	let open = $state(false);
 
@@ -14,11 +24,7 @@
 		{#snippet toggle()}
 			Projects
 		{/snippet}
-		<ul class="links">
-			<li><a href="https://example.com/roadmap">Roadmap</a></li>
-			<li><a href="https://example.com/releases">Releases</a></li>
-			<li><a href="https://example.com/issues">Issues</a></li>
-		</ul>
+		<NavList {sections} />
 	</Sidebar>
 	<div class="content">
 		<p class="title">Roadmap</p>
@@ -36,14 +42,6 @@
 		.layout {
 			grid-template-columns: 12rem minmax(0, 1fr);
 		}
-	}
-
-	.links {
-		display: grid;
-		gap: var(--ui-space-1);
-		margin: 0;
-		padding: 0;
-		list-style: none;
 	}
 
 	.title {

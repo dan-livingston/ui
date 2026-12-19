@@ -9,7 +9,9 @@ import Accordion from '../../routes/(docs)/components/accordion/+page.md';
 import Alert from '../../routes/(docs)/components/alert/+page.md';
 import Tabs from '../../routes/(docs)/components/tabs/+page.md';
 import { roomyTarget } from '../fixtures/add-to-body.js';
+import { visit } from '../fixtures/app-state.svelte.js';
 import { controlledBy } from '../fixtures/aria.js';
+import { textsOf } from '../fixtures/element-texts.js';
 import Theming from '../../routes/(docs)/theming/+page.md';
 import SitePage from '../fixtures/SitePage.svelte';
 import { resizeViewport } from '../fixtures/viewport.js';
@@ -18,6 +20,7 @@ const { afterNavigate } = vi.hoisted(() => ({
 	afterNavigate: vi.fn<(callback: () => void) => void>()
 }));
 vi.mock('$app/navigation', () => ({ afterNavigate }));
+vi.mock('$app/state', () => import('../fixtures/app-state.svelte.js'));
 
 async function setup(
 	component: Component,
@@ -54,12 +57,26 @@ describe('the site layout', () => {
 		const nav = await setup(Theming, 1200);
 		await expect.element(nav).toBeVisible();
 		const guides = nav.getByRole('list', { name: 'Guides' }).getByRole('link');
-		expect(guides.elements().map((link) => link.textContent)).toEqual([
-			'Theming',
-			'Browser support',
-			'Tokens'
-		]);
+		expect(textsOf(guides.elements())).toEqual(['Theming', 'Browser support', 'Tokens']);
 		await expect.element(nav.getByRole('link', { name: 'Tabs' })).toBeVisible();
+	});
+
+	it('marks the page shown as current in the sidebar, and moves the mark on navigating', async () => {
+		visit('/theming');
+		const nav = await setup(Theming, 1200);
+		const current = () => [...nav.element().querySelectorAll('[aria-current]')];
+
+		await expect
+			.element(nav.getByRole('link', { name: 'Theming' }))
+			.toHaveAttribute('aria-current', 'page');
+		expect(current()).toHaveLength(1);
+
+		visit('/components/tabs');
+
+		await expect
+			.element(nav.getByRole('link', { name: 'Tabs' }))
+			.toHaveAttribute('aria-current', 'page');
+		expect(current()).toHaveLength(1);
 	});
 
 	it('insets the sidebar’s links from its edges by the page’s gutter', async () => {

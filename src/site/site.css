@@ -144,41 +144,6 @@
 				display: block;
 			}
 		}
-
-		& ul {
-			margin: 0;
-			margin-block-end: var(--ui-space-4);
-			padding: 0;
-			list-style: none;
-		}
-
-		& li a {
-			display: block;
-			padding-block: var(--ui-space-1);
-			padding-inline: var(--ui-space-2);
-			border-radius: var(--ui-radius-md);
-			color: var(--ui-color-fg);
-			text-decoration: none;
-
-			&:hover {
-				background: color-mix(in oklch, var(--ui-color-accent) 10%, var(--ui-color-bg));
-			}
-
-			&[aria-current='page'] {
-				background: color-mix(in oklch, var(--ui-color-accent) 15%, var(--ui-color-bg));
-				/* The weight shows the current page in forced colors too, where the background goes. */
-				font-weight: 600;
-			}
-		}
-	}
-
-	.site-nav-section {
-		margin-block: var(--ui-space-4) var(--ui-space-1);
-		color: var(--ui-color-fg-muted);
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
 	}
 
 	@media (width >= 48rem) {

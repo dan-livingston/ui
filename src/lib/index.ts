@@ -120,6 +120,8 @@ export {
 	type NavigationMenuProps,
 	type NavigationMenuSection
 } from './navigation-menu/navigation-menu.js';
+export { default as NavList } from './nav-list/NavList.svelte';
+export { type NavListLink, type NavListProps, type NavListSection } from './nav-list/nav-list.js';
 export { default as NumberField } from './number-field/NumberField.svelte';
 export { type NumberFieldProps } from './number-field/number-field.js';
 export { default as OtpField } from './otp-field/OtpField.svelte';

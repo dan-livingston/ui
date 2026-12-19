@@ -1,24 +1,20 @@
 <script lang="ts">
-	import { Sidebar } from '@dan-livingston/ui';
+	import { NavList, Sidebar } from '@dan-livingston/ui';
+
+	const sections = [
+		{
+			links: [
+				{ label: 'Profile', href: 'https://example.com/profile' },
+				{ label: 'Billing', href: 'https://example.com/billing' },
+				{ label: 'Security', href: 'https://example.com/security' }
+			]
+		}
+	];
 </script>
 
 <Sidebar aria-label="Account" closeLabel="Close">
 	{#snippet toggle()}
 		Account
 	{/snippet}
-	<ul class="links">
-		<li><a href="https://example.com/profile">Profile</a></li>
-		<li><a href="https://example.com/billing">Billing</a></li>
-		<li><a href="https://example.com/security">Security</a></li>
-	</ul>
+	<NavList {sections} />
 </Sidebar>
-
-<style>
-	.links {
-		display: grid;
-		gap: var(--ui-space-1);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-</style>

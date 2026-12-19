@@ -1,5 +1,15 @@
 <script lang="ts">
-	import { Sidebar } from '@dan-livingston/ui';
+	import { NavList, Sidebar } from '@dan-livingston/ui';
+
+	const sections = [
+		{
+			links: [
+				{ label: 'Recent', href: 'https://example.com/recent' },
+				{ label: 'Shared with me', href: 'https://example.com/shared' },
+				{ label: 'Trash', href: 'https://example.com/trash' }
+			]
+		}
+	];
 </script>
 
 <Sidebar aria-label="Files">
@@ -9,11 +19,7 @@
 		</svg>
 		Files
 	{/snippet}
-	<ul class="links">
-		<li><a href="https://example.com/recent">Recent</a></li>
-		<li><a href="https://example.com/shared">Shared with me</a></li>
-		<li><a href="https://example.com/trash">Trash</a></li>
-	</ul>
+	<NavList {sections} />
 </Sidebar>
 
 <style>
@@ -23,13 +29,5 @@
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.5;
-	}
-
-	.links {
-		display: grid;
-		gap: var(--ui-space-1);
-		margin: 0;
-		padding: 0;
-		list-style: none;
 	}
 </style>
