@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, Toast } from '@dan-livingston/ui';
-	import { saveDraft } from './drafts.ts';
 	import { toaster } from './toaster.ts';
+	import { saveDraft } from './drafts.ts';
 </script>
 
 <Button onclick={saveDraft}>Save draft</Button>

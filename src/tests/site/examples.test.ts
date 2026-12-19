@@ -132,7 +132,7 @@ describe('docsExamples', () => {
 		const toaster = path.join(folder, 'Toaster.svelte');
 		const addWatchFile = vi.fn();
 		const { modules } = exportsOf(await load(toaster, addWatchFile));
-		expect(modules.map((module) => module.name)).toEqual(['drafts.ts', 'toaster.ts']);
+		expect(modules.map((module) => module.name)).toEqual(['toaster.ts', 'drafts.ts']);
 		for (const module of modules) {
 			const source = readFileSync(path.join(folder, module.name), 'utf8').trimEnd();
 			expect(module.source).toBe(source);

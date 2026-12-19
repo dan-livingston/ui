@@ -70,8 +70,8 @@ describe('Example', () => {
 		const files = [toaster, ...toaster.modules];
 		expect(textsOf([...panel.querySelectorAll('.code-block-title')])).toEqual([
 			'Toaster.svelte',
-			'drafts.ts',
-			'toaster.ts'
+			'toaster.ts',
+			'drafts.ts'
 		]);
 		expect([...panel.querySelectorAll('pre')].map((pre) => pre.textContent)).toEqual(
 			files.map((file) => file.source)
@@ -106,8 +106,8 @@ describe('Example', () => {
 		const panel = await codePanel(page.getByRole('tablist', { name: 'Toaster example' }));
 		expect(textsOf([...panel.querySelectorAll('.code-block-title')])).toEqual([
 			'Toaster.svelte',
-			'drafts.ts',
-			'toaster.ts'
+			'toaster.ts',
+			'drafts.ts'
 		]);
 		await expectNoViolations();
 	});
