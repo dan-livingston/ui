@@ -3,7 +3,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Disclosure } from '@dan-livingston/ui';
+	import { Disclosure, NavList } from '@dan-livingston/ui';
 	import '@dan-livingston/ui/tokens.css';
 	import '../../site/site.css';
 	import { buildNav, type PageData } from '../../site/nav.ts';
@@ -22,6 +22,11 @@
 	// URLs built from the pages' files, with no group, so they aren't typed as SvelteKit's route
 	// IDs; resolve() takes them as they are.
 	const href = (route: string) => resolve(route as '/(docs)');
+
+	const sections = nav.map((section) => ({
+		heading: section.title,
+		links: section.pages.map((navPage) => ({ label: navPage.title, href: href(navPage.route) }))
+	}));
 </script>
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -36,21 +41,7 @@
 	<Disclosure class="site-nav" bind:open={menuOpen}>
 		{#snippet summary()}Menu{/snippet}
 		<nav aria-label="Documentation">
-			{#each nav as section, index (section.title)}
-				<p class="site-nav-section" id="nav-section-{index}">{section.title}</p>
-				<ul aria-labelledby="nav-section-{index}">
-					{#each section.pages as navPage (navPage.route)}
-						<li>
-							<a
-								href={href(navPage.route)}
-								aria-current={page.url.pathname === href(navPage.route) ? 'page' : undefined}
-							>
-								{navPage.title}
-							</a>
-						</li>
-					{/each}
-				</ul>
-			{/each}
+			<NavList {sections} current={page.url.pathname} />
 		</nav>
 	</Disclosure>
 

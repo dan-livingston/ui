@@ -11,6 +11,7 @@
 		Button,
 		Drawer,
 		Kbd,
+		NavList,
 		SearchField,
 		Sidebar,
 		Toast,
@@ -18,7 +19,9 @@
 		createColorScheme,
 		createToaster,
 		isColorSchemeChoice,
-		type KbdKey
+		type KbdKey,
+		type NavListLink,
+		type NavListSection
 	} from '@dan-livingston/ui';
 	import CommandPalette from './CommandPalette.svelte';
 	import IssueDetail from './IssueDetail.svelte';
@@ -204,6 +207,41 @@
 
 	const countIn = (project: string) =>
 		store.issues.filter((issue) => issue.project === project).length;
+
+	interface SidebarLink extends NavListLink {
+		count?: number;
+	}
+
+	const viewHref = (project: string | undefined, assignee: string | undefined) =>
+		hrefFor({ project, assignee, issue: undefined, page: 1 });
+
+	let navSections: NavListSection<SidebarLink>[] = $derived([
+		{
+			links: [
+				{
+					label: 'All issues',
+					href: viewHref(undefined, undefined),
+					count: store.issues.length
+				},
+				{ label: 'Assigned to me', href: viewHref(undefined, store.currentUser) }
+			]
+		},
+		{
+			heading: 'Projects',
+			links: store.projects.map((project) => ({
+				label: project.name,
+				href: viewHref(project.id, undefined),
+				count: countIn(project.id)
+			}))
+		}
+	]);
+
+	// The sidebar links to a project or to my issues, never both, so a view of both marks no link.
+	let navCurrent = $derived.by(() => {
+		if (!view.assignee) return viewHref(view.project, undefined);
+		if (view.project || view.assignee !== store.currentUser) return undefined;
+		return viewHref(undefined, view.assignee);
+	});
 </script>
 
 <svelte:window {onkeydown} />
@@ -218,42 +256,11 @@
 	<Sidebar class="app-sidebar" aria-label="Projects" closeLabel="Close" bind:open={sidebarOpen}>
 		{#snippet toggle()}Projects{/snippet}
 		<p class="product">Pinecone</p>
-		<ul class="nav-list">
-			<li>
-				<a
-					href={hrefFor({ project: undefined, assignee: undefined, issue: undefined, page: 1 })}
-					aria-current={!view.project && !view.assignee ? 'page' : undefined}
-				>
-					All issues <span class="count">{store.issues.length}</span>
-				</a>
-			</li>
-			<li>
-				<a
-					href={hrefFor({
-						project: undefined,
-						assignee: store.currentUser,
-						issue: undefined,
-						page: 1
-					})}
-					aria-current={!view.project && view.assignee === store.currentUser ? 'page' : undefined}
-				>
-					Assigned to me
-				</a>
-			</li>
-		</ul>
-		<p class="nav-heading" id="projects-heading">Projects</p>
-		<ul class="nav-list" aria-labelledby="projects-heading">
-			{#each store.projects as project (project.id)}
-				<li>
-					<a
-						href={hrefFor({ project: project.id, assignee: undefined, issue: undefined, page: 1 })}
-						aria-current={view.project === project.id && !view.assignee ? 'page' : undefined}
-					>
-						{project.name} <span class="count">{countIn(project.id)}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
+		<NavList sections={navSections} current={navCurrent}>
+			{#snippet trailing(link: SidebarLink)}
+				{link.count}
+			{/snippet}
+		</NavList>
 		<p class="nav-footer">
 			<!-- A page load, not an in-app link: the docs and the demo don't share their styles. -->
 			<a href={docs} data-sveltekit-reload>About this demo</a>
@@ -454,49 +461,6 @@
 		margin-block: var(--ui-space-2) var(--ui-space-4);
 		padding-inline: var(--ui-space-2);
 		font-weight: var(--ui-font-weight-heading);
-	}
-
-	.nav-heading {
-		margin-block: var(--ui-space-4) var(--ui-space-1);
-		padding-inline: var(--ui-space-2);
-		color: var(--ui-color-fg-muted);
-		font-size: 0.75rem;
-		font-weight: var(--ui-font-weight-heading);
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-	}
-
-	.nav-list {
-		display: grid;
-		gap: var(--ui-space-1);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-
-		& a {
-			display: flex;
-			justify-content: space-between;
-			padding-block: var(--ui-space-1);
-			padding-inline: var(--ui-space-2);
-			border-radius: var(--ui-radius-md);
-			color: var(--ui-color-fg);
-			text-decoration: none;
-
-			&:hover {
-				background: color-mix(in oklch, var(--ui-color-accent) 10%, var(--ui-color-bg));
-			}
-
-			&[aria-current='page'] {
-				background: color-mix(in oklch, var(--ui-color-accent) 15%, var(--ui-color-bg));
-				/* The weight shows the current view in forced colors too, where the background goes. */
-				font-weight: var(--ui-font-weight-heading);
-			}
-		}
-	}
-
-	.count {
-		color: var(--ui-color-fg-muted);
-		font-variant-numeric: tabular-nums;
 	}
 
 	.nav-footer {

@@ -45,6 +45,7 @@ describe('readApi', () => {
 			'menu-button',
 			'menubar',
 			'meter',
+			'nav-list',
 			'navigation-menu',
 			'number-field',
 			'otp-field',
