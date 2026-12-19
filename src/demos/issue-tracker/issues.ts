@@ -276,6 +276,47 @@ export function draftErrors(draft: IssueDraft): Partial<Record<keyof IssueDraft,
 	return draft.title.trim() ? {} : { title: 'Give the issue a title.' };
 }
 
+/** A run of a comment's text, or code fenced in it. */
+export interface CommentPart {
+	kind: 'text' | 'code';
+	text: string;
+}
+
+const fence = /^```/;
+
+/**
+ * `body` split into its text and the code fenced in it, as Markdown fences it: between lines that
+ * start with three backticks, the first of which may name the language. A fence left open runs to
+ * the end. Blank lines around each part are dropped, and so is a text part with nothing else.
+ */
+export function commentParts(body: string): CommentPart[] {
+	const parts: CommentPart[] = [];
+	let kind: CommentPart['kind'] = 'text';
+	let lines: string[] = [];
+	const flush = () => {
+		const text = kind === 'code' ? trimBlankLines(lines) : lines.join('\n').trim();
+		if (text) parts.push({ kind, text });
+		lines = [];
+	};
+	for (const line of body.split('\n')) {
+		if (fence.test(line)) {
+			flush();
+			kind = kind === 'text' ? 'code' : 'text';
+		} else {
+			lines.push(line);
+		}
+	}
+	flush();
+	return parts;
+}
+
+/** `lines` joined, without blank lines at either end, keeping the indentation of the first. */
+function trimBlankLines(lines: string[]): string {
+	const first = lines.findIndex((line) => line.trim());
+	const last = lines.findLastIndex((line) => line.trim());
+	return first === -1 ? '' : lines.slice(first, last + 1).join('\n');
+}
+
 const units = [
 	['year', 365 * 24 * 60 * 60_000],
 	['month', 30 * 24 * 60 * 60_000],

@@ -73,14 +73,18 @@ describe('Api', () => {
 		);
 	});
 
-	it('documents the folder’s other exports with their signatures', async () => {
+	it('documents the folder’s other exports with their signatures, in code blocks', async () => {
 		await render(Api, { module: 'combobox' });
 		await expect.element(page.getByRole('heading', { name: 'labelContains' })).toBeVisible();
-		await expect
-			.element(
-				page.getByText('function labelContains(option: ComboboxOption, query: string): boolean;')
-			)
-			.toBeVisible();
+		const signature = page.getByText(
+			'function labelContains(option: ComboboxOption, query: string): boolean;'
+		);
+		await expect.element(signature).toBeVisible();
+		// In the library's CodeBlock, with no copy button: a signature is read, not pasted.
+		expect(
+			signature.element().closest('pre')?.parentElement?.closest('.code-block')
+		).not.toBeNull();
+		expect(page.getByRole('button').elements()).toEqual([]);
 	});
 
 	it('shows the backticked parts of a doc comment as code', async () => {

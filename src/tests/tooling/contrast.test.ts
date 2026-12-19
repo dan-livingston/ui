@@ -68,11 +68,12 @@ const surfaces: Paint[] = ['--ui-color-bg', accentTint(10)];
  */
 const textPairs: [text: string, surfaces: Paint[]][] = [
 	// The 15% accent tint is Avatar's and a highlighted option's, the 20% a range's inner dates.
-	// Badge's toned variants take a 15% tint of their tone.
+	// Badge's toned variants take a 15% tint of their tone, and CodeBlock's code a 3% tint of the text.
 	[
 		'--ui-color-fg',
 		[
 			...surfaces,
+			{ tint: '--ui-color-fg', percent: 3 },
 			accentTint(15),
 			accentTint(20),
 			{ tint: '--ui-color-success', percent: 15 },

@@ -3,7 +3,7 @@
 	passes on, and the folder's other exports.
 -->
 <script lang="ts">
-	import { Badge, ScrollRegion } from '@dan-livingston/ui';
+	import { Badge, CodeBlock, ScrollRegion } from '@dan-livingston/ui';
 	import api from 'virtual:docs/api';
 	import DocText from './DocText.svelte';
 
@@ -62,6 +62,6 @@
 
 {#each reference.exports as exported (exported.name)}
 	<h3 id="api-{exported.name.toLowerCase()}"><code>{exported.name}</code></h3>
-	<pre class="api-signature"><code>{exported.signature}</code></pre>
+	<CodeBlock code={exported.signature} />
 	{#if exported.doc}<p><DocText text={exported.doc} /></p>{/if}
 {/each}

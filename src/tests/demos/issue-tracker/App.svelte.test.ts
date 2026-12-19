@@ -286,6 +286,59 @@ describe('issue tracker', () => {
 				.toHaveValue('');
 		});
 
+		it.each([
+			['beside the list on a wide screen', wide, detail],
+			[
+				'in the drawer on a narrow screen',
+				narrow,
+				() => page.getByRole('dialog', { name: 'CMP-7 Add a Rating component' })
+			]
+		])(
+			'show code fenced in a comment in a code block that copies it, %s',
+			async (_, viewport, pane) => {
+				const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+				// Long enough to wrap, so a block that widened the comment would pass the screen's edge.
+				const code = `save(); // ${'x'.repeat(300)}`;
+				await setup('?issue=CMP-7', viewport);
+				await userEvent.fill(
+					pane().getByRole('textbox', { name: 'Add a comment' }),
+					`Try this:\n\`\`\`js\n${code}\n\`\`\`\nThen reload.`
+				);
+				await pane().getByRole('button', { name: 'Comment' }).click();
+				const comment = pane().getByRole('article');
+
+				await expect.element(comment.getByText('Try this:')).toBeVisible();
+				await expect.element(comment.getByText('Then reload.')).toBeVisible();
+				await expect.element(comment).toHaveAccessibleDescription(`Try this: ${code} Then reload.`);
+				const pre = comment.element().querySelector('pre')!;
+				expect(pre.textContent).toBe(code);
+				expect(pre.getBoundingClientRect().right).toBeLessThanOrEqual(viewport.width);
+				expect(pre.scrollWidth).toBeLessThanOrEqual(pre.clientWidth);
+				await comment.getByRole('button', { name: 'Copy code' }).click();
+				expect(writeText).toHaveBeenCalledExactlyOnceWith(code);
+				await expect.element(comment.getByRole('status')).toHaveTextContent('Copied');
+			}
+		);
+
+		it('keep the line breaks in a comment’s text', async () => {
+			await setup('?issue=CMP-7');
+			await userEvent.fill(
+				detail().getByRole('textbox', { name: 'Add a comment' }),
+				'First line.\nSecond line.'
+			);
+			await detail().getByRole('button', { name: 'Comment' }).click();
+			const text = detail()
+				.getByRole('article')
+				.getByRole('paragraph')
+				.filter({ hasText: 'First line.' });
+			await expect.element(text).toBeVisible();
+			const paragraph = text.element();
+			const lineHeight = parseFloat(getComputedStyle(paragraph).lineHeight);
+
+			// Two lines tall, though either line fits on one.
+			expect(paragraph.getBoundingClientRect().height).toBeCloseTo(2 * lineHeight, 0);
+		});
+
 		it('keep a comment’s avatar round beside a comment of several lines', async () => {
 			await setup('?issue=CMP-7');
 			const body = 'A comment long enough to wrap onto several lines. '.repeat(6);

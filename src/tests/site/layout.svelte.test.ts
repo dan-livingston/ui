@@ -8,9 +8,10 @@ import Landing from '../../routes/(docs)/+page.md';
 import Accordion from '../../routes/(docs)/components/accordion/+page.md';
 import Alert from '../../routes/(docs)/components/alert/+page.md';
 import Tabs from '../../routes/(docs)/components/tabs/+page.md';
-import { roomyTarget } from '../fixtures/add-to-body.js';
+import { addToBody, roomyTarget } from '../fixtures/add-to-body.js';
 import { visit } from '../fixtures/app-state.svelte.js';
 import { controlledBy } from '../fixtures/aria.js';
+import { middleOf } from '../fixtures/rect.js';
 import { textsOf } from '../fixtures/element-texts.js';
 import Theming from '../../routes/(docs)/theming/+page.md';
 import SitePage from '../fixtures/SitePage.svelte';
@@ -249,10 +250,27 @@ describe('the landing page', () => {
 	it('renders its install command through the site’s code block, copying the package name', async () => {
 		const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
 		await setup(Landing, 1200);
-		const copy = page.getByRole('main').getByRole('button', { name: 'Copy code' });
+		// The install command comes before the cards, where CodeBlock's card has a copy button too.
+		const copy = page.getByRole('main').getByRole('button', { name: 'Copy code' }).first();
 		await userEvent.click(copy);
 		expect(writeText).toHaveBeenCalledExactlyOnceWith(`pnpm add ${name}`);
 		await expect.element(copy).toHaveAccessibleDescription('Copy code');
+	});
+
+	it('centres the install command’s copy button on its one line, at the code’s full size', async () => {
+		// The page's own width, without the room roomyTarget leaves, so the docs lay out as they do live.
+		await setup(Landing, 1200, { target: addToBody('<div></div>') as HTMLElement });
+		const copy = page.getByRole('main').getByRole('button', { name: 'Copy code' }).first();
+		await expect.element(copy).toBeVisible();
+		const pre = copy.element().closest('.code-block')!.querySelector('pre')!;
+		const code = pre.querySelector('code')!;
+
+		expect(middleOf(copy.element().getBoundingClientRect())).toBeCloseTo(
+			middleOf(pre.getBoundingClientRect()),
+			0
+		);
+		// The site shrinks inline code; code in a block takes the block's own size.
+		expect(getComputedStyle(code).fontSize).toBe(getComputedStyle(pre).fontSize);
 	});
 
 	it('links a card to each component’s page, and to the guides', async () => {

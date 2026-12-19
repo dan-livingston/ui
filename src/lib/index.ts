@@ -26,6 +26,8 @@ export {
 } from './carousel/carousel.js';
 export { default as Checkbox } from './checkbox/Checkbox.svelte';
 export { type CheckboxProps } from './checkbox/checkbox.js';
+export { default as CodeBlock } from './code-block/CodeBlock.svelte';
+export { type CodeBlockProps } from './code-block/code-block.js';
 export { default as ColorPicker } from './color-picker/ColorPicker.svelte';
 export { type ColorPickerProps } from './color-picker/color-picker.js';
 export {

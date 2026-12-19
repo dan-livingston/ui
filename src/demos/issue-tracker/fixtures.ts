@@ -116,7 +116,11 @@ const seeds: Seed[] = [
 		comments: [
 			['priya', 'VoiceOver reads the previous month after Page Down. Reproduced on macOS 15.', 10],
 			['tomas', 'The live region updates before the grid re-renders, I think.', 4],
-			['priya', 'Yes: delaying the announcement a frame fixes it. PR soon.', 1]
+			[
+				'priya',
+				'Yes: delaying the announcement a frame fixes it.\n```ts\nrequestAnimationFrame(() => {\n\tannouncement = monthLabel;\n});\n```\nPR soon.',
+				1
+			]
 		]
 	},
 	{

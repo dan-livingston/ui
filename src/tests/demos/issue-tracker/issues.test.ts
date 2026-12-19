@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { people, projects, seedIssues } from '../../../demos/issue-tracker/fixtures.ts';
 import {
+	commentParts,
 	defaultSort,
 	draftErrors,
 	filterIssues,
@@ -295,5 +296,38 @@ describe('isApple', () => {
 		'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'
 	])('finds no Apple platform in %s', (userAgent) => {
 		expect(isApple(userAgent)).toBe(false);
+	});
+});
+
+describe('commentParts', () => {
+	it('keeps a comment with no fence as one text part', () => {
+		expect(commentParts('On it.\nSoon.')).toEqual([{ kind: 'text', text: 'On it.\nSoon.' }]);
+	});
+
+	it('splits out fenced code, dropping the fences, their language and blank lines around parts', () => {
+		expect(
+			commentParts('Try this:\n\n```ts\n\n\tconst a = 1;\n  b();\n\n```\n\nThen reload.')
+		).toEqual([
+			{ kind: 'text', text: 'Try this:' },
+			{ kind: 'code', text: '\tconst a = 1;\n  b();' },
+			{ kind: 'text', text: 'Then reload.' }
+		]);
+	});
+
+	it('runs a fence left open to the end', () => {
+		expect(commentParts('See:\n```\na();\nb();')).toEqual([
+			{ kind: 'text', text: 'See:' },
+			{ kind: 'code', text: 'a();\nb();' }
+		]);
+	});
+
+	it('drops empty parts, such as an empty fence or a fence that starts the comment', () => {
+		expect(commentParts('```\na();\n```\n```\n\n```')).toEqual([{ kind: 'code', text: 'a();' }]);
+	});
+
+	it('leaves backticks inside a line as text', () => {
+		expect(commentParts('Call ```a()``` here')).toEqual([
+			{ kind: 'text', text: 'Call ```a()``` here' }
+		]);
 	});
 });
