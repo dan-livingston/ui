@@ -1,28 +1,32 @@
-import type { Component } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page, userEvent, type Locator } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import * as basic from '../../routes/(docs)/components/button/examples/Basic.svelte?example';
+import * as toaster from '../../routes/(docs)/components/toast/examples/Toaster.svelte?example';
+import ToastPage from '../../routes/(docs)/components/toast/+page.md';
 import '#lib/styles/tokens.css';
 import '../../site/site.css';
 import Example from '../../site/Example.svelte';
 import { addToBody, roomyTarget } from '../fixtures/add-to-body.js';
+import { expectNoViolations } from '../fixtures/axe.js';
+import { textsOf } from '../fixtures/element-texts.js';
+import SitePage from '../fixtures/SitePage.svelte';
 import { contentWidth } from '../fixtures/rect.js';
 
-const textInputForms = import.meta.glob<{
-	component: Component;
-	source: string;
-	html: string;
-}>(
+const textInputForms = import.meta.glob<typeof basic>(
 	'../../routes/\\(docs\\)/components/{number-field,password-field,search-field,text-area,text-field,time-field}/examples/Form.svelte',
 	{ query: '?example', eager: true }
 );
 
-function setup() {
-	return render(Example, {
-		target: roomyTarget(),
-		props: { example: basic, label: 'Basic example' }
-	});
+function setup(example: typeof basic = basic, label = 'Basic example') {
+	return render(Example, { target: roomyTarget(), props: { example, label } });
+}
+
+/** Opens the Code tab, of the only Example shown or of `tablist`, and returns its panel. */
+async function codePanel(tablist: Locator = page.getByRole('tablist')): Promise<HTMLElement> {
+	await userEvent.click(tablist.getByRole('tab', { name: 'Code' }));
+	// Only the selected tab's panel is in the accessibility tree, so this is the panel just opened.
+	return page.getByRole('tabpanel', { name: 'Code' }).element() as HTMLElement;
 }
 
 describe('Example', () => {
@@ -41,8 +45,7 @@ describe('Example', () => {
 	it('shows the highlighted source in the Code tab, and copies it', async () => {
 		const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
 		await setup();
-		await userEvent.click(page.getByRole('tab', { name: 'Code' }));
-		const code = page.getByRole('tabpanel', { name: 'Code' }).element().querySelector('pre');
+		const code = (await codePanel()).querySelector('pre');
 		expect(code?.textContent).toBe(basic.source);
 		// Highlighted: the `import` keyword is colored apart from the text around it.
 		const colors = new Set(
@@ -51,6 +54,62 @@ describe('Example', () => {
 		expect(colors.size).toBeGreaterThan(1);
 		await userEvent.click(page.getByRole('button', { name: 'Copy code' }));
 		expect(writeText).toHaveBeenCalledExactlyOnceWith(basic.source);
+	});
+
+	it('leaves the source untitled when the example imports no module', async () => {
+		await setup();
+		const panel = await codePanel();
+		expect(panel.querySelectorAll('pre')).toHaveLength(1);
+		expect(panel.querySelector('.code-block-title')).toBeNull();
+	});
+
+	it('shows each module the example imports after its source, titled, and copies each', async () => {
+		const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+		await setup(toaster, 'Toaster example');
+		const panel = await codePanel();
+		const files = [toaster, ...toaster.modules];
+		expect(textsOf([...panel.querySelectorAll('.code-block-title')])).toEqual([
+			'Toaster.svelte',
+			'drafts.ts',
+			'toaster.ts'
+		]);
+		expect([...panel.querySelectorAll('pre')].map((pre) => pre.textContent)).toEqual(
+			files.map((file) => file.source)
+		);
+		for (const file of files) {
+			await userEvent.click(page.getByRole('button', { name: `Copy code of ${file.name}` }));
+		}
+		expect(writeText.mock.calls).toEqual(files.map((file) => [file.source]));
+	});
+
+	it('rules a line between the files, and rounds only the last one’s bottom corners', async () => {
+		await setup(toaster, 'Toaster example');
+		const panel = await codePanel();
+		const blocks = [...panel.querySelectorAll('.code-block')].map((block) =>
+			getComputedStyle(block)
+		);
+		expect(blocks.map((block) => block.borderBlockStartStyle)).toEqual(['none', 'solid', 'solid']);
+		// The example's own frame borders each title, so a title of its own would double it.
+		for (const title of panel.querySelectorAll('.code-block-title')) {
+			expect(getComputedStyle(title).borderBlockStartStyle).toBe('none');
+			expect(getComputedStyle(title).borderInlineStartStyle).toBe('none');
+		}
+		const radii = [...panel.querySelectorAll('pre')].map(
+			(pre) => getComputedStyle(pre).borderEndStartRadius
+		);
+		expect(radii.slice(0, -1)).toEqual(['0px', '0px']);
+		expect(radii.at(-1)).not.toBe('0px');
+	});
+
+	it('shows the Toast page’s Toaster example’s three files with no accessibility violations', async () => {
+		await render(SitePage, { page: ToastPage });
+		const panel = await codePanel(page.getByRole('tablist', { name: 'Toaster example' }));
+		expect(textsOf([...panel.querySelectorAll('.code-block-title')])).toEqual([
+			'Toaster.svelte',
+			'drafts.ts',
+			'toaster.ts'
+		]);
+		await expectNoViolations();
 	});
 
 	it('finds the text inputs’ Form examples', () => {

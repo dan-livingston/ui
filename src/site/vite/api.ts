@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
+import { importSpecifiers } from './imports.ts';
 import { virtualModule } from './virtual.ts';
 
 export interface ApiProp {
@@ -106,9 +107,8 @@ export function tokensUsed(file: string, lib: string, seen = new Set<string>()):
 	seen.add(file);
 	const code = readFileSync(file, 'utf8');
 	const tokens = new Set([...code.matchAll(/var\((--ui-[\w-]+)/g)].map((match) => match[1]));
-	for (const [, specifier] of code.matchAll(
-		/\bimport\s+(?:[^'"]*?\bfrom\s+)?['"](\.[^'"]+)['"]/g
-	)) {
+	for (const specifier of importSpecifiers(code)) {
+		if (!specifier.startsWith('.')) continue;
 		const resolved = path.resolve(path.dirname(file), specifier);
 		const imported = existsSync(resolved) ? resolved : resolved.replace(/\.js$/, '.ts');
 		if (seen.has(imported) || !isLibFile(imported, lib) || !existsSync(imported)) continue;

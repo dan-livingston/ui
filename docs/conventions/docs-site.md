@@ -49,7 +49,7 @@ A component's page is `src/routes/(docs)/components/<kebab-name>/+page.md`, uses
 
 - Each example is its own `.svelte` file in the page's `examples/` folder (SvelteKit ignores files not starting with `+`).
 - Import the library only as `@dan-livingston/ui`, the package entry: never `#lib`, `$lib`, a relative path or a subpath, so copied code works in a reader's app. `vite.config.ts` and `tsconfig.json` alias the name to `src/lib`.
-- An example may import helper modules from its own `examples/` folder, where the point is code that lives outside a component, as Toast's Toaster example calls its toaster from plain `.ts` files. The Code tab shows only the `.svelte` file, so the page shows each module in a fence that mirrors it ([#92](https://github.com/dan-livingston/ui/issues/92) would show them from the files).
+- An example may import helper modules from its own `examples/` folder, where the point is code that lives outside a component, as Toast's Toaster example calls its toaster from plain `.ts` files. The `?example` query reads and highlights each module the example imports from that folder, and those they import from it in turn, and the Code tab shows each after the `.svelte` file, titled with its file name.
 - Show an example with `<Example>` (Preview and Code tabs), importing it with the `?example` query, which highlights the source at build time, so a page ships no highlighter:
 
 ```svelte
