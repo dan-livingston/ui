@@ -12,6 +12,7 @@ import {
 	parseView,
 	priorities,
 	priorityVariant,
+	sidebarView,
 	sortIssues,
 	statuses,
 	statusVariant,
@@ -80,6 +81,32 @@ describe('parseView and formatView', () => {
 		expect(parseView('?status=open&priority=huge&sort=colour-up&page=-2')).toEqual(view());
 		expect(parseView('?page=1.5').page).toBe(1);
 		expect(parseView('?sort=title').sort).toEqual(defaultSort);
+	});
+});
+
+describe('sidebarView', () => {
+	const viewOf = (search: string) => sidebarView(parseView(search), 'maya');
+
+	it('is all issues for a view filtered by no project or person, whatever its other filters', () => {
+		expect(viewOf('')).toEqual({ project: undefined, assignee: undefined });
+		expect(viewOf('?status=todo&q=crash&page=2')).toEqual({
+			project: undefined,
+			assignee: undefined
+		});
+	});
+
+	it('is a project’s for a view filtered by that project alone', () => {
+		expect(viewOf('?project=tooling&page=2')).toEqual({ project: 'tooling', assignee: undefined });
+	});
+
+	it('is mine for a view filtered by the current user alone', () => {
+		expect(viewOf('?assignee=maya')).toEqual({ project: undefined, assignee: 'maya' });
+	});
+
+	it('is none for a view filtered by a project and a person, or by someone else', () => {
+		expect(viewOf('?project=tooling&assignee=maya')).toBeUndefined();
+		expect(viewOf('?assignee=ana')).toBeUndefined();
+		expect(viewOf('?assignee=none')).toBeUndefined();
 	});
 });
 

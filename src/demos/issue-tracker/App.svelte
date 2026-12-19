@@ -28,7 +28,7 @@
 	import IssueList from './IssueList.svelte';
 	import NewIssueDialog from './NewIssueDialog.svelte';
 	import UserMenu from './UserMenu.svelte';
-	import { formatView, isApple, parseView, type Issue, type View } from './issues.ts';
+	import { formatView, isApple, parseView, sidebarView, type Issue, type View } from './issues.ts';
 	import { IssueStore, setIssueStore } from './store.svelte.ts';
 
 	interface Props {
@@ -236,11 +236,9 @@
 		}
 	]);
 
-	// The sidebar links to a project or to my issues, never both, so a view of both marks no link.
 	let navCurrent = $derived.by(() => {
-		if (!view.assignee) return viewHref(view.project, undefined);
-		if (view.project || view.assignee !== store.currentUser) return undefined;
-		return viewHref(undefined, view.assignee);
+		const current = sidebarView(view, store.currentUser);
+		return current && viewHref(current.project, current.assignee);
 	});
 </script>
 
