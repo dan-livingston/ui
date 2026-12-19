@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Listbox } from '@dan-livingston/ui';
+	import { Button, FieldGroup, Listbox } from '@dan-livingston/ui';
 
 	const toppings = [
 		{ value: 'cheese', label: 'Cheese' },
@@ -21,24 +21,27 @@
 		submitted = error ? [] : chosen;
 	}}
 >
-	<Listbox
-		label="Toppings (required)"
-		name="topping"
-		options={toppings}
-		multiple
-		required
-		description="Up to three, at no extra cost."
-		{error}
-	/>
-	<Button type="submit">Order</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<Listbox
+			label="Toppings (required)"
+			name="topping"
+			options={toppings}
+			multiple
+			required
+			description="Up to three, at no extra cost."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Order</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Ordered: {submitted.join(', ') || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

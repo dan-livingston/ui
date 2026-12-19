@@ -145,6 +145,25 @@ describe('RadioGroup', () => {
 		);
 	});
 
+	it('keeps each radio of a column as wide as its option, at the start of a wide group', async () => {
+		const { group } = await setup({ style: 'inline-size: 40rem' });
+
+		const box = rect(group.element());
+		const apple = rect(radio('Apple').element());
+		expect(apple.width).toBeLessThan(box.width / 2);
+		expect(apple.left).toBeCloseTo(box.left, 0);
+	});
+
+	it('keeps each radio of a column at the start of a wide group in right-to-left text', async () => {
+		rightToLeftPage();
+		const { group } = await setup({ style: 'inline-size: 40rem' });
+
+		const box = rect(group.element());
+		const apple = rect(radio('Apple').element());
+		expect(apple.width).toBeLessThan(box.width / 2);
+		expect(apple.right).toBeCloseTo(box.right, 0);
+	});
+
 	it('lays its radios out in a row with a horizontal orientation', async () => {
 		const { group } = await setup({ orientation: 'horizontal' });
 

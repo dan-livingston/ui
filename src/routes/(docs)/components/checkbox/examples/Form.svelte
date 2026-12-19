@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox } from '@dan-livingston/ui';
+	import { Button, Checkbox, FieldGroup } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -13,28 +13,31 @@
 		submitted = error ? '' : [...data.keys()].join(', ');
 	}}
 >
-	<Checkbox
-		label="Join the beta"
-		name="beta"
-		checked
-		description="Beta builds may be unstable."
-		{error}
-	/>
-	<Checkbox
-		label="I accept the terms of service"
-		name="terms"
-		required
-		description="You can't create an account without accepting them."
-	/>
-	<Button type="submit">Create account</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<Checkbox
+			label="Join the beta"
+			name="beta"
+			checked
+			description="Beta builds may be unstable."
+			{error}
+		/>
+		<Checkbox
+			label="I accept the terms of service"
+			name="terms"
+			required
+			description="You can't create an account without accepting them."
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Create account</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Saved: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

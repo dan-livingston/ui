@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, ColorPicker } from '@dan-livingston/ui';
+	import { Button, ColorPicker, FieldGroup } from '@dan-livingston/ui';
 
 	const areaText = (saturation: number, brightness: number) =>
 		`${saturation}% saturation, ${brightness}% brightness`;
@@ -25,27 +25,30 @@
 		submitted = error ? '' : color;
 	}}
 >
-	<ColorPicker
-		label="Banner color"
-		areaLabel="Saturation and brightness"
-		hueLabel="Hue"
-		hexLabel="Hex"
-		areaValueText={areaText}
-		hueValueText={hueText}
-		name="banner"
-		value={initial}
-		description="The banner's text is white."
-		{error}
-	/>
-	<Button type="submit">Save</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<ColorPicker
+			label="Banner color"
+			areaLabel="Saturation and brightness"
+			hueLabel="Hue"
+			hexLabel="Hex"
+			areaValueText={areaText}
+			hueValueText={hueText}
+			name="banner"
+			value={initial}
+			description="The banner's text is white."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Save</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Saved: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

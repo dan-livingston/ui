@@ -209,6 +209,14 @@
 		flex-direction: column;
 		gap: var(--ui-space-2);
 
+		/*
+			Each radio as wide as its option, not the group, so its focus ring and click area hug it in a
+			group stretched across a form row, such as a FieldGroup's.
+		*/
+		&:where([aria-orientation='vertical']) {
+			align-items: start;
+		}
+
 		&:where([aria-orientation='horizontal']) {
 			flex-direction: row;
 			flex-wrap: wrap;

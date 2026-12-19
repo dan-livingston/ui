@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Select } from '@dan-livingston/ui';
+	import { Button, FieldGroup, Select } from '@dan-livingston/ui';
 
 	const fruits = [
 		{ value: 'apple', label: 'Apple' },
@@ -23,24 +23,27 @@
 		submitted = error ? '' : fruit;
 	}}
 >
-	<Select
-		label="Fruit (required)"
-		name="fruit"
-		options={fruits}
-		placeholder="Choose a fruit"
-		required
-		description="We deliver on Mondays."
-		{error}
-	/>
-	<Button type="submit">Order</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<Select
+			label="Fruit (required)"
+			name="fruit"
+			options={fruits}
+			placeholder="Choose a fruit"
+			required
+			description="We deliver on Mondays."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Order</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Ordered: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>
