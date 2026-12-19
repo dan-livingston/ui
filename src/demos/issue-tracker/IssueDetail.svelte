@@ -139,7 +139,7 @@
 						{#snippet article(entry: CommentItem, ids: FeedArticleIds)}
 							{@const author = store.personName(entry.author) ?? entry.author}
 							<div class="comment">
-								<Avatar class="comment-avatar" name={author} decorative />
+								<Avatar name={author} decorative />
 								<div>
 									<p class="comment-meta" id={ids.label}>
 										{author},
@@ -186,12 +186,6 @@
 		display: flex;
 		gap: var(--ui-space-3);
 		padding-block: var(--ui-space-2);
-	}
-
-	/* A flex row stretches the avatar to the comment's height, out of its circle (#73). */
-	.comment :global(.comment-avatar) {
-		flex: none;
-		align-self: start;
 	}
 
 	.comment-meta {

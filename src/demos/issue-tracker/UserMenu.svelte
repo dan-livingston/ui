@@ -52,12 +52,6 @@
 </script>
 
 <MenuButton {items} {checked} {oncheckedchange} {onselect}>
-	<Avatar class="user-avatar" name={store.personName(store.currentUser)!} />
+	<!-- One line of text high, so the menu's button is as tall as the header's other buttons. -->
+	<Avatar name={store.personName(store.currentUser)!} style="--avatar-size: 1lh" />
 </MenuButton>
-
-<style>
-	/* One line of text high, so the menu's button is as tall as the header's other buttons (#73). */
-	:global(.user-avatar) {
-		inline-size: 1lh;
-	}
-</style>

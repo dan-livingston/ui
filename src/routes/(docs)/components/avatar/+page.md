@@ -49,7 +49,7 @@ Screen readers announce an avatar by its `name`. Where the name is already writt
 
 ### Sizes
 
-An avatar is 2.5rem across. Set its `inline-size` with `style` or a class to resize it; its height follows, and the initials scale with it.
+An avatar is 2.5rem across. Set `--avatar-size` to resize it: `1lh` makes it one line of the text it sits in, as in a button. Its width and height both follow, so a flex row's stretch can't pull it out of its circle, and it never grows or shrinks with the row. The initials scale with it, but never below 0.75rem, so they stay legible in a small avatar, unless the avatar is too small for them to fit at that size.
 
 <Example example={sizes} label="Sizes example" />
 
@@ -71,7 +71,7 @@ The initials sit in `--ui-color-fg` on a tint of `--ui-color-accent` mixed into 
 
 <UsedTokens module="avatar" />
 
-Override any of them on `:root`, or on an element to theme only what's inside it, as [Theming](../../theming/+page.md) shows and [Theming a subtree](#theming-a-subtree) does.
+Override any of them on `:root`, or on an element to theme only what's inside it, as [Theming](../../theming/+page.md) shows and [Theming a subtree](#theming-a-subtree) does. `--avatar-size` sets its size, as [Sizes](#sizes) shows.
 
 ## API
 

@@ -189,8 +189,58 @@ describe('Avatar', () => {
 		expect(getComputedStyle(image()!).objectFit).toBe('cover');
 	});
 
+	it('keeps its circle in a flex row that stretches its items', async () => {
+		const row = addToBody(
+			'<div style="display: flex; inline-size: 120px"><p style="margin: 0">A comment long enough to wrap onto several lines</p></div>'
+		);
+		const { avatar } = await setup({}, row as HTMLElement);
+		const box = rect(avatar.element());
+
+		expect(rect(row).height).toBeGreaterThan(40);
+		expect(box.width).toBe(40);
+		expect(box.height).toBe(40);
+	});
+
+	it('keeps its size in a flex row or column too small for it', async () => {
+		const row = addToBody(
+			'<div style="display: flex; inline-size: 60px"><p style="flex: none; inline-size: 60px; margin: 0">Text</p></div>'
+		);
+		const column = addToBody(
+			'<div style="display: flex; flex-direction: column; block-size: 20px"></div>'
+		);
+		await setup({}, row as HTMLElement);
+		await setup({ name: 'Grace Hopper' }, column as HTMLElement);
+		const inRow = page.getByRole('img', { name: 'Ada Lovelace' }).element();
+		const inColumn = page.getByRole('img', { name: 'Grace Hopper' }).element();
+
+		expect(rect(inRow)).toMatchObject({ width: 40, height: 40 });
+		expect(rect(inColumn)).toMatchObject({ width: 40, height: 40 });
+	});
+
+	it('takes its size from --avatar-size, such as a line of the text it sits in', async () => {
+		const line = addToBody('<p style="font-size: 16px; line-height: 24px"></p>');
+		const { avatar } = await setup({ style: '--avatar-size: 1lh' }, line as HTMLElement);
+		const box = rect(avatar.element());
+
+		expect(box.width).toBe(24);
+		expect(box.height).toBe(24);
+	});
+
+	it('keeps the initials legible in a small avatar', async () => {
+		const { initials } = await setup({ style: '--avatar-size: 24px' });
+
+		expect(getComputedStyle(initials()).fontSize).toBe('12px');
+	});
+
+	it('fits the initials inside an avatar too small for legible ones', async () => {
+		const { avatar, initials } = await setup({ style: '--avatar-size: 16px' });
+
+		expect(getComputedStyle(initials()).fontSize).toBe('8px');
+		expect(rect(initials()).width).toBeLessThanOrEqual(rect(avatar.element()).width);
+	});
+
 	it('centers the initials and sizes them to the avatar', async () => {
-		addToBody('<style>.large { inline-size: 100px }</style>');
+		addToBody('<style>.large { --avatar-size: 100px }</style>');
 		const { avatar, initials } = await setup({ class: 'large' });
 		const box = rect(avatar.element());
 		const center = centerOf(initials());
@@ -276,11 +326,14 @@ describe('Avatar', () => {
 
 describe('Avatar attributes', () => {
 	it('merges a consumer class with its own and passes style through', async () => {
-		const { avatar } = await setup({ class: ['ringed', { hidden: false }], style: 'width: 64px' });
+		const { avatar } = await setup({
+			class: ['ringed', { hidden: false }],
+			style: '--avatar-size: 64px'
+		});
 
 		await expect.element(avatar).toHaveClass('avatar', 'ringed');
 		await expect.element(avatar).not.toHaveClass('hidden');
-		expect(rect(avatar.element()).height).toBe(64);
+		expect(rect(avatar.element())).toMatchObject({ width: 64, height: 64 });
 	});
 
 	it('lets a consumer class override its styles', async () => {
