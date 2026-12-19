@@ -47,24 +47,7 @@ Screen readers don't announce the tone, and every tone is announced politely, so
 
 ### Toaster
 
-Create your app's toaster in a module of its own and import it wherever a toast is shown, plain `.ts` files included, such as a fetch wrapper or a store. The library keeps no toaster itself: on the server, a module's state is shared by every request, so the app decides where its toaster lives.
-
-```ts title="toaster.ts"
-import { createToaster } from '{name}'; // [!eval ="{name}"]
-
-export const toaster = createToaster();
-```
-
-```ts title="drafts.ts"
-import { toaster } from './toaster.ts';
-
-export async function saveDraft(): Promise<void> {
-	const id = toaster.show('Saving draft…', { duration: Infinity });
-	// Stands in for a request to the server.
-	await new Promise((resolve) => setTimeout(resolve, 1000));
-	toaster.success('Draft saved.', { id });
-}
-```
+Create your app's toaster in a module of its own and import it wherever a toast is shown, plain `.ts` files included, such as a fetch wrapper or a store. The library keeps no toaster itself: on the server, a module's state is shared by every request, so the app decides where its toaster lives. The example's Code tab shows its toaster in `toaster.ts`, called from `drafts.ts`.
 
 Toasts get ids `ui-toast-1`, `ui-toast-2` and on, counted per toaster. Pass your own `id` to replace the toast shown under it, as `saveDraft` does: the toast keeps its place, screen readers announce its new message, and its time starts again, by its new `duration`, unless its message, variant and duration are all unchanged. Your own ids mustn't start with `ui-toast-`. `dismiss(id)` and `clear()` remove toasts without calling `ondismiss`.
 

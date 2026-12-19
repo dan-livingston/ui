@@ -488,9 +488,21 @@
 			margin: 0;
 		}
 
+		& .code-block + .code-block {
+			border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+		}
+
+		& .code-block-title {
+			border: none;
+			border-radius: 0;
+		}
+
 		& .code-block pre {
 			border: none;
 			border-radius: 0;
+		}
+
+		& .code-block:last-child pre {
 			border-end-start-radius: var(--ui-radius-md);
 			border-end-end-radius: var(--ui-radius-md);
 		}

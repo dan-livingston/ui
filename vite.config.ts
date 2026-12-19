@@ -61,6 +61,14 @@ export default defineConfig(({ command, mode }) => ({
 			adapter: adapter({ fallback: '404.html' })
 		})
 	],
+	server: {
+		hmr: {
+			// Vite's error overlay covers a test's page, and its stack-trace file links open the editor
+			// when clicked, so a test run that hit a transform error clicked open dozens of editor
+			// windows. Tests report the error themselves; `pnpm dev` keeps the overlay.
+			overlay: !process.env.VITEST
+		}
+	},
 	test: {
 		expect: { requireAssertions: true },
 		// Also the budget of headless pages shared by every browser instance. The default, one per

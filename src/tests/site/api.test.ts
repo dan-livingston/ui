@@ -150,7 +150,7 @@ describe('readApi', () => {
 });
 
 describe('tokensUsed', () => {
-	it('collects the tokens a file reads, and those of the library files it imports', () => {
+	it('collects the tokens a file reads, and those of the library files it imports or re-exports', () => {
 		const lib = mkdtempSync(path.join(tmpdir(), 'lib-'));
 		onTestFinished(() => rmSync(lib, { recursive: true }));
 		mkdirSync(path.join(lib, 'popup'));
@@ -159,10 +159,15 @@ describe('tokensUsed', () => {
 			`<script>import { x } from './popup/popup.js'; import 'svelte';</script>
 <style>a { color: var(--ui-color-fg); }</style>`
 		);
-		writeFileSync(path.join(lib, 'popup/popup.ts'), "import './popup.css';");
+		writeFileSync(
+			path.join(lib, 'popup/popup.ts'),
+			"import './popup.css';\nexport { y } from './placement.ts';"
+		);
+		writeFileSync(path.join(lib, 'popup/placement.ts'), "const y = 'var(--ui-radius-md)';");
 		writeFileSync(path.join(lib, 'popup/popup.css'), 'b { margin: var(--ui-space-1); }');
 		expect(tokensUsed(path.join(lib, 'Thing.svelte'), lib)).toEqual([
 			'--ui-color-fg',
+			'--ui-radius-md',
 			'--ui-space-1'
 		]);
 	});

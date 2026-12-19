@@ -12,8 +12,10 @@ declare module 'virtual:docs/tokens' {
 
 declare module '*?example' {
 	export const component: import('svelte').Component;
+	export const name: string;
 	export const source: string;
 	export const html: string;
+	export const modules: import('./vite/examples.ts').HighlightedFile[];
 }
 
 declare module '*.md' {
