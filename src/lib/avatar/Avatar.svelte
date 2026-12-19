@@ -59,8 +59,13 @@
 	:where(.avatar) {
 		display: inline-grid;
 		place-items: center;
-		inline-size: 2.5rem;
-		aspect-ratio: 1;
+		/*
+		 * One size for both sides, rather than an inline size and an aspect ratio, which a flex or grid
+		 * row's stretch overrides; and no flexing, so a row can't squash it either (#73).
+		 */
+		inline-size: var(--avatar-size, 2.5rem);
+		block-size: var(--avatar-size, 2.5rem);
+		flex: none;
 		overflow: hidden;
 		/* Sizes the initials to the avatar, whatever size a consumer gives it. */
 		container-type: inline-size;
@@ -81,7 +86,11 @@
 	}
 
 	:where(.initials) {
-		font-size: 40cqi;
+		/*
+		 * Never below 0.75rem, so they stay legible in an avatar as small as a line of text; but never
+		 * above half the avatar, where two letters, about 1.7em wide, would overflow the circle.
+		 */
+		font-size: min(max(40cqi, 0.75rem), 50cqi);
 		font-weight: 600;
 		line-height: 1;
 		white-space: nowrap;

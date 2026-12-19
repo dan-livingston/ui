@@ -285,6 +285,20 @@ describe('issue tracker', () => {
 				.element(detail().getByRole('textbox', { name: 'Add a comment' }))
 				.toHaveValue('');
 		});
+
+		it('keep a comment’s avatar round beside a comment of several lines', async () => {
+			await setup('?issue=CMP-7');
+			const body = 'A comment long enough to wrap onto several lines. '.repeat(6);
+			await userEvent.fill(detail().getByRole('textbox', { name: 'Add a comment' }), body);
+			await detail().getByRole('button', { name: 'Comment' }).click();
+			const comment = detail().getByRole('article');
+			await expect.element(comment).toBeVisible();
+			// A decorative avatar has no role to query it by, so it's reached from its comment.
+			const avatar = comment.element().querySelector('.avatar')!.getBoundingClientRect();
+
+			expect(comment.element().getBoundingClientRect().height).toBeGreaterThan(avatar.height);
+			expect(avatar.width).toBe(avatar.height);
+		});
 	});
 
 	it('scrolls the table sideways on a narrow screen, from the keyboard too', async () => {
@@ -628,6 +642,18 @@ describe('issue tracker', () => {
 				.element(dialog.getByRole('combobox', { name: 'Project' }))
 				.toHaveTextContent('Tooling');
 		});
+	});
+
+	it('sizes the account menu’s avatar to its text, so its button is as tall as the header’s others', async () => {
+		await setup();
+		const account = page.getByRole('img', { name: 'Maya Okafor' });
+		const menu = page.getByRole('button', { name: 'Maya Okafor' }).element();
+		const avatar = account.element().getBoundingClientRect();
+
+		expect(menu.getBoundingClientRect().height).toBe(
+			page.getByRole('button', { name: 'New issue' }).element().getBoundingClientRect().height
+		);
+		expect(avatar.width).toBe(avatar.height);
 	});
 
 	it('marks the main actions primary and the destructive ones danger', async () => {
