@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Switch } from '@dan-livingston/ui';
+	import { Button, FieldGroup, Switch } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -13,28 +13,31 @@
 		submitted = error ? '' : [...data.keys()].join(', ');
 	}}
 >
-	<Switch
-		label="Email me about new releases"
-		name="releases"
-		checked
-		description="Beta testers need these emails."
-		{error}
-	/>
-	<Switch
-		label="I accept the terms of service"
-		name="terms"
-		required
-		description="You can't create an account without accepting them."
-	/>
-	<Button type="submit">Save</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<Switch
+			label="Email me about new releases"
+			name="releases"
+			checked
+			description="Beta testers need these emails."
+			{error}
+		/>
+		<Switch
+			label="I accept the terms of service"
+			name="terms"
+			required
+			description="You can't create an account without accepting them."
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Save</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Saved: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

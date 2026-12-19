@@ -13,10 +13,13 @@ import { textsOf } from '../fixtures/element-texts.js';
 import SitePage from '../fixtures/SitePage.svelte';
 import { contentWidth } from '../fixtures/rect.js';
 
-const textInputForms = import.meta.glob<typeof basic>(
-	'../../routes/\\(docs\\)/components/{number-field,password-field,search-field,text-area,text-field,time-field}/examples/Form.svelte',
+const fieldGroupForms = import.meta.glob<typeof basic>(
+	'../../routes/\\(docs\\)/components/{calendar,checkbox,color-picker,combobox,date-picker,date-range-picker,listbox,number-field,otp-field,password-field,radio-group,range-calendar,search-field,select,slider,switch,text-area,text-field,time-field}/examples/Form.svelte',
 	{ query: '?example', eager: true }
 );
+
+/** Form examples whose control keeps its own width at the start of the row, rather than filling it. */
+const ownWidth = /\/(calendar|range-calendar)\//;
 
 function setup(example: typeof basic = basic, label = 'Basic example') {
 	return render(Example, { target: roomyTarget(), props: { example, label } });
@@ -112,13 +115,13 @@ describe('Example', () => {
 		await expectNoViolations();
 	});
 
-	it('finds the text inputs’ Form examples', () => {
-		expect(Object.keys(textInputForms)).toHaveLength(6);
+	it('finds the Form examples laid out with FieldGroup', () => {
+		expect(Object.keys(fieldGroupForms)).toHaveLength(19);
 	});
 
 	// The preview is a flex row, which would size a form to its content.
-	it.each(Object.entries(textInputForms))(
-		'%s fills the preview’s width with its fields',
+	it.each(Object.entries(fieldGroupForms))(
+		'%s fills the preview’s width with its FieldGroup',
 		async (path, form) => {
 			await render(Example, {
 				// Wider than a form sized to its content, so one that doesn't fill the row shows.
@@ -128,10 +131,18 @@ describe('Example', () => {
 			const preview = page.getByRole('tabpanel', { name: 'Preview' }).element();
 			const content = preview.querySelector('.example-preview')!;
 			const width = contentWidth(content);
-			const fields = [...content.querySelectorAll('[data-ui-field]')];
+			const group = content.querySelector('form > .field-group')!;
+			expect(group.getBoundingClientRect().width, path).toBeCloseTo(width, 0);
+			const fields = [...group.children].filter((child) => !child.matches('.actions'));
 			expect(fields.length, path).toBeGreaterThan(0);
 			for (const field of fields) {
-				expect(field.getBoundingClientRect().width).toBeCloseTo(width, 0);
+				const rect = field.getBoundingClientRect();
+				if (ownWidth.test(path)) {
+					expect(rect.width, path).toBeLessThan(width / 2);
+					expect(rect.left, path).toBeCloseTo(group.getBoundingClientRect().left, 0);
+				} else {
+					expect(rect.width, path).toBeCloseTo(width, 0);
+				}
 			}
 		}
 	);

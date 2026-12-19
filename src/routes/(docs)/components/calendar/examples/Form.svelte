@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Calendar } from '@dan-livingston/ui';
+	import { Button, Calendar, FieldGroup } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -14,26 +14,31 @@
 		submitted = error ? '' : date;
 	}}
 >
-	<Calendar
-		label="Check-in (required)"
-		previousMonthLabel="Previous month"
-		nextMonthLabel="Next month"
-		name="check-in"
-		month="2026-03"
-		min="2026-03-02"
-		required
-		description="Monday to Friday."
-		{error}
-	/>
-	<Button type="submit">Book</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<!-- At its own width: stretched, its day columns spread apart and a week gets harder to scan. -->
+		<Calendar
+			label="Check-in (required)"
+			previousMonthLabel="Previous month"
+			nextMonthLabel="Next month"
+			name="check-in"
+			month="2026-03"
+			min="2026-03-02"
+			required
+			description="Monday to Friday."
+			{error}
+			style="justify-self: start"
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Book</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Booked: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Slider } from '@dan-livingston/ui';
+	import { Button, FieldGroup, Slider } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -13,24 +13,27 @@
 		submitted = error ? '' : `${volume}%`;
 	}}
 >
-	<Slider
-		label="Alert volume"
-		name="volume"
-		value={50}
-		step={5}
-		valueText={(value) => `${value}%`}
-		description="Quiet hours start at 10 pm."
-		{error}
-	/>
-	<Button type="submit">Save</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<Slider
+			label="Alert volume"
+			name="volume"
+			value={50}
+			step={5}
+			valueText={(value) => `${value}%`}
+			description="Quiet hours start at 10 pm."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Save</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Saved: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

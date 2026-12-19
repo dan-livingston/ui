@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, RadioGroup } from '@dan-livingston/ui';
+	import { Button, FieldGroup, RadioGroup } from '@dan-livingston/ui';
 
 	const deliveries = [
 		{ value: 'standard', label: 'Standard, 3 to 5 days' },
@@ -19,23 +19,26 @@
 		submitted = error ? undefined : delivery;
 	}}
 >
-	<RadioGroup
-		label="Delivery (required)"
-		name="delivery"
-		options={deliveries}
-		required
-		description="Free on orders over £50."
-		{error}
-	/>
-	<Button type="submit">Order</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<RadioGroup
+			label="Delivery (required)"
+			name="delivery"
+			options={deliveries}
+			required
+			description="Free on orders over £50."
+			{error}
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Order</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Ordered: {submitted ?? 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

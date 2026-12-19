@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, RangeCalendar } from '@dan-livingston/ui';
+	import { Button, FieldGroup, RangeCalendar } from '@dan-livingston/ui';
 
 	let submitted = $state('');
 	let error: string | undefined = $state();
@@ -18,29 +18,34 @@
 		submitted = error ? '' : `${start} to ${end}`;
 	}}
 >
-	<RangeCalendar
-		label="Stay (required)"
-		startLabel="Check-in"
-		endLabel="Check-out"
-		previousMonthLabel="Previous month"
-		nextMonthLabel="Next month"
-		startName="check-in"
-		endName="check-out"
-		month="2026-03"
-		min="2026-03-02"
-		required
-		description="At least one night."
-		{error}
-	/>
-	<Button type="submit">Book</Button>
-	<Button type="reset">Reset</Button>
+	<FieldGroup>
+		<!-- At its own width: stretched, its day columns spread apart and a week gets harder to scan. -->
+		<RangeCalendar
+			label="Stay (required)"
+			startLabel="Check-in"
+			endLabel="Check-out"
+			previousMonthLabel="Previous month"
+			nextMonthLabel="Next month"
+			startName="check-in"
+			endName="check-out"
+			month="2026-03"
+			min="2026-03-02"
+			required
+			description="At least one night."
+			{error}
+			style="justify-self: start"
+		/>
+		{#snippet actions()}
+			<Button type="reset">Reset</Button>
+			<Button type="submit">Book</Button>
+		{/snippet}
+	</FieldGroup>
 </form>
 <p>Booked: {submitted || 'nothing yet'}</p>
 
 <style>
+	/* Fills its row where a flex row would size it to its content, so its fields fill it too. */
 	form {
-		display: grid;
-		justify-items: start;
-		gap: var(--ui-space-3);
+		inline-size: 100%;
 	}
 </style>

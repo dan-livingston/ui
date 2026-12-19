@@ -8,6 +8,7 @@ import { componentPage as pageOf } from '../../site/pages.ts';
 import { readApi } from '../../site/vite/api.ts';
 import { parseTokens } from '../../site/vite/tokens.ts';
 import { declarationsOf } from '../fixtures/css.js';
+import { attributeText } from '../fixtures/svelte-ast.js';
 
 const index = 'src/lib/index.ts';
 const source = ts.createSourceFile(index, readFileSync(index, 'utf8'), ts.ScriptTarget.ESNext);
@@ -96,12 +97,26 @@ describe('docs pages', () => {
 		expect(others).toEqual([]);
 	});
 
-	// The text inputs' Form examples show the recommended form layout: the fields in a FieldGroup,
-	// with the buttons in its actions row, and no layout of their own.
+	// The form controls' Form examples show the recommended form layout: the fields in a FieldGroup,
+	// with the buttons in its actions row, and no layout of their own. Dialog's and Wizard's aren't
+	// form controls' examples: Dialog's form is a single native input, and Wizard's fields sit in its panels.
 	it.each([
+		'calendar',
+		'checkbox',
+		'color-picker',
+		'combobox',
+		'date-picker',
+		'date-range-picker',
+		'listbox',
 		'number-field',
+		'otp-field',
 		'password-field',
+		'radio-group',
+		'range-calendar',
 		'search-field',
+		'select',
+		'slider',
+		'switch',
 		'text-area',
 		'text-field',
 		'time-field'
@@ -122,11 +137,20 @@ describe('docs pages', () => {
 			(node) => node.type === 'SnippetBlock' && node.expression.name === 'actions'
 		);
 		const componentsIn = (nodes: typeof children) =>
-			nodes.flatMap((node) => (node.type === 'Component' ? [node.name] : []));
-		expect(componentsIn(children)).not.toContain('Button');
-		expect(componentsIn(actions?.type === 'SnippetBlock' ? actions.body.nodes : [])).toEqual([
-			'Button',
-			'Button'
+			nodes.flatMap((node) => (node.type === 'Component' ? [node] : []));
+		expect(componentsIn(children).map((node) => node.name)).not.toContain('Button');
+		// Reset first, so the submit button sits at the end of the row, where the eye finishes.
+		const typeOf = (node: (typeof children)[number]) =>
+			node.type === 'Component' &&
+			attributeText(
+				node.attributes.flatMap((attribute) =>
+					attribute.type === 'Attribute' && attribute.name === 'type' ? [attribute.value] : []
+				)[0]
+			);
+		const buttons = componentsIn(actions?.type === 'SnippetBlock' ? actions.body.nodes : []);
+		expect(buttons.map((node) => [node.name, typeOf(node)])).toEqual([
+			['Button', 'reset'],
+			['Button', 'submit']
 		]);
 		// FieldGroup sets the gap and the fields' widths, so no layout of the form's own is left.
 		const properties = declarationsOf(root.css?.content.styles ?? '').map((d) => d.property);
